@@ -23,7 +23,6 @@
     "@vitejs/plugin-react": "^6.2.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.1",
-    "concurrently": "^10.0.3",
     "input-otp": "^1.4.2",
     "laravel-vite-plugin": "^3.0.0",
     "lucide-react": "^0.475.0",
