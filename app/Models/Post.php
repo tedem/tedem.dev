@@ -103,7 +103,7 @@ final class Post extends Model
 
     public function readingMinutes(): int
     {
-        return max(1, (int) ceil(str_word_count(strip_tags($this->html())) / self::WORDS_PER_MINUTE));
+        return max(1, (int) ceil($this->countWords(strip_tags($this->html())) / self::WORDS_PER_MINUTE));
     }
 
     /**
@@ -164,5 +164,15 @@ final class Post extends Model
             'locale' => Locale::class,
             'published_at' => 'immutable_datetime',
         ];
+    }
+
+    /**
+     * Words in any script: runs of letters and digits, with inner apostrophes and hyphens
+     * ("Türkiye’de", "end-to-end"). str_word_count() only knows ASCII letters, so it split
+     * Turkish words at every "ş" or "ı".
+     */
+    private function countWords(string $text): int
+    {
+        return (int) preg_match_all("/[\\p{L}\\p{N}]+(?:['’-][\\p{L}\\p{N}]+)*/u", $text);
     }
 }
