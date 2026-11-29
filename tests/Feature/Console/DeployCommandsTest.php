@@ -61,15 +61,16 @@ test('an update fetches, goes down, builds, and comes back up', function (): voi
 
     $this->artisan('deploy:update')->assertSuccessful();
 
-    expect(array_slice(ranCommands(), 0, 11))->toBe([
+    expect(array_slice(ranCommands(), 0, 12))->toBe([
         'git fetch --prune origin main',
         'php artisan down --render=maintenance --retry=60 --refresh=15',
         'git reset --hard origin/main',
         'composer install --no-dev --optimize-autoloader --no-interaction --no-progress',
         'npm ci --no-audit --no-fund',
+        'php artisan config:clear',
+        'php artisan migrate --force',
         'php artisan optimize:clear',
         'npm run build:ssr',
-        'php artisan migrate --force',
         'php artisan optimize',
         'php artisan inertia:stop-ssr',
         'php artisan up',
@@ -91,7 +92,7 @@ test('a failed step after going down keeps the site in maintenance mode', functi
         ->expectsOutputToContain('still in maintenance mode')
         ->assertFailed();
 
-    expect(ranCommands())->not->toContain('php artisan migrate --force')
+    expect(ranCommands())->not->toContain('php artisan optimize')
         ->not->toContain('php artisan up');
 });
 
@@ -122,6 +123,18 @@ test('install links storage, builds and migrates without generating a key that e
         ->toContain('php artisan storage:link')
         ->toContain('npm run build:ssr')
         ->toContain('php artisan migrate --force');
+});
+
+test('migrations run before the cache is cleared, so a fresh database has the cache table', function (): void {
+    fakeProcesses();
+    config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+
+    $this->artisan('deploy:install')->assertSuccessful();
+
+    $commands = ranCommands();
+
+    expect(array_search('php artisan migrate --force', $commands, true))
+        ->toBeLessThan(array_search('php artisan optimize:clear', $commands, true));
 });
 
 test('install generates the app key when there is none', function (): void {
