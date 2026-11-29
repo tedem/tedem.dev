@@ -1,6 +1,6 @@
 # Deploying tedem.dev
 
-The site runs on a Google Cloud VM (Debian 13) with nginx, PHP 8.5-FPM, MariaDB and
+The site runs on a Google Cloud VM (Debian 13) with nginx, PHP 8.5-FPM, PostgreSQL and
 Node.js for the asset build and server-side rendering. HTTPS comes from Let's Encrypt.
 
 New versions go out from GitHub: push to `main`, then run `php artisan deploy:update` on
@@ -37,27 +37,34 @@ Commands below run on the VM as your own sudo user unless the step says `deploy`
 - Allow HTTP and HTTPS traffic on the VM (Edit → Firewalls → both boxes).
 - Point an `A` record for `tedem.dev` (and `www.tedem.dev`) at that IP.
 
-### 2. Swap (small machines)
+### 2. Swap
 
-The asset build needs about 1 GB of memory. On an e2-micro or e2-small, add swap first:
+Each deploy runs `npm ci` and two Vite builds (about 1 GB at peak) next to PHP-FPM,
+PostgreSQL and the SSR server, and Google's Debian images come without swap. An e2-medium
+(4 GB) gets by without it, but a little swap keeps an unusual peak from ending in the
+kernel killing PostgreSQL or the build. Low swappiness keeps it for emergencies only.
+On an e2-micro or e2-small, swap is required.
 
 ```bash
 sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swappiness.conf && sudo sysctl --system
 ```
+
+`free -h` shows it.
 
 ### 3. Packages
 
 ```bash
 sudo apt update
-sudo apt install -y ca-certificates curl git unzip nginx mariadb-server certbot
+sudo apt install -y ca-certificates curl git unzip nginx postgresql certbot
 
 # PHP 8.5 (Debian 13 ships 8.4) from the sury.org repository.
 sudo curl -fsSLo /usr/share/keyrings/deb.sury.org-php.gpg https://packages.sury.org/php/apt.gpg
 echo "deb [signed-by=/usr/share/keyrings/deb.sury.org-php.gpg] https://packages.sury.org/php/ trixie main" \
   | sudo tee /etc/apt/sources.list.d/php.list
 sudo apt update
-sudo apt install -y php8.5-fpm php8.5-cli php8.5-mysql php8.5-mbstring php8.5-xml \
+sudo apt install -y php8.5-fpm php8.5-cli php8.5-pgsql php8.5-mbstring php8.5-xml \
   php8.5-curl php8.5-zip php8.5-intl php8.5-bcmath
 
 # Composer, checked against its published signature.
@@ -72,16 +79,27 @@ sudo bash /tmp/nodesource_setup.sh && sudo apt install -y nodejs
 rm /tmp/nodesource_setup.sh
 ```
 
-Debian's `mariadb-server` is its MySQL: the app connects with Laravel's `mysql` driver.
+Debian 13's `postgresql` is PostgreSQL 17. It listens on localhost only, which is all the
+app needs: it connects over `127.0.0.1` with Laravel's `pgsql` driver.
 
 ### 4. Database
 
 ```bash
-DB_PASSWORD="$(openssl rand -base64 24)"; echo "$DB_PASSWORD"   # keep it for .env
-sudo mariadb -e "CREATE DATABASE tedem CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-  CREATE USER 'tedem'@'localhost' IDENTIFIED BY '$DB_PASSWORD';
-  GRANT ALL PRIVILEGES ON tedem.* TO 'tedem'@'localhost';"
+DB_PASSWORD="$(openssl rand -hex 24)"; echo "$DB_PASSWORD"   # keep it for .env
+sudo -u postgres psql -v ON_ERROR_STOP=1 \
+  -c "CREATE ROLE tedem LOGIN PASSWORD '$DB_PASSWORD';" \
+  -c "CREATE DATABASE tedem OWNER tedem ENCODING 'UTF8' TEMPLATE template0;"
 ```
+
+The `tedem` role owns its database and nothing else: it can create the app's tables but
+has no rights on other databases. Check the login the way the app makes it:
+
+```bash
+PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U tedem -d tedem -c 'select version();'
+```
+
+Backups: `pg_dump -Fc` as `postgres`, for example
+`sudo -u postgres pg_dump -Fc tedem > tedem-$(date +%F).dump` (restore with `pg_restore`).
 
 ### 5. The deploy user and the code
 
