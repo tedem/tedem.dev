@@ -11,6 +11,7 @@ import type { EditablePost } from '@/types';
 import { Form, usePage } from '@inertiajs/react';
 import { ExternalLink } from 'lucide-react';
 import { useState } from 'react';
+import { xsrfToken } from '@/lib/xsrf';
 
 /*
  * The post editor, shared by the create and edit pages. The body is Markdown; the Preview
@@ -55,13 +56,6 @@ function nowIn(timeZone: string) {
   }).format(new Date());
 
   return parts.replace(' ', 'T');
-}
-
-/** The XSRF-TOKEN cookie Laravel sets, for the preview request (Inertia handles it for forms). */
-function xsrfToken() {
-  const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
-
-  return match ? decodeURIComponent(match[1]) : '';
 }
 
 /**

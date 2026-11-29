@@ -10,9 +10,9 @@ const tr: LegalDocuments = {
     description:
       'tedem.dev’in hangi kişisel verileri, neden ve ne kadar süreyle işlediği ve bu verilerle ilgili hakların.',
     path: 'gizlilik',
-    updated: '2026-11-28',
+    updated: '2026-11-29',
     summary: [
-      'Analitik yok, reklam yok, üçüncü taraf izleyici yok.',
+      'Analitik yok, reklam yok, üçüncü taraf izleyici yok. Yazılar yalnızca toplam okunma sayılarını çerezsiz ve kimliksiz olarak tutar.',
       'Sunucu, güvenlik için kısa süreli kayıtlar (IP adresi, sayfa, tarayıcı) tutar; bunlar 14 gün sonra silinir.',
       'Yalnızca sitenin ihtiyaç duyduğu çerezler ve izin verirsen bir tema çerezi.',
       'Bana e-posta yazarsan mesajın yalnızca sana yanıt vermek için kullanılır.',
@@ -65,6 +65,12 @@ const tr: LegalDocuments = {
                   'Yazı yayında kaldıkça ya da kaldırılmasını isteyene kadar',
                 ],
                 [
+                  'Okunma sayısı: IP adresin ve tarayıcı bilgin, yazıyla birlikte, o güne özel ve ertesi gün silinen rastgele bir anahtarla tek yönlü özetlenir (hash); IP adresinin kendisi saklanmaz',
+                  'Bir yazıyı gerçekten okuduğunda (sayfada bir süre kalıp yazının bir kısmını geçtiğinde) toplam okunma sayısını bir artırmak, aynı kişiyi aynı gün bir kez saymak',
+                  'Meşru menfaat (KVKK md. 5/2-f, GDPR md. 6(1)(f))',
+                  'Özet 2 gün; yazının toplam okunma sayısı kalıcıdır ama kimseyle ilişkilendirilemez',
+                ],
+                [
                   'Hesap verileri, yalnızca kayıt olursan: ad, e-posta, parola (özetlenmiş olarak), iki adımlı doğrulama ve passkey verileri',
                   'Yönetim paneline giriş',
                   'Sözleşmenin kurulması ve ifası (KVKK md. 5/2-c, GDPR md. 6(1)(b))',
@@ -83,7 +89,7 @@ const tr: LegalDocuments = {
         blocks: [
           {
             list: [
-              'Analitik ya da istatistik aracı yok, reklam yok.',
+              'Analitik aracı yok, ziyaretçi profili yok, reklam yok. Tutulan tek istatistik, yukarıda anlatılan toplam okunma sayısıdır; bunun için çerez kullanılmaz.',
               'Başka şirketlere bilgi gönderen sosyal medya eklentisi ya da gömülü içerik yok.',
               'Fontlar ve diğer tüm dosyalar üçüncü taraf bir ağdan değil, bu sunucudan sunulur.',
               'Verilerin hiçbir şekilde satılmaz ya da kiralanmaz.',

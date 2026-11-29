@@ -244,6 +244,8 @@ const tr: Messages = {
       links: 'Bağlantı',
       images: 'Görsel',
       comments: 'Yorum',
+      reads: 'Okunma',
+      readsHint: 'gerçek okuma',
       language: 'Dil',
       id: 'Yazı kodu',
       published: 'Yayın',
@@ -252,6 +254,7 @@ const tr: Messages = {
       age: (days: number) => (days === 0 ? 'bugün' : `${days} gün`),
     },
     words: (count: string) => `${count} kelime`,
+    reads: (_count: number, formatted: string) => `${formatted} okunma`,
   },
 
   comments: {
