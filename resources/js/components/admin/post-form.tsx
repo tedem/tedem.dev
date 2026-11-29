@@ -23,14 +23,24 @@ type Tab = 'write' | 'preview';
 const textareaClass =
   'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]';
 
-/** Same rules as Str::slug for plain text, to show what an empty slug will become. */
+/**
+ * Same rules as PostRequest::slug on the server, to show what an empty slug will become:
+ * "tedem.dev’i nasıl kurdum" -> "tedem-devi-nasil-kurdum".
+ */
 function slugify(text: string) {
-  return text
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+  return (
+    text
+      // Apostrophes keep a Turkish suffix on its word ("dev’i" -> "devi").
+      .replace(/['’ʼ]/g, '')
+      // Letters with no decomposed form: dotless ı, and İ before lowercasing adds a dot.
+      .replace(/ı/g, 'i')
+      .replace(/İ/g, 'I')
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+  );
 }
 
 /** "2026-11-27T18:30" in the app's timezone, which is how the server reads the field. */
