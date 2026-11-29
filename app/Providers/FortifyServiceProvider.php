@@ -52,6 +52,9 @@ final class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
+            // A URL rather than a Wayfinder import: with sign-up closed the route does not
+            // exist, so Wayfinder generates no helper for it and the import would break the build.
+            'registerUrl' => Features::enabled(Features::registration()) ? route('register') : null,
             'status' => $request->session()->get('status'),
         ]));
 
@@ -70,6 +73,8 @@ final class FortifyServiceProvider extends ServiceProvider
         ]));
 
         Fortify::registerView(fn () => Inertia::render('auth/register', [
+            // Not a Wayfinder import, for the same reason as registerUrl on the login page.
+            'action' => route('register.store'),
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ]));
 
