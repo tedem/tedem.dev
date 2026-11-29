@@ -5,7 +5,7 @@ import { formatPostDate, LOCALES, useLocale, useMessages, useRoutes } from '@/i1
 import { cn } from '@/lib/utils';
 import type { PostListItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { ArrowDownUp, ArrowLeft, ArrowRight, ArrowUpRight, Clock, MessageSquare, Search, X } from 'lucide-react';
+import { ArrowDownUp, ArrowLeft, ArrowRight, ArrowUpRight, Clock, Eye, MessageSquare, Search, X } from 'lucide-react';
 import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 
 /*
@@ -64,6 +64,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 
 function PostMeta({ post, className }: { post: PostListItem; className?: string }) {
   const t = useMessages();
+  const locale = useLocale();
 
   return (
     <span
@@ -77,6 +78,12 @@ function PostMeta({ post, className }: { post: PostListItem; className?: string 
         <span className="inline-flex items-center gap-1.5 tabular-nums">
           <MessageSquare className="size-3.5" aria-hidden="true" />
           {t.posts.comments(post.commentCount)}
+        </span>
+      )}
+      {post.reads > 0 && (
+        <span className="inline-flex items-center gap-1.5 tabular-nums">
+          <Eye className="size-3.5" aria-hidden="true" />
+          {t.posts.reads(post.reads, new Intl.NumberFormat(LOCALES[locale].intl).format(post.reads))}
         </span>
       )}
     </span>

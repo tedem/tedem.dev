@@ -25,6 +25,7 @@ use Override;
  *
  * @property int $id
  * @property string $public_id
+ * @property int $reads
  * @property Locale $locale
  * @property string $title
  * @property string $slug
@@ -169,7 +170,7 @@ final class Post extends Model
     /**
      * What a post list needs: everything but the body.
      *
-     * @return array{slug: string, publicId: string, title: string, description: string, publishedAt: string|null, updatedAt: string|null, readingMinutes: int}
+     * @return array{slug: string, publicId: string, title: string, description: string, publishedAt: string|null, updatedAt: string|null, readingMinutes: int, reads: int}
      */
     public function toSummary(): array
     {
@@ -181,6 +182,7 @@ final class Post extends Model
             'publishedAt' => $this->published_at?->toDateString(),
             'updatedAt' => $this->updated_at?->toDateString(),
             'readingMinutes' => $this->readingMinutes(),
+            'reads' => (int) $this->reads,
         ];
     }
 
@@ -223,6 +225,7 @@ final class Post extends Model
         return [
             'locale' => Locale::class,
             'published_at' => 'immutable_datetime',
+            'reads' => 'integer',
         ];
     }
 

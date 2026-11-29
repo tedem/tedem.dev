@@ -10,6 +10,8 @@ export type PostSummary = {
   publishedAt: string;
   updatedAt: string | null;
   readingMinutes: number;
+  /** Real reads, each reader once a day (App\Support\PostReads). */
+  reads: number;
 };
 
 /** A post on the /posts list: its summary and how many approved comments it has. */

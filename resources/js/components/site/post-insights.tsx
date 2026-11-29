@@ -170,6 +170,9 @@ export function StatsPanel({ post, commentCount }: { post: Post; commentCount: n
         {stats.links > 0 && <Row label={t.posts.rail.links}>{number.format(stats.links)}</Row>}
         {stats.images > 0 && <Row label={t.posts.rail.images}>{number.format(stats.images)}</Row>}
         <Row label={t.posts.rail.comments}>{number.format(commentCount)}</Row>
+        <Row label={t.posts.rail.reads} hint={t.posts.rail.readsHint}>
+          {number.format(post.reads)}
+        </Row>
       </dl>
 
       <dl className="border-border mt-4 flex flex-col gap-2 border-t border-dashed pt-4">

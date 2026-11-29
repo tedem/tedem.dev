@@ -7,6 +7,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\PostImageController;
+use App\Http\Controllers\PostReadController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\SetLocale;
@@ -43,6 +44,11 @@ Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('og/posts/{publicId}.png', PostImageController::class)
     ->where('publicId', '[A-Za-z0-9]+')
     ->name('posts.image');
+// The browser reports a real read of a post here (App\Support\PostReads).
+Route::post('posts/{publicId}/reads', PostReadController::class)
+    ->where('publicId', '[A-Za-z0-9]+')
+    ->middleware('throttle:30,1')
+    ->name('posts.reads.store');
 Route::get('robots.txt', RobotsController::class)->name('robots');
 
 // Where password managers and browsers send people to add or manage a passkey.

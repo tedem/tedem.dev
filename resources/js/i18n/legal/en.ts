@@ -11,9 +11,9 @@ const en = {
     title: 'Privacy Policy',
     description: 'What personal data tedem.dev handles, why, for how long, and your rights over it.',
     path: 'privacy',
-    updated: '2026-11-28',
+    updated: '2026-11-29',
     summary: [
-      'No analytics, no advertising and no third-party trackers.',
+      'No analytics, no advertising and no third-party trackers. Posts keep only a total read count, without cookies and without knowing who read them.',
       'The server keeps short-lived logs (IP address, page, browser) for security; they are deleted after 14 days.',
       'Only the cookies the site needs, plus a theme cookie if you allow it.',
       'If you email me, your message is used only to reply to you.',
@@ -66,6 +66,12 @@ const en = {
                   'While the post is online, or until you ask for removal',
                 ],
                 [
+                  'Read counts: your IP address and browser, together with the post, hashed one way with a random key that is made for the day and deleted the next; the IP address itself is not stored',
+                  'When you really read a post (staying on it for a while and scrolling into it), adding one to its total read count, counting the same person once a day',
+                  'Legitimate interest (KVKK art. 5/2-f, GDPR art. 6(1)(f))',
+                  'The hash for 2 days; the post’s total read count stays, but cannot be tied to anyone',
+                ],
+                [
                   'Account data, only if you register: name, email, password (stored hashed), two-factor and passkey data',
                   'Signing in to the admin area',
                   'Performance of a contract (KVKK art. 5/2-c, GDPR art. 6(1)(b))',
@@ -84,7 +90,7 @@ const en = {
         blocks: [
           {
             list: [
-              'No analytics or statistics tools, and no advertising.',
+              'No analytics tools, no visitor profiles and no advertising. The only statistic kept is the total read count described above, and no cookie is used for it.',
               'No social media widgets or embedded content that reports back to other companies.',
               'Fonts and all other files are served from this server, not from a third-party network.',
               'Your data is never sold or rented to anyone.',

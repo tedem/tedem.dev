@@ -7,6 +7,7 @@ import { ShareBar, ShareList, useShareUrl } from '@/components/site/share';
 import { NAME } from '@/content/profile';
 import { useActiveSection } from '@/hooks/use-active-section';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
+import { useReadTracker } from '@/hooks/use-read-tracker';
 import { formatPostDate, LOCALES, useLocale, useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { Post, PostComment, PostHeading, PostSummary } from '@/types';
@@ -18,6 +19,7 @@ import {
   Calendar,
   Check,
   Clock,
+  Eye,
   Link2,
   ListTree,
   MessageSquare,
@@ -229,6 +231,12 @@ function PostHeader({ post, commentCount, url }: { post: Post; commentCount: num
               <Type className="size-3.5" aria-hidden="true" />
               {t.posts.words(new Intl.NumberFormat(LOCALES[locale].intl).format(post.stats.words))}
             </li>
+            {post.reads > 0 && (
+              <li className="inline-flex items-center gap-1.5">
+                <Eye className="size-3.5" aria-hidden="true" />
+                {t.posts.reads(post.reads, new Intl.NumberFormat(LOCALES[locale].intl).format(post.reads))}
+              </li>
+            )}
             <li>
               <a
                 href="#comments"
@@ -568,6 +576,7 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
   const url = useShareUrl(routes.post({ slug: post.slug, publicId: post.publicId }).url);
 
   useCodeBlocks(body, post.html);
+  useReadTracker(article, post.publicId, post.readingMinutes);
 
   return (
     <>
