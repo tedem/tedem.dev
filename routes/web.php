@@ -6,6 +6,7 @@ use App\Enums\Locale;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\PostImageController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\SetLocale;
@@ -38,6 +39,10 @@ foreach (Locale::cases() as $locale) {
 }
 
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+// A post's share image, for link previews; one address whatever the post's language.
+Route::get('og/posts/{publicId}.png', PostImageController::class)
+    ->where('publicId', '[A-Za-z0-9]+')
+    ->name('posts.image');
 Route::get('robots.txt', RobotsController::class)->name('robots');
 
 // Where password managers and browsers send people to add or manage a passkey.
