@@ -20,6 +20,7 @@
     "@inertiajs/vite": "^3.0.0",
     "@laravel/passkeys": "^0.2.0",
     "@resvg/resvg-js": "^2.6.2",
+    "@shuding/opentype.js": "^1.4.0-beta.0",
     "@tailwindcss/vite": "^4.1.11",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

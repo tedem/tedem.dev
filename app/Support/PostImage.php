@@ -13,7 +13,7 @@ use RuntimeException;
 /**
  * A post's share image: 1200x630 PNG with its title and description, for link previews
  * (og:image, twitter:image). Drawn by resources/og/post-image.mjs on first request and
- * kept in storage/app/og, one file per version of the post, so an edit gets a new image.
+ * kept in storage/app/og, one file per version of the post and of the design.
  */
 final class PostImage
 {
@@ -21,8 +21,13 @@ final class PostImage
 
     public const int HEIGHT = 630;
 
+    private const string SCRIPT = 'resources/og/post-image.mjs';
+
     /** Seconds the renderer may take; it is about half a second. */
     private const int TIMEOUT = 30;
+
+    /** The renderer's own version: a hash of the script, so a new design means new images. */
+    private ?string $design = null;
 
     /**
      * The image file for the post as it is now, drawn if it does not exist yet.
@@ -40,10 +45,15 @@ final class PostImage
         return $path;
     }
 
-    /** Changes whenever the post is saved: part of the file name and of the image URL. */
-    public function version(Post $post): int
+    /**
+     * Changes whenever the post is saved or the design changes: part of the file name and
+     * of the image URL, so neither this server nor a link preview keeps an outdated image.
+     */
+    public function version(Post $post): string
     {
-        return $post->updated_at?->getTimestamp() ?? 0;
+        $this->design ??= mb_substr((string) md5_file(base_path(self::SCRIPT)), 0, 8);
+
+        return ($post->updated_at?->getTimestamp() ?? 0).'-'.$this->design;
     }
 
     private function path(Post $post): string
@@ -58,7 +68,7 @@ final class PostImage
         $result = Process::path(base_path())
             ->timeout(self::TIMEOUT)
             ->input(json_encode($this->text($post), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE))
-            ->run(['node', 'resources/og/post-image.mjs', $path]);
+            ->run(['node', self::SCRIPT, $path]);
 
         if ($result->failed() || ! File::exists($path)) {
             throw new RuntimeException('Rendering the share image failed: '.mb_trim($result->errorOutput()));
