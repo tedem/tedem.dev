@@ -40,10 +40,14 @@ trait RunsDeploySteps
     {
         $this->step('Installing PHP dependencies', ['composer', 'install', '--no-dev', '--optimize-autoloader', '--no-interaction', '--no-progress']);
         $this->step('Installing Node dependencies', ['npm', 'ci', '--no-audit', '--no-fund']);
+        // Migrations read the new code's config, not the previous version's cached one.
+        $this->step('Clearing cached config', ['php', 'artisan', 'config:clear']);
+        // Before optimize:clear: with CACHE_STORE=database, clearing the cache needs the
+        // cache table, which a fresh database only has after migrating.
+        $this->step('Running migrations', ['php', 'artisan', 'migrate', '--force']);
         // Before the build: Wayfinder reads the routes during it and must not see a stale route cache.
         $this->step('Clearing caches', ['php', 'artisan', 'optimize:clear']);
         $this->step('Building assets', ['npm', 'run', 'build:ssr']);
-        $this->step('Running migrations', ['php', 'artisan', 'migrate', '--force']);
         $this->step('Caching config, routes and views', ['php', 'artisan', 'optimize']);
     }
 
