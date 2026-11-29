@@ -161,7 +161,8 @@ Certificates renew on their own (certbot's systemd timer); `sudo certbot renew -
 checks it. Without a `www` DNS record, drop `-d www.tedem.dev` and the `www` server block.
 
 The site is now live. Register at `/admin/register`, then make the account an admin:
-`php artisan admin:grant you@example.com` (as `deploy`, in `/var/www/tedem.dev`).
+`php artisan admin:grant you@example.com` (as `deploy`, in `/var/www/tedem.dev`). This also
+marks the email address as verified, since mail only goes to the log until it is set up.
 
 ## Updating
 
