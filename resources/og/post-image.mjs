@@ -6,12 +6,15 @@
  * satori lays the card out (flexbox, like the site) and draws it as SVG; resvg turns the
  * SVG into a PNG. Fonts are the site's own, from the static @fontsource packages (satori
  * reads .woff but not the variable .woff2 files the site loads). Latin Extended carries
- * the Turkish letters.
+ * the Turkish letters. The site turns on Google Sans Flex's stylistic set 1 (its own "a");
+ * satori applies no OpenType features, so withStylisticSet() bakes it into the font.
  */
+import opentype from '@shuding/opentype.js';
 import { Resvg } from '@resvg/resvg-js';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
+import { inflateSync } from 'node:zlib';
 import satori from 'satori';
 
 const WIDTH = 1200;
@@ -36,19 +39,112 @@ const require = createRequire(import.meta.url);
  * satori only falls back to another font through the CSS font-family list, so the
  * styles below name both ("Sans, Sans-ext").
  */
-function fontFiles(pkg, family, weight) {
+function fontFiles(pkg, family, weight, stylisticSet = null) {
   const dir = join(dirname(require.resolve(`${pkg}/package.json`)), 'files');
-  return ['latin', 'latin-ext'].map((subset) => ({
-    name: subset === 'latin' ? family : `${family}-ext`,
-    weight,
-    style: 'normal',
-    data: readFileSync(join(dir, `${pkg.split('/')[1]}-${subset}-${weight}-normal.woff`)),
-  }));
+  return ['latin', 'latin-ext'].map((subset) => {
+    const woff = readFileSync(join(dir, `${pkg.split('/')[1]}-${subset}-${weight}-normal.woff`));
+    return {
+      name: subset === 'latin' ? family : `${family}-ext`,
+      weight,
+      style: 'normal',
+      data: stylisticSet ? withStylisticSet(woff, stylisticSet) : woff,
+    };
+  });
+}
+
+/** The table data of a WOFF 1.0 file, by tag, decompressed. */
+function woffTables(woff) {
+  const flavor = woff.readUInt32BE(4);
+  const count = woff.readUInt16BE(12);
+  const tables = new Map();
+
+  for (let i = 0; i < count; i++) {
+    const entry = 44 + i * 20;
+    const tag = woff.toString('latin1', entry, entry + 4);
+    const offset = woff.readUInt32BE(entry + 4);
+    const compressed = woff.readUInt32BE(entry + 8);
+    const length = woff.readUInt32BE(entry + 12);
+    const data = woff.subarray(offset, offset + compressed);
+    tables.set(tag, compressed < length ? inflateSync(data) : Buffer.from(data));
+  }
+
+  return { flavor, tables };
+}
+
+/** An sfnt (TTF/OTF) file from its tables. Checksums are left at zero: satori does not read them. */
+function sfnt(flavor, tables) {
+  // Tables are listed in byte order of their tags, as the sfnt spec asks.
+  const tags = [...tables.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const header = Buffer.alloc(12 + tags.length * 16);
+  const power = 2 ** Math.floor(Math.log2(tags.length));
+  header.writeUInt32BE(flavor, 0);
+  header.writeUInt16BE(tags.length, 4);
+  header.writeUInt16BE(power * 16, 6);
+  header.writeUInt16BE(Math.log2(power), 8);
+  header.writeUInt16BE(tags.length * 16 - power * 16, 10);
+
+  const bodies = [];
+  let offset = header.length;
+  tags.forEach((tag, i) => {
+    const data = tables.get(tag);
+    const record = 12 + i * 16;
+    header.write(tag, record, 'latin1');
+    header.writeUInt32BE(offset, record + 8);
+    header.writeUInt32BE(data.length, record + 12);
+    const padded = Buffer.alloc(Math.ceil(data.length / 4) * 4);
+    data.copy(padded);
+    bodies.push(padded);
+    offset += padded.length;
+  });
+
+  return Buffer.concat([header, ...bodies]);
+}
+
+/** A cmap table with a single format 12 subtable (Windows, full Unicode) for the mapping. */
+function cmapTable(mapping) {
+  const codePoints = [...mapping.keys()].sort((a, b) => a - b);
+  const subtable = Buffer.alloc(16 + codePoints.length * 12);
+  subtable.writeUInt16BE(12, 0);
+  subtable.writeUInt32BE(subtable.length, 4);
+  subtable.writeUInt32BE(codePoints.length, 12);
+  codePoints.forEach((codePoint, i) => {
+    subtable.writeUInt32BE(codePoint, 16 + i * 12);
+    subtable.writeUInt32BE(codePoint, 20 + i * 12);
+    subtable.writeUInt32BE(mapping.get(codePoint), 24 + i * 12);
+  });
+
+  const header = Buffer.alloc(12);
+  header.writeUInt16BE(1, 2);
+  header.writeUInt16BE(3, 4);
+  header.writeUInt16BE(10, 6);
+  header.writeUInt32BE(12, 8);
+
+  return Buffer.concat([header, subtable]);
+}
+
+/**
+ * The font as an sfnt whose characters map straight to the glyphs a stylistic set picks
+ * ("a" to Google Sans Flex's ss01 "a"), the way font-feature-settings would draw them.
+ */
+function withStylisticSet(woff, feature) {
+  const font = opentype.parse(woff.buffer.slice(woff.byteOffset, woff.byteOffset + woff.byteLength));
+  const swaps = new Map((font.substitution.getFeature(feature, 'latn', 'dflt') ?? []).map(({ sub, by }) => [sub, by]));
+  const mapping = new Map(
+    Object.entries(font.tables.cmap.glyphIndexMap).map(([codePoint, glyph]) => [
+      Number(codePoint),
+      swaps.get(glyph) ?? glyph,
+    ]),
+  );
+
+  const { flavor, tables } = woffTables(woff);
+  tables.set('cmap', cmapTable(mapping));
+
+  return sfnt(flavor, tables);
 }
 
 const fonts = [
-  ...fontFiles('@fontsource/google-sans-flex', 'Sans', 300),
-  ...fontFiles('@fontsource/google-sans-flex', 'Sans', 500),
+  ...fontFiles('@fontsource/google-sans-flex', 'Sans', 300, 'ss01'),
+  ...fontFiles('@fontsource/google-sans-flex', 'Sans', 500, 'ss01'),
   ...fontFiles('@fontsource/jetbrains-mono', 'Mono', 400),
 ];
 
