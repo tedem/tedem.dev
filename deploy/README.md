@@ -9,7 +9,7 @@ the server (see [Updating](#updating)). It:
 1. fetches `main` from GitHub (the site stays up if this fails),
 2. puts the site into maintenance mode (a static page, `resources/views/maintenance.blade.php`),
 3. checks out the new commit,
-4. runs `composer install`, `npm ci`, the client and SSR builds, migrations and `optimize`,
+4. runs `composer install`, `npm ci`, migrations, the client and SSR builds and `optimize`,
 5. restarts the SSR server and brings the site back up.
 
 If a step after 2 fails, the site stays in maintenance mode instead of serving half-updated
