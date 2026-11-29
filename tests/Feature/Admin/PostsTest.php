@@ -72,6 +72,42 @@ test('the public id cannot be set from the form', function (): void {
     expect($post->refresh()->public_id)->toBe($code);
 });
 
+test('slugs from Turkish titles keep their words', function (string $title, string $slug): void {
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->post(route('admin.posts.store'), [
+        'locale' => 'tr',
+        'title' => $title,
+        'slug' => '',
+        'description' => 'A post.',
+        'body' => '## Hi',
+        'published_at' => '',
+    ])->assertSessionHasNoErrors();
+
+    expect(Post::query()->sole()->slug)->toBe($slug);
+})->with([
+    'suffix after an apostrophe, dot between words' => ['tedem.dev’i nasıl kurdum', 'tedem-devi-nasil-kurdum'],
+    'straight apostrophe' => ["Laravel'de kuyruklar", 'laravelde-kuyruklar'],
+    'dotted and dotless i' => ['İzleyici yok, ılık çay', 'izleyici-yok-ilik-cay'],
+    'other Turkish letters' => ['Çağrı Şükrü Ödül', 'cagri-sukru-odul'],
+    'version numbers' => ['PHP 8.6 & Laravel 13', 'php-8-6-laravel-13'],
+]);
+
+test('a typed slug is normalised by the same rules', function (): void {
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->post(route('admin.posts.store'), [
+        'locale' => 'tr',
+        'title' => 'Anything',
+        'slug' => 'Nasıl Kurdum?',
+        'description' => 'A post.',
+        'body' => '## Hi',
+        'published_at' => '',
+    ])->assertSessionHasNoErrors();
+
+    expect(Post::query()->sole()->slug)->toBe('nasil-kurdum');
+});
+
 test('slugs must be unique', function (): void {
     Post::factory()->create(['slug' => 'taken']);
     $this->actingAs(User::factory()->admin()->create());
