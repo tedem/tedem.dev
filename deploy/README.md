@@ -185,5 +185,9 @@ ssh your-user@tedem.dev 'sudo -iu deploy sh -c "cd /var/www/tedem.dev && php art
 
 `--branch=name` deploys another branch.
 
+Posts' share images (the picture in link previews) are drawn on first request with Node
+(`resources/og/post-image.mjs`) and kept in `storage/app/og/`, one per version of a post. They
+need nothing set up; deleting the folder just has them drawn again.
+
 Logs: `storage/logs/` for the app, `journalctl -u tedem-ssr` for SSR,
 `/var/log/nginx/error.log` for nginx.
