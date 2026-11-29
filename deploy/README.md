@@ -136,19 +136,22 @@ when `git clone` asks.
 
 ### 6. PHP-FPM, SSR, HTTPS and nginx
 
+Back as your own sudo user (`exit` the `deploy` shell): `deploy` has no sudo rights. Your
+user cannot enter `/var/www/tedem.dev` (it is `deploy`'s, mode 750), so the files are
+copied by full path, which `sudo` can read.
+
 ```bash
-cd /var/www/tedem.dev
-sudo cp deploy/php-fpm.conf /etc/php/8.6/fpm/pool.d/tedem.conf
+sudo cp /var/www/tedem.dev/deploy/php-fpm.conf /etc/php/8.6/fpm/pool.d/tedem.conf
 sudo systemctl reload php8.6-fpm
 
-sudo cp deploy/tedem-ssr.service /etc/systemd/system/
+sudo cp /var/www/tedem.dev/deploy/tedem-ssr.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now tedem-ssr
 
 # The default nginx site still serves /var/www/html on port 80, which certbot needs here.
 sudo certbot certonly --webroot -w /var/www/html -d tedem.dev -d www.tedem.dev \
   --deploy-hook "systemctl reload nginx"
 
-sudo cp deploy/nginx.conf /etc/nginx/sites-available/tedem.dev
+sudo cp /var/www/tedem.dev/deploy/nginx.conf /etc/nginx/sites-available/tedem.dev
 sudo ln -s /etc/nginx/sites-available/tedem.dev /etc/nginx/sites-enabled/
 sudo rm /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
