@@ -14,6 +14,25 @@ test('it grants and revokes admin rights', function (): void {
     expect($user->refresh()->is_admin)->toBeFalse();
 });
 
+test('granting verifies the email address, revoking leaves it verified', function (): void {
+    $user = User::factory()->unverified()->create(['email' => 'owner@example.com']);
+
+    $this->artisan('admin:grant', ['email' => 'owner@example.com'])
+        ->expectsOutputToContain('Marked owner@example.com as verified.')
+        ->assertSuccessful();
+    expect($user->refresh()->hasVerifiedEmail())->toBeTrue();
+
+    $this->artisan('admin:grant', ['email' => 'owner@example.com', '--revoke' => true])->assertSuccessful();
+    expect($user->refresh()->hasVerifiedEmail())->toBeTrue();
+});
+
+test('revoking does not verify an unverified email address', function (): void {
+    $user = User::factory()->unverified()->create(['email' => 'reader@example.com', 'is_admin' => true]);
+
+    $this->artisan('admin:grant', ['email' => 'reader@example.com', '--revoke' => true])->assertSuccessful();
+    expect($user->refresh()->hasVerifiedEmail())->toBeFalse();
+});
+
 test('it fails for an unknown email', function (): void {
     $this->artisan('admin:grant', ['email' => 'nobody@example.com'])->assertFailed();
 });
