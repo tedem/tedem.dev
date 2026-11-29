@@ -14,6 +14,20 @@ use Illuminate\Validation\Rule;
 final class PostRequest extends FormRequest
 {
     /**
+     * Str::slug, with two changes for titles like "tedem.dev’i nasıl kurdum": apostrophes are
+     * dropped, so a Turkish suffix stays on its word ("dev’i" -> "devi"), and other punctuation
+     * separates words instead of vanishing ("tedem.dev" -> "tedem-dev", not "tedemdev").
+     * Turkish letters become their Latin look-alikes ("nasıl" -> "nasil").
+     */
+    public static function slug(string $text): string
+    {
+        $text = str_replace(["'", '’', 'ʼ'], '', $text);
+        $text = preg_replace('/[^\p{L}\p{N}\s-]+/u', ' ', $text) ?? $text;
+
+        return Str::slug($text);
+    }
+
+    /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -36,12 +50,13 @@ final class PostRequest extends FormRequest
 
     /**
      * An empty slug comes from the title; any slug is normalised ("Hello World!" -> "hello-world").
+     * Keep in step with slugify() in resources/js/components/admin/post-form.tsx.
      */
     protected function prepareForValidation(): void
     {
         $slug = $this->input('slug');
         $source = is_string($slug) && $slug !== '' ? $slug : $this->input('title');
 
-        $this->merge(['slug' => Str::slug(is_string($source) ? $source : '')]);
+        $this->merge(['slug' => self::slug(is_string($source) ? $source : '')]);
     }
 }
