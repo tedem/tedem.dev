@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\Locale;
 use App\Models\Post;
+use App\Support\PostImage;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -99,6 +100,15 @@ test('an edited post gets a new image and the old one is removed', function (): 
         ->and($second)->not->toBe($first);
 });
 
+test('the version changes with the post and with the design', function (): void {
+    $post = Post::factory()->create();
+    $version = resolve(PostImage::class)->version($post);
+
+    expect($version)->toMatch('/^\d+-[0-9a-f]{8}$/')
+        ->toStartWith($post->updated_at->getTimestamp().'-')
+        ->toEndWith(mb_substr(md5_file(base_path('resources/og/post-image.mjs')), 0, 8));
+});
+
 test('drafts and scheduled posts have no image', function (): void {
     fakeRenderer();
     $draft = Post::factory()->draft()->create();
@@ -126,7 +136,7 @@ test('the post page links its share image, versioned by the last edit', function
 
     $this->get($post->url())->assertInertia(fn (Assert $page): Assert => $page->where(
         'post.image',
-        route('posts.image', ['publicId' => $post->public_id, 'v' => $post->updated_at->getTimestamp()]),
+        route('posts.image', ['publicId' => $post->public_id, 'v' => resolve(PostImage::class)->version($post)]),
     ));
 });
 
