@@ -53,7 +53,7 @@ Commit messages follow the rules in [CONTRIBUTING.md](CONTRIBUTING.md), checked 
 
 ## Deployment
 
-The site runs on a Debian server with nginx, PHP-FPM and MariaDB. [deploy/README.md](deploy/README.md) covers the server setup; after pushing to `main`, run this on the server:
+The site runs on a Debian server with nginx, PHP-FPM and PostgreSQL. [deploy/README.md](deploy/README.md) covers the server setup; after pushing to `main`, run this on the server:
 
 ```bash
 php artisan deploy:update
