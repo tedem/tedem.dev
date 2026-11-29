@@ -40,6 +40,8 @@ export type Post = PostSummary & {
   html: string;
   outline: PostHeading[];
   stats: PostStats;
+  /** Absolute URL of the 1200x630 share image (App\Support\PostImage). */
+  image: string;
 };
 
 /** An approved comment as the public post page gets it (App\Models\Comment::toPublic()). */

@@ -1,0 +1,142 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\Locale;
+use App\Models\Post;
+use Illuminate\Process\PendingProcess;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Inertia\Testing\AssertableInertia as Assert;
+
+/*
+ * Share images (App\Support\PostImage, resources/og/post-image.mjs). Storage points at a
+ * temporary folder, so no test writes into the real storage/app/og.
+ */
+
+beforeEach(function (): void {
+    $this->storage = sys_get_temp_dir().'/tedem-og-'.uniqid();
+    $this->app->useStoragePath($this->storage);
+    Process::preventStrayProcesses();
+});
+
+afterEach(function (): void {
+    File::deleteDirectory($this->storage);
+});
+
+/**
+ * Fakes the renderer: writes a stand-in PNG where it was told to. Returns the JSON input
+ * of each run.
+ *
+ * @return ArrayObject<int, array<string, string>>
+ */
+function fakeRenderer(): ArrayObject
+{
+    $inputs = new ArrayObject;
+
+    Process::fake(function (PendingProcess $process) use ($inputs) {
+        $inputs[] = json_decode((string) $process->input, true);
+        $command = (array) $process->command;
+        File::put(end($command), "\x89PNG fake");
+
+        return Process::result();
+    });
+
+    return $inputs;
+}
+
+test('a published post has a share image, drawn once and then reused', function (): void {
+    fakeRenderer();
+    $post = Post::factory()->create(['title' => 'Hello', 'description' => 'A first post.']);
+    $url = route('posts.image', ['publicId' => $post->public_id]);
+
+    $this->get($url)
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/png')
+        ->assertHeader('Cache-Control', 'immutable, max-age=31536000, public');
+
+    $this->get($url)->assertOk();
+
+    Process::assertRanTimes(fn (PendingProcess $process): bool => $process->command[0] === 'node'
+        && $process->command[1] === 'resources/og/post-image.mjs', 1);
+});
+
+test('the image text is in the post’s language', function (Locale $locale, string $label, string $reading, string $date): void {
+    $inputs = fakeRenderer();
+    $post = Post::factory()->create([
+        'locale' => $locale,
+        'title' => 'Title',
+        'description' => 'Description.',
+        'published_at' => '2026-11-29 10:00:00',
+    ]);
+
+    $this->get(route('posts.image', ['publicId' => $post->public_id]))->assertOk();
+
+    expect($inputs[0])
+        ->title->toBe('Title')
+        ->description->toBe('Description.')
+        ->label->toBe($label)
+        ->meta->toBe("Medet Erdal · {$date} · {$post->readingMinutes()} {$reading}")
+        ->site->toBe(parse_url(config('app.url'), PHP_URL_HOST));
+})->with([
+    'Turkish' => [Locale::Turkish, '~/yazılar', 'dk okuma', '29.11.2026'],
+    'English' => [Locale::English, '~/posts', 'min read', '29/11/2026'],
+]);
+
+test('an edited post gets a new image and the old one is removed', function (): void {
+    fakeRenderer();
+    $post = Post::factory()->create();
+    $this->get(route('posts.image', ['publicId' => $post->public_id]))->assertOk();
+    $first = File::glob(storage_path("app/og/posts/{$post->public_id}-*.png"));
+
+    $this->travel(1)->minutes();
+    $post->update(['title' => 'A new title']);
+    $this->get(route('posts.image', ['publicId' => $post->public_id]))->assertOk();
+    $second = File::glob(storage_path("app/og/posts/{$post->public_id}-*.png"));
+
+    expect($first)->toHaveCount(1)
+        ->and($second)->toHaveCount(1)
+        ->and($second)->not->toBe($first);
+});
+
+test('drafts and scheduled posts have no image', function (): void {
+    fakeRenderer();
+    $draft = Post::factory()->draft()->create();
+    $scheduled = Post::factory()->scheduled()->create();
+
+    $this->get(route('posts.image', ['publicId' => $draft->public_id]))->assertNotFound();
+    $this->get(route('posts.image', ['publicId' => $scheduled->public_id]))->assertNotFound();
+
+    Process::assertNothingRan();
+});
+
+test('a failed render is an error, not a broken file', function (): void {
+    Process::fake(fn () => Process::result(errorOutput: 'boom', exitCode: 1));
+    $post = Post::factory()->create();
+
+    $this->withoutExceptionHandling();
+
+    expect(fn () => $this->get(route('posts.image', ['publicId' => $post->public_id])))
+        ->toThrow(RuntimeException::class, 'boom')
+        ->and(File::glob(storage_path('app/og/posts/*.png')))->toBeEmpty();
+});
+
+test('the post page links its share image, versioned by the last edit', function (): void {
+    $post = Post::factory()->create();
+
+    $this->get($post->url())->assertInertia(fn (Assert $page): Assert => $page->where(
+        'post.image',
+        route('posts.image', ['publicId' => $post->public_id, 'v' => $post->updated_at->getTimestamp()]),
+    ));
+});
+
+test('the renderer draws a real 1200x630 PNG', function (): void {
+    // The real thing, once: catches a broken script or a missing font package.
+    Process::preventStrayProcesses(false);
+    $post = Post::factory()->create(['title' => 'Çağrı, şimdi ılık: İstanbul’da Ğ', 'description' => 'Türkçe harfler.']);
+
+    $response = $this->get(route('posts.image', ['publicId' => $post->public_id]))->assertOk();
+    [$width, $height, $type] = getimagesize($response->getFile()->getPathname());
+
+    expect([$width, $height, $type])->toBe([1200, 630, IMAGETYPE_PNG]);
+})->skip(fn (): bool => Process::run(['node', '--version'])->failed(), 'Node.js is not installed.');
