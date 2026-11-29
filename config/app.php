@@ -17,6 +17,10 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // The site owner's full name, where the server needs it (the share images). The
+    // front end has its own copy: LEGAL_NAME in resources/js/content/profile.ts.
+    'owner' => 'Medet Erdal',
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

@@ -576,7 +576,8 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
         description={post.description}
         type="article"
         pageType="BlogPosting"
-        article={{ publishedAt: post.publishedAt, updatedAt: post.updatedAt }}
+        article={{ publishedAt: post.publishedAt, updatedAt: post.updatedAt, image: post.image }}
+        image={{ url: post.image, alt: post.title }}
       />
 
       <ReadingProgress target={article} />

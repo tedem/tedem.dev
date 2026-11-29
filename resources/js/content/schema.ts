@@ -9,10 +9,12 @@ import { LOCALES, type Locale } from '@/i18n';
 
 export type PageType = 'WebPage' | 'ProfilePage' | 'CollectionPage' | 'ContactPage' | 'BlogPosting';
 
-/** Dates of a post, as "YYYY-MM-DD". */
+/** Dates of a post, as "YYYY-MM-DD", and its share image. */
 export type ArticleDates = {
   publishedAt: string;
   updatedAt: string | null;
+  /** Absolute URL of the post's share image. */
+  image?: string;
 };
 
 type SchemaInput = {
@@ -88,6 +90,7 @@ export function buildSchema({
           datePublished: article.publishedAt,
           dateModified: article.updatedAt ?? article.publishedAt,
           mainEntityOfPage: canonical,
+          ...(article.image ? { image: article.image } : {}),
         }
       : {}),
   };

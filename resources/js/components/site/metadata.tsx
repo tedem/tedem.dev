@@ -14,6 +14,8 @@ type MetadataProps = {
   pageType?: PageType;
   /** Publication dates of a post: adds article:* tags and fills the BlogPosting node. */
   article?: ArticleDates;
+  /** A 1200x630 share image: link previews show it large ("summary_large_image"). */
+  image?: { url: string; alt: string };
 };
 
 /** "@tedemedet", taken from the X entry in content/profile.ts, if there is one. */
@@ -32,6 +34,7 @@ export default function Metadata({
   type = 'website',
   pageType = 'WebPage',
   article,
+  image,
 }: MetadataProps) {
   const { url, props } = usePage();
   const { name, appUrl, locale, alternates } = props;
@@ -104,10 +107,18 @@ export default function Metadata({
         />
       )}
 
-      {/* "summary" until there is a 1200x630 share image for "summary_large_image". */}
-      <meta head-key="twitter:card" name="twitter:card" content="summary" />
+      {image && <meta head-key="og:image" property="og:image" content={image.url} />}
+      {image && <meta head-key="og:image:type" property="og:image:type" content="image/png" />}
+      {image && <meta head-key="og:image:width" property="og:image:width" content="1200" />}
+      {image && <meta head-key="og:image:height" property="og:image:height" content="630" />}
+      {image && <meta head-key="og:image:alt" property="og:image:alt" content={image.alt} />}
+
+      {/* A large card when there is a share image; a plain summary otherwise. */}
+      <meta head-key="twitter:card" name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
       <meta head-key="twitter:title" name="twitter:title" content={fullTitle} />
       <meta head-key="twitter:description" name="twitter:description" content={description} />
+      {image && <meta head-key="twitter:image" name="twitter:image" content={image.url} />}
+      {image && <meta head-key="twitter:image:alt" name="twitter:image:alt" content={image.alt} />}
       {X_HANDLE && <meta head-key="twitter:creator" name="twitter:creator" content={`@${X_HANDLE}`} />}
 
       {/* Must stay a direct child of <Head>: Inertia serialises only direct children on the server. */}

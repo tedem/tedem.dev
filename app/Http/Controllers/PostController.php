@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Enums\Locale;
 use App\Models\Comment;
 use App\Models\Post;
+use App\Support\PostImage;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -32,7 +33,7 @@ final class PostController extends Controller
         ]);
     }
 
-    public function show(string $slug, string $publicId): Response|RedirectResponse
+    public function show(string $slug, string $publicId, PostImage $images): Response|RedirectResponse
     {
         $post = Post::query()->published()->where('public_id', $publicId)->firstOrFail();
 
@@ -63,7 +64,14 @@ final class PostController extends Controller
             ->map(fn (Comment $comment): array => $comment->toPublic());
 
         return Inertia::render('site/post', [
-            'post' => [...$post->toSummary(), 'html' => $post->html(), 'outline' => $post->outline(), 'stats' => $post->stats()],
+            'post' => [
+                ...$post->toSummary(),
+                'html' => $post->html(),
+                'outline' => $post->outline(),
+                'stats' => $post->stats(),
+                // The version in the query string makes an edited post's image a new URL.
+                'image' => route('posts.image', ['publicId' => $post->public_id, 'v' => $images->version($post)]),
+            ],
             'comments' => $comments,
             'newer' => $newer?->toSummary(),
             'older' => $older?->toSummary(),
