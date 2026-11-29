@@ -29,11 +29,13 @@ composer setup   # install dependencies, create .env, migrate, install git hooks
 composer dev     # run the app, queue, logs and Vite together
 ```
 
-The site is at the URL in `APP_URL`. To write posts, register at `/admin/register`, then give the account admin rights:
+The site is at the URL in `APP_URL`. Sign-up is closed by default; to write posts, create an admin account from the command line, then sign in at `/admin/login`:
 
 ```bash
-php artisan admin:grant you@example.com
+php artisan admin:create
 ```
+
+Set `REGISTRATION_ENABLED=true` in `.env` to open sign-up at `/admin/register`; `php artisan admin:grant you@example.com` then makes a registered account an admin.
 
 ## Checks
 

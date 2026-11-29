@@ -165,7 +165,9 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Sign-up is closed unless REGISTRATION_ENABLED=true; while it is, accounts come
+        // from `php artisan admin:create`. Closed, its routes are not registered at all.
+        ...(env('REGISTRATION_ENABLED', false) ? [Features::registration()] : []),
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([

@@ -160,9 +160,14 @@ sudo nginx -t && sudo systemctl reload nginx
 Certificates renew on their own (certbot's systemd timer); `sudo certbot renew --dry-run`
 checks it. Without a `www` DNS record, drop `-d www.tedem.dev` and the `www` server block.
 
-The site is now live. Register at `/admin/register`, then make the account an admin:
-`php artisan admin:grant you@example.com` (as `deploy`, in `/var/www/tedem.dev`). This also
-marks the email address as verified, since mail only goes to the log until it is set up.
+The site is now live. Sign-up is closed (`REGISTRATION_ENABLED=false` in `.env`), so create
+your admin account (as `deploy`, in `/var/www/tedem.dev`) with `php artisan admin:create`,
+which asks for a name, email and password, then sign in at `/admin/login`. The account's
+email address counts as verified, since mail only goes to the log until it is set up.
+
+To open sign-up for a while, set `REGISTRATION_ENABLED=true` and run `php artisan optimize`
+(the config is cached); set it back the same way. `php artisan admin:grant you@example.com`
+gives a registered account admin rights (and verifies its email address).
 
 ## Updating
 
