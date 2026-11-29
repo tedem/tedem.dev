@@ -16,7 +16,7 @@ const tr: Messages = {
     main: 'Ana menü',
     menu: 'Gezinme menüsü',
     login: 'Giriş yap',
-    getInTouch: 'İletişime geçin',
+    getInTouch: 'Bana yaz',
     switchLabel: 'This page in English',
   },
 
@@ -55,9 +55,9 @@ const tr: Messages = {
     updated: 'Son güncelleme',
     contents: 'bu-sayfada',
     summary: 'Kısaca',
-    summaryNote: 'Anlaşılır bir özet. Geçerli olan, aşağıdaki metnin tamamıdır.',
+    summaryNote: 'Kısa ve anlaşılır hâli. Bağlayıcı olan, aşağıdaki metnin tamamı.',
     cookieSettings: 'çerez ayarları',
-    readAlso: 'Ayrıca oku',
+    readAlso: 'Bunlara da göz at',
     questions: 'Aklına takılan bir şey mi var?',
     questionsText: 'Bu sayfadaki her konuda bana yazabilirsin.',
   },
@@ -92,13 +92,13 @@ const tr: Messages = {
   },
 
   profile: {
-    lead: 'Veritabanı ve API’den insanların gerçekten kullandığı arayüze kadar web ürünlerini uçtan uca geliştiriyorum.',
-    body: 'Erişilebilirliğe, performansa ve sürdürülebilir koda önem veriyorum; bir özelliği ilk fikirden yayına kadar sahiplenmeyi seviyorum.',
+    lead: 'Web ürünlerini baştan sona geliştiriyorum: veritabanından ve API’den, insanların her gün dokunduğu arayüze kadar.',
+    body: 'Herkesin rahatça kullanabildiği, hızlı açılan ve yıllar sonra da okunabilen işler çıkarmaya önem veriyorum; bir özelliği ilk fikirden yayına kadar sahiplenmeyi seviyorum.',
     role: 'Full stack geliştirici',
     location: 'İstanbul, Türkiye',
     focus: 'Uçtan uca ürünler',
     city: 'İstanbul',
-    aboutDescription: 'Kim olduğum, ne yaptığım ve elimin gittiği araçlar.',
+    aboutDescription: 'Kimim, ne yapıyorum, hangi araçlarla çalışıyorum.',
     focusAreas: [
       { label: 'Frontend', value: 'React ve Next.js ile erişilebilir, hızlı arayüzler.' },
       { label: 'Backend', value: 'Node.js, PHP ve Laravel ile API’ler ve veri modelleri.' },
@@ -108,15 +108,16 @@ const tr: Messages = {
       {
         title: 'Asıl soruyu bul.',
         detail:
-          'Dikkatle dinle, hareketli parçaları anlamlandır ve bir şey yapmadan önce neyin önemli olduğunda anlaş.',
+          'Önce dikkatle dinle. Parçaların birbirine nasıl bağlandığını anla ve bir şey üretmeden önce neyin gerçekten önemli olduğunda uzlaş.',
       },
       {
-        title: 'Kaçınılmaz hissettir.',
-        detail: 'Özenli tasarım, işe yarayan teknoloji ve biraz da ölçülülükle fikre net bir biçim ver.',
+        title: 'Başka türlü olamazmış gibi dursun.',
+        detail: 'Özenli tasarım, işe yarayan teknoloji ve biraz da sadelikle fikre net bir biçim ver.',
       },
       {
-        title: 'Doğru hissettirene dek incelt.',
-        detail: 'Etkileşimleri ince ayarla, sürtünmeyi kaldır ve son ayrıntılara hak ettikleri özeni göster.',
+        title: 'İçine sinene kadar uğraş.',
+        detail:
+          'Etkileşimleri ince ayarla, insanı yoran her şeyi ayıkla ve en küçük ayrıntıya da hak ettiği özeni göster.',
       },
     ],
     stackGroups: {
@@ -128,9 +129,9 @@ const tr: Messages = {
   },
 
   time: {
-    sameTime: 'Sizinle aynı saat',
+    sameTime: 'Seninle aynı saatteyiz',
     difference: (hours, minutes, ahead) =>
-      `Sizden ${[hours && `${hours} sa`, minutes && `${minutes} dk`].filter(Boolean).join(' ')} ${ahead ? 'ileride' : 'geride'}`,
+      `Senden ${[hours && `${hours} sa`, minutes && `${minutes} dk`].filter(Boolean).join(' ')} ${ahead ? 'ileride' : 'geride'}`,
     timeIn: (city) => `${city} saati`,
     localTimeIn: (city) => `${city} yerel saati`,
     atDesk: 'Büyük ihtimalle masamdayım',
@@ -140,18 +141,18 @@ const tr: Messages = {
   },
 
   hero: {
-    eyebrow: 'Tasarımda özenli. Doğuştan meraklı.',
+    eyebrow: 'Ayrıntıya düşkün, merakı bitmeyen.',
     // Short on purpose: "Merhaba, ben" wraps the hero heading onto three lines.
     greeting: 'Ben',
     intro:
-      'Özenli fikirleri, fikir aşamasından tamamlanana dek titizlikle işlenmiş, anlamlı dijital deneyimlere dönüştürüyorum.',
-    exploreWork: 'İşlerime göz atın',
+      'Fikirleri ilk taslaktan son dokunuşa kadar özenle işleyip insanların severek kullandığı ürünlere dönüştürüyorum.',
+    exploreWork: 'İşlerime göz at',
     aboutMe: 'Biraz benden',
   },
 
   aboutSection: {
     tagline: 'Biraz benden',
-    title: 'Web’i uçtan uca inşa ediyorum.',
+    title: 'Veritabanından ekrana, baştan sona.',
     bio: 'Biyografi',
     details: 'Ayrıntılar',
     role: 'Rol',
@@ -172,16 +173,16 @@ const tr: Messages = {
   },
 
   postsSection: {
-    tagline: 'Son yazılar ve düşünceler',
+    tagline: 'Son yazdıklarım',
   },
 
   posts: {
-    title: 'Aklımdan çıkmayan şeyler.',
-    description: 'Üretmek, fark etmek ve daha net bir yol bulmak üzerine kısa notlar.',
-    emptyTitle: 'Yazı bulunamadı.',
-    emptyDetail: 'Saklanıyor, erteleniyor ya da taslakta takılıp kalmış olabilirler.',
+    title: 'Kafamı kurcalayanlar.',
+    description: 'Bir şeyler üretirken fark ettiklerim ve daha net bir yol arayışım üzerine kısa notlar.',
+    emptyTitle: 'Burada henüz yazı yok.',
+    emptyDetail: 'Belki hâlâ taslakta bekliyorlar, belki de daha yazılmadılar.',
     listTitle: 'Tüm yazılar',
-    columns: { date: 'Tarih', title: 'Başlık', read: 'Okuma' },
+    columns: { date: 'Tarih', title: 'Başlık', read: 'Süre' },
     breadcrumb: 'Sayfa yolu',
     morePosts: 'Diğer yazılar',
     newer: 'Daha yeni yazı',
@@ -189,7 +190,7 @@ const tr: Messages = {
     published: 'Yayın',
     updated: 'Güncelleme',
     stats: {
-      label: 'Rakamlarla arşiv',
+      label: 'Sayılarla arşiv',
       posts: (count: number) => `${count} yazı`,
       minutes: (count: number) => `${count} dk okuma`,
       since: (year: number) => `${year} yılından beri`,
@@ -203,7 +204,7 @@ const tr: Messages = {
       shortcut: 'Aramak için / tuşuna bas',
       clear: 'Aramayı temizle',
       results: (count: number, total: number) => `${count} / ${total}`,
-      emptyTitle: (query: string) => `“${query}” ile eşleşen bir şey yok.`,
+      emptyTitle: (query: string) => `“${query}” için bir şey bulamadım.`,
       emptyText: 'Daha kısa ya da farklı bir kelime dene.',
     },
     sort: { label: 'Sırala', newest: 'En yeni', oldest: 'En eski' },
@@ -218,11 +219,11 @@ const tr: Messages = {
     readingProgress: 'Okuma ilerlemesi',
     jumpToComments: 'Yorumlara git',
     writtenBy: 'Yazan',
-    aboutAuthor: 'Hakkımda daha fazlası',
-    contactAuthor: 'İletişime geç',
+    aboutAuthor: 'Beni daha yakından tanı',
+    contactAuthor: 'Bana yaz',
     share: {
       label: 'Paylaş',
-      on: (name: string) => `${name} üzerinde paylaş`,
+      on: (name: string) => `${name} üzerinden paylaş`,
       email: 'E-posta',
       native: 'Paylaş…',
       emailBody: (title: string, url: string) => `${title}\n\n${url}`,
@@ -230,9 +231,9 @@ const tr: Messages = {
     backToTop: 'Başa dön',
     rail: {
       reading: 'okuma',
-      progress: 'Okunan kısım',
+      progress: 'Okuduğun kısım',
       remaining: (minutes: number) => `~${minutes} dk kaldı`,
-      done: 'Bitti. Teşekkürler!',
+      done: 'Bitti, sağ ol!',
       notStarted: 'Henüz başlamadın',
       stats: 'istatistik',
       words: 'Kelime',
@@ -245,16 +246,16 @@ const tr: Messages = {
       images: 'Görsel',
       comments: 'Yorum',
       reads: 'Okunma',
-      readsHint: 'gerçek okuma',
+      readsHint: 'göz gezdirenler hariç',
       language: 'Dil',
       id: 'Yazı kodu',
       published: 'Yayın',
       updated: 'Güncelleme',
-      ageLabel: 'Yaşı',
-      age: (days: number) => (days === 0 ? 'bugün' : `${days} gün`),
+      ageLabel: 'Yayında',
+      age: (days: number) => (days === 0 ? 'bugünden beri' : `${days} gündür`),
     },
     words: (count: string) => `${count} kelime`,
-    reads: (_count: number, formatted: string) => `${formatted} okunma`,
+    reads: (_count: number, formatted: string) => `${formatted} kez okundu`,
   },
 
   comments: {
@@ -262,14 +263,14 @@ const tr: Messages = {
     title: 'Yorumlar',
     count: (count: number) => `${count} yorum`,
     emptyTitle: 'Henüz yorum yok.',
-    emptyText: 'Sorular, düzeltmeler ve farklı görüşler her zaman memnuniyetle karşılanır.',
+    emptyText: 'İlk yorumu sen yaz. Sorular, düzeltmeler ve farklı görüşler her zaman başımın üstünde.',
     author: 'Yazar',
     reply: 'Yanıtla',
-    replyTo: (name: string) => `${name} adlı kişiye yanıt ver`,
+    replyTo: (name: string) => `Yanıtla: ${name}`,
     cancel: 'Vazgeç',
     form: {
       title: 'Yorum yaz',
-      replyTitle: (name: string) => `${name} adlı kişiye yanıt`,
+      replyTitle: (name: string) => `${name} için yanıtın`,
       name: 'Ad',
       email: 'E-posta',
       emailHint: 'Hiçbir zaman gösterilmez. Yalnızca sana özelden yanıt vermem gerekirse kullanılır.',
@@ -280,18 +281,18 @@ const tr: Messages = {
       sending: 'Gönderiliyor…',
       characters: (count: number, max: number) => `${count} / ${max}`,
       notice:
-        'Yorumlar incelendikten sonra yayımlanır. Yorum göndererek {terms}’nı kabul etmiş olursun; verilerinin nasıl işlendiği {privacy}’nda anlatılır.',
+        'Yorumları okuyup onayladıktan sonra yayımlıyorum. Yorum göndererek {terms}’nı kabul etmiş olursun; verilerinin nasıl işlendiği {privacy}’nda anlatılır.',
     },
     errors: {
       name: 'Adını yaz (en fazla 80 karakter).',
       email: 'Geçerli bir e-posta adresi yaz.',
       body: (max: number) => `2 ile ${max} karakter arasında bir yorum yaz.`,
       parent: 'Bu yoruma artık yanıt verilemiyor.',
-      throttled: 'Kısa sürede çok fazla yorum gönderildi. Lütfen biraz sonra tekrar dene.',
+      throttled: 'Biraz hızlı gittin. Birkaç dakika sonra tekrar dener misin?',
     },
     sent: {
-      title: 'Teşekkürler, yorumun alındı.',
-      text: 'İncelendikten sonra burada görünecek.',
+      title: 'Teşekkürler, yorumun bana ulaştı.',
+      text: 'Okuyup onayladıktan sonra burada görünecek.',
       again: 'Bir yorum daha yaz',
       close: 'Kapat',
     },
@@ -299,28 +300,28 @@ const tr: Messages = {
 
   approach: {
     tagline: 'Küçük adımlar, özenli sonuçlar',
-    titleStart: 'Önce düşünce.',
-    titleEnd: 'Hep zanaat.',
-    description: 'Net bir süreç, güzel sürprizlere yer açar. Oraya şöyle varmayı seviyorum.',
+    titleStart: 'Önce düşün.',
+    titleEnd: 'Sonra özenle yap.',
+    description: 'Yol belli olunca güzel sürprizlere yer kalır. Ben oraya genelde şöyle varıyorum.',
   },
 
   contact: {
-    title: 'Aklınızda güzel bir fikir mi var?',
-    description: 'Projenizi konuşalım ve birbirimize uygun olup olmadığımızı görelim.',
+    title: 'Aklında güzel bir fikir mi var?',
+    description: 'Gel projeni konuşalım, birlikte iyi iş çıkarır mıyız görelim.',
     tagline: 'Güzel şeyler bir sohbetle başlar',
     availability: 'Yeni projelere açığım',
     replyTime: 'Genellikle 24 saat içinde yanıt veririm.',
     emailSubject: 'Proje talebi',
-    getInTouch: 'İletişime geçin',
+    getInTouch: 'Bana yaz',
     copyEmail: 'E-postayı kopyala',
     copyAddress: 'Adresi kopyala',
     copied: 'Kopyalandı',
     copiedMessage: 'E-posta adresi panoya kopyalandı',
-    copyError: 'E-posta adresi kopyalanamadı. Bunun yerine e-posta bağlantısını kullanın.',
+    copyError: 'E-posta adresi kopyalanamadı. Bunun yerine e-posta bağlantısını kullanabilirsin.',
     moreLinks: (count) => `(${count} bağlantı daha)`,
-    writeToMe: 'Bana yazın',
-    startEmail: 'E-posta yazın',
-    whenToExpect: 'Ne zaman yanıt beklenir',
+    writeToMe: 'Bana yaz',
+    startEmail: 'E-posta gönder',
+    whenToExpect: 'Ne zaman dönerim',
     replyTimeLabel: 'Yanıt süresi',
     workingHoursLabel: 'Çalışma saatleri',
   },
@@ -340,33 +341,33 @@ const tr: Messages = {
       elsewhere: 'Diğer hesaplarım',
     },
     step: (count) => `Adım ${count}`,
-    elsewhereText: 'Beni bu platformlarda bulabilir ya da doğrudan yazabilirsiniz.',
+    elsewhereText: 'Beni bu platformlarda bulabilir ya da doğrudan bana yazabilirsin.',
   },
 
   errors: {
     label: (status) => `Hata ${status}`,
     403: {
       title: 'Erişim engellendi',
-      message: 'Bu sayfa var, ancak erişim izniniz yok.',
+      message: 'Bu sayfa var ama sana kapalı.',
       shell: (path) => `cd: ${path}: Erişim engellendi`,
     },
     404: {
       title: 'Sayfa bulunamadı',
-      message: 'Aradığınız sayfa yok ya da taşınmış.',
+      message: 'Aradığın sayfa yok ya da başka bir yere taşınmış.',
       shell: (path) => `cd: ${path}: Böyle bir dosya ya da dizin yok`,
     },
     500: {
       title: 'Bir şeyler ters gitti',
-      message: 'Benden kaynaklanan bir hata bu sayfanın yüklenmesini engelledi. Lütfen biraz sonra tekrar deneyin.',
+      message: 'Benim tarafımda bir şey bozuldu, sayfa açılamadı. Biraz sonra tekrar dener misin?',
       shell: (path) => `${path}: süreç 1 koduyla sonlandı`,
     },
     503: {
       title: 'Birazdan buradayım',
-      message: 'Site bakımda. Lütfen birkaç dakika sonra tekrar bakın.',
+      message: 'Sitede küçük bir bakım yapıyorum. Birkaç dakika sonra tekrar uğrar mısın?',
       shell: (path) => `${path}: hizmet kullanılamıyor`,
     },
     reportProblem: 'Sorun bildir',
-    tryThese: 'Ya da şunlardan birini deneyin',
+    tryThese: 'Ya da buradan devam et',
   },
 };
 
