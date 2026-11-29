@@ -39,6 +39,9 @@ final class MarkdownRenderer
         $environment = new Environment([
             'html_input' => 'allow',
             'allow_unsafe_links' => false,
+            'slug_normalizer' => [
+                'instance' => new HeadingSlugNormalizer,
+            ],
             'heading_permalink' => [
                 'html_class' => 'heading-permalink',
                 'id_prefix' => '',
