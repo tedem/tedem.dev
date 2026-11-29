@@ -28,6 +28,7 @@
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="REGISTRATION_ENABLED" value="true"/>
         <env name="SESSION_DRIVER" value="array"/>
     </php>
 </phpunit>
