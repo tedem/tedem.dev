@@ -253,6 +253,8 @@ const en = {
       links: 'Links',
       images: 'Images',
       comments: 'Comments',
+      reads: 'Reads',
+      readsHint: 'real reads',
       language: 'Language',
       id: 'Post code',
       published: 'Published',
@@ -261,6 +263,7 @@ const en = {
       age: (days: number) => (days === 0 ? 'today' : days === 1 ? '1 day' : `${days} days`),
     },
     words: (count: string) => `${count} words`,
+    reads: (count: number, formatted: string) => (count === 1 ? '1 read' : `${formatted} reads`),
   },
 
   /** Comments under a post (components/site/comments.tsx). */
