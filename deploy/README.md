@@ -1,6 +1,6 @@
 # Deploying tedem.dev
 
-The site runs on a Google Cloud VM (Debian 13) with nginx, PHP 8.5-FPM, PostgreSQL and
+The site runs on a Google Cloud VM (Debian 13) with nginx, PHP 8.6-FPM, PostgreSQL and
 Node.js for the asset build and server-side rendering. HTTPS comes from Let's Encrypt.
 
 New versions go out from GitHub: push to `main`, then run `php artisan deploy:update` on
@@ -23,7 +23,7 @@ Files in this folder:
 | File                      | Goes to                                    |
 | ------------------------- | ------------------------------------------ |
 | `nginx.conf`              | `/etc/nginx/sites-available/tedem.dev`     |
-| `php-fpm.conf`            | `/etc/php/8.5/fpm/pool.d/tedem.conf`       |
+| `php-fpm.conf`            | `/etc/php/8.6/fpm/pool.d/tedem.conf`       |
 | `tedem-ssr.service`       | `/etc/systemd/system/tedem-ssr.service`    |
 | `.env.production.example` | `/var/www/tedem.dev/.env` (then filled in) |
 
@@ -59,13 +59,13 @@ echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swappiness.conf && sudo sysc
 sudo apt update
 sudo apt install -y ca-certificates curl git unzip nginx postgresql certbot
 
-# PHP 8.5 (Debian 13 ships 8.4) from the sury.org repository.
+# PHP 8.6 (Debian 13 ships 8.4) from the sury.org repository.
 sudo curl -fsSLo /usr/share/keyrings/deb.sury.org-php.gpg https://packages.sury.org/php/apt.gpg
 echo "deb [signed-by=/usr/share/keyrings/deb.sury.org-php.gpg] https://packages.sury.org/php/ trixie main" \
   | sudo tee /etc/apt/sources.list.d/php.list
 sudo apt update
-sudo apt install -y php8.5-fpm php8.5-cli php8.5-pgsql php8.5-mbstring php8.5-xml \
-  php8.5-curl php8.5-zip php8.5-intl php8.5-bcmath
+sudo apt install -y php8.6-fpm php8.6-cli php8.6-pgsql php8.6-mbstring php8.6-xml \
+  php8.6-curl php8.6-zip php8.6-intl php8.6-bcmath
 
 # Composer, checked against its published signature.
 curl -fsSL https://getcomposer.org/installer -o /tmp/composer-setup.php
@@ -138,8 +138,8 @@ when `git clone` asks.
 
 ```bash
 cd /var/www/tedem.dev
-sudo cp deploy/php-fpm.conf /etc/php/8.5/fpm/pool.d/tedem.conf
-sudo systemctl reload php8.5-fpm
+sudo cp deploy/php-fpm.conf /etc/php/8.6/fpm/pool.d/tedem.conf
+sudo systemctl reload php8.6-fpm
 
 sudo cp deploy/tedem-ssr.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now tedem-ssr
