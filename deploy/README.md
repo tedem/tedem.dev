@@ -260,6 +260,23 @@ Direct links (pick the account and zone when asked):
 On a new server, keep the clouds grey until step 6 is done and the site answers over
 HTTPS, then go through the table.
 
+### Leave these off
+
+Not in the table because they start off, but turning one on breaks something:
+
+- **Cache Everything** (a cache rule for HTML): pages carry the session and CSRF cookies, so
+  one visitor's page, session and token would be handed to others. Cloudflare already caches
+  what should be cached (`/build/`, share images); pages stay `DYNAMIC`.
+- **Web Analytics** (or Browser Insights) and **Bot Fight Mode**: they add a script or a
+  cookie to every page. The privacy policy says there are no analytics and lists every
+  cookie, and it would no longer be true.
+- **HSTS** (SSL/TLS → Edge Certificates): the app already sends the header
+  (`AddSecurityHeaders`); both together send it twice.
+
+The privacy policy (`resources/js/i18n/legal/`, Turkish and English) names Cloudflare and
+what it does for the site. If Cloudflare starts doing more (a setting above, a new
+feature), update both languages and their `updated` date.
+
 ### Checking it
 
 From any machine:
