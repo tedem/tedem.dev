@@ -138,6 +138,14 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 
   --animate-marquee: marquee 40s linear infinite;
+  --animate-slide-in-left: slide-in-left 0.3s ease-out both;
+
+  @keyframes slide-in-left {
+    from {
+      opacity: 0;
+      transform: translateX(20px);
+    }
+  }
 
   @keyframes marquee {
     to {
