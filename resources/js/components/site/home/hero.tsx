@@ -1,12 +1,10 @@
 import Container from '@/components/site/container';
 import { Button } from '@/components/ui/button';
-import { TextAnimate } from '@/components/ui/text-animate';
 import { useOwnerTime } from '@/hooks/use-owner-time';
 import { useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { formatHour, isAtDesk, NAME, WORKING_HOURS } from '@/content/profile';
 import { ArrowDown, ArrowRight } from 'lucide-react';
-import { useSyncExternalStore } from 'react';
 
 /* -------------------------------------------------------------------------- */
 /* Content                                                                    */
@@ -14,27 +12,6 @@ import { useSyncExternalStore } from 'react';
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 const SCALE_LABELS = ['00:00', '06:00', '12:00', '18:00'];
-
-/* -------------------------------------------------------------------------- */
-/* Hooks                                                                      */
-/* -------------------------------------------------------------------------- */
-
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-
-function subscribeToReducedMotion(onChange: () => void) {
-  const query = window.matchMedia(REDUCED_MOTION_QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-/** True when the visitor asked the OS for less motion. Reacts to live changes. */
-function usePrefersReducedMotion() {
-  return useSyncExternalStore(
-    subscribeToReducedMotion,
-    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
-    () => false,
-  );
-}
 
 /* -------------------------------------------------------------------------- */
 /* Left column                                                                */
@@ -58,9 +35,7 @@ function Eyebrow() {
 }
 
 function Title() {
-  const reducedMotion = usePrefersReducedMotion();
   const greeting = useMessages().hero.greeting;
-  const nameClass = 'text-muted-foreground block font-extrabold';
 
   return (
     <h1 id="hero-title" className="text-[clamp(5rem,10.6vw,9.375rem)] leading-none">
@@ -70,13 +45,19 @@ function Title() {
 
       <span aria-hidden="true">
         <span className="block font-extralight tracking-[-0.075em]">{greeting}</span>
-        {reducedMotion ? (
-          <span className={nameClass}>{NAME}.</span>
-        ) : (
-          <TextAnimate className={nameClass} animation="slideLeft" by="character" as="span">
-            {`${NAME}.`}
-          </TextAnimate>
-        )}
+        {/* Plain CSS, so the name slides in as soon as the page paints, before any
+            script loads; motion-safe leaves it still for visitors who ask for less motion. */}
+        <span className="text-muted-foreground block font-extrabold">
+          {Array.from(`${NAME}.`, (character, index) => (
+            <span
+              key={index}
+              className="motion-safe:animate-slide-in-left inline-block whitespace-pre"
+              style={{ animationDelay: `${index * 50}ms` }}
+            >
+              {character}
+            </span>
+          ))}
+        </span>
       </span>
     </h1>
   );
