@@ -221,5 +221,35 @@ the Network panel's Protocol column shows `h3` from the second page load on (the
 learns about HTTP/3 from `alt-svc`). If it stays at `h2`, UDP 443 is closed: check the
 firewall rule in step 1.
 
+## Cloudflare proxy (optional)
+
+DNS is on Cloudflare with the proxy off (grey cloud): visitors connect straight to the VM.
+With the proxy on (orange cloud), they connect to a nearby Cloudflare server, which serves
+static files from its cache and forwards the rest. `nginx.conf` is already ready for both:
+
+- Let's Encrypt's renewal check is answered over HTTPS too, so renewals keep working when
+  Cloudflare upgrades the check to HTTPS ("Always Use HTTPS").
+- For requests from Cloudflare's addresses, the visitor's IP comes from `CF-Connecting-IP`,
+  so rate limits, read counts and logs see real visitors, not Cloudflare. Cloudflare
+  publishes the ranges at <https://www.cloudflare.com/ips/>; if they ever change, update the
+  `set_real_ip_from` lines.
+
+To turn it on, in the Cloudflare dashboard:
+
+1. SSL/TLS → Overview: **Full (strict)**. Not Flexible: Cloudflare would then talk plain
+   HTTP to the server, which redirects to HTTPS, and the site loops forever.
+2. SSL/TLS → Edge Certificates: **Always Use HTTPS** on.
+3. DNS → Records: turn the cloud orange for `tedem.dev` and `www`.
+
+Then check on the VM that renewals still pass, and that the access log shows visitors' own
+addresses rather than Cloudflare's (`104.x`, `172.6x.x`, `162.158.x`, ...):
+
+```bash
+sudo certbot renew --dry-run
+sudo tail -5 /var/log/nginx/access.log
+```
+
+To turn it off, turn the clouds grey again; nothing on the server changes.
+
 Logs: `storage/logs/` for the app, `journalctl -u tedem-ssr` for SSR,
 `/var/log/nginx/error.log` for nginx.
