@@ -19,7 +19,7 @@ export type PostListItem = PostSummary & {
   commentCount: number;
 };
 
-/** A heading in a post, for its table of contents; `id` is the heading permalink's anchor. */
+/** A heading in a post, for its table of contents; `id` is the heading's own id. */
 export type PostHeading = {
   level: 2 | 3;
   id: string;

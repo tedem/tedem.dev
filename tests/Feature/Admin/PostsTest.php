@@ -194,7 +194,7 @@ test('the preview renders markdown like the public page', function (): void {
 
     $this->postJson(route('admin.posts.preview'), ['body' => "## Title\n\n- [x] done\n\n```php\necho 1;\n```"])
         ->assertOk()
-        ->assertJsonPath('html', fn (string $html): bool => str_contains($html, '<h2>Title')
+        ->assertJsonPath('html', fn (string $html): bool => str_contains($html, '<h2 id="title">Title')
             && str_contains($html, 'type="checkbox"')
             && str_contains($html, 'class="phiki language-php'));
 });
