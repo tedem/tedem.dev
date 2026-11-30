@@ -18,3 +18,7 @@ test('robots.txt keeps crawlers out outside production', function (): void {
         ->assertSee('Disallow: /')
         ->assertDontSee('Sitemap:');
 });
+
+test('robots.txt sets no cookies', function (): void {
+    expect($this->get('/robots.txt')->assertOk()->headers->getCookies())->toBeEmpty();
+});

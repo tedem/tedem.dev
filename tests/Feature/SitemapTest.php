@@ -50,3 +50,7 @@ test('posts list no translations', function (): void {
     $this->get(route('sitemap'))->assertSee('<url><loc>'.$post->url().'</loc><lastmod>', false)
         ->assertDontSee('href="'.$post->url().'"', false);
 });
+
+test('the sitemap sets no cookies', function (): void {
+    expect($this->get(route('sitemap'))->assertOk()->headers->getCookies())->toBeEmpty();
+});
