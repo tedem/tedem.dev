@@ -11,7 +11,7 @@ const en = {
     title: 'Privacy Policy',
     description: 'What personal data tedem.dev handles, why, for how long, and your rights over it.',
     path: 'privacy',
-    updated: '2026-11-29',
+    updated: '2026-11-30',
     summary: [
       'No analytics, no advertising and no third-party trackers. Posts keep only a total read count, without cookies and without knowing who read them.',
       'The server keeps short-lived logs (IP address, page, browser) for security; they are deleted after 14 days.',
@@ -92,7 +92,7 @@ const en = {
             list: [
               'No analytics tools, no visitor profiles and no advertising. The only statistic kept is the total read count described above, and no cookie is used for it.',
               'No social media widgets or embedded content that reports back to other companies.',
-              'Fonts and all other files are served from this server, not from a third-party network.',
+              'Fonts and all other files are served from the site’s own address (tedem.dev); your browser makes no requests to outside font, script or content services.',
               'Your data is never sold or rented to anyone.',
             ],
           },
@@ -109,7 +109,7 @@ const en = {
               head: ['Name', 'Type', 'Purpose', 'Lifetime'],
               rows: [
                 [
-                  'tedem_session',
+                  'tedem-session',
                   'Necessary',
                   'Keeps your session (and your sign-in, if you have an account)',
                   '2 hours of inactivity',
@@ -135,6 +135,7 @@ const en = {
           {
             list: [
               'Hosting: the site runs on a virtual server at Google Cloud Platform, which processes the data above only to run that server.',
+              'Network and security: every request to the site passes through Cloudflare’s network before it reaches the server. Cloudflare processes your IP address and request details to serve the site quickly from a location near you, cache its files and block attacks. If a page fails to load, your browser may report the error to Cloudflare (Network Error Logging). Cloudflare adds no cookies or scripts to this site and processes the data only to provide this service.',
               'Email: messages you send are stored by my email provider.',
               'Authorities: only when the law requires it.',
             ],

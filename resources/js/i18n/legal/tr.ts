@@ -10,7 +10,7 @@ const tr: LegalDocuments = {
     description:
       'tedem.dev’in hangi kişisel verileri, neden ve ne kadar süreyle işlediği ve bu verilerle ilgili hakların.',
     path: 'gizlilik',
-    updated: '2026-11-29',
+    updated: '2026-11-30',
     summary: [
       'Analitik yok, reklam yok, üçüncü taraf izleyici yok. Yazılar yalnızca toplam okunma sayılarını çerezsiz ve kimliksiz olarak tutar.',
       'Sunucu, güvenlik için kısa süreli kayıtlar (IP adresi, sayfa, tarayıcı) tutar; bunlar 14 gün sonra silinir.',
@@ -91,7 +91,7 @@ const tr: LegalDocuments = {
             list: [
               'Analitik aracı yok, ziyaretçi profili yok, reklam yok. Tutulan tek istatistik, yukarıda anlatılan toplam okunma sayısıdır; bunun için çerez kullanılmaz.',
               'Başka şirketlere bilgi gönderen sosyal medya eklentisi ya da gömülü içerik yok.',
-              'Fontlar ve diğer tüm dosyalar üçüncü taraf bir ağdan değil, bu sunucudan sunulur.',
+              'Fontlar ve diğer tüm dosyalar sitenin kendi adresinden (tedem.dev) sunulur; tarayıcın harici bir font, script ya da içerik servisine istek göndermez.',
               'Verilerin hiçbir şekilde satılmaz ya da kiralanmaz.',
             ],
           },
@@ -107,7 +107,7 @@ const tr: LegalDocuments = {
             table: {
               head: ['Ad', 'Tür', 'Amaç', 'Süre'],
               rows: [
-                ['tedem_session', 'Zorunlu', 'Oturumunu (hesabın varsa girişini) sürdürür', '2 saat hareketsizlik'],
+                ['tedem-session', 'Zorunlu', 'Oturumunu (hesabın varsa girişini) sürdürür', '2 saat hareketsizlik'],
                 ['XSRF-TOKEN', 'Zorunlu', 'Formları siteler arası sahte isteklere karşı korur', '2 saat hareketsizlik'],
                 ['cookie_consent', 'Zorunlu', 'Çerez tercihini hatırlar', 'Yaklaşık 6 ay'],
                 ['appearance', 'Tercih', 'Temanı hatırlar (yerel depolamada da tutulur)', '1 yıl'],
@@ -124,6 +124,7 @@ const tr: LegalDocuments = {
           {
             list: [
               'Barındırma: site, Google Cloud Platform üzerindeki bir sanal sunucuda çalışır; Google yukarıdaki verileri yalnızca bu sunucuyu çalıştırmak için işler.',
+              'Ağ ve güvenlik: siteye gelen her istek, sunucuya ulaşmadan önce Cloudflare’in ağından geçer. Cloudflare; IP adresini ve istek bilgilerini siteyi sana yakın bir noktadan hızlı sunmak, dosyaları önbellekte tutmak ve saldırıları engellemek için işler. Bir sayfa yüklenemezse tarayıcın bu hatayı (Network Error Logging) Cloudflare’e bildirebilir. Cloudflare bu sitede çerez ya da script eklemez ve verileri yalnızca bu hizmet için işler.',
               'E-posta: gönderdiğin mesajlar e-posta sağlayıcımda saklanır.',
               'Resmi makamlar: yalnızca kanunen zorunlu olduğunda.',
             ],
