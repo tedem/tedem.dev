@@ -150,3 +150,18 @@ test('the renderer draws a real 1200x630 PNG', function (): void {
 
     expect([$width, $height, $type])->toBe([1200, 630, IMAGETYPE_PNG]);
 })->skip(fn (): bool => Process::run(['node', '--version'])->failed(), 'Node.js is not installed.');
+
+test('share images set no cookies, so Cloudflare and other caches keep them', function (): void {
+    fakeRenderer();
+    $post = Post::factory()->create();
+
+    $response = $this->get(route('posts.image', ['publicId' => $post->public_id]))->assertOk();
+
+    expect($response->headers->getCookies())->toBeEmpty();
+});
+
+test('a missing share image still gets the error page without a session', function (): void {
+    $response = $this->get(route('posts.image', ['publicId' => 'MISSING1']))->assertNotFound();
+
+    expect($response->headers->getCookies())->toBeEmpty();
+});
