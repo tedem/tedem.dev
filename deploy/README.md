@@ -57,7 +57,7 @@ echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swappiness.conf && sudo sysc
 
 ```bash
 sudo apt update
-sudo apt install -y ca-certificates curl git unzip nginx postgresql certbot
+sudo apt install -y ca-certificates curl git unzip nginx libnginx-mod-http-brotli-filter postgresql certbot
 
 # PHP 8.6 (Debian 13 ships 8.4) from the sury.org repository.
 sudo curl -fsSLo /usr/share/keyrings/deb.sury.org-php.gpg https://packages.sury.org/php/apt.gpg
@@ -185,9 +185,29 @@ ssh your-user@tedem.dev 'sudo -iu deploy sh -c "cd /var/www/tedem.dev && php art
 
 `--branch=name` deploys another branch.
 
+`deploy:update` only changes the code. When a file in `deploy/` changes, copy it to where
+it goes (the table at the top) as your own sudo user, then test and reload, for nginx:
+
+```bash
+sudo cp /var/www/tedem.dev/deploy/nginx.conf /etc/nginx/sites-available/tedem.dev
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+`nginx -t` catches a broken file before the running site sees it; on an error nothing changes.
+
 Posts' share images (the picture in link previews) are drawn on first request with Node
 (`resources/og/post-image.mjs`) and kept in `storage/app/og/`, one per version of a post. They
 need nothing set up; deleting the folder just has them drawn again.
+
+## Checking compression
+
+From any machine:
+
+```bash
+curl -sI -H 'Accept-Encoding: br' https://tedem.dev/ | grep -i content-encoding
+```
+
+It should print `content-encoding: br`.
 
 Logs: `storage/logs/` for the app, `journalctl -u tedem-ssr` for SSR,
 `/var/log/nginx/error.log` for nginx.
