@@ -35,6 +35,15 @@ Commands below run on the VM as your own sudo user unless the step says `deploy`
 
 - Give the VM a static external IP (VPC network → IP addresses → Reserve).
 - Allow HTTP and HTTPS traffic on the VM (Edit → Firewalls → both boxes).
+- Open UDP 443 as well, for HTTP/3. The HTTPS box only opens TCP. In Cloud Shell:
+
+  ```bash
+  gcloud compute firewall-rules create allow-https-udp --network=default \
+    --allow=udp:443 --target-tags=https-server --source-ranges=0.0.0.0/0
+  ```
+
+  Without it the site still works over HTTP/2; browsers just never switch to HTTP/3.
+
 - Point an `A` record for `tedem.dev` (and `www.tedem.dev`) at that IP.
 
 ### 2. Swap
@@ -199,15 +208,18 @@ Posts' share images (the picture in link previews) are drawn on first request wi
 (`resources/og/post-image.mjs`) and kept in `storage/app/og/`, one per version of a post. They
 need nothing set up; deleting the folder just has them drawn again.
 
-## Checking compression
+## Checking compression and HTTP/3
 
 From any machine:
 
 ```bash
-curl -sI -H 'Accept-Encoding: br' https://tedem.dev/ | grep -i content-encoding
+curl -sI -H 'Accept-Encoding: br' https://tedem.dev/ | grep -iE 'content-encoding|alt-svc'
 ```
 
-It should print `content-encoding: br`.
+It should print `content-encoding: br` and `alt-svc: h3=":443"; ma=86400`. In the browser,
+the Network panel's Protocol column shows `h3` from the second page load on (the first one
+learns about HTTP/3 from `alt-svc`). If it stays at `h2`, UDP 443 is closed: check the
+firewall rule in step 1.
 
 Logs: `storage/logs/` for the app, `journalctl -u tedem-ssr` for SSR,
 `/var/log/nginx/error.log` for nginx.
