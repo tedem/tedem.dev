@@ -1,16 +1,21 @@
+import { RailCardHeader } from '@/components/site/rail-card';
 import { LOCALES, useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { Post } from '@/types';
 import { type ReactNode, type RefObject, useEffect, useState } from 'react';
 
+/** Blocks in the progress meter: each stands for 5%. */
+const SEGMENTS = 20;
+
+const focusRing =
+  'rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+
 /*
  * The post page's right rail, below the table of contents: how far the reader has got
  * (live, as they scroll) and the post in numbers. Counts come from the server
- * (App\Models\Post::stats()); numbers are formatted for the page's language.
+ * (App\Models\Post::stats()); numbers are formatted for the page's language. Progress is a
+ * single quiet line; the numbers are folded away until asked for.
  */
-
-/** Blocks in the progress meter: each stands for 5%. */
-const SEGMENTS = 20;
 
 /**
  * How much of the target has been scrolled past, as a whole percentage. Updates at most
@@ -50,15 +55,6 @@ export function useReadingPercent(target: RefObject<HTMLElement | null>) {
   return percent;
 }
 
-function PanelTitle({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <h2 id={id} className="text-muted-foreground mb-4 font-mono text-xs">
-      <span aria-hidden="true">~/</span>
-      {children}
-    </h2>
-  );
-}
-
 /* -------------------------------------------------------------------------- */
 /* Reading                                                                    */
 /* -------------------------------------------------------------------------- */
@@ -68,44 +64,53 @@ export function ReadingPanel({ target, minutes }: { target: RefObject<HTMLElemen
   const percent = useReadingPercent(target);
   const filled = Math.round((percent / 100) * SEGMENTS);
   const left = Math.max(1, Math.ceil(minutes * (1 - percent / 100)));
+  const done = percent >= 100;
 
-  const status =
-    percent >= 100 ? t.posts.rail.done : percent === 0 ? t.posts.rail.notStarted : t.posts.rail.remaining(left);
+  const status = done ? t.posts.rail.done : percent === 0 ? t.posts.rail.notStarted : t.posts.rail.remaining(left);
 
   return (
-    <section aria-labelledby="rail-reading">
-      <PanelTitle id="rail-reading">{t.posts.rail.reading}</PanelTitle>
+    <section
+      aria-labelledby="rail-reading"
+      className={cn('border transition-colors duration-500', done ? 'border-emerald-500/50' : 'border-border')}
+    >
+      <RailCardHeader>
+        <h2 id="rail-reading">
+          <span aria-hidden="true">~/</span>
+          {t.posts.rail.reading}
+        </h2>
+        <span className="tabular-nums">{t.common.minutesRead(minutes)}</span>
+      </RailCardHeader>
 
-      <div className="flex items-baseline justify-between gap-2 font-mono">
-        <span className="text-3xl leading-none font-medium tracking-tighter tabular-nums">
-          {percent}
-          <span className="text-muted-foreground text-base">%</span>
-        </span>
-        <span className="text-muted-foreground text-[0.6875rem]">{t.posts.rail.progress}</span>
-      </div>
-
-      {/* A segmented meter, like a terminal progress bar. The number above carries the value. */}
-      <div aria-hidden="true" className="mt-3 grid grid-cols-20 gap-0.5">
-        {Array.from({ length: SEGMENTS }, (_, index) => (
+      <div className="p-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="font-mono text-3xl leading-none font-medium tracking-tighter tabular-nums">
+            {percent}
+            <span className="text-muted-foreground text-base">%</span>
+          </span>
           <span
-            key={index}
             className={cn(
-              'h-2 transition-colors duration-300',
-              index < filled ? 'bg-foreground' : 'bg-muted',
-              index === filled - 1 && percent < 100 && 'motion-safe:animate-pulse',
+              'truncate font-mono text-[0.6875rem]',
+              done ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground',
             )}
-          />
-        ))}
-      </div>
+          >
+            {status}
+          </span>
+        </div>
 
-      <p
-        className={cn(
-          'mt-2 truncate font-mono text-[0.6875rem]',
-          percent >= 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground',
-        )}
-      >
-        {status}
-      </p>
+        {/* A segmented meter, like a terminal progress bar. The number above carries the value. */}
+        <div aria-hidden="true" className="mt-3 grid grid-cols-20 gap-0.5">
+          {Array.from({ length: SEGMENTS }, (_, index) => (
+            <span
+              key={index}
+              className={cn(
+                'h-2 transition-colors duration-300',
+                index < filled ? (done ? 'bg-emerald-500' : 'bg-foreground') : 'bg-muted',
+                index === filled - 1 && !done && 'motion-safe:animate-pulse',
+              )}
+            />
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
@@ -127,12 +132,23 @@ function useDaysSince(day: string) {
   return days;
 }
 
-/** A label and a value joined by a dotted leader, like a table of contents in print. */
-function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+/**
+ * A label and a value joined by a dotted leader, like a table of contents in print. A short
+ * hint sits beside the label; a longer note shows on hover (and is read out), so the row
+ * stays on one line in the narrow rail.
+ */
+function Row({ label, hint, note, children }: { label: string; hint?: string; note?: string; children: ReactNode }) {
   return (
     <div className="flex items-baseline gap-2 text-xs">
-      <dt className="text-muted-foreground min-w-0">
-        {label}
+      <dt className="text-muted-foreground min-w-0 truncate">
+        {note ? (
+          <span title={note} className="cursor-help underline decoration-dotted underline-offset-2">
+            {label}
+            <span className="sr-only"> ({note})</span>
+          </span>
+        ) : (
+          label
+        )}
         {hint && <span className="text-muted-foreground/60"> ({hint})</span>}
       </dt>
       <span aria-hidden="true" className="border-border mb-1 min-w-4 flex-1 border-b border-dotted" />
@@ -154,11 +170,30 @@ export function StatsPanel({ post, commentCount }: { post: Post; commentCount: n
 
   const format = (day: string) => date.format(new Date(`${day}T00:00:00Z`));
 
+  // Folded by default: the header already shows reading time, words, reads and comments.
   return (
-    <section aria-labelledby="rail-stats">
-      <PanelTitle id="rail-stats">{t.posts.rail.stats}</PanelTitle>
+    <details className="group border-border border">
+      <summary
+        className={cn(
+          'hover:text-foreground block cursor-pointer list-none transition-colors [&::-webkit-details-marker]:hidden',
+          focusRing,
+        )}
+      >
+        <RailCardHeader className="hover:text-foreground">
+          <h2 id="rail-stats" className="font-normal">
+            <span aria-hidden="true">~/</span>
+            {t.posts.rail.stats}
+          </h2>
+          <span className="inline-flex items-center gap-2">
+            <span className="tabular-nums group-open:hidden">{t.posts.words(number.format(stats.words))}</span>
+            <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-45">
+              +
+            </span>
+          </span>
+        </RailCardHeader>
+      </summary>
 
-      <dl className="flex flex-col gap-2">
+      <dl className="border-border flex flex-col gap-2 border-t p-3">
         <Row label={t.posts.rail.words}>{number.format(stats.words)}</Row>
         <Row label={t.posts.rail.characters}>{number.format(stats.characters)}</Row>
         <Row label={t.posts.rail.characters} hint={t.posts.rail.charactersHint}>
@@ -170,12 +205,12 @@ export function StatsPanel({ post, commentCount }: { post: Post; commentCount: n
         {stats.links > 0 && <Row label={t.posts.rail.links}>{number.format(stats.links)}</Row>}
         {stats.images > 0 && <Row label={t.posts.rail.images}>{number.format(stats.images)}</Row>}
         <Row label={t.posts.rail.comments}>{number.format(commentCount)}</Row>
-        <Row label={t.posts.rail.reads} hint={t.posts.rail.readsHint}>
+        <Row label={t.posts.rail.reads} note={t.posts.rail.readsHint}>
           {number.format(post.reads)}
         </Row>
       </dl>
 
-      <dl className="border-border mt-4 flex flex-col gap-2 border-t border-dashed pt-4">
+      <dl className="border-border mx-3 flex flex-col gap-2 border-t border-dashed py-3">
         <Row label={t.posts.rail.published}>
           <time dateTime={post.publishedAt}>{format(post.publishedAt)}</time>
         </Row>
@@ -188,6 +223,6 @@ export function StatsPanel({ post, commentCount }: { post: Post; commentCount: n
         <Row label={t.posts.rail.language}>{language}</Row>
         <Row label={t.posts.rail.id}>#{post.publicId}</Row>
       </dl>
-    </section>
+    </details>
   );
 }
