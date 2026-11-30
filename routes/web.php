@@ -11,7 +11,10 @@ use App\Http\Controllers\PostReadController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\SetLocale;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /*
 | The public site, once per language (see App\Enums\Locale): Turkish without a prefix
@@ -39,17 +42,26 @@ foreach (Locale::cases() as $locale) {
         });
 }
 
-Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
-// A post's share image, for link previews; one address whatever the post's language.
-Route::get('og/posts/{publicId}.png', PostImageController::class)
-    ->where('publicId', '[A-Za-z0-9]+')
-    ->name('posts.image');
+/*
+| Files for crawlers and link previews, the same for everyone: no session, so no cookies.
+| A response with a cookie is never stored by Cloudflare's cache, and each bot visit would
+| otherwise leave an empty session row behind.
+*/
+Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])
+    ->group(function (): void {
+        Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+        Route::get('robots.txt', RobotsController::class)->name('robots');
+        // A post's share image; one address whatever the post's language.
+        Route::get('og/posts/{publicId}.png', PostImageController::class)
+            ->where('publicId', '[A-Za-z0-9]+')
+            ->name('posts.image');
+    });
+
 // The browser reports a real read of a post here (App\Support\PostReads).
 Route::post('posts/{publicId}/reads', PostReadController::class)
     ->where('publicId', '[A-Za-z0-9]+')
     ->middleware('throttle:30,1')
     ->name('posts.reads.store');
-Route::get('robots.txt', RobotsController::class)->name('robots');
 
 // Where password managers and browsers send people to add or manage a passkey.
 // It has to stay at the site root, outside the /admin prefix.
