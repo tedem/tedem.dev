@@ -3,6 +3,7 @@ import Comments from '@/components/site/comments';
 import Container from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
 import { ReadingPanel, StatsPanel } from '@/components/site/post-insights';
+import { RailCardHeader } from '@/components/site/rail-card';
 import { ShareBar, ShareList, useShareUrl } from '@/components/site/share';
 import { NAME } from '@/content/profile';
 import { useActiveSection } from '@/hooks/use-active-section';
@@ -436,47 +437,40 @@ function AuthorNote() {
 /* Rails                                                                      */
 /* -------------------------------------------------------------------------- */
 
-/** Left rail: who wrote it, and where to share it. */
+/** Left rail: who wrote it (linking to the about page) and where to share it. */
 function LeftRail({ title, url }: { title: string; url: string }) {
   const t = useMessages();
   const routes = useRoutes();
 
   return (
-    <div className="sticky top-28 flex flex-col gap-10">
-      <section aria-labelledby="rail-author" className="flex flex-col gap-4">
-        <h2 id="rail-author" className="text-muted-foreground font-mono text-xs">
-          <span aria-hidden="true">~/</span>
-          {t.posts.writtenBy.toLocaleLowerCase()}
-        </h2>
-        <div className="flex items-center gap-3">
-          <BrandMark className="size-10" />
-          <div className="min-w-0">
-            <p className="font-medium tracking-tight">{NAME}</p>
-            <p className="text-muted-foreground text-xs">{t.profile.role}</p>
-          </div>
-        </div>
-        <p className="text-muted-foreground text-xs leading-5 text-pretty">{t.profile.lead}</p>
-        <div className="flex flex-col gap-1.5 font-mono text-xs">
-          <Link
-            href={routes.about().url}
-            className={cn('hover:text-primary inline-flex items-center gap-1.5', focusRing)}
-          >
-            {t.posts.aboutAuthor}
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
-          <Link
-            href={routes.contact().url}
-            className={cn('hover:text-primary inline-flex items-center gap-1.5', focusRing)}
-          >
-            {t.posts.contactAuthor}
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        </div>
+    <div className="sticky top-28 flex flex-col gap-3">
+      <section aria-labelledby="rail-author" className="border-border border">
+        <RailCardHeader>
+          <h2 id="rail-author">
+            <span aria-hidden="true">~/</span>
+            {t.posts.writtenBy.toLocaleLowerCase()}
+          </h2>
+        </RailCardHeader>
+        <Link
+          href={routes.about().url}
+          title={t.posts.aboutAuthor}
+          className={cn('group hover:bg-muted/30 flex items-center gap-3 p-3 transition-colors', focusRing)}
+        >
+          <BrandMark className="size-9" />
+          <span className="min-w-0 flex-1">
+            <span className="group-hover:text-primary block text-sm font-medium tracking-tight transition-colors">
+              {NAME}
+            </span>
+            <span className="text-muted-foreground block truncate text-xs">{t.profile.role}</span>
+          </span>
+          <ArrowRight
+            className="text-muted-foreground size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </Link>
       </section>
 
-      <div className="border-border border-t pt-8">
-        <ShareList title={title} url={url} />
-      </div>
+      <ShareList title={title} url={url} />
     </div>
   );
 }
@@ -497,27 +491,25 @@ function RightRail({
   const t = useMessages();
   const hasOutline = post.outline.length >= MIN_OUTLINE;
   const jump = cn(
-    'text-muted-foreground hover:text-foreground inline-flex items-center gap-2 font-mono text-xs transition-colors',
+    'border-border text-muted-foreground hover:text-foreground hover:border-foreground/40 inline-flex items-center justify-center gap-1.5 border px-2 py-2 font-mono text-[0.6875rem] transition-colors',
     focusRing,
   );
-  const divider = 'border-border border-t pt-6';
 
   return (
-    <div className="sticky top-28 flex max-h-[calc(100dvh-8rem)] [scrollbar-width:none] flex-col gap-6 overflow-y-auto pb-4 [&::-webkit-scrollbar]:hidden">
-      {hasOutline && <OutlineAside outline={post.outline} />}
+    <div className="sticky top-28 flex max-h-[calc(100dvh-8rem)] [scrollbar-width:none] flex-col gap-3 overflow-y-auto pb-4 [&::-webkit-scrollbar]:hidden">
+      {hasOutline && (
+        <div className="border-border mb-3 border-b pb-6">
+          <OutlineAside outline={post.outline} />
+        </div>
+      )}
 
-      <div className={cn(hasOutline && divider)}>
-        <ReadingPanel target={article} minutes={post.readingMinutes} />
-      </div>
+      <ReadingPanel target={article} minutes={post.readingMinutes} />
+      <StatsPanel post={post} commentCount={commentCount} />
 
-      <div className={divider}>
-        <StatsPanel post={post} commentCount={commentCount} />
-      </div>
-
-      <div className={cn('flex flex-col gap-2', divider)}>
+      <div className="grid grid-cols-2 gap-3">
         <a href="#comments" className={jump}>
           <MessageSquare className="size-3.5" aria-hidden="true" />
-          {t.posts.jumpToComments}
+          {t.comments.title}
         </a>
         <a href="#top" className={jump}>
           <ArrowUp className="size-3.5" aria-hidden="true" />
