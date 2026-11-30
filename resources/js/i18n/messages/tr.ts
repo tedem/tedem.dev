@@ -231,7 +231,6 @@ const tr: Messages = {
     backToTop: 'Başa dön',
     rail: {
       reading: 'okuma',
-      progress: 'Okuduğun kısım',
       remaining: (minutes: number) => `~${minutes} dk kaldı`,
       done: 'Bitti, sağ ol!',
       notStarted: 'Henüz başlamadın',

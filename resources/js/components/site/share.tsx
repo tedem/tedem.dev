@@ -1,3 +1,4 @@
+import { RailCardHeader } from '@/components/site/rail-card';
 import { Bluesky, X } from '@/components/shared/icons/brands';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useMessages } from '@/i18n';
@@ -83,40 +84,31 @@ function useCanShare() {
   return canShare;
 }
 
-function CopyButton({ url, variant }: { url: string; variant: 'list' | 'icon' }) {
+function CopyButton({ url, variant }: { url: string; variant: 'rail' | 'icon' }) {
   const t = useMessages();
   const { status, copy } = useCopyToClipboard();
   const copied = status === 'copied';
   const label = copied ? t.posts.linkCopied : t.posts.copyLink;
   const Icon = copied ? Check : Link2;
 
-  if (variant === 'icon') {
-    return (
-      <button
-        type="button"
-        onClick={() => copy(url)}
-        aria-label={label}
-        title={label}
-        className={cn(iconButton, copied && 'border-foreground text-foreground')}
-      >
-        <Icon className="size-4" aria-hidden="true" />
-        <span className="sr-only" aria-live="polite">
-          {copied ? t.posts.linkCopied : ''}
-        </span>
-      </button>
-    );
-  }
-
   return (
-    <button type="button" onClick={() => copy(url)} className={listItem}>
-      <Icon className={cn('size-4 shrink-0', copied && 'text-emerald-600 dark:text-emerald-400')} aria-hidden="true" />
-      <span aria-live="polite">{label}</span>
+    <button
+      type="button"
+      onClick={() => copy(url)}
+      aria-label={label}
+      title={label}
+      className={cn(variant === 'icon' ? iconButton : railButton, copied && 'border-foreground text-foreground')}
+    >
+      <Icon className={variant === 'icon' ? 'size-4' : 'size-3.5'} aria-hidden="true" />
+      <span className="sr-only" aria-live="polite">
+        {copied ? t.posts.linkCopied : ''}
+      </span>
     </button>
   );
 }
 
-const listItem = cn(
-  'group text-muted-foreground hover:text-foreground hover:bg-muted/50 -mx-2 flex w-[calc(100%+1rem)] items-center gap-3 px-2 py-1.5 text-sm transition-colors',
+const railButton = cn(
+  'border-border text-muted-foreground hover:text-foreground hover:border-foreground/40 flex aspect-square w-full items-center justify-center border transition-colors',
   focusRing,
 );
 
@@ -125,33 +117,39 @@ const iconButton = cn(
   focusRing,
 );
 
-/** A labelled list, for the side rail on wide screens. */
+/** A card of small icon buttons, for the side rail on wide screens. Names show on hover. */
 export function ShareList({ title, url }: { title: string; url: string }) {
   const t = useMessages();
   const targets = useTargets(title, url);
 
   return (
-    <section aria-labelledby="share-list-title">
-      <h2 id="share-list-title" className="text-muted-foreground mb-3 font-mono text-xs">
-        <span aria-hidden="true">~/</span>
-        {t.posts.share.label.toLocaleLowerCase()}
-      </h2>
-      <ul className="flex flex-col">
-        {targets.map(({ name, href, icon: Icon, external }) => (
-          <li key={name}>
-            <a
-              href={href}
-              {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
-              aria-label={external ? `${t.posts.share.on(name)} ${t.common.opensInNewTab}` : undefined}
-              className={listItem}
-            >
-              <Icon className="size-4 shrink-0" />
-              {name}
-            </a>
-          </li>
-        ))}
+    <section aria-labelledby="share-list-title" className="border-border border">
+      <RailCardHeader>
+        <h2 id="share-list-title">
+          <span aria-hidden="true">~/</span>
+          {t.posts.share.label.toLocaleLowerCase()}
+        </h2>
+      </RailCardHeader>
+      <ul className="grid grid-cols-6 gap-1 p-3">
+        {targets.map(({ name, href, icon: Icon, external }) => {
+          const label = external ? t.posts.share.on(name) : name;
+
+          return (
+            <li key={name}>
+              <a
+                href={href}
+                {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
+                aria-label={external ? `${label} ${t.common.opensInNewTab}` : label}
+                title={label}
+                className={railButton}
+              >
+                <Icon className="size-3.5" />
+              </a>
+            </li>
+          );
+        })}
         <li>
-          <CopyButton url={url} variant="list" />
+          <CopyButton url={url} variant="rail" />
         </li>
       </ul>
     </section>
