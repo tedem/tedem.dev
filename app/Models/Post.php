@@ -167,6 +167,18 @@ final class Post extends Model
     }
 
     /**
+     * The day the post last changed after it went out, or null if it has not. A post written
+     * as a draft and published later has an earlier updated_at; that is not an update.
+     */
+    public function revisedOn(): ?string
+    {
+        $updated = $this->updated_at?->toDateString();
+        $published = $this->published_at?->toDateString();
+
+        return $updated !== null && $published !== null && $updated > $published ? $updated : null;
+    }
+
+    /**
      * What a post list needs: everything but the body.
      *
      * @return array{slug: string, publicId: string, title: string, description: string, publishedAt: string|null, updatedAt: string|null, readingMinutes: int, reads: int}
@@ -179,7 +191,7 @@ final class Post extends Model
             'title' => $this->title,
             'description' => $this->description,
             'publishedAt' => $this->published_at?->toDateString(),
-            'updatedAt' => $this->updated_at?->toDateString(),
+            'updatedAt' => $this->revisedOn(),
             'readingMinutes' => $this->readingMinutes(),
             'reads' => (int) $this->reads,
         ];

@@ -31,7 +31,7 @@ final class SitemapController extends Controller
             ->get()
             ->map(fn (Post $post): string => $this->entry(
                 $post->url(),
-                ($post->updated_at ?? $post->published_at)?->toDateString(),
+                $post->revisedOn() ?? $post->published_at?->toDateString(),
             ))
             ->all();
 
