@@ -44,7 +44,9 @@ Commands below run on the VM as your own sudo user unless the step says `deploy`
 
   Without it the site still works over HTTP/2; browsers just never switch to HTTP/3.
 
-- Point an `A` record for `tedem.dev` (and `www.tedem.dev`) at that IP.
+- Point an `A` record for `tedem.dev` (and `www.tedem.dev`) at that IP. DNS is on Cloudflare:
+  keep the records unproxied (grey cloud) until the site is up, then follow
+  [Cloudflare](#cloudflare).
 
 ### 2. Swap
 
@@ -221,27 +223,68 @@ the Network panel's Protocol column shows `h3` from the second page load on (the
 learns about HTTP/3 from `alt-svc`). If it stays at `h2`, UDP 443 is closed: check the
 firewall rule in step 1.
 
-## Cloudflare proxy (optional)
+## Cloudflare
 
-DNS is on Cloudflare with the proxy off (grey cloud): visitors connect straight to the VM.
-With the proxy on (orange cloud), they connect to a nearby Cloudflare server, which serves
-static files from its cache and forwards the rest. `nginx.conf` is already ready for both:
+DNS is on Cloudflare with the proxy on (orange cloud): visitors connect to a nearby
+Cloudflare server, which serves static files and share images from its cache and forwards
+the rest to the VM. `nginx.conf` works with the proxy on or off:
 
-- Let's Encrypt's renewal check is answered over HTTPS too, so renewals keep working when
-  Cloudflare upgrades the check to HTTPS ("Always Use HTTPS").
+- Let's Encrypt's renewal check is answered over HTTP and HTTPS, so renewals pass however
+  Cloudflare forwards it.
 - For requests from Cloudflare's addresses, the visitor's IP comes from `CF-Connecting-IP`,
   so rate limits, read counts and logs see real visitors, not Cloudflare. Cloudflare
   publishes the ranges at <https://www.cloudflare.com/ips/>; if they ever change, update the
   `set_real_ip_from` lines.
 
-To turn it on, in the Cloudflare dashboard:
+### Dashboard settings
 
-1. SSL/TLS → Overview: **Full (strict)**. Not Flexible: Cloudflare would then talk plain
-   HTTP to the server, which redirects to HTTPS, and the site loops forever.
-2. SSL/TLS → Edge Certificates: **Always Use HTTPS** on.
-3. DNS → Records: turn the cloud orange for `tedem.dev` and `www`.
+Each of these matters; a new zone starts with some of them wrong. Paths are as of
+November 2026; if one has moved, Cloudflare's docs name the current place.
 
-Then check on the VM that renewals still pass, and that the access log shows visitors' own
+| Where                                           | Setting                   | Value             | Why                                                                                                                                          |
+| ----------------------------------------------- | ------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| SSL/TLS → Overview                              | Encryption mode           | **Full (strict)** | Encrypted to the VM and its certificate checked. The default "Automatic" may pick less; Flexible talks plain HTTP and loops on the redirect. |
+| SSL/TLS → Edge Certificates                     | Always Use HTTPS          | **On**            | Cloudflare redirects `http://` itself, without a trip to the VM.                                                                             |
+| Security → Settings (filter: Client-side abuse) | Email Address Obfuscation | **Off**           | On by default. Rewrites `mailto:` links in the HTML and adds a script, which no longer matches what React rendered.                          |
+| Security → Settings (filter: Bot traffic)       | Bot Fight Mode            | **Off**           | Challenges link-preview bots (X, LinkedIn, WhatsApp), so shared posts lose their image.                                                      |
+| Speed → Settings → Content Optimization         | Rocket Loader             | **Off**           | Reorders scripts and breaks React/Inertia.                                                                                                   |
+| Speed → Settings → Protocol Optimization        | HTTP/3                    | **On**            | One round trip less to connect.                                                                                                              |
+| DNS → Records                                   | `tedem.dev` and `www` (A) | **Proxied**       | The orange cloud.                                                                                                                            |
+
+Direct links (pick the account and zone when asked):
+<https://dash.cloudflare.com/?to=/:account/:zone/ssl-tls>,
+<https://dash.cloudflare.com/?to=/:account/:zone/ssl-tls/edge-certificates>,
+<https://dash.cloudflare.com/?to=/:account/:zone/security/settings>,
+<https://dash.cloudflare.com/?to=/:account/:zone/speed/optimization>.
+
+On a new server, keep the clouds grey until step 6 is done and the site answers over
+HTTPS, then go through the table.
+
+### Checking it
+
+From any machine:
+
+```bash
+curl -sI https://tedem.dev/ | grep -iE '^server|cf-ray|content-encoding'
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://tedem.dev/
+curl -s https://tedem.dev/ | grep -cE 'email-protection|rocket-loader'
+curl -sI https://tedem.dev/admin/login | head -1
+```
+
+- `server: cloudflare` and a `cf-ray` header: the proxy is on.
+- `301 https://tedem.dev/`: the redirect works (Cloudflare answers it, so a `curl -s`
+  of it shows no "nginx" at the bottom).
+- `0`: no email obfuscation or Rocket Loader in the page.
+- `HTTP/2 200` for the login page: the page with the largest headers gets through nginx.
+
+Share images are cached at Cloudflare: request one twice and the second answer says
+`cf-cache-status: HIT`.
+
+```bash
+curl -sI https://tedem.dev/og/posts/EFRGPX.png | grep -iE 'cf-cache-status|set-cookie'
+```
+
+On the VM, renewals should still pass, and the access log should show visitors' own
 addresses rather than Cloudflare's (`104.x`, `172.6x.x`, `162.158.x`, ...):
 
 ```bash
@@ -249,7 +292,11 @@ sudo certbot renew --dry-run
 sudo tail -5 /var/log/nginx/access.log
 ```
 
-To turn it off, turn the clouds grey again; nothing on the server changes.
+### Turning the proxy off
+
+Turn both clouds grey; nothing on the server changes, and the dashboard settings above
+only apply to proxied traffic, so they can stay as they are. Keep the UDP 443 firewall rule
+from step 1: without Cloudflare, HTTP/3 comes from nginx itself.
 
 Logs: `storage/logs/` for the app, `journalctl -u tedem-ssr` for SSR,
 `/var/log/nginx/error.log` for nginx.
