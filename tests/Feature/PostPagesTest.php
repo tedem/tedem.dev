@@ -142,3 +142,15 @@ test('a post page counts words, characters and parts of the post', function (): 
             'images' => 1,
         ]));
 });
+
+test('a post shows an update only when it changed after it went out', function (string $updated, ?string $shown): void {
+    $post = Post::factory()->create(['published_at' => '2026-11-20 09:00:00']);
+    Post::query()->whereKey($post->id)->toBase()->update(['updated_at' => $updated]);
+
+    $this->get($post->url())->assertInertia(fn (Assert $page): Assert => $page->where('post.updatedAt', $shown));
+    $this->get(route('sitemap'))->assertSee('<lastmod>'.($shown ?? '2026-11-20').'</lastmod>', false);
+})->with([
+    'written as a draft the day before' => ['2026-11-19 18:00:00', null],
+    'edited the same day' => ['2026-11-20 15:00:00', null],
+    'edited a day later' => ['2026-11-21 10:00:00', '2026-11-21'],
+]);
