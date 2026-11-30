@@ -239,7 +239,6 @@ const en = {
     backToTop: 'Back to top',
     rail: {
       reading: 'reading',
-      progress: 'Read so far',
       remaining: (minutes: number) => `~${minutes} min left`,
       done: 'Done. Thanks for reading!',
       notStarted: 'Not started yet',
