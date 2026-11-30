@@ -12,7 +12,7 @@ use App\Markdown\MarkdownRenderer;
 test('a heading starting with a dotted capital gets a plain id', function (string $heading, string $id): void {
     $html = (new MarkdownRenderer)->render("## {$heading}");
 
-    preg_match('/<a id="([^"]*)"[^>]*class="heading-permalink"/', $html, $match);
+    preg_match('/<h2 id="([^"]*)"/', $html, $match);
 
     expect($match[1] ?? null)->toBe($id);
 })->with([
@@ -26,4 +26,12 @@ test('other headings keep their letters', function (): void {
 
     expect($html)->toContain('id="küçük-ayrıntılar-büyük-farklar"')
         ->toContain('id="iso-ve-ılık"');
+});
+
+test('the id is on the heading, not on the hidden "#" link', function (): void {
+    $html = (new MarkdownRenderer)->render('## MariaDB');
+
+    expect($html)->toContain('<h2 id="mariadb">')
+        ->toMatch('/<a href="#mariadb" class="heading-permalink" aria-hidden="true" tabindex="-1"/')
+        ->not->toMatch('/<a id=/');
 });

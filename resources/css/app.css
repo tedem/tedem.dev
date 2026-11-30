@@ -179,9 +179,14 @@
     @apply mt-8 text-lg font-medium;
   }
 
-  /* The "#" link after each heading; the sticky site header must not cover the target. */
+  /* Headings carry the ids that links jump to; the sticky site header must not cover them. */
+  .post-body :is(h2, h3, h4) {
+    @apply scroll-mt-24;
+  }
+
+  /* The "#" link after each heading, for copying a link to it; hidden from assistive tech. */
   .post-body .heading-permalink {
-    @apply text-muted-foreground hover:text-foreground ml-2 scroll-mt-24 no-underline opacity-0 transition-opacity;
+    @apply text-muted-foreground hover:text-foreground ml-2 no-underline opacity-0 transition-opacity;
   }
 
   .post-body :is(h2, h3, h4):hover .heading-permalink,

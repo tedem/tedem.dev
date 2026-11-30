@@ -44,6 +44,9 @@ final class MarkdownRenderer
             ],
             'heading_permalink' => [
                 'html_class' => 'heading-permalink',
+                // The id goes on the heading, not on the "#" link: the link is hidden from
+                // assistive tech, and a link to #id would otherwise move focus into it.
+                'apply_id_to_heading' => true,
                 'id_prefix' => '',
                 'fragment_prefix' => '',
                 'insert' => 'after',
