@@ -106,7 +106,7 @@ final class Post extends Model
 
     /**
      * The post's h2 and h3 headings, for its table of contents. The ids are the ones the
-     * Markdown renderer gives the headings' permalinks, so the entries link straight to them.
+     * Markdown renderer gives the headings, so the entries link straight to them.
      *
      * @return list<array{level: int, id: string, text: string}>
      */
@@ -116,14 +116,13 @@ final class Post extends Model
         $outline = [];
 
         foreach ($document->querySelectorAll('h2, h3') as $heading) {
-            $permalink = $heading->querySelector('a.heading-permalink');
-            $id = $permalink?->getAttribute('id');
+            $id = $heading->getAttribute('id');
 
             if ($id === null || $id === '') {
                 continue;
             }
 
-            $permalink->remove();
+            $heading->querySelector('a.heading-permalink')?->remove();
 
             $outline[] = [
                 'level' => $heading->tagName === 'H2' ? 2 : 3,
