@@ -2,27 +2,55 @@ import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
-import AdminLayout from '@/layouts/admin/layout';
-import SettingsLayout from '@/layouts/admin/settings-layout';
-import AuthLayout from '@/layouts/auth/layout';
 import SiteLayout from '@/layouts/site/layout';
+import type { ComponentType } from 'react';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+const pages = import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx');
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- layouts take their own props
+type Layout = ComponentType<any>;
+
+const layoutModules = {
+  admin: () => import('@/layouts/admin/layout'),
+  settings: () => import('@/layouts/admin/settings-layout'),
+  auth: () => import('@/layouts/auth/layout'),
+} satisfies Record<string, () => Promise<{ default: Layout }>>;
+
+type LayoutKey = keyof typeof layoutModules;
+
+/** Filled by resolve() before a page renders, so the layout callback can stay synchronous. */
+const loadedLayouts: Partial<Record<LayoutKey, Layout>> = {};
+
+function layoutsFor(name: string): LayoutKey[] {
+  if (name.startsWith('auth/')) return ['auth'];
+  if (name.startsWith('admin/settings/')) return ['admin', 'settings'];
+  if (name.startsWith('admin/')) return ['admin'];
+
+  return [];
+}
 
 void createInertiaApp({
   title: (title) => (title ? `${title} - ${appName}` : appName),
   // Pages are grouped by area (pages/site, pages/admin, pages/auth); the folder picks the layout.
+  // Admin and auth layouts load with their pages, so visitors to the site never download them.
+  resolve: async (name) => {
+    const [page] = await Promise.all([
+      pages[`./pages/${name}.tsx`]?.(),
+      ...layoutsFor(name).map(async (key) => {
+        loadedLayouts[key] ??= (await layoutModules[key]()).default;
+      }),
+    ]);
+
+    if (!page) throw new Error(`Page not found: ${name}`);
+
+    return page.default;
+  },
   layout: (name) => {
-    switch (true) {
-      case name.startsWith('auth/'):
-        return AuthLayout;
-      case name.startsWith('admin/settings/'):
-        return [AdminLayout, SettingsLayout];
-      case name.startsWith('admin/'):
-        return AdminLayout;
-      default:
-        return SiteLayout;
-    }
+    const layouts = layoutsFor(name).map((key) => loadedLayouts[key]!);
+
+    return layouts.length === 0 ? SiteLayout : layouts.length === 1 ? layouts[0] : layouts;
   },
   strictMode: true,
   withApp(app) {
