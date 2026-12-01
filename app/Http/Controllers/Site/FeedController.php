@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Site;
+
+use App\Enums\Locale;
+use App\Http\Controllers\Controller;
+use App\Models\Post;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\Response;
+use XMLWriter;
+
+/**
+ * An Atom feed of the latest posts in one language (/feed.xml, /en/feed.xml), with each
+ * post's full text, so feed readers can show it without opening the site.
+ */
+final class FeedController extends Controller
+{
+    private const int LIMIT = 20;
+
+    /** Keep in step with posts.description in resources/js/i18n/messages. */
+    private const array SUBTITLES = [
+        'tr' => 'Bir şeyler üretirken fark ettiklerim ve daha net bir yol arayışım üzerine kısa notlar.',
+        'en' => 'A few short notes on making, noticing, and finding a clearer way through.',
+    ];
+
+    public function __invoke(): Response
+    {
+        $locale = Locale::current();
+
+        $posts = Post::query()
+            ->published()
+            ->inLocale($locale)
+            ->latest('published_at')
+            ->limit(self::LIMIT)
+            ->get();
+
+        $xml = new XMLWriter;
+        $xml->openMemory();
+        $xml->setIndent(true);
+        $xml->setIndentString('  ');
+        $xml->startDocument('1.0', 'UTF-8');
+
+        $xml->startElement('feed');
+        $xml->writeAttribute('xmlns', 'http://www.w3.org/2005/Atom');
+        $xml->writeAttribute('xml:lang', $locale->value);
+
+        $xml->writeElement('id', route($locale->route('posts')));
+        $xml->writeElement('title', (string) config('app.name'));
+        $xml->writeElement('subtitle', self::SUBTITLES[$locale->value]);
+        $this->link($xml, route($locale->route('feed')), 'self', 'application/atom+xml');
+        $this->link($xml, route($locale->route('posts')), 'alternate', 'text/html');
+        // A feed must say when it last changed; with no posts yet, that is now.
+        $xml->writeElement('updated', ($posts->map($this->updated(...))->max() ?? CarbonImmutable::now())->toAtomString());
+
+        $xml->startElement('author');
+        $xml->writeElement('name', (string) config('app.owner'));
+        $xml->writeElement('uri', route($locale->route('about')));
+        $xml->endElement();
+
+        foreach ($posts as $post) {
+            $this->entry($xml, $post);
+        }
+
+        $xml->endElement();
+        $xml->endDocument();
+
+        return response($xml->outputMemory())->header('Content-Type', 'application/atom+xml; charset=UTF-8');
+    }
+
+    private function entry(XMLWriter $xml, Post $post): void
+    {
+        $xml->startElement('entry');
+
+        // A tag URI from the public id, which never changes: renaming a post's slug changes its
+        // URL, but must not make readers show it again as a new post.
+        $host = (string) parse_url((string) config('app.url'), PHP_URL_HOST);
+        $xml->writeElement('id', "tag:{$host},{$post->published_at?->toDateString()}:posts/{$post->public_id}");
+        $xml->writeElement('title', $post->title);
+        $this->link($xml, $post->url(), 'alternate', 'text/html');
+        $xml->writeElement('published', (string) $post->published_at?->toAtomString());
+        $xml->writeElement('updated', $this->updated($post)->toAtomString());
+        $xml->writeElement('summary', $post->description);
+
+        // Relative links and images in the body resolve against the post's own address.
+        $xml->startElement('content');
+        $xml->writeAttribute('type', 'html');
+        $xml->writeAttribute('xml:base', $post->url());
+        $xml->text($post->html());
+        $xml->endElement();
+
+        $xml->endElement();
+    }
+
+    /**
+     * When the post last changed. A draft saved before it went out has an earlier
+     * updated_at; the post itself only exists from its publication.
+     */
+    private function updated(Post $post): CarbonImmutable
+    {
+        /** @var CarbonImmutable $published */
+        $published = $post->published_at;
+
+        return $post->updated_at !== null && $post->updated_at->greaterThan($published) ? $post->updated_at : $published;
+    }
+
+    private function link(XMLWriter $xml, string $href, string $rel, string $type): void
+    {
+        $xml->startElement('link');
+        $xml->writeAttribute('rel', $rel);
+        $xml->writeAttribute('type', $type);
+        $xml->writeAttribute('href', $href);
+        $xml->endElement();
+    }
+}

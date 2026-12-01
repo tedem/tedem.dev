@@ -1,6 +1,6 @@
 import { SOCIALS } from '@/content/profile';
 import { buildSchema, serializeSchema, type ArticleDates, type PageType } from '@/content/schema';
-import { DEFAULT_LOCALE, type Locale, LOCALES, useMessages } from '@/i18n';
+import { DEFAULT_LOCALE, type Locale, LOCALES, useMessages, useRoutes } from '@/i18n';
 import { Head, usePage } from '@inertiajs/react';
 
 type MetadataProps = {
@@ -39,6 +39,7 @@ export default function Metadata({
   const { url, props } = usePage();
   const { name, appUrl, locale, alternates } = props;
   const t = useMessages();
+  const routes = useRoutes();
 
   // The fixed pages exist in every language, so they list their translations. A post is
   // written in one language: its `alternates` are the post lists (for the language
@@ -77,6 +78,14 @@ export default function Metadata({
             href={translations[language]}
           />
         ))}
+      {/* Lets feed readers and browser extensions find the posts feed of this language. */}
+      <link
+        head-key="feed"
+        rel="alternate"
+        type="application/atom+xml"
+        title={name}
+        href={new URL(routes.feed().url, appUrl).toString()}
+      />
       {translations && (
         <link head-key="hreflang-x-default" rel="alternate" hrefLang="x-default" href={translations[DEFAULT_LOCALE]} />
       )}
