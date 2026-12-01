@@ -16,7 +16,6 @@ import {
   Code,
   Heading2,
   Heading3,
-  Image,
   Italic,
   Link,
   List,
@@ -64,16 +63,6 @@ const GROUPS: Action[][] = [
   ],
   [
     { id: 'link', label: 'Link', icon: Link, keys: ['Mod', 'K'], run: link },
-    {
-      id: 'image',
-      label: 'Image',
-      icon: Image,
-      run: (s) => {
-        // ![alt](url): the alt text is selected first, like a link's label.
-        const edit = link(s);
-        return { ...edit, insert: '!' + edit.insert, select: [edit.select[0] + 1, edit.select[1] + 1] };
-      },
-    },
     { id: 'code', label: 'Inline code', icon: Code, keys: ['Mod', 'E'], run: (s) => wrap(s, '`', '`', 'code') },
     { id: 'codeblock', label: 'Code block', icon: SquareTerminal, keys: ['Mod', 'Shift', 'E'], run: codeBlock },
   ],
