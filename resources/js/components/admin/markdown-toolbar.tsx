@@ -29,7 +29,7 @@ import {
   TextQuote,
   type LucideIcon,
 } from 'lucide-react';
-import { type KeyboardEvent, type RefObject, useRef, useState } from 'react';
+import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from 'react';
 
 /*
  * Formatting buttons for the Markdown body: they write the Markdown for you, around the
@@ -211,6 +211,28 @@ export function MarkdownToolbar({
 }) {
   const [active, setActive] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const scroller = useRef<HTMLDivElement>(null);
+  const [fade, setFade] = useState({ start: false, end: false });
+
+  // On narrow screens the row scrolls sideways: an edge fades while there is more past it.
+  function measure() {
+    const element = scroller.current;
+    if (!element) return;
+    const start = element.scrollLeft > 1;
+    const end = element.scrollLeft + element.clientWidth < element.scrollWidth - 1;
+    setFade((current) => (current.start === start && current.end === end ? current : { start, end }));
+  }
+
+  useEffect(() => {
+    const element = scroller.current;
+    if (!element) return;
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const mask = `linear-gradient(to right, ${fade.start ? 'transparent, black 1.5rem' : 'black'}, ${fade.end ? 'black calc(100% - 1.5rem), transparent' : 'black'})`;
 
   function run(action: Action) {
     const element = textarea.current;
@@ -237,11 +259,14 @@ export function MarkdownToolbar({
 
   return (
     <div
+      ref={scroller}
       role="toolbar"
       aria-label="Formatting"
       aria-controls={controls}
       onKeyDown={move}
-      className={cn('flex items-center', className)}
+      onScroll={measure}
+      style={{ maskImage: mask }}
+      className={cn('flex [scrollbar-width:none] items-center overflow-x-auto', className)}
     >
       {GROUPS.map((group, groupIndex) => (
         <div key={groupIndex} className="flex items-center">
