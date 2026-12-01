@@ -48,6 +48,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::get('comments', [CommentController::class, 'index'])->name('comments.index');
             Route::patch('comments/{comment}/approve', ApproveCommentController::class)->name('comments.approve');
             Route::post('comments/{comment}/replies', CommentReplyController::class)->name('comments.reply');
+            Route::patch('comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
             Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
         });
     });

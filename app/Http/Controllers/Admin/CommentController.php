@@ -13,8 +13,9 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Moderation: readers' comments wait here until approved. Approving and replying have
- * their own controllers (ApproveCommentController, CommentReplyController).
+ * Moderation: readers' comments wait here until approved, and can be corrected or deleted
+ * at any time. Approving and replying have their own controllers (ApproveCommentController,
+ * CommentReplyController).
  */
 final class CommentController extends Controller
 {
@@ -58,6 +59,23 @@ final class CommentController extends Controller
                 'all' => Comment::query()->count(),
             ],
         ]);
+    }
+
+    /**
+     * Corrects a comment: a reader asks for their name to be shortened, or for a typo or a
+     * line to be changed. The comment keeps its date and its approval.
+     */
+    public function update(Request $request, Comment $comment): RedirectResponse
+    {
+        $comment->update($request->validate([
+            'author_name' => ['required', 'string', 'max:80'],
+            'author_email' => ['required', 'string', 'email', 'max:255'],
+            'body' => ['required', 'string', 'min:2', 'max:'.Comment::MAX_LENGTH],
+        ]));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Comment updated.')]);
+
+        return back();
     }
 
     public function destroy(Comment $comment): RedirectResponse
