@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\Locale;
 use App\Http\Controllers\Site\CommentController;
+use App\Http\Controllers\Site\FeedController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\PostController;
 use App\Http\Controllers\Site\PostImageController;
@@ -39,6 +40,10 @@ foreach (Locale::cases() as $locale) {
             // Both legal pages share one component; the copy lives in resources/js/i18n/legal.
             Route::inertia('terms-of-service', 'site/legal', ['document' => 'terms'])->name('terms');
             Route::inertia('privacy-policy', 'site/legal', ['document' => 'privacy'])->name('privacy');
+            // The same for everyone, like the crawler files below: no session, no cookies.
+            Route::get('feed.xml', FeedController::class)
+                ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])
+                ->name('feed');
         });
 }
 

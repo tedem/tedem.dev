@@ -37,6 +37,7 @@ type SiteRoutes = {
   contact: () => { url: string };
   terms: () => { url: string };
   privacy: () => { url: string };
+  feed: () => { url: string };
   post: (args: { slug: string; publicId: string }) => { url: string };
   comment: (args: { slug: string; publicId: string }) => { url: string };
 };
@@ -49,6 +50,7 @@ const ROUTES: Record<Locale, SiteRoutes> = {
     contact: routesTr.contact,
     terms: routesTr.terms,
     privacy: routesTr.privacy,
+    feed: routesTr.feed,
     post: showTr,
     comment: storeCommentTr,
   },
@@ -59,6 +61,7 @@ const ROUTES: Record<Locale, SiteRoutes> = {
     contact: routesEn.contact,
     terms: routesEn.terms,
     privacy: routesEn.privacy,
+    feed: routesEn.feed,
     post: showEn,
     comment: storeCommentEn,
   },

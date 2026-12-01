@@ -48,6 +48,7 @@ const tr: Messages = {
     backToTop: 'Başa dön',
     theme: { label: 'Tema', light: 'Açık', dark: 'Koyu', system: 'Sistem' },
     cookieSettings: 'Çerez ayarları',
+    feed: 'RSS akışı',
     legal: 'Yasal',
   },
 
