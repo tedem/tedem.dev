@@ -9,9 +9,9 @@ import { Spinner } from '@/components/ui/spinner';
 import { preview as previewRoute } from '@/routes/admin/posts';
 import { type Locale, LOCALES } from '@/i18n';
 import type { EditablePost } from '@/types';
-import { Form, usePage } from '@inertiajs/react';
+import { Form, router, usePage } from '@inertiajs/react';
 import { Eye, ExternalLink, FileText, PenLine } from 'lucide-react';
-import { type RefObject, useLayoutEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { xsrfToken } from '@/lib/xsrf';
 
@@ -121,6 +121,32 @@ function useAutoGrow(textarea: RefObject<HTMLTextAreaElement | null>, value: str
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, [textarea, value, visible]);
+}
+
+/**
+ * Asks before leaving with unsaved changes: closing or reloading the tab (the browser's own
+ * prompt) and following a link inside the admin. Saving and deleting are not leaving.
+ */
+function UnsavedChangesGuard({ dirty }: { dirty: boolean }) {
+  useEffect(() => {
+    if (!dirty) return;
+
+    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', onBeforeUnload);
+
+    const removeRouterGuard = router.on('before', (event) => {
+      if (event.detail.visit.method !== 'get') return;
+
+      return window.confirm('You have unsaved changes. Leave without saving?');
+    });
+
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload);
+      removeRouterGuard();
+    };
+  }, [dirty]);
+
+  return null;
 }
 
 /** Same pace as App\Models\Post::readingMinutes() on the server. */
@@ -306,10 +332,14 @@ export default function PostForm({ post }: { post?: EditablePost }) {
     <Form
       {...action}
       options={{ preserveScroll: true }}
+      // After a save the saved values are the new baseline, so the form is clean again.
+      setDefaultsOnSuccess
       className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]"
     >
-      {({ processing, errors }) => (
+      {({ processing, errors, isDirty }) => (
         <>
+          <UnsavedChangesGuard dirty={isDirty && !processing} />
+
           <div className="grid min-w-0 grid-cols-1 content-start gap-6">
             <div className="grid gap-2">
               <Label htmlFor="title">Title</Label>
@@ -375,6 +405,15 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                 {processing && <Spinner />}
                 {post ? 'Save' : 'Create post'}
               </Button>
+              {isDirty && !processing && (
+                <p
+                  className="text-muted-foreground -mt-2 flex items-center justify-center gap-1.5 text-xs"
+                  role="status"
+                >
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-amber-500" />
+                  Unsaved changes
+                </p>
+              )}
 
               {post?.url && (
                 <a
