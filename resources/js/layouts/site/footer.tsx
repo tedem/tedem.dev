@@ -5,7 +5,7 @@ import { useMessages, useRoutes } from '@/i18n';
 import { useLegalDocument } from '@/i18n/legal';
 import { Link } from '@inertiajs/react';
 import { openCookieSettings } from '@/lib/cookie-consent';
-import { ArrowUp, ArrowUpRight, Cookie, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Cookie, Monitor, Moon, Rss, Sun, type LucideIcon } from 'lucide-react';
 
 /* -------------------------------------------------------------------------- */
 /* Content                                                                    */
@@ -187,6 +187,16 @@ export default function Footer() {
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
             <ThemeSwitch />
+
+            {/* A file, not a page: a plain link, so Inertia does not try to visit it. */}
+            <a
+              href={routes.feed().url}
+              type="application/atom+xml"
+              className={`hover:text-primary flex items-center gap-2 py-1 transition-colors ${focusRing}`}
+            >
+              <Rss className="size-4" aria-hidden="true" />
+              {t.footer.feed}
+            </a>
 
             <button
               type="button"

@@ -55,6 +55,7 @@ const en = {
     backToTop: 'Back to top',
     theme: { label: 'Theme', light: 'Light', dark: 'Dark', system: 'System' },
     cookieSettings: 'Cookie settings',
+    feed: 'RSS feed',
     legal: 'Legal',
   },
 
