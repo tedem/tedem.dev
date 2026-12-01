@@ -1,0 +1,207 @@
+/*
+ * Markdown formatting for a plain textarea, as pure functions: each takes the text and the
+ * selection and returns one edit (replace `from`..`to` with `insert`, then select
+ * `select`). The editor applies it as a single native insertion, so Cmd/Ctrl+Z undoes a
+ * button press in one step, like typing.
+ */
+
+export type Selection = { value: string; start: number; end: number };
+
+export type Edit = { from: number; to: number; insert: string; select: [number, number] };
+
+/**
+ * Wraps the selection in `before` and `after` (**bold**, _italic_, `code`), or unwraps it
+ * when it is wrapped already. With nothing selected, inserts a placeholder and selects it,
+ * so typing replaces it.
+ */
+export function wrap({ value, start, end }: Selection, before: string, after: string, placeholder: string): Edit {
+  const selected = value.slice(start, end);
+
+  // Markers just outside the selection: **|bold|** -> bold.
+  if (value.slice(start - before.length, start) === before && value.slice(end, end + after.length) === after) {
+    return {
+      from: start - before.length,
+      to: end + after.length,
+      insert: selected,
+      select: [start - before.length, end - before.length],
+    };
+  }
+
+  // Markers inside the selection: |**bold**| -> bold.
+  if (selected.length >= before.length + after.length && selected.startsWith(before) && selected.endsWith(after)) {
+    const inner = selected.slice(before.length, selected.length - after.length);
+
+    return { from: start, to: end, insert: inner, select: [start, start + inner.length] };
+  }
+
+  // Leading and trailing spaces stay outside the markers: "**word** " renders, "**word **" does not.
+  const text = selected || placeholder;
+  const lead = text.length - text.trimStart().length;
+  const trail = text.length - text.trimEnd().length;
+  const core = text.slice(lead, text.length - trail);
+  const insert = text.slice(0, lead) + before + core + after + text.slice(text.length - trail);
+  const coreStart = start + lead + before.length;
+
+  return { from: start, to: end, insert, select: [coreStart, coreStart + core.length] };
+}
+
+/** Start of the line holding `index`, and end of the line holding `end`. */
+function lineBounds(value: string, start: number, end: number) {
+  const from = value.lastIndexOf('\n', start - 1) + 1;
+  // A selection ending right after a newline does not take in the next line.
+  const last = end > start && value[end - 1] === '\n' ? end - 1 : end;
+  const newline = value.indexOf('\n', last);
+
+  return { from, to: newline === -1 ? value.length : newline };
+}
+
+/** Matches any list, task or quote marker at the start of a line, with its indent. */
+const LINE_MARKER = /^(\s*)(?:[-*+] \[[ xX]\] |[-*+] |\d+[.)] |> ?)/;
+
+export type LineStyle = 'bullet' | 'number' | 'task' | 'quote' | 'h2' | 'h3';
+
+const PREFIX: Record<Exclude<LineStyle, 'number'>, string> = {
+  bullet: '- ',
+  task: '- [ ] ',
+  quote: '> ',
+  h2: '## ',
+  h3: '### ',
+};
+
+const MATCHES: Record<LineStyle, RegExp> = {
+  bullet: /^(\s*)[-*+] (?!\[[ xX]\] )/,
+  number: /^(\s*)\d+[.)] /,
+  task: /^(\s*)[-*+] \[[ xX]\] /,
+  quote: /^(\s*)> ?/,
+  h2: /^()## /,
+  h3: /^()### /,
+};
+
+/**
+ * Turns every selected line into a list item, task, quote or heading, or back into plain
+ * text when they all are one already. Another marker on a line is swapped, not stacked:
+ * a bullet becomes a numbered item, an h2 becomes an h3.
+ */
+export function toggleLines({ value, start, end }: Selection, style: LineStyle): Edit {
+  const { from, to } = lineBounds(value, start, end);
+  const lines = value.slice(from, to).split('\n');
+  const content = lines.filter((line) => line.trim() !== '');
+  const remove = content.length > 0 && content.every((line) => MATCHES[style].test(line));
+
+  let number = 0;
+  const next = lines.map((line) => {
+    if (remove) return line.replace(MATCHES[style], '$1');
+    if (line.trim() === '' && lines.length > 1) return line;
+
+    if (style === 'h2' || style === 'h3') return PREFIX[style] + line.replace(/^#{1,6} /, '');
+
+    const [, indent = ''] = LINE_MARKER.exec(line) ?? /^(\s*)/.exec(line) ?? [];
+    const text = line.replace(LINE_MARKER, '').trimStart();
+    number += 1;
+
+    return indent + (style === 'number' ? `${number}. ` : PREFIX[style]) + text;
+  });
+
+  const insert = next.join('\n');
+
+  // One line and nothing selected: keep the caret where it was in the text.
+  if (start === end && lines.length === 1) {
+    const caret = Math.max(from, start + insert.length - (to - from));
+
+    return { from, to, insert, select: [caret, caret] };
+  }
+
+  return { from, to, insert, select: [from, from + insert.length] };
+}
+
+/**
+ * Puts a block (code fence, table, divider) on lines of its own, with a blank line before
+ * and after it, as Markdown needs. `caret` is where the selection goes, within `block`.
+ */
+export function insertBlock({ value, start, end }: Selection, block: string, caret: [number, number]): Edit {
+  const before = value.slice(0, start);
+  const after = value.slice(end);
+  const lead = before === '' ? '' : before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+  const trail = after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n';
+  const offset = start + lead.length;
+
+  return {
+    from: start,
+    to: end,
+    insert: lead + block + trail,
+    select: [offset + caret[0], offset + caret[1]],
+  };
+}
+
+/** A fenced code block around the selection; the caret waits after ``` for the language. */
+export function codeBlock(selection: Selection): Edit {
+  const code = selection.value.slice(selection.start, selection.end).replace(/\n$/, '');
+
+  return insertBlock(selection, '```\n' + code + '\n```', [3, 3]);
+}
+
+const URL_LIKE = /^(https?:\/\/|mailto:|\/|#)\S*$/;
+
+/**
+ * A link. Selected text becomes the label and "url" is selected to be typed over; a selected
+ * address becomes the target and the caret goes into the empty label.
+ */
+export function link({ value, start, end }: Selection): Edit {
+  const selected = value.slice(start, end).trim();
+
+  if (URL_LIKE.test(selected)) {
+    return { from: start, to: end, insert: `[](${selected})`, select: [start + 1, start + 1] };
+  }
+
+  const label = selected || 'text';
+  const insert = `[${label}](url)`;
+  const urlStart = start + label.length + 3;
+
+  return selected
+    ? { from: start, to: end, insert, select: [urlStart, urlStart + 3] }
+    : { from: start, to: end, insert, select: [start + 1, start + 1 + label.length] };
+}
+
+/** A small table to fill in; the first header cell is selected. */
+export function table(selection: Selection): Edit {
+  return insertBlock(selection, '| Column | Column |\n| ------ | ------ |\n| Cell   | Cell   |', [2, 8]);
+}
+
+export function divider(selection: Selection): Edit {
+  return insertBlock(selection, '---', [3, 3]);
+}
+
+/**
+ * Enter inside a list, task list or quote starts the next item ("2. " after "1. ", an
+ * unchecked box after a task). Enter on an empty item ends the list instead. Returns null
+ * when Enter should do what it always does.
+ */
+export function continueList({ value, start, end }: Selection): Edit | null {
+  if (start !== end) return null;
+
+  const from = value.lastIndexOf('\n', start - 1) + 1;
+  const line = value.slice(from, start);
+  const match = /^(\s*)(?:([-*+]) \[[ xX]\] |([-*+]) |(\d+)([.)]) |(>) ?)/.exec(line);
+
+  if (!match) return null;
+
+  const lineEnd = value.indexOf('\n', start);
+  const rest = value.slice(start, lineEnd === -1 ? undefined : lineEnd);
+
+  // An empty item: take the marker away and leave an empty line.
+  if (line.slice(match[0].length).trim() === '' && rest.trim() === '') {
+    return { from, to: start, insert: '', select: [from, from] };
+  }
+
+  const [, indent, task, bullet, number, delimiter, quote] = match;
+  const marker = task
+    ? `${task} [ ] `
+    : bullet
+      ? `${bullet} `
+      : number
+        ? `${Number(number) + 1}${delimiter} `
+        : `${quote} `;
+  const insert = '\n' + indent + marker;
+
+  return { from: start, to: end, insert, select: [start + insert.length, start + insert.length] };
+}
