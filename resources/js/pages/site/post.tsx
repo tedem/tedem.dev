@@ -348,6 +348,12 @@ function OutlineDisclosure({ outline }: { outline: readonly PostHeading[] }) {
  */
 const LANGUAGE_LABELS: Record<string, string> = { shellscript: 'bash', docker: 'dockerfile' };
 
+/** Lucide's copy and check icons, as markup: the bars are built outside React. */
+const ICON_ATTRIBUTES =
+  'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
+const COPY_ICON = `<svg ${ICON_ATTRIBUTES}><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
+const COPIED_ICON = `<svg ${ICON_ATTRIBUTES}><path d="M20 6 9 17l-5-5"/></svg>`;
+
 function languageLabel(language: string | undefined) {
   if (!language) return 'text';
 
@@ -381,18 +387,31 @@ function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: strin
       const language = document.createElement('span');
       language.textContent = languageLabel(pre.dataset.language);
 
+      // An icon button: its name is read out and shown on hover. Copying swaps the icon
+      // for a tick and says "Copied" through a live region, then puts both back.
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = t.posts.copyCode;
+      button.setAttribute('aria-label', t.posts.copyCode);
+      button.title = t.posts.copyCode;
+      button.innerHTML = COPY_ICON;
+
+      const status = document.createElement('span');
+      status.className = 'sr-only';
+      status.setAttribute('role', 'status');
+
       button.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(pre.textContent ?? '');
-          button.textContent = t.posts.codeCopied;
+          button.innerHTML = COPIED_ICON;
+          button.title = t.posts.codeCopied;
           button.dataset.copied = 'true';
+          status.textContent = t.posts.codeCopied;
           timers.push(
             setTimeout(() => {
-              button.textContent = t.posts.copyCode;
+              button.innerHTML = COPY_ICON;
+              button.title = t.posts.copyCode;
               delete button.dataset.copied;
+              status.textContent = '';
             }, 2000),
           );
         } catch {
@@ -400,7 +419,7 @@ function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: strin
         }
       });
 
-      bar.append(language, button);
+      bar.append(language, button, status);
       wrapper.append(bar, pre);
     }
 
