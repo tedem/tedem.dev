@@ -16,9 +16,11 @@ test('only admins can moderate comments', function (): void {
     $this->get(route('admin.comments.index'))->assertForbidden();
     $this->patch(route('admin.comments.approve', $comment))->assertForbidden();
     $this->post(route('admin.comments.reply', $comment), ['body' => 'Hi'])->assertForbidden();
+    $this->patch(route('admin.comments.update', $comment), ['author_name' => 'X', 'author_email' => 'x@example.com', 'body' => 'Changed'])->assertForbidden();
     $this->delete(route('admin.comments.destroy', $comment))->assertForbidden();
 
-    expect($comment->fresh()->isApproved())->toBeFalse();
+    expect($comment->fresh()->isApproved())->toBeFalse()
+        ->and($comment->fresh()->body)->not->toBe('Changed');
 });
 
 test('the list shows pending comments first, with counts for each filter', function (): void {
@@ -94,4 +96,34 @@ test('admins can delete a comment and its replies', function (): void {
         ->assertRedirect();
 
     expect(Comment::query()->count())->toBe(0);
+});
+
+test('admins can correct a comment without changing its date or approval', function (): void {
+    $comment = Comment::factory()->create(['author_name' => 'Ahulansema', 'created_at' => '2026-11-20 09:00:00']);
+    $approvedAt = $comment->approved_at;
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->patch(route('admin.comments.update', $comment), [
+            'author_name' => 'Sema Ç.',
+            'author_email' => 'sema@example.com',
+            'body' => 'Bi ihtimal, hâlim yani.',
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $comment->refresh();
+
+    expect($comment->author_name)->toBe('Sema Ç.')
+        ->and($comment->author_email)->toBe('sema@example.com')
+        ->and($comment->body)->toBe('Bi ihtimal, hâlim yani.')
+        ->and($comment->approved_at?->equalTo($approvedAt))->toBeTrue()
+        ->and($comment->created_at?->toDateTimeString())->toBe('2026-11-20 09:00:00');
+});
+
+test('a corrected comment still needs a name, an email and some text', function (): void {
+    $comment = Comment::factory()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->patch(route('admin.comments.update', $comment), ['author_name' => '', 'author_email' => 'not-an-email', 'body' => 'x'])
+        ->assertSessionHasErrors(['author_name', 'author_email', 'body']);
 });
