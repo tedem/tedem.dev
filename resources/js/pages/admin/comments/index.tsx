@@ -2,17 +2,30 @@ import Heading from '@/components/admin/heading';
 import InputError from '@/components/shared/form/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import { approve, destroy, index, reply } from '@/routes/admin/comments';
+import { approve, destroy, index, reply, update } from '@/routes/admin/comments';
 import type { AdminComment, CommentFilter } from '@/types';
 import { Form, Head, Link } from '@inertiajs/react';
-import { BadgeCheck, Check, CornerDownRight, ExternalLink, Mail, MessageSquare, Reply, Trash2 } from 'lucide-react';
+import {
+  BadgeCheck,
+  Check,
+  CornerDownRight,
+  ExternalLink,
+  Mail,
+  MessageSquare,
+  Pencil,
+  Reply,
+  Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 
 /*
  * Comment moderation. New comments land under "Pending" and appear on the site once
  * approved. Replying from here publishes the reply at once (as the author) and approves
- * the comment being answered.
+ * the comment being answered. Editing corrects a comment in place (a reader asks for a
+ * shorter name, a typo fixed) without changing its date or approval.
  */
 
 type CommentsPageProps = {
@@ -94,7 +107,7 @@ function ReplyForm({ comment, onDone }: { comment: AdminComment; onDone: () => v
             required
             autoFocus
             placeholder={`Reply to ${comment.name}…`}
-            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 w-full resize-y border px-3 py-2 text-sm leading-6 outline-none focus-visible:ring-3"
+            className={textareaClass}
           />
           <InputError message={errors.body} />
           <div className="flex items-center justify-end gap-2">
@@ -112,8 +125,62 @@ function ReplyForm({ comment, onDone }: { comment: AdminComment; onDone: () => v
   );
 }
 
+const textareaClass =
+  'border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 w-full resize-y border px-3 py-2 text-sm leading-6 outline-none focus-visible:ring-3';
+
+function EditForm({ comment, onDone }: { comment: AdminComment; onDone: () => void }) {
+  const id = (field: string) => `comment-${comment.id}-${field}`;
+
+  return (
+    <Form
+      {...update.form(comment.id)}
+      options={{ preserveScroll: true }}
+      onSuccess={onDone}
+      className="mt-4 flex flex-col gap-4"
+    >
+      {({ processing, errors }) => (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <Label htmlFor={id('name')}>Name</Label>
+              <Input id={id('name')} name="author_name" defaultValue={comment.name} required maxLength={80} />
+              <InputError message={errors.author_name} />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor={id('email')}>Email</Label>
+              <Input id={id('email')} name="author_email" type="email" defaultValue={comment.email} required />
+              <InputError message={errors.author_email} />
+            </div>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor={id('body')}>Comment</Label>
+            <textarea
+              id={id('body')}
+              name="body"
+              rows={4}
+              required
+              defaultValue={comment.body}
+              className={textareaClass}
+            />
+            <InputError message={errors.body} />
+          </div>
+          <div className="flex items-center justify-end gap-2">
+            <Button type="button" variant="ghost" size="sm" onClick={onDone}>
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" disabled={processing}>
+              <Check aria-hidden="true" />
+              Save changes
+            </Button>
+          </div>
+        </>
+      )}
+    </Form>
+  );
+}
+
 function CommentCard({ comment }: { comment: AdminComment }) {
-  const [replying, setReplying] = useState(false);
+  const [mode, setMode] = useState<'view' | 'reply' | 'edit'>('view');
   const pending = comment.approvedAt === null;
 
   return (
@@ -171,11 +238,15 @@ function CommentCard({ comment }: { comment: AdminComment }) {
         </p>
       )}
 
-      <p className="mt-4 text-sm leading-6 break-words whitespace-pre-line">{comment.body}</p>
-
-      {replying ? (
-        <ReplyForm comment={comment} onDone={() => setReplying(false)} />
+      {mode === 'edit' ? (
+        <EditForm comment={comment} onDone={() => setMode('view')} />
       ) : (
+        <p className="mt-4 text-sm leading-6 break-words whitespace-pre-line">{comment.body}</p>
+      )}
+
+      {mode === 'reply' && <ReplyForm comment={comment} onDone={() => setMode('view')} />}
+
+      {mode === 'view' && (
         <div className="mt-5 flex flex-wrap items-center gap-2">
           {pending && (
             <Form {...approve.form(comment.id)} options={{ preserveScroll: true }}>
@@ -188,9 +259,14 @@ function CommentCard({ comment }: { comment: AdminComment }) {
             </Form>
           )}
 
-          <Button type="button" variant="outline" size="sm" onClick={() => setReplying(true)}>
+          <Button type="button" variant="outline" size="sm" onClick={() => setMode('reply')}>
             <Reply aria-hidden="true" />
             {pending ? 'Approve & reply' : 'Reply'}
+          </Button>
+
+          <Button type="button" variant="ghost" size="sm" onClick={() => setMode('edit')}>
+            <Pencil aria-hidden="true" />
+            Edit
           </Button>
 
           <Form
