@@ -18,6 +18,16 @@ export default defineConfig({
       formVariants: true,
     }),
   ]),
+  build: {
+    rolldownOptions: {
+      checks: {
+        // Every build says Wayfinder's buildStart is slow: it runs `php artisan
+        // wayfinder:generate` (the generated routes are not in git), which takes a second or
+        // two. Expected and unavoidable, so the report is only noise in deploy logs.
+        bundlerTimings: false,
+      },
+    },
+  },
   server: {
     watch: {
       ignored: ['**/.agents/**', '**/.claude/**', '**/.cursor/**', '**/.junie/**', '**/vendor/**'],
