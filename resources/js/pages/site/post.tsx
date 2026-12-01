@@ -343,6 +343,18 @@ function OutlineDisclosure({ outline }: { outline: readonly PostHeading[] }) {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * The name readers know a code block's language by. The highlighter labels blocks with its
+ * grammar's name, so ```bash, ```sh and ```zsh all arrive as "shellscript".
+ */
+const LANGUAGE_LABELS: Record<string, string> = { shellscript: 'bash', docker: 'dockerfile' };
+
+function languageLabel(language: string | undefined) {
+  if (!language) return 'text';
+
+  return LANGUAGE_LABELS[language] ?? language;
+}
+
+/**
  * Gives each code block a bar with its language and a copy button. The body is server
  * HTML, so this works on the DOM after it renders; a new post replaces the HTML and the
  * bars are added again.
@@ -367,7 +379,7 @@ function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: strin
       bar.className = 'code-block-bar';
 
       const language = document.createElement('span');
-      language.textContent = pre.dataset.language ?? 'text';
+      language.textContent = languageLabel(pre.dataset.language);
 
       const button = document.createElement('button');
       button.type = 'button';
