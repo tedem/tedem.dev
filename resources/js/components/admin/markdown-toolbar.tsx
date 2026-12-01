@@ -23,7 +23,7 @@ import {
   ListOrdered,
   ListTodo,
   Minus,
-  SquareCode,
+  SquareTerminal,
   Strikethrough,
   Table,
   TextQuote,
@@ -75,7 +75,7 @@ const GROUPS: Action[][] = [
       },
     },
     { id: 'code', label: 'Inline code', icon: Code, keys: ['Mod', 'E'], run: (s) => wrap(s, '`', '`', 'code') },
-    { id: 'codeblock', label: 'Code block', icon: SquareCode, keys: ['Mod', 'Shift', 'E'], run: codeBlock },
+    { id: 'codeblock', label: 'Code block', icon: SquareTerminal, keys: ['Mod', 'Shift', 'E'], run: codeBlock },
   ],
   [
     {
