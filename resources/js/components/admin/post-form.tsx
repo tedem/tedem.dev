@@ -11,7 +11,7 @@ import { type Locale, LOCALES } from '@/i18n';
 import type { EditablePost } from '@/types';
 import { Form, usePage } from '@inertiajs/react';
 import { Eye, ExternalLink, FileText, PenLine } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { type RefObject, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { xsrfToken } from '@/lib/xsrf';
 
@@ -100,6 +100,29 @@ function LanguagePicker({
   );
 }
 
+/**
+ * Grows the textarea with its text, so a long post reads down the page instead of in a
+ * small box. CSS field-sizing does it where supported; elsewhere the height is set from
+ * scrollHeight, keeping the page where it was while the box is measured.
+ */
+function useAutoGrow(textarea: RefObject<HTMLTextAreaElement | null>, value: string, visible: boolean) {
+  useLayoutEffect(() => {
+    const element = textarea.current;
+    if (!element || !visible || CSS.supports('field-sizing', 'content')) return;
+
+    const fit = () => {
+      const scroll = window.scrollY;
+      element.style.height = 'auto';
+      element.style.height = `${element.scrollHeight + 2}px`;
+      window.scrollTo({ top: scroll });
+    };
+
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [textarea, value, visible]);
+}
+
 /** Same pace as App\Models\Post::readingMinutes() on the server. */
 const WORDS_PER_MINUTE = 200;
 
@@ -121,6 +144,8 @@ function BodyEditor({
   const [failed, setFailed] = useState(false);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const onKeyDown = useMarkdownKeys(textarea, onChange);
+
+  useAutoGrow(textarea, body, tab === 'write');
 
   const words = body.trim() === '' ? 0 : body.trim().split(/\s+/).length;
   const minutes = Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
@@ -174,7 +199,8 @@ function BodyEditor({
           error && 'border-destructive',
         )}
       >
-        <div className="border-input bg-muted/30 flex items-stretch border-b">
+        {/* Stays at the top of the window while a long post scrolls under it. */}
+        <div className="border-input sticky top-0 z-10 flex items-stretch border-b bg-[color-mix(in_oklch,var(--muted)_30%,var(--background))]">
           <div role="tablist" aria-label="Editor mode" className="flex shrink-0">
             <button
               type="button"
@@ -203,14 +229,12 @@ function BodyEditor({
           {tab === 'write' && (
             <>
               <span aria-hidden="true" className="bg-border my-2.5 w-px shrink-0" />
-              {/* Scrolls sideways on narrow screens instead of wrapping onto a second row; the
-                  right edge fades so the cut-off buttons read as "more this way". The end
-                  padding lets the last button scroll clear of the fade. */}
+              {/* Scrolls sideways on narrow screens instead of wrapping onto a second row. */}
               <MarkdownToolbar
                 textarea={textarea}
                 controls="body"
                 onChange={onChange}
-                className="min-w-0 flex-1 [scrollbar-width:none] overflow-x-auto mask-[linear-gradient(to_right,black_calc(100%-1.5rem),transparent)] pr-6 pl-1"
+                className="min-w-0 flex-1 px-1"
               />
             </>
           )}
@@ -230,13 +254,13 @@ function BodyEditor({
           aria-invalid={error ? true : undefined}
           placeholder={'## A heading\n\nWrite in Markdown, or use the buttons above.'}
           className={cn(
-            'placeholder:text-muted-foreground min-h-112 w-full resize-y bg-transparent px-4 py-3 font-mono text-sm leading-6 outline-none',
+            'placeholder:text-muted-foreground block [field-sizing:content] min-h-112 w-full resize-none overflow-hidden bg-transparent px-4 py-3 font-mono text-sm leading-6 outline-none',
             tab === 'preview' && 'hidden',
           )}
         />
 
         {tab === 'preview' && (
-          <div id="body-preview" className="min-h-112 px-6 py-4" aria-live="polite" aria-busy={loading}>
+          <div id="body-preview" className="min-h-112 px-4 py-3" aria-live="polite" aria-busy={loading}>
             {loading && (
               <p className="text-muted-foreground flex items-center gap-2 text-sm">
                 <Spinner /> Rendering…
@@ -305,7 +329,8 @@ export default function PostForm({ post }: { post?: EditablePost }) {
             <BodyEditor body={body} lang={locale} onChange={setBody} error={errors.body} />
           </div>
 
-          <aside className="grid content-start gap-6">
+          {/* Beside the body on wide screens, it stays in view (Save included) while a long post scrolls. */}
+          <aside className="grid content-start gap-6 xl:sticky xl:top-4 xl:self-start">
             <div className="border-sidebar-border/70 dark:border-sidebar-border grid gap-4 rounded-xl border p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium">Status</span>
