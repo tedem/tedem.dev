@@ -108,7 +108,9 @@ const SHORTCUTS = new Map(
   ACTIONS.filter((action) => action.keys).map((action) => [action.keys!.join('+').toLowerCase(), action]),
 );
 
-const isApple = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+/** Apple keyboards show ⌘ and use Meta for shortcuts; everyone else uses Ctrl. */
+export const isApple =
+  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 function keyLabel(key: string) {
   if (key === 'Mod') return isApple ? '⌘' : 'Ctrl';
