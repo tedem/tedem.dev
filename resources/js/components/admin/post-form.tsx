@@ -1,5 +1,5 @@
 import PostController from '@/actions/App/Http/Controllers/Admin/PostController';
-import { MarkdownToolbar, useMarkdownKeys } from '@/components/admin/markdown-toolbar';
+import { isApple, MarkdownToolbar, useMarkdownKeys } from '@/components/admin/markdown-toolbar';
 import PostStatusBadge from '@/components/admin/post-status-badge';
 import InputError from '@/components/shared/form/input-error';
 import { Button } from '@/components/ui/button';
@@ -327,6 +327,20 @@ export default function PostForm({ post }: { post?: EditablePost }) {
   const [locale, setLocale] = useState<Locale>(post?.locale ?? 'tr');
 
   const action = post ? PostController.update.form(post.id) : PostController.store.form();
+  const save = useRef<HTMLButtonElement>(null);
+
+  // Mod+S saves, as in any editor, instead of the browser's "Save page as".
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        if (!save.current?.disabled) save.current?.click();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   return (
     <Form
@@ -401,9 +415,17 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                 <InputError message={errors.published_at} />
               </div>
 
-              <Button type="submit" disabled={processing}>
+              <Button
+                ref={save}
+                type="submit"
+                disabled={processing}
+                aria-keyshortcuts={isApple ? 'Meta+S' : 'Control+S'}
+              >
                 {processing && <Spinner />}
                 {post ? 'Save' : 'Create post'}
+                <kbd className="ml-auto font-mono text-[0.6875rem] font-normal opacity-60">
+                  {isApple ? '⌘S' : 'Ctrl+S'}
+                </kbd>
               </Button>
               {isDirty && !processing && (
                 <p
