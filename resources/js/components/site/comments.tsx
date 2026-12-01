@@ -16,7 +16,7 @@ import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 're
 /** Keep in step with App\Models\Comment::MAX_LENGTH. */
 const MAX_LENGTH = 2000;
 
-/** Keep in step with App\Http\Controllers\CommentController::HONEYPOT. */
+/** Keep in step with App\Http\Controllers\Site\CommentController::HONEYPOT. */
 // Deliberately meaningless: browser autofill and password managers fill fields named like
 // "website" or "url" even when hidden, which would drop real readers' comments.
 const HONEYPOT = 'hp_field';
