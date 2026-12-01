@@ -2,66 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Enums\Locale;
-use App\Http\Controllers\CommentController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\PostController;
-use App\Http\Controllers\PostImageController;
-use App\Http\Controllers\PostReadController;
-use App\Http\Controllers\RobotsController;
-use App\Http\Controllers\SitemapController;
-use App\Http\Middleware\SetLocale;
-use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
-use Illuminate\View\Middleware\ShareErrorsFromSession;
-
-/*
-| The public site, once per language (see App\Enums\Locale): Turkish without a prefix
-| (/about, route "about"), English under /en (/en/about, route "en.about").
-*/
-foreach (Locale::cases() as $locale) {
-    Route::prefix($locale->prefix())
-        ->name($locale->routePrefix())
-        ->middleware(SetLocale::class.':'.$locale->value)
-        ->group(function (): void {
-            Route::get('/', HomeController::class)->name('home');
-            Route::inertia('about', 'site/about')->name('about');
-            Route::get('posts', [PostController::class, 'index'])->name('posts');
-            // The public id finds the post; the slug is for people and is corrected if it is out of date.
-            Route::get('posts/{slug}/{publicId}', [PostController::class, 'show'])
-                ->where(['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'publicId' => '[A-Za-z0-9]+'])
-                ->name('posts.show');
-            Route::post('posts/{slug}/{publicId}/comments', [CommentController::class, 'store'])
-                ->where(['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'publicId' => '[A-Za-z0-9]+'])
-                ->name('posts.comments.store');
-            Route::inertia('contact', 'site/contact')->name('contact');
-            // Both legal pages share one component; the copy lives in resources/js/i18n/legal.
-            Route::inertia('terms-of-service', 'site/legal', ['document' => 'terms'])->name('terms');
-            Route::inertia('privacy-policy', 'site/legal', ['document' => 'privacy'])->name('privacy');
-        });
-}
-
-/*
-| Files for crawlers and link previews, the same for everyone: no session, so no cookies.
-| A response with a cookie is never stored by Cloudflare's cache, and each bot visit would
-| otherwise leave an empty session row behind.
-*/
-Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])
-    ->group(function (): void {
-        Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
-        Route::get('robots.txt', RobotsController::class)->name('robots');
-        // A post's share image; one address whatever the post's language.
-        Route::get('og/posts/{publicId}.png', PostImageController::class)
-            ->where('publicId', '[A-Za-z0-9]+')
-            ->name('posts.image');
-    });
-
-// The browser reports a real read of a post here (App\Support\PostReads).
-Route::post('posts/{publicId}/reads', PostReadController::class)
-    ->where('publicId', '[A-Za-z0-9]+')
-    ->middleware('throttle:30,1')
-    ->name('posts.reads.store');
 
 // Where password managers and browsers send people to add or manage a passkey.
 // It has to stay at the site root, outside the /admin prefix.
@@ -70,4 +11,5 @@ Route::get('.well-known/passkey-endpoints', fn () => response()->json([
     'manage' => route('admin.security.edit'),
 ]))->name('well-known.passkeys');
 
+require __DIR__.'/site.php';
 require __DIR__.'/admin.php';
