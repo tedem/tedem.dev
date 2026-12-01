@@ -1,4 +1,5 @@
 import PostController from '@/actions/App/Http/Controllers/Admin/PostController';
+import { MarkdownToolbar, useMarkdownKeys } from '@/components/admin/markdown-toolbar';
 import PostStatusBadge from '@/components/admin/post-status-badge';
 import InputError from '@/components/shared/form/input-error';
 import { Button } from '@/components/ui/button';
@@ -9,8 +10,9 @@ import { preview as previewRoute } from '@/routes/admin/posts';
 import { type Locale, LOCALES } from '@/i18n';
 import type { EditablePost } from '@/types';
 import { Form, usePage } from '@inertiajs/react';
-import { ExternalLink } from 'lucide-react';
-import { useState } from 'react';
+import { Eye, ExternalLink, FileText, PenLine } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { cn } from '@/lib/utils';
 import { xsrfToken } from '@/lib/xsrf';
 
 /*
@@ -98,6 +100,9 @@ function LanguagePicker({
   );
 }
 
+/** Same pace as App\Models\Post::readingMinutes() on the server. */
+const WORDS_PER_MINUTE = 200;
+
 function BodyEditor({
   body,
   lang,
@@ -114,6 +119,11 @@ function BodyEditor({
   const [html, setHtml] = useState('');
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const textarea = useRef<HTMLTextAreaElement>(null);
+  const onKeyDown = useMarkdownKeys(textarea, onChange);
+
+  const words = body.trim() === '' ? 0 : body.trim().split(/\s+/).length;
+  const minutes = Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
 
   async function showPreview() {
     setTab('preview');
@@ -137,65 +147,122 @@ function BodyEditor({
     }
   }
 
+  function showWrite() {
+    setTab('write');
+    // Back to writing where you left off.
+    requestAnimationFrame(() => textarea.current?.focus());
+  }
+
   const tabClass = (active: boolean) =>
-    `rounded-md px-3 py-1.5 text-sm transition-colors ${active ? 'bg-muted font-medium' : 'text-muted-foreground hover:text-foreground'}`;
+    cn(
+      'focus-visible:ring-ring/50 relative flex h-10 items-center gap-1.5 px-3 text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset',
+      active
+        ? 'text-foreground after:bg-foreground font-medium after:absolute after:inset-x-0 after:-bottom-px after:h-0.5'
+        : 'text-muted-foreground hover:text-foreground',
+    );
 
   return (
-    <div className="grid gap-2">
-      <div className="flex items-center justify-between gap-4">
-        <Label htmlFor="body">Body</Label>
-        <div role="tablist" aria-label="Editor mode" className="flex gap-1">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'write'}
-            className={tabClass(tab === 'write')}
-            onClick={() => setTab('write')}
-          >
-            Write
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'preview'}
-            className={tabClass(tab === 'preview')}
-            onClick={showPreview}
-          >
-            Preview
-          </button>
+    <div className="grid min-w-0 grid-cols-1 gap-2">
+      <Label htmlFor="body">Body</Label>
+
+      {/* One frame for the tabs, the toolbar, the text and the status line. It shows focus
+          and errors for the textarea inside it, which has no border of its own. */}
+      <div
+        className={cn(
+          'border-input flex flex-col border shadow-xs transition-[color,box-shadow]',
+          'has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-ring/50 has-[textarea:focus-visible]:ring-[3px]',
+          error && 'border-destructive',
+        )}
+      >
+        <div className="border-input bg-muted/30 flex items-stretch border-b">
+          <div role="tablist" aria-label="Editor mode" className="flex shrink-0">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'write'}
+              aria-controls="body"
+              className={tabClass(tab === 'write')}
+              onClick={showWrite}
+            >
+              <PenLine className="size-3.5" aria-hidden="true" />
+              Write
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'preview'}
+              aria-controls="body-preview"
+              className={tabClass(tab === 'preview')}
+              onClick={showPreview}
+            >
+              <Eye className="size-3.5" aria-hidden="true" />
+              Preview
+            </button>
+          </div>
+
+          {tab === 'write' && (
+            <>
+              <span aria-hidden="true" className="bg-border my-2.5 w-px shrink-0" />
+              {/* Scrolls sideways on narrow screens instead of wrapping onto a second row; the
+                  right edge fades so the cut-off buttons read as "more this way". The end
+                  padding lets the last button scroll clear of the fade. */}
+              <MarkdownToolbar
+                textarea={textarea}
+                controls="body"
+                onChange={onChange}
+                className="min-w-0 flex-1 [scrollbar-width:none] overflow-x-auto mask-[linear-gradient(to_right,black_calc(100%-1.5rem),transparent)] pr-6 pl-1"
+              />
+            </>
+          )}
+        </div>
+
+        {/* Stays mounted in Preview so the form still submits the body. */}
+        <textarea
+          ref={textarea}
+          id="body"
+          name="body"
+          value={body}
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={onKeyDown}
+          required
+          spellCheck
+          lang={lang}
+          aria-invalid={error ? true : undefined}
+          placeholder={'## A heading\n\nWrite in Markdown, or use the buttons above.'}
+          className={cn(
+            'placeholder:text-muted-foreground min-h-112 w-full resize-y bg-transparent px-4 py-3 font-mono text-sm leading-6 outline-none',
+            tab === 'preview' && 'hidden',
+          )}
+        />
+
+        {tab === 'preview' && (
+          <div id="body-preview" className="min-h-112 px-6 py-4" aria-live="polite" aria-busy={loading}>
+            {loading && (
+              <p className="text-muted-foreground flex items-center gap-2 text-sm">
+                <Spinner /> Rendering…
+              </p>
+            )}
+            {!loading && failed && (
+              <p className="text-destructive text-sm">The preview could not be rendered. Try again.</p>
+            )}
+            {!loading && !failed && (
+              // Rendered on the server by App\Markdown\MarkdownRenderer, like the public page.
+              <div className="post-body" dangerouslySetInnerHTML={{ __html: html }} />
+            )}
+          </div>
+        )}
+
+        <div className="border-input text-muted-foreground flex items-center justify-between gap-4 border-t px-3 py-1.5 font-mono text-[0.6875rem]">
+          <span className="flex items-center gap-1.5">
+            <FileText className="size-3" aria-hidden="true" />
+            Markdown
+          </span>
+          <span className="tabular-nums">
+            {words.toLocaleString('en')} {words === 1 ? 'word' : 'words'}
+            {words > 0 && ` · ~${minutes} min read`}
+          </span>
         </div>
       </div>
-
-      {/* Stays mounted in Preview so the form still submits the body. */}
-      <textarea
-        id="body"
-        name="body"
-        value={body}
-        onChange={(event) => onChange(event.target.value)}
-        required
-        spellCheck
-        lang={lang}
-        aria-invalid={error ? true : undefined}
-        placeholder={'## A heading\n\nWrite in Markdown: tables, task lists, footnotes and fenced code all work.'}
-        className={`${textareaClass} min-h-112 resize-y font-mono leading-6 ${tab === 'preview' ? 'hidden' : ''}`}
-      />
-
-      {tab === 'preview' && (
-        <div className="border-input min-h-112 rounded-md border px-6 py-4" aria-live="polite" aria-busy={loading}>
-          {loading && (
-            <p className="text-muted-foreground flex items-center gap-2 text-sm">
-              <Spinner /> Rendering…
-            </p>
-          )}
-          {!loading && failed && (
-            <p className="text-destructive text-sm">The preview could not be rendered. Try again.</p>
-          )}
-          {!loading && !failed && (
-            // Rendered on the server by App\Markdown\MarkdownRenderer, like the public page.
-            <div className="post-body" dangerouslySetInnerHTML={{ __html: html }} />
-          )}
-        </div>
-      )}
 
       <InputError message={error} />
     </div>
@@ -212,10 +279,14 @@ export default function PostForm({ post }: { post?: EditablePost }) {
   const action = post ? PostController.update.form(post.id) : PostController.store.form();
 
   return (
-    <Form {...action} options={{ preserveScroll: true }} className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+    <Form
+      {...action}
+      options={{ preserveScroll: true }}
+      className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]"
+    >
       {({ processing, errors }) => (
         <>
-          <div className="grid content-start gap-6">
+          <div className="grid min-w-0 grid-cols-1 content-start gap-6">
             <div className="grid gap-2">
               <Label htmlFor="title">Title</Label>
               <Input
