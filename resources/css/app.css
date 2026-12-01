@@ -249,11 +249,16 @@
   }
 
   .post-body .code-block-bar {
-    @apply border-border bg-muted/40 text-muted-foreground flex items-center justify-between gap-4 border-b px-4 py-2 font-mono text-xs;
+    @apply border-border bg-muted/40 text-muted-foreground flex items-center justify-between gap-4 border-b py-1 pr-1 pl-4 font-mono text-xs;
   }
 
+  /* The copy button: an icon in a square that sits in the bar's right corner. */
   .post-body .code-block-bar button {
-    @apply hover:text-foreground focus-visible:ring-ring rounded-sm transition-colors outline-none focus-visible:ring-2 data-copied:text-emerald-600 dark:data-copied:text-emerald-400;
+    @apply hover:bg-muted hover:text-foreground focus-visible:ring-ring flex size-8 shrink-0 cursor-pointer items-center justify-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset data-copied:text-emerald-600 dark:data-copied:text-emerald-400;
+  }
+
+  .post-body .code-block-bar svg {
+    @apply size-3.5;
   }
 
   .post-body hr {
