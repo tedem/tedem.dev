@@ -11,6 +11,7 @@ import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 're
  * comments wait for review in the admin area (App\Http\Controllers\Admin\CommentController),
  * so a sent form turns into a thank-you note instead of showing the comment at once.
  * Bodies are plain text: React escapes them and `whitespace-pre-line` keeps line breaks.
+ * Web addresses in them become links marked rel="ugc nofollow", since readers wrote them.
  */
 
 /** Keep in step with App\Models\Comment::MAX_LENGTH. */
@@ -43,6 +44,51 @@ function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? '?').slice(0, 2);
   return letters.toLocaleUpperCase();
+}
+
+/** http(s) addresses in a comment, up to the next space or angle bracket. */
+const URL_PATTERN = /https?:\/\/[^\s<>"]+/giu;
+
+/** Punctuation that ends a sentence rather than the address before it, as in "see https://x.dev." */
+const TRAILING_PUNCTUATION = /[.,;:!?'")\]}]+$/u;
+
+/** Reader-written links: not endorsed (ugc, nofollow), and the new tab can't reach back. */
+const UGC_REL = 'ugc nofollow noopener noreferrer';
+
+/** A comment body with its web addresses turned into links. Everything else stays text. */
+function Linkified({ text }: { text: string }) {
+  const parts: ReactNode[] = [];
+  let last = 0;
+
+  for (const match of text.matchAll(URL_PATTERN)) {
+    const url = match[0].replace(TRAILING_PUNCTUATION, '');
+    const start = match.index;
+
+    if (!URL.canParse(url)) {
+      continue;
+    }
+
+    parts.push(text.slice(last, start));
+    parts.push(
+      <a
+        key={start}
+        href={url}
+        target="_blank"
+        rel={UGC_REL}
+        className={cn(
+          'text-foreground decoration-foreground/30 hover:decoration-foreground underline underline-offset-4',
+          focusRing,
+        )}
+      >
+        {url}
+      </a>,
+    );
+    last = start + url.length;
+  }
+
+  parts.push(text.slice(last));
+
+  return parts;
 }
 
 /** Turns {terms} and {privacy} in the form notice into links to those pages. */
@@ -131,7 +177,9 @@ function CommentItem({
             </a>
           </header>
 
-          <p className="text-foreground/90 mt-2 leading-7 break-words whitespace-pre-line">{comment.body}</p>
+          <p className="text-foreground/90 mt-2 leading-7 break-words whitespace-pre-line">
+            <Linkified text={comment.body} />
+          </p>
 
           {!isReply && (
             <button
