@@ -68,6 +68,19 @@ function useMobileMenu() {
     return () => query.removeEventListener('change', onChange);
   }, []);
 
+  // The page behind stays put while the menu is open; scrolling moves the menu, if anything.
+  useEffect(() => {
+    if (!open) return;
+
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = 'hidden';
+
+    return () => {
+      root.style.overflow = previous;
+    };
+  }, [open]);
+
   return { open, toggle, close, toggleRef };
 }
 
@@ -232,23 +245,31 @@ export default function Header() {
         </div>
       </Container>
 
-      {/* Mobile navigation: only one of the two navs is exposed at a time, so they share a name. */}
-      <nav
-        id={mobileMenuId}
-        aria-label={t.nav.main}
-        hidden={!open}
-        className="border-border bg-background border-t py-6 md:hidden"
-      >
-        <Container>
-          <div className="flex flex-col gap-2">
-            <NavigationLinks currentPath={currentPath} className="py-2" onNavigate={close} />
-          </div>
+      {/* Mobile menu: drops over the page instead of pushing it down, with the rest of the
+          screen dimmed. A tap on the dimmed part closes it, like Escape. */}
+      <div hidden={!open} className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] md:hidden">
+        <div className="flex h-full flex-col">
+          {/* Only one of the two navs is exposed at a time, so they share a name. */}
+          <nav
+            id={mobileMenuId}
+            aria-label={t.nav.main}
+            className="border-border bg-background max-h-full overflow-y-auto overscroll-contain border-b py-6"
+          >
+            <Container>
+              <div className="flex flex-col gap-2">
+                <NavigationLinks currentPath={currentPath} className="py-2" onNavigate={close} />
+              </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-2 sm:auto-cols-fr sm:grid-flow-col">
-            <Actions expanded onNavigate={close} />
-          </div>
-        </Container>
-      </nav>
+              <div className="mt-6 grid grid-cols-1 gap-2 sm:auto-cols-fr sm:grid-flow-col">
+                <Actions expanded onNavigate={close} />
+              </div>
+            </Container>
+          </nav>
+
+          {/* Pointer-only shortcut: keyboard users have Escape and the toggle. */}
+          <div aria-hidden="true" onClick={close} className="bg-background/70 flex-1 backdrop-blur-sm" />
+        </div>
+      </div>
     </header>
   );
 }
