@@ -17,7 +17,7 @@ const en = {
     contact: 'Contact',
     main: 'Main',
     menu: 'Navigation menu',
-    login: 'Login',
+    admin: 'Admin',
     getInTouch: 'Get in touch',
     /** Name of the language switch, written in the language it leads to. */
     switchLabel: 'Bu sayfanın Türkçesi',

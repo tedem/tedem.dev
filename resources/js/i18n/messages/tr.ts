@@ -15,7 +15,7 @@ const tr: Messages = {
     contact: 'İletişim',
     main: 'Ana menü',
     menu: 'Gezinme menüsü',
-    login: 'Giriş yap',
+    admin: 'Yönetim',
     getInTouch: 'Bana yaz',
     switchLabel: 'This page in English',
   },
