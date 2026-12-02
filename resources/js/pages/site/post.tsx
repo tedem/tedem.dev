@@ -7,7 +7,6 @@ import { RailCardHeader } from '@/components/site/rail-card';
 import { ShareBar, ShareList, useShareUrl } from '@/components/site/share';
 import { NAME } from '@/content/profile';
 import { useActiveSection } from '@/hooks/use-active-section';
-import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useReadTracker } from '@/hooks/use-read-tracker';
 import { formatPostDate, LOCALES, useLocale, useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -18,10 +17,8 @@ import {
   ArrowRight,
   ArrowUp,
   Calendar,
-  Check,
   Clock,
   Eye,
-  Link2,
   ListTree,
   MessageSquare,
   RefreshCw,
@@ -136,26 +133,6 @@ function ReadingProgress({ target }: { target: React.RefObject<HTMLElement | nul
 /* Header                                                                     */
 /* -------------------------------------------------------------------------- */
 
-function CopyLink({ url }: { url: string }) {
-  const t = useMessages();
-  const { status, copy } = useCopyToClipboard();
-  const copied = status === 'copied';
-
-  return (
-    <button
-      type="button"
-      onClick={() => copy(url)}
-      className={cn(
-        'border-border hover:border-foreground/40 text-muted-foreground hover:text-foreground inline-flex items-center gap-2 border px-3 py-1.5 transition-colors',
-        focusRing,
-      )}
-    >
-      {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Link2 className="size-3.5" aria-hidden="true" />}
-      <span aria-live="polite">{copied ? t.posts.linkCopied : t.posts.copyLink}</span>
-    </button>
-  );
-}
-
 /** The date, large, in the header's left rail. */
 function DateBlock({ day }: { day: string }) {
   const locale = useLocale();
@@ -176,7 +153,7 @@ function DateBlock({ day }: { day: string }) {
   );
 }
 
-function PostHeader({ post, commentCount, url }: { post: Post; commentCount: number; url: string }) {
+function PostHeader({ post, commentCount }: { post: Post; commentCount: number }) {
   const locale = useLocale();
   const t = useMessages();
   const routes = useRoutes();
@@ -249,11 +226,6 @@ function PostHeader({ post, commentCount, url }: { post: Post; commentCount: num
               </a>
             </li>
           </ul>
-
-          {/* On wide screens the left rail has the full share list. */}
-          <div className="xl:hidden">
-            <CopyLink url={url} />
-          </div>
         </div>
       </Frame>
     </header>
@@ -615,7 +587,7 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
       <ReadingProgress target={article} />
 
       <article ref={article} aria-labelledby="post-title">
-        <PostHeader post={post} commentCount={commentCount} url={url} />
+        <PostHeader post={post} commentCount={commentCount} />
 
         <Frame
           className="py-12 lg:py-16"
