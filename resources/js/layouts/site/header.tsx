@@ -3,7 +3,7 @@ import BrandMark from '@/components/shared/brand-mark';
 import { Button } from '@/components/ui/button';
 import { MAILTO, WORDMARK } from '@/content/profile';
 import { type Locale, LOCALES, useLocale, useMessages, useRoutes, useSitePages } from '@/i18n';
-import { login } from '@/routes';
+import { dashboard } from '@/routes/admin';
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -160,16 +160,21 @@ function Actions({
   onNavigate?: () => void;
 }) {
   const t = useMessages();
+  const { auth } = usePage().props;
 
   return (
     <>
       <LanguageSwitch expanded={expanded} onNavigate={onNavigate} />
 
-      <Button variant="outline" asChild>
-        <Link href={login().url} onClick={onNavigate}>
-          {t.nav.login}
-        </Link>
-      </Button>
+      {/* Only the owner has an account (registration is off), so visitors get no login
+          button; signed in, the owner gets a way back to the admin. */}
+      {auth.user && (
+        <Button variant="outline" asChild>
+          <Link href={dashboard().url} onClick={onNavigate}>
+            {t.nav.admin}
+          </Link>
+        </Button>
+      )}
 
       {/* Plain anchor: Inertia's Link would try to fetch a mailto: URL as a page visit. */}
       <Button asChild className={contactClassName}>
@@ -239,7 +244,7 @@ export default function Header() {
             <NavigationLinks currentPath={currentPath} className="py-2" onNavigate={close} />
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-2 sm:auto-cols-fr sm:grid-flow-col">
             <Actions expanded onNavigate={close} />
           </div>
         </Container>
