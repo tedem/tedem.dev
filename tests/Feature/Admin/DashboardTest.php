@@ -39,7 +39,8 @@ test('admins see an overview of posts and comments', function (): void {
             ->where('overview.pendingComments', 2)
             ->where('overview.reads', 16)
             ->has('overview.topPosts', 3)
-            ->where('overview.topPosts.0.id', $top->id));
+            ->where('overview.topPosts.0.id', $top->id)
+            ->where('pendingComments', 2));
 });
 
 test('users who may not manage posts only get the account shortcuts', function (): void {
@@ -48,5 +49,14 @@ test('users who may not manage posts only get the account shortcuts', function (
     $this->actingAs(User::factory()->create())
         ->get(route('admin.dashboard'))
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->where('overview', null));
+            ->where('overview', null)
+            ->where('pendingComments', null));
+});
+
+test('the pending comment count is not shared outside the admin', function (): void {
+    Comment::factory()->for(Post::factory())->pending()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('home'))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('pendingComments', null));
 });
