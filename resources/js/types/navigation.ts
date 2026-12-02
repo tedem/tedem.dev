@@ -13,4 +13,6 @@ export type NavItem = {
   isActive?: boolean;
   /** Also active on pages below `href` (e.g. /admin/posts/1/edit for /admin/posts). */
   matchPrefix?: boolean;
+  /** A count beside the title, such as comments waiting for approval; hidden when 0. */
+  badge?: { count: number; label: string };
 };

@@ -16,6 +16,8 @@ declare module '@inertiajs/core' {
       auth: Auth;
       /** The visitor's cookie choices, or null while the consent banner is still due. */
       cookieConsent: ConsentChoices | null;
+      /** Comments waiting for approval, on admin pages for admins; null elsewhere. */
+      pendingComments: number | null;
       sidebarOpen: boolean;
       /** Language of the current page; admin and auth pages are always "en". */
       locale: Locale;

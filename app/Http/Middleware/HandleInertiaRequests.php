@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Enums\Locale;
+use App\Models\Comment;
 use App\Support\CookieConsent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -52,6 +53,10 @@ final class HandleInertiaRequests extends Middleware
             ],
             // The visitor's cookie choices, or null while the consent banner is still due.
             'cookieConsent' => fn (): ?array => CookieConsent::fromRequest($request),
+            // Comments waiting for approval, for the admin sidebar's badge; null outside the admin.
+            'pendingComments' => fn (): ?int => $request->routeIs('admin.*') && $request->user()?->can('manage-posts')
+                ? Comment::query()->pending()->count()
+                : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             // Lazy: the site routes set the language in SetLocale, which runs after this middleware.
             'locale' => fn (): string => Locale::current()->value,
