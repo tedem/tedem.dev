@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\ApproveCommentController;
 use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\CommentReplyController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PostPreviewController;
 use App\Http\Controllers\Admin\Settings\ProfileController;
@@ -27,7 +28,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     });
 
     Route::middleware(['auth', 'verified'])->group(function (): void {
-        Route::inertia('/', 'admin/dashboard')->name('dashboard');
+        Route::get('/', DashboardController::class)->name('dashboard');
 
         Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
