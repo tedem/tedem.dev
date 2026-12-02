@@ -1,8 +1,8 @@
 import { Link } from '@inertiajs/react';
 import {
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
@@ -14,22 +14,32 @@ export function NavMain({ items }: { items: NavItem[] }) {
 
   return (
     <SidebarGroup className="px-2 py-0">
-      <SidebarGroupLabel>Platform</SidebarGroupLabel>
       <SidebarMenu>
-        {items.map((item) => (
-          <SidebarMenuItem key={item.title}>
-            <SidebarMenuButton
-              asChild
-              isActive={item.matchPrefix ? isCurrentOrParentUrl(item.href) : isCurrentUrl(item.href)}
-              tooltip={{ children: item.title }}
-            >
-              <Link href={item.href} prefetch>
-                {item.icon && <item.icon />}
-                <span>{item.title}</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        ))}
+        {items.map((item) => {
+          const badge = item.badge && item.badge.count > 0 ? item.badge : null;
+
+          return (
+            <SidebarMenuItem key={item.title}>
+              <SidebarMenuButton
+                asChild
+                isActive={item.matchPrefix ? isCurrentOrParentUrl(item.href) : isCurrentUrl(item.href)}
+                // The badge is hidden in the collapsed (icon) sidebar, so the tooltip carries the count.
+                tooltip={{ children: badge ? `${item.title} (${badge.count} ${badge.label})` : item.title }}
+              >
+                <Link href={item.href} prefetch>
+                  {item.icon && <item.icon />}
+                  <span>{item.title}</span>
+                  {badge && <span className="sr-only">{`(${badge.count} ${badge.label})`}</span>}
+                </Link>
+              </SidebarMenuButton>
+              {badge && (
+                <SidebarMenuBadge aria-hidden="true" className="bg-sidebar-accent">
+                  {badge.count > 99 ? '99+' : badge.count}
+                </SidebarMenuBadge>
+              )}
+            </SidebarMenuItem>
+          );
+        })}
       </SidebarMenu>
     </SidebarGroup>
   );
