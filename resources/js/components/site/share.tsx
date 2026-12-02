@@ -1,4 +1,3 @@
-import { RailCardHeader } from '@/components/site/rail-card';
 import { Bluesky, X } from '@/components/shared/icons/brands';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useMessages } from '@/i18n';
@@ -84,7 +83,7 @@ function useCanShare() {
   return canShare;
 }
 
-function CopyButton({ url, variant }: { url: string; variant: 'rail' | 'icon' }) {
+function CopyButton({ url, variant }: { url: string; variant: 'plain' | 'icon' }) {
   const t = useMessages();
   const { status, copy } = useCopyToClipboard();
   const copied = status === 'copied';
@@ -97,9 +96,12 @@ function CopyButton({ url, variant }: { url: string; variant: 'rail' | 'icon' })
       onClick={() => copy(url)}
       aria-label={label}
       title={label}
-      className={cn(variant === 'icon' ? iconButton : railButton, copied && 'border-foreground text-foreground')}
+      className={cn(
+        variant === 'icon' ? iconButton : plainIcon,
+        copied && (variant === 'icon' ? 'border-foreground text-foreground' : 'text-foreground'),
+      )}
     >
-      <Icon className={variant === 'icon' ? 'size-4' : 'size-3.5'} aria-hidden="true" />
+      <Icon className="size-4" aria-hidden="true" />
       <span className="sr-only" aria-live="polite">
         {copied ? t.posts.linkCopied : ''}
       </span>
@@ -107,8 +109,8 @@ function CopyButton({ url, variant }: { url: string; variant: 'rail' | 'icon' })
   );
 }
 
-const railButton = cn(
-  'border-border text-muted-foreground hover:text-foreground hover:border-foreground/40 flex aspect-square w-full items-center justify-center border transition-colors',
+const plainIcon = cn(
+  'text-muted-foreground hover:text-foreground hover:bg-muted flex size-9 items-center justify-center transition-colors',
   focusRing,
 );
 
@@ -117,42 +119,34 @@ const iconButton = cn(
   focusRing,
 );
 
-/** A card of small icon buttons, for the side rail on wide screens. Names show on hover. */
-export function ShareList({ title, url }: { title: string; url: string }) {
+/** Icons without frames, for the post sidebar. Names show on hover and are read out. */
+export function ShareIcons({ title, url }: { title: string; url: string }) {
   const t = useMessages();
   const targets = useTargets(title, url);
 
   return (
-    <section aria-labelledby="share-list-title" className="border-border border">
-      <RailCardHeader>
-        <h2 id="share-list-title">
-          <span aria-hidden="true">~/</span>
-          {t.posts.share.label.toLocaleLowerCase()}
-        </h2>
-      </RailCardHeader>
-      <ul className="grid grid-cols-6 gap-1 p-3">
-        {targets.map(({ name, href, icon: Icon, external }) => {
-          const label = external ? t.posts.share.on(name) : name;
+    <ul className="-mx-2 flex flex-wrap items-center gap-1">
+      {targets.map(({ name, href, icon: Icon, external }) => {
+        const label = external ? t.posts.share.on(name) : name;
 
-          return (
-            <li key={name}>
-              <a
-                href={href}
-                {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
-                aria-label={external ? `${label} ${t.common.opensInNewTab}` : label}
-                title={label}
-                className={railButton}
-              >
-                <Icon className="size-3.5" />
-              </a>
-            </li>
-          );
-        })}
-        <li>
-          <CopyButton url={url} variant="rail" />
-        </li>
-      </ul>
-    </section>
+        return (
+          <li key={name}>
+            <a
+              href={href}
+              {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
+              aria-label={external ? `${label} ${t.common.opensInNewTab}` : label}
+              title={label}
+              className={plainIcon}
+            >
+              <Icon className="size-4" />
+            </a>
+          </li>
+        );
+      })}
+      <li>
+        <CopyButton url={url} variant="plain" />
+      </li>
+    </ul>
   );
 }
 

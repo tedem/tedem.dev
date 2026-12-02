@@ -99,7 +99,7 @@ final class Post extends Model
         $version = $this->updated_at?->getTimestamp() ?? 0;
 
         return Cache::rememberForever(
-            "posts.{$this->id}.html.{$version}",
+            'posts.'.$this->id.'.html.'.MarkdownRenderer::VERSION.'.'.$version,
             fn (): string => resolve(MarkdownRenderer::class)->render($this->body),
         );
     }

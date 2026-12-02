@@ -23,6 +23,12 @@ use Phiki\Theme\Theme;
  */
 final class MarkdownRenderer
 {
+    /**
+     * Part of the cache key for rendered posts (Post::html()): bump it when the HTML this
+     * class produces changes, so cached posts are rendered again.
+     */
+    public const int VERSION = 2;
+
     private ?MarkdownConverter $converter = null;
 
     public function render(string $markdown): string
@@ -41,6 +47,15 @@ final class MarkdownRenderer
             'allow_unsafe_links' => false,
             'slug_normalizer' => [
                 'instance' => new HeadingSlugNormalizer,
+            ],
+            // Tables scroll sideways inside a wrapper on narrow screens, so the table itself
+            // can keep its full width and table layout.
+            'table' => [
+                'wrap' => [
+                    'enabled' => true,
+                    'tag' => 'div',
+                    'attributes' => ['class' => 'table-wrap'],
+                ],
             ],
             'heading_permalink' => [
                 'html_class' => 'heading-permalink',

@@ -1,36 +1,26 @@
 import BrandMark from '@/components/shared/brand-mark';
 import Comments from '@/components/site/comments';
-import Container from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
-import { ReadingPanel, StatsPanel } from '@/components/site/post-insights';
-import { RailCardHeader } from '@/components/site/rail-card';
-import { ShareBar, ShareList, useShareUrl } from '@/components/site/share';
+import { ReadingMeter } from '@/components/site/post-insights';
+import { ShareBar, ShareIcons, useShareUrl } from '@/components/site/share';
+import { Button } from '@/components/ui/button';
 import { NAME } from '@/content/profile';
 import { useActiveSection } from '@/hooks/use-active-section';
 import { useReadTracker } from '@/hooks/use-read-tracker';
-import { formatPostDate, LOCALES, useLocale, useMessages, useRoutes } from '@/i18n';
+import { formatPostDate, useLocale, useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { Post, PostComment, PostHeading, PostSummary } from '@/types';
 import { Link } from '@inertiajs/react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
-  Calendar,
-  Clock,
-  Eye,
-  ListTree,
-  MessageSquare,
-  RefreshCw,
-  Type,
-} from 'lucide-react';
+import { ArrowRight, ChevronRight, ListTree, Rss } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef } from 'react';
 
 /*
- * One post: a reading-progress bar, a header with the path, title, description and
- * details, then the rendered Markdown (styled by .post-body in app.css) with a table of
- * contents beside it on wide screens, an author note, the comments and the neighbouring
- * posts. The HTML comes from App\Markdown\MarkdownRenderer; only admins can write posts.
+ * One post, laid out like a printed page in a frame: ruled edges, a header with the
+ * title, a summary and labelled details, then the text with a sidebar beside it on wide
+ * screens (contents, reading progress, author, sharing, subscribing), each part split off
+ * by a rule. After it: the comments and more posts, in the same frame. The text itself
+ * is styled by .post-body in app.css; the HTML comes from App\Markdown\MarkdownRenderer,
+ * and only admins can write posts.
  */
 
 type PostPageProps = {
@@ -46,41 +36,16 @@ const focusRing =
 /** A table of contents is only worth showing with at least this many headings. */
 const MIN_OUTLINE = 2;
 
+/** Horizontal padding of every band in the frame; lines up with the site header's logo. */
+const GUTTER = 'px-4 md:px-8 lg:px-16';
+
 /* -------------------------------------------------------------------------- */
 /* Frame                                                                      */
 /* -------------------------------------------------------------------------- */
 
-/**
- * The page's columns. On wide screens a rail sits on each side of the article, pinned to
- * the container's edges, so the header, the body, the comments and the neighbouring posts
- * all share one left edge instead of floating in the middle. Narrower, it is one column.
- * The rails stretch the full row, so their content can stick while the article scrolls.
- */
-function Frame({
-  left,
-  right,
-  children,
-  className,
-}: {
-  left?: ReactNode;
-  right?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <Container border={true}>
-      <div
-        className={cn(
-          'mx-auto w-full max-w-3xl xl:grid xl:max-w-none xl:grid-cols-[13rem_minmax(0,1fr)_13rem] xl:gap-12',
-          className,
-        )}
-      >
-        <div className="min-w-0 xl:col-start-2 xl:row-start-1">{children}</div>
-        {left && <div className="hidden xl:col-start-1 xl:row-start-1 xl:block">{left}</div>}
-        {right && <div className="hidden xl:col-start-3 xl:row-start-1 xl:block">{right}</div>}
-      </div>
-    </Container>
-  );
+/** The page's frame: the site's width, ruled on both sides from wide screens up. */
+function Frame({ children }: { children: ReactNode }) {
+  return <div className="border-border mx-auto w-full max-w-7xl lg:border-x">{children}</div>;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -133,23 +98,29 @@ function ReadingProgress({ target }: { target: React.RefObject<HTMLElement | nul
 /* Header                                                                     */
 /* -------------------------------------------------------------------------- */
 
-/** The date, large, in the header's left rail. */
-function DateBlock({ day }: { day: string }) {
-  const locale = useLocale();
-  const t = useMessages();
-  const date = new Date(`${day}T00:00:00Z`);
-  const { intl } = LOCALES[locale];
+/**
+ * The summary's first sentence (or the part before a colon) in full colour, the rest
+ * muted, so the summary reads as a lead and its detail.
+ */
+function Lead({ text }: { text: string }) {
+  const match = /^(.+?[.!?:…])\s+(\S.*)$/su.exec(text);
+
+  if (!match) return <span className="text-foreground">{text}</span>;
 
   return (
-    <p className="flex flex-col font-mono tabular-nums">
-      <span className="text-muted-foreground text-xs">{t.posts.published}</span>
-      <span className="mt-3 text-6xl leading-none font-medium tracking-tighter">
-        {new Intl.DateTimeFormat(intl, { day: '2-digit', timeZone: 'UTC' }).format(date)}
-      </span>
-      <span className="text-muted-foreground mt-2 text-sm">
-        {new Intl.DateTimeFormat(intl, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date)}
-      </span>
-    </p>
+    <>
+      <span className="text-foreground">{match[1]}</span> {match[2]}
+    </>
+  );
+}
+
+/** A labelled detail under the title: the label above, the value under it. */
+function Detail({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <dt className="text-foreground text-sm font-medium">{label}</dt>
+      <dd className="text-muted-foreground text-sm">{children}</dd>
+    </div>
   );
 }
 
@@ -158,76 +129,70 @@ function PostHeader({ post, commentCount }: { post: Post; commentCount: number }
   const t = useMessages();
   const routes = useRoutes();
   const updated = post.updatedAt && post.updatedAt !== post.publishedAt ? post.updatedAt : null;
+  const link = cn(
+    'hover:text-foreground decoration-border hover:decoration-foreground underline underline-offset-4 transition-colors',
+    focusRing,
+  );
 
   return (
-    <header className="border-border border-b">
-      <Frame
-        className="py-16 lg:py-24"
-        left={
-          <div aria-hidden="true" className="flex h-full flex-col justify-end">
-            <DateBlock day={post.publishedAt} />
-          </div>
-        }
+    <header className={cn('border-border border-b pt-12 pb-12 sm:pt-16 lg:pt-24 lg:pb-16', GUTTER)}>
+      <nav aria-label={t.posts.breadcrumb}>
+        <ol className="flex items-center gap-2 font-mono text-xs">
+          <li>
+            <Link
+              href={routes.posts().url}
+              className={cn('text-muted-foreground hover:text-foreground transition-colors', focusRing)}
+            >
+              ~/{t.paths.posts}
+            </Link>
+          </li>
+          <li aria-hidden="true" className="text-muted-foreground/50">
+            /
+          </li>
+          <li className="text-foreground tabular-nums" aria-current="page">
+            <span className="sr-only">{t.posts.postCode} </span>#{post.publicId}
+          </li>
+        </ol>
+      </nav>
+
+      <h1
+        id="post-title"
+        className="mt-8 max-w-4xl text-[clamp(2rem,3.6vw,2.875rem)] leading-[1.12] font-medium tracking-[-0.03em] text-balance"
       >
-        <nav aria-label={t.posts.breadcrumb} className="font-mono text-xs">
-          <Link href={routes.posts().url} className={`text-primary hover:underline ${focusRing}`}>
-            ~/{t.paths.posts}
+        {post.title}
+      </h1>
+
+      {post.description && (
+        <p className="text-muted-foreground mt-5 max-w-3xl text-lg leading-[1.6] text-pretty">
+          <Lead text={post.description} />
+        </p>
+      )}
+
+      <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-16">
+        <Detail label={t.posts.published}>
+          <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt, locale)}</time>
+        </Detail>
+        {updated && (
+          <Detail label={t.posts.updated}>
+            <time dateTime={updated}>{formatPostDate(updated, locale)}</time>
+          </Detail>
+        )}
+        <Detail label={t.posts.readingTime}>{t.common.minutes(post.readingMinutes)}</Detail>
+        <Detail label={t.posts.author}>
+          <Link href={routes.about().url} className={link}>
+            {NAME}
           </Link>
-          <span className="text-muted-foreground" aria-hidden="true">
-            /{post.slug}/{post.publicId}
-          </span>
-        </nav>
-
-        <h1
-          id="post-title"
-          className="mt-6 text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.05] font-medium tracking-tighter text-balance"
-        >
-          {post.title}
-        </h1>
-
-        <p className="text-muted-foreground mt-6 text-lg leading-8 text-pretty">{post.description}</p>
-
-        <div className="border-border mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-6 font-mono text-xs">
-          <ul className="text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-2 tabular-nums">
-            {/* The left rail shows the date large on wide screens; its copy there is hidden from assistive tech. */}
-            <li className="inline-flex items-center gap-1.5 xl:sr-only">
-              <Calendar className="size-3.5" aria-hidden="true" />
-              <span className="sr-only">{t.posts.published} </span>
-              <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt, locale)}</time>
-            </li>
-            {updated && (
-              <li className="inline-flex items-center gap-1.5">
-                <RefreshCw className="size-3.5" aria-hidden="true" />
-                {t.posts.updated} <time dateTime={updated}>{formatPostDate(updated, locale)}</time>
-              </li>
-            )}
-            <li className="inline-flex items-center gap-1.5">
-              <Clock className="size-3.5" aria-hidden="true" />
-              {t.common.minutesRead(post.readingMinutes)}
-            </li>
-            <li className="inline-flex items-center gap-1.5">
-              <Type className="size-3.5" aria-hidden="true" />
-              {t.posts.words(new Intl.NumberFormat(LOCALES[locale].intl).format(post.stats.words))}
-            </li>
-            {post.reads > 0 && (
-              <li className="inline-flex items-center gap-1.5">
-                <Eye className="size-3.5" aria-hidden="true" />
-                {t.posts.reads(post.reads, new Intl.NumberFormat(LOCALES[locale].intl).format(post.reads))}
-              </li>
-            )}
-            <li>
-              <a
-                href="#comments"
-                className={cn('hover:text-foreground inline-flex items-center gap-1.5', focusRing)}
-                aria-label={`${t.posts.jumpToComments} (${t.comments.count(commentCount)})`}
-              >
-                <MessageSquare className="size-3.5" aria-hidden="true" />
-                {t.comments.count(commentCount)}
-              </a>
-            </li>
-          </ul>
-        </div>
-      </Frame>
+        </Detail>
+        <Detail label={t.comments.title}>
+          <a
+            href="#comments"
+            className={link}
+            aria-label={`${t.posts.jumpToComments} (${t.comments.count(commentCount)})`}
+          >
+            {t.comments.count(commentCount)}
+          </a>
+        </Detail>
+      </dl>
     </header>
   );
 }
@@ -236,23 +201,39 @@ function PostHeader({ post, commentCount }: { post: Post; commentCount: number }
 /* Table of contents                                                          */
 /* -------------------------------------------------------------------------- */
 
-function OutlineLinks({ outline, active }: { outline: readonly PostHeading[]; active?: string }) {
+/**
+ * The sections, as links. In the sidebar the current one is marked by a short bar that
+ * sits on the sidebar's rule, the way a bookmark sticks out of a page.
+ */
+function OutlineLinks({
+  outline,
+  active,
+  marker = false,
+}: {
+  outline: readonly PostHeading[];
+  active?: string;
+  marker?: boolean;
+}) {
   return (
-    <ol className="border-border border-l">
+    <ol className="flex flex-col gap-0.5">
       {outline.map((heading) => {
         const current = heading.id === active;
 
         return (
-          <li key={heading.id}>
+          <li key={heading.id} className="relative">
+            {marker && current && (
+              <span
+                aria-hidden="true"
+                className="bg-foreground absolute top-1.5 bottom-1.5 -left-[calc(2rem+1.5px)] w-0.5"
+              />
+            )}
             <a
               href={`#${heading.id}`}
               aria-current={current ? 'location' : undefined}
               className={cn(
-                '-ml-px block border-l py-1.5 text-sm leading-6 transition-colors',
-                heading.level === 3 ? 'pl-8 text-[0.8125rem]' : 'pl-4',
-                current
-                  ? 'border-foreground text-foreground'
-                  : 'text-muted-foreground hover:text-foreground border-transparent',
+                'block py-1 text-sm leading-6 text-pretty transition-colors',
+                heading.level === 3 && 'pl-4 text-[0.8125rem]',
+                current ? 'text-foreground font-medium' : 'text-muted-foreground hover:text-foreground',
                 focusRing,
               )}
             >
@@ -265,45 +246,28 @@ function OutlineLinks({ outline, active }: { outline: readonly PostHeading[]; ac
   );
 }
 
-/** Sticky beside the article on wide screens. */
-function OutlineAside({ outline }: { outline: readonly PostHeading[] }) {
-  const t = useMessages();
-  const ids = useMemo(() => outline.map((heading) => heading.id), [outline]);
-  const active = useActiveSection(ids, { lastAtBottom: false });
-
-  return (
-    <nav aria-labelledby="post-outline">
-      <h2 id="post-outline" className="text-muted-foreground mb-4 font-mono text-xs">
-        <span aria-hidden="true">~/</span>
-        {t.posts.contents}
-      </h2>
-      <OutlineLinks outline={outline} active={active} />
-    </nav>
-  );
-}
-
-/** A disclosure above the article on narrower screens. */
+/** A disclosure above the text on narrower screens, where there is no sidebar. */
 function OutlineDisclosure({ outline }: { outline: readonly PostHeading[] }) {
   const t = useMessages();
 
   return (
-    <details className="group border-border mb-10 border xl:hidden">
+    <details className="group border-border mb-10 border lg:hidden">
       <summary
         className={cn(
-          'flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 font-mono text-xs [&::-webkit-details-marker]:hidden',
+          'flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden',
           focusRing,
         )}
       >
         <span className="inline-flex items-center gap-2">
-          <ListTree className="size-3.5" aria-hidden="true" />
-          {t.posts.toggleContents}
+          <ListTree className="text-muted-foreground size-4" aria-hidden="true" />
+          {t.posts.onThisPage}
         </span>
-        <span className="text-muted-foreground tabular-nums" aria-hidden="true">
+        <span className="text-muted-foreground font-mono text-xs tabular-nums" aria-hidden="true">
           {outline.length}
           <span className="ml-2 inline-block transition-transform group-open:rotate-45">+</span>
         </span>
       </summary>
-      <div className="border-border border-t px-4 py-4">
+      <div className="border-border border-t px-4 py-3">
         <OutlineLinks outline={outline} />
       </div>
     </details>
@@ -399,161 +363,175 @@ function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: strin
   }, [body, html, t]);
 }
 
-function AuthorNote() {
+/* -------------------------------------------------------------------------- */
+/* Sidebar                                                                    */
+/* -------------------------------------------------------------------------- */
+
+/** One part of the sidebar, ruled off from the next. */
+function SidebarSection({ title, id, children }: { title: string; id: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="border-border border-b px-8 py-8 last:border-b-0">
+      <h2 id={id} className="mb-4 text-sm font-medium">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function AuthorCard() {
   const t = useMessages();
   const routes = useRoutes();
 
   return (
-    <aside
-      aria-label={`${t.posts.writtenBy} ${NAME}`}
-      className="border-border mt-8 flex flex-col gap-5 border p-6 sm:flex-row sm:items-center"
-    >
-      <BrandMark className="size-14 text-lg" />
-      <div className="min-w-0 flex-1">
-        <p className="text-muted-foreground font-mono text-xs">{t.posts.writtenBy}</p>
-        <p className="mt-1 text-lg font-medium tracking-tight">
-          {NAME} <span className="text-muted-foreground font-normal">· {t.profile.role}</span>
-        </p>
-        <p className="text-muted-foreground mt-1 text-sm leading-6 text-pretty">{t.profile.lead}</p>
-      </div>
-      <div className="flex shrink-0 flex-wrap gap-x-5 gap-y-2 font-mono text-xs sm:flex-col sm:items-end">
-        <Link
-          href={routes.about().url}
-          className={cn('hover:text-primary inline-flex items-center gap-1.5', focusRing)}
-        >
-          {t.posts.aboutAuthor}
-          <ArrowRight className="size-3.5" aria-hidden="true" />
-        </Link>
-        <Link
-          href={routes.contact().url}
-          className={cn('hover:text-primary inline-flex items-center gap-1.5', focusRing)}
-        >
-          {t.posts.contactAuthor}
-          <ArrowRight className="size-3.5" aria-hidden="true" />
-        </Link>
+    <Link href={routes.about().url} className={cn('group flex items-center gap-3', focusRing)}>
+      <BrandMark className="size-10 text-sm" />
+      <span className="flex min-w-0 flex-col">
+        <span className="group-hover:text-primary text-sm font-medium transition-colors">{NAME}</span>
+        <span className="text-muted-foreground truncate text-xs">{t.profile.role}</span>
+      </span>
+    </Link>
+  );
+}
+
+function Subscribe() {
+  const t = useMessages();
+  const routes = useRoutes();
+
+  return (
+    <>
+      <p className="text-muted-foreground text-sm leading-relaxed text-pretty">{t.posts.subscribe.text}</p>
+      <Button asChild className="mt-4 w-full">
+        {/* Plain anchor: the feed is XML, not an Inertia page. */}
+        <a href={routes.feed().url}>
+          <Rss aria-hidden="true" />
+          {t.posts.subscribe.action}
+        </a>
+      </Button>
+    </>
+  );
+}
+
+/**
+ * Beside the text on wide screens: contents, progress, the author, sharing and the feed.
+ * Pinned under the site header; scrolls on its own if it is taller than the window.
+ */
+function Sidebar({ post, article, url }: { post: Post; article: React.RefObject<HTMLElement | null>; url: string }) {
+  const t = useMessages();
+  const ids = useMemo(() => post.outline.map((heading) => heading.id), [post.outline]);
+  const active = useActiveSection(ids, { lastAtBottom: false });
+  const hasOutline = post.outline.length >= MIN_OUTLINE;
+
+  return (
+    <aside aria-label={t.posts.aboutPost} className="border-border hidden border-l lg:block">
+      <div className="sticky top-16 max-h-[calc(100dvh-4rem)] [scrollbar-width:none] overflow-y-auto [&::-webkit-scrollbar]:hidden">
+        {hasOutline && (
+          <SidebarSection title={t.posts.onThisPage} id="sidebar-outline">
+            <nav aria-labelledby="sidebar-outline">
+              <OutlineLinks outline={post.outline} active={active} marker />
+            </nav>
+          </SidebarSection>
+        )}
+
+        <div className="border-border border-b px-8 py-8">
+          <ReadingMeter target={article} minutes={post.readingMinutes} />
+        </div>
+
+        <SidebarSection title={t.posts.writtenBy} id="sidebar-author">
+          <AuthorCard />
+        </SidebarSection>
+
+        <SidebarSection title={t.posts.share.title} id="sidebar-share">
+          <ShareIcons title={post.title} url={url} />
+        </SidebarSection>
+
+        <SidebarSection title={t.posts.subscribe.title} id="sidebar-subscribe">
+          <Subscribe />
+        </SidebarSection>
       </div>
     </aside>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* Rails                                                                      */
+/* More posts                                                                 */
 /* -------------------------------------------------------------------------- */
 
-/** Left rail: who wrote it (linking to the about page) and where to share it. */
-function LeftRail({ title, url }: { title: string; url: string }) {
-  const t = useMessages();
-  const routes = useRoutes();
-
-  return (
-    <div className="sticky top-28 flex flex-col gap-3">
-      <section aria-labelledby="rail-author" className="border-border border">
-        <RailCardHeader>
-          <h2 id="rail-author">
-            <span aria-hidden="true">~/</span>
-            {t.posts.writtenBy.toLocaleLowerCase()}
-          </h2>
-        </RailCardHeader>
-        <Link
-          href={routes.about().url}
-          title={t.posts.aboutAuthor}
-          className={cn('group hover:bg-muted/30 flex items-center gap-3 p-3 transition-colors', focusRing)}
-        >
-          <BrandMark className="size-9" />
-          <span className="min-w-0 flex-1">
-            <span className="group-hover:text-primary block text-sm font-medium tracking-tight transition-colors">
-              {NAME}
-            </span>
-            <span className="text-muted-foreground block truncate text-xs">{t.profile.role}</span>
-          </span>
-          <ArrowRight
-            className="text-muted-foreground size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
-        </Link>
-      </section>
-
-      <ShareList title={title} url={url} />
-    </div>
-  );
-}
-
-/**
- * Right rail: the table of contents, live reading progress, the post in numbers, then
- * quick jumps. Scrolls on its own if it is taller than the window.
- */
-function RightRail({
-  post,
-  article,
-  commentCount,
-}: {
-  post: Post;
-  article: React.RefObject<HTMLElement | null>;
-  commentCount: number;
-}) {
-  const t = useMessages();
-  const hasOutline = post.outline.length >= MIN_OUTLINE;
-  const jump = cn(
-    'border-border text-muted-foreground hover:text-foreground hover:border-foreground/40 inline-flex items-center justify-center gap-1.5 border px-2 py-2 font-mono text-[0.6875rem] transition-colors',
-    focusRing,
-  );
-
-  return (
-    <div className="sticky top-28 flex max-h-[calc(100dvh-8rem)] [scrollbar-width:none] flex-col gap-3 overflow-y-auto pb-4 [&::-webkit-scrollbar]:hidden">
-      {hasOutline && (
-        <div className="border-border mb-3 border-b pb-6">
-          <OutlineAside outline={post.outline} />
-        </div>
-      )}
-
-      <ReadingPanel target={article} minutes={post.readingMinutes} />
-      <StatsPanel post={post} commentCount={commentCount} />
-
-      <div className="grid grid-cols-2 gap-3">
-        <a href="#comments" className={jump}>
-          <MessageSquare className="size-3.5" aria-hidden="true" />
-          {t.comments.title}
-        </a>
-        <a href="#top" className={jump}>
-          <ArrowUp className="size-3.5" aria-hidden="true" />
-          {t.posts.backToTop}
-        </a>
-      </div>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Neighbours                                                                 */
-/* -------------------------------------------------------------------------- */
-
-function NeighbourLink({ post, direction }: { post: PostSummary; direction: 'newer' | 'older' }) {
-  const newer = direction === 'newer';
+function PostCard({ post, label }: { post: PostSummary; label: string }) {
+  const locale = useLocale();
   const t = useMessages();
   const routes = useRoutes();
 
   return (
     <Link
       href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
-      className={`group border-border hover:border-primary flex h-full flex-col gap-2 border p-5 transition-colors ${newer ? 'sm:items-end sm:text-right' : ''} ${focusRing}`}
+      className={cn(
+        'group hover:bg-muted/30 flex h-full flex-col px-4 py-8 transition-colors md:px-8 lg:px-16 lg:py-10',
+        'focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-inset',
+      )}
     >
-      <span className="text-muted-foreground flex items-center gap-2 font-mono text-xs">
-        {!newer && (
-          <ArrowLeft
-            className="size-3.5 transition-transform motion-safe:group-hover:-translate-x-0.5"
-            aria-hidden="true"
-          />
-        )}
-        {newer ? t.posts.newer : t.posts.older}
-        {newer && (
-          <ArrowRight
-            className="size-3.5 transition-transform motion-safe:group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
-        )}
+      <span className="text-muted-foreground font-mono text-xs">{label}</span>
+      <span className="group-hover:text-primary mt-4 text-lg leading-snug font-medium tracking-tight text-balance transition-colors">
+        {post.title}
       </span>
-      <span className="group-hover:text-primary font-medium tracking-tight text-balance">{post.title}</span>
+      {post.description && (
+        <span className="text-muted-foreground mt-2 line-clamp-2 text-[0.9375rem] leading-relaxed text-pretty">
+          {post.description}
+        </span>
+      )}
+      <span className="text-muted-foreground mt-4 text-sm tabular-nums">
+        <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt, locale)}</time> ·{' '}
+        {t.common.minutesRead(post.readingMinutes)}
+      </span>
+      <span className="mt-auto inline-flex items-center gap-1 pt-6 text-sm font-medium">
+        {t.posts.readPost}
+        <ChevronRight
+          className="size-4 transition-transform motion-safe:group-hover:translate-x-0.5"
+          aria-hidden="true"
+        />
+      </span>
     </Link>
+  );
+}
+
+function MorePosts({ newer, older }: { newer: PostSummary | null; older: PostSummary | null }) {
+  const t = useMessages();
+  const routes = useRoutes();
+  const posts = [older && { post: older, label: t.posts.older }, newer && { post: newer, label: t.posts.newer }].filter(
+    (item) => item !== null,
+  );
+
+  return (
+    <nav aria-labelledby="more-posts-title" className="border-border border-t">
+      <div className={cn('flex flex-wrap items-end justify-between gap-4 py-12 lg:py-16', GUTTER)}>
+        <h2 id="more-posts-title" className="text-2xl font-medium tracking-[-0.02em]">
+          {t.posts.morePosts}
+        </h2>
+        <Link
+          href={routes.posts().url}
+          className={cn(
+            'group hover:text-primary inline-flex items-center gap-1.5 text-sm font-medium transition-colors',
+            focusRing,
+          )}
+        >
+          {t.common.allPosts}
+          <ArrowRight
+            className="size-4 transition-transform motion-safe:group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </Link>
+      </div>
+
+      {posts.length > 0 && (
+        <ul className="border-border divide-border grid border-t max-sm:divide-y sm:grid-cols-2 sm:divide-x">
+          {posts.map(({ post, label }) => (
+            <li key={post.publicId}>
+              <PostCard post={post} label={label} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </nav>
   );
 }
 
@@ -586,57 +564,43 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
 
       <ReadingProgress target={article} />
 
-      <article ref={article} aria-labelledby="post-title">
-        <PostHeader post={post} commentCount={commentCount} />
+      <Frame>
+        <article ref={article} aria-labelledby="post-title">
+          <PostHeader post={post} commentCount={commentCount} />
 
-        <Frame
-          className="py-12 lg:py-16"
-          left={<LeftRail title={post.title} url={url} />}
-          right={<RightRail post={post} article={article} commentCount={commentCount} />}
-        >
-          {hasOutline && <OutlineDisclosure outline={post.outline} />}
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+            <div className={cn('min-w-0 py-12 lg:py-16', GUTTER)}>
+              {hasOutline && <OutlineDisclosure outline={post.outline} />}
 
-          <div
-            ref={body}
-            className="post-body"
-            // Rendered on the server from Markdown that only admins can write.
-            dangerouslySetInnerHTML={{ __html: post.html }}
-          />
+              <div
+                ref={body}
+                className="post-body max-w-[44rem]"
+                // Rendered on the server from Markdown that only admins can write.
+                dangerouslySetInnerHTML={{ __html: post.html }}
+              />
 
-          {/* On wide screens the rails carry these. */}
-          <div className="xl:hidden">
-            <ShareBar title={post.title} url={url} className="border-border mt-16 border-t pt-8" />
-            <AuthorNote />
+              {/* On wide screens the sidebar carries these. */}
+              <footer className="border-border mt-16 flex max-w-[44rem] flex-col gap-8 border-t pt-8 lg:hidden">
+                <ShareBar title={post.title} url={url} />
+                <div className="flex flex-col gap-4">
+                  <AuthorCard />
+                  <p className="text-muted-foreground text-sm leading-relaxed text-pretty">{t.profile.lead}</p>
+                </div>
+              </footer>
+            </div>
+
+            <Sidebar post={post} article={article} url={url} />
           </div>
-        </Frame>
-      </article>
+        </article>
 
-      <div className="border-border border-t">
-        <Frame className="py-12 lg:py-16">
-          <Comments comments={comments} post={post} />
-        </Frame>
-      </div>
-
-      <nav aria-label={t.posts.morePosts} className="border-border border-t">
-        <Frame className="py-12 lg:py-16">
-          <div className="flex flex-col gap-6">
-            {(older || newer) && (
-              <div className="grid gap-2 sm:grid-cols-2">
-                <div>{older && <NeighbourLink post={older} direction="older" />}</div>
-                <div>{newer && <NeighbourLink post={newer} direction="newer" />}</div>
-              </div>
-            )}
-
-            <Link
-              href={routes.posts().url}
-              className={`hover:text-primary font-mono text-sm transition-colors ${focusRing}`}
-            >
-              <span aria-hidden="true">← </span>
-              {t.common.allPosts}
-            </Link>
+        <div className={cn('border-border border-t py-12 lg:py-16', GUTTER)}>
+          <div className="max-w-[44rem]">
+            <Comments comments={comments} post={post} />
           </div>
-        </Frame>
-      </nav>
+        </div>
+
+        <MorePosts newer={newer} older={older} />
+      </Frame>
     </>
   );
 }
