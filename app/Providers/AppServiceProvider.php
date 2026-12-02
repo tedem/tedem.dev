@@ -7,10 +7,12 @@ namespace App\Providers;
 use App\Markdown\MarkdownRenderer;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 final class AppServiceProvider extends ServiceProvider
@@ -20,7 +22,10 @@ final class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(MarkdownRenderer::class);
+        $this->app->singleton(
+            MarkdownRenderer::class,
+            fn (): MarkdownRenderer => new MarkdownRenderer($this->siteHosts()),
+        );
     }
 
     /**
@@ -32,6 +37,24 @@ final class AppServiceProvider extends ServiceProvider
 
         // Only admins write and publish posts; registration is open, so this is not every user.
         Gate::define('manage-posts', fn (User $user): bool => $user->is_admin);
+    }
+
+    /**
+     * The site's own hosts, with and without "www.", from APP_URL.
+     *
+     * @return list<non-empty-string>
+     */
+    private function siteHosts(): array
+    {
+        $host = parse_url(Config::string('app.url'), PHP_URL_HOST);
+
+        if (! is_string($host) || $host === '') {
+            return [];
+        }
+
+        $host = Str::chopStart(mb_strtolower($host), 'www.');
+
+        return $host === '' ? [] : [$host, 'www.'.$host];
     }
 
     /**
