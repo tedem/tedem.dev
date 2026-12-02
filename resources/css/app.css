@@ -157,36 +157,51 @@
 /*
  * A post's rendered Markdown (pages/site/post.tsx and the admin preview). The HTML comes
  * from App\Markdown\MarkdownRenderer, so it is styled by element here.
+ *
+ * Set for long reading: 17px text at a 1.7 line height, in a column of about 75
+ * characters. Running text is a step softer than the headings, so the headings
+ * lead the eye and a full screen of text does not glare. Vertical rhythm is in em, so it
+ * follows the text size; headings sit closer to the text they introduce than to the text
+ * before them.
  */
 @layer components {
   .post-body {
-    @apply text-base leading-8;
+    --prose-text: color-mix(in oklch, var(--foreground) 76%, var(--background));
+    @apply text-[1.0625rem] leading-[1.7] tracking-[-0.005em] wrap-break-word;
+    color: var(--prose-text);
   }
 
   .post-body > * + * {
-    @apply mt-6;
+    @apply mt-[1.25em];
+  }
+
+  .post-body :is(h2, h3, h4) {
+    @apply text-foreground scroll-mt-24 font-medium text-balance;
   }
 
   .post-body h2 {
-    @apply mt-14 text-2xl leading-tight font-medium tracking-tight;
+    @apply mt-16 text-[1.5rem] leading-[1.3] tracking-[-0.025em];
   }
 
   .post-body h3 {
-    @apply mt-10 text-xl leading-snug font-medium tracking-tight;
+    @apply mt-12 text-[1.25rem] leading-[1.4] tracking-[-0.015em];
   }
 
   .post-body h4 {
-    @apply mt-8 text-lg font-medium;
+    @apply mt-10 text-[1.0625rem] leading-normal font-semibold;
   }
 
-  /* Headings carry the ids that links jump to; the sticky site header must not cover them. */
-  .post-body :is(h2, h3, h4) {
-    @apply scroll-mt-24;
+  .post-body > h2 + * {
+    @apply mt-5;
+  }
+
+  .post-body > :is(h3, h4) + * {
+    @apply mt-3;
   }
 
   /* The "#" link after each heading, for copying a link to it; hidden from assistive tech. */
   .post-body .heading-permalink {
-    @apply text-muted-foreground hover:text-foreground ml-2 no-underline opacity-0 transition-opacity;
+    @apply text-muted-foreground hover:text-foreground ml-2 font-normal no-underline opacity-0 transition-opacity;
   }
 
   .post-body :is(h2, h3, h4):hover .heading-permalink,
@@ -194,28 +209,37 @@
     @apply opacity-100;
   }
 
-  .post-body a {
-    @apply text-foreground decoration-muted-foreground hover:decoration-foreground underline underline-offset-4 transition-colors;
+  .post-body a:not(.heading-permalink) {
+    @apply text-foreground decoration-foreground/30 hover:decoration-foreground underline decoration-1 underline-offset-[0.2em] transition-colors;
   }
 
-  .post-body strong {
-    @apply font-semibold;
+  .post-body :is(strong, b) {
+    @apply text-foreground font-semibold;
+  }
+
+  .post-body :is(ul, ol) {
+    @apply pl-[1.375em];
   }
 
   .post-body ul {
-    @apply list-disc pl-6;
+    @apply list-disc;
   }
 
   .post-body ol {
-    @apply list-decimal pl-6;
+    @apply list-decimal;
   }
 
-  .post-body li + li {
-    @apply mt-2;
+  .post-body li {
+    @apply pl-[0.25em];
+  }
+
+  .post-body li + li,
+  .post-body li > :is(ul, ol, p + p) {
+    @apply mt-[0.5em];
   }
 
   .post-body li::marker {
-    @apply text-muted-foreground;
+    @apply text-muted-foreground tabular-nums;
   }
 
   /* Task lists: GFM renders "- [x]" as a disabled checkbox. */
@@ -224,19 +248,42 @@
   }
 
   .post-body li > input[type='checkbox'] {
-    @apply mr-2 -ml-6 align-middle;
+    @apply accent-foreground mr-2 -ml-[1.5em] size-[0.9em] align-[-0.1em];
   }
 
+  /*
+   * A quote is set like a pull quote: larger, full-strength, with its opening mark hung in
+   * the margin so the text keeps the column's edge. A <cite> (or a last line starting
+   * with an em dash written as <cite>) names who said it.
+   */
   .post-body blockquote {
-    @apply border-border text-muted-foreground border-l-2 pl-6;
+    @apply text-foreground relative my-10 text-[1.25rem] leading-[1.45] font-medium tracking-[-0.015em];
+  }
+
+  .post-body blockquote::before {
+    @apply text-muted-foreground/50 absolute top-0 -left-[0.55em] leading-[1.45];
+    content: '“';
+  }
+
+  .post-body blockquote > * + * {
+    @apply mt-4;
+  }
+
+  .post-body blockquote cite {
+    @apply text-muted-foreground block text-sm font-normal tracking-normal not-italic;
   }
 
   .post-body :not(pre) > code {
-    @apply bg-muted rounded-sm px-1.5 py-0.5 font-mono text-[0.875em];
+    @apply bg-muted text-foreground box-decoration-clone px-[0.35em] py-[0.15em] font-mono text-[0.85em];
+  }
+
+  /* Blocks that break the column (code, tables, images) get more room around them. */
+  .post-body > :is(.code-block, pre, .table-wrap, img, p:has(> img:only-child), details) {
+    @apply my-[2em];
   }
 
   .post-body pre {
-    @apply border-border overflow-x-auto border p-4 font-mono text-sm leading-6;
+    @apply border-border overflow-x-auto border p-5 font-mono text-[0.8125rem] leading-[1.7] [tab-size:2] sm:text-sm;
   }
 
   /* Code blocks get a bar with the language and a copy button (useCodeBlocks in post.tsx). */
@@ -249,7 +296,7 @@
   }
 
   .post-body .code-block-bar {
-    @apply border-border bg-muted/40 text-muted-foreground flex items-center justify-between gap-4 border-b py-1 pr-1 pl-4 font-mono text-xs;
+    @apply border-border bg-muted/40 text-muted-foreground flex items-center justify-between gap-4 border-b py-1 pr-1 pl-5 font-mono text-xs;
   }
 
   /* The copy button: an icon in a square that sits in the bar's right corner. */
@@ -261,41 +308,74 @@
     @apply size-3.5;
   }
 
-  .post-body hr {
-    @apply border-border my-12;
-  }
-
-  .post-body img {
-    @apply border-border max-w-full border;
+  /* Tables scroll inside their wrapper (MarkdownRenderer adds it) rather than the page. */
+  .post-body .table-wrap {
+    @apply border-border overflow-x-auto border;
   }
 
   .post-body table {
-    @apply block w-full overflow-x-auto text-sm;
-  }
-
-  .post-body th,
-  .post-body td {
-    @apply border-border border-b py-2 pr-6 text-left align-top;
+    @apply w-full border-collapse text-[0.9375rem] leading-normal tabular-nums;
   }
 
   .post-body th {
-    @apply font-medium;
+    @apply border-border bg-muted/40 text-muted-foreground border-b px-4 py-2.5 text-left font-mono text-xs font-medium whitespace-nowrap;
+  }
+
+  .post-body td {
+    @apply border-border text-foreground border-b px-4 py-3 text-left align-top;
+  }
+
+  .post-body tr:last-child > td {
+    @apply border-b-0;
+  }
+
+  /* On phones code and tables run to the screen's edges, for every character of width. */
+  @variant max-sm {
+    .post-body > :is(.code-block, pre, .table-wrap) {
+      @apply -mx-4 border-x-0;
+    }
+
+    /* Code then starts where the text does. */
+    .post-body pre {
+      @apply px-4;
+    }
+
+    .post-body .code-block-bar {
+      @apply pl-4;
+    }
+  }
+
+  .post-body hr {
+    @apply border-border my-[3em];
+  }
+
+  .post-body img {
+    @apply border-border h-auto max-w-full border;
   }
 
   .post-body details {
-    @apply border-border border p-4;
+    @apply border-border border px-5 py-4;
   }
 
   .post-body summary {
-    @apply cursor-pointer font-medium;
+    @apply text-foreground cursor-pointer font-medium;
+  }
+
+  .post-body details[open] > summary {
+    @apply mb-[0.75em];
   }
 
   .post-body .footnotes {
-    @apply text-muted-foreground mt-12 text-sm;
+    @apply border-border text-muted-foreground mt-[3em] border-t pt-[1.5em] text-[0.875em] leading-[1.7];
   }
 
+  /* The renderer puts a rule at the top of the notes; the border above stands in for it. */
   .post-body .footnotes hr {
-    @apply mb-6;
+    @apply hidden;
+  }
+
+  .post-body .footnotes li + li {
+    @apply mt-[0.25em];
   }
 }
 

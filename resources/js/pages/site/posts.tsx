@@ -11,6 +11,7 @@ import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState 
 /*
  * /posts: a header with the archive in numbers, the latest post as a feature, then the
  * whole archive grouped by year, with an instant search (press "/") and a sort toggle.
+ * Set for scanning: titles lead, summaries are capped at two lines, details stay small.
  * Everything is filtered in the browser: the list is small and already on the page.
  */
 
@@ -146,7 +147,28 @@ function Intro({ posts }: { posts: readonly PostListItem[] }) {
 /* Featured                                                                   */
 /* -------------------------------------------------------------------------- */
 
-/** The newest post, large. A dotted grid and its public id fill the right-hand side. */
+/** The publication date as a calendar leaf: the day large, month and year under it. */
+function DateLeaf({ day }: { day: string }) {
+  const locale = useLocale();
+  const date = new Date(`${day}T00:00:00Z`);
+  const { intl } = LOCALES[locale];
+
+  return (
+    <span className="flex flex-col font-mono tabular-nums">
+      <span className="text-[4.5rem] leading-none font-medium tracking-[-0.06em]">
+        {new Intl.DateTimeFormat(intl, { day: '2-digit', timeZone: 'UTC' }).format(date)}
+      </span>
+      <span className="text-muted-foreground mt-3 text-xs">
+        {new Intl.DateTimeFormat(intl, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date)}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * The newest post, large. On wider screens a side panel shows its date as a calendar
+ * leaf on the dotted grid the post page's header also uses.
+ */
 function Featured({ post }: { post: PostListItem }) {
   const locale = useLocale();
   const t = useMessages();
@@ -157,28 +179,31 @@ function Featured({ post }: { post: PostListItem }) {
       <Link
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
         className={cn(
-          'group border-border hover:border-foreground/40 relative grid overflow-hidden border transition-colors md:grid-cols-[minmax(0,1fr)_16rem]',
+          'group border-border hover:border-foreground/40 grid border transition-colors md:grid-cols-[minmax(0,1fr)_15rem]',
           focusRing,
         )}
       >
-        <div className="flex flex-col gap-6 p-6 sm:p-10">
-          <p className="flex flex-wrap items-center gap-3 font-mono text-xs">
+        <div className="flex flex-col p-6 sm:p-10 lg:p-12">
+          <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs tabular-nums">
             <span className="bg-foreground text-background px-2 py-1 tracking-wide uppercase">{t.posts.latest}</span>
-            <time dateTime={post.publishedAt} className="text-muted-foreground tabular-nums">
+            {/* The side panel shows the date from md up. */}
+            <time dateTime={post.publishedAt} className="md:sr-only">
               {formatPostDate(post.publishedAt, locale)}
             </time>
           </p>
 
           <h2
             id="featured-title"
-            className="group-hover:text-primary text-[clamp(1.75rem,3.5vw,2.75rem)] leading-[1.05] font-medium tracking-tighter text-balance transition-colors"
+            className="group-hover:text-primary mt-6 text-[clamp(1.875rem,3.6vw,3rem)] leading-[1.08] font-medium tracking-[-0.035em] text-balance transition-colors"
           >
             {post.title}
           </h2>
 
-          <p className="text-muted-foreground max-w-2xl leading-7 text-pretty">{post.description}</p>
+          {post.description && (
+            <p className="text-muted-foreground mt-5 max-w-2xl text-lg leading-[1.6] text-pretty">{post.description}</p>
+          )}
 
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-2">
+          <div className="border-border mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-6">
             <PostMeta post={post} />
             <span className="inline-flex items-center gap-2 text-sm font-medium">
               {t.posts.readPost}
@@ -190,16 +215,14 @@ function Featured({ post }: { post: PostListItem }) {
           </div>
         </div>
 
-        {/* Decoration only. */}
+        {/* Decoration: the date is also in the text column for assistive tech. */}
         <div
           aria-hidden="true"
-          className="border-border relative hidden border-l bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-size-[14px_14px] md:block"
+          className="border-border bg-muted/20 relative isolate hidden flex-col justify-end overflow-hidden border-l p-8 md:flex"
         >
-          <div className="from-background absolute inset-0 bg-linear-to-r to-transparent" />
-          <span className="text-muted-foreground/40 group-hover:text-foreground/60 absolute right-6 bottom-6 font-mono text-5xl font-medium tracking-tighter transition-colors">
-            #{post.publicId}
-          </span>
-          <ArrowUpRight className="text-muted-foreground group-hover:text-foreground absolute top-6 right-6 size-6 transition-all motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_16%,transparent)_1px,transparent_1px)] mask-[linear-gradient(to_top,black,transparent)] bg-size-[16px_16px]" />
+          <ArrowUpRight className="text-muted-foreground group-hover:text-foreground absolute top-6 right-6 size-5 transition-all motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
+          <DateLeaf day={post.publishedAt} />
         </div>
       </Link>
     </section>
@@ -243,8 +266,8 @@ function Toolbar({
   }, []);
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-      <div className="relative flex-1">
+    <div className="flex items-center gap-2 sm:gap-3">
+      <div className="relative min-w-0 flex-1">
         <Search
           className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
           aria-hidden="true"
@@ -265,7 +288,7 @@ function Toolbar({
           aria-describedby="posts-search-shortcut posts-search-count"
           autoComplete="off"
           className={cn(
-            'border-border bg-background placeholder:text-muted-foreground/70 h-11 w-full border pr-24 pl-9 text-sm transition-colors [&::-webkit-search-cancel-button]:hidden',
+            'border-border bg-background placeholder:text-muted-foreground/70 h-11 w-full border pr-10 pl-9 text-sm text-ellipsis transition-colors sm:pr-24 [&::-webkit-search-cancel-button]:hidden',
             'hover:border-foreground/30 focus-visible:border-foreground focus-visible:ring-ring/30 outline-none focus-visible:ring-2',
           )}
         />
@@ -296,11 +319,12 @@ function Toolbar({
         </span>
       </div>
 
-      <div className="flex items-center justify-between gap-3 sm:justify-end">
+      <div className="flex shrink-0 items-center gap-3">
+        {/* On phones the count is only announced: the row has no room for it. */}
         <span
           id="posts-search-count"
           role="status"
-          className="text-muted-foreground font-mono text-xs tabular-nums sm:min-w-16 sm:text-right"
+          className="text-muted-foreground font-mono text-xs tabular-nums max-sm:sr-only sm:min-w-16 sm:text-right"
         >
           {query && t.posts.search.results(shown, total)}
         </span>
@@ -335,26 +359,31 @@ function PostRow({ post, query }: { post: PostListItem; query: string }) {
       <Link
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
         className={cn(
-          'group hover:bg-muted/30 grid gap-2 px-4 py-6 transition-colors sm:grid-cols-[6.5rem_minmax(0,1fr)_1.5rem] sm:gap-6 sm:px-6',
+          'group hover:bg-muted/30 relative grid gap-2 px-5 py-6 transition-colors sm:grid-cols-[6.5rem_minmax(0,1fr)_1rem] sm:gap-x-6 sm:px-6 sm:py-7',
+          // A rule grows down the left edge on hover, marking the row the pointer is on.
+          'before:bg-foreground before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:origin-top before:scale-y-0 before:transition-transform before:duration-300 hover:before:scale-y-100 focus-visible:before:scale-y-100',
           'focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-inset',
         )}
       >
+        {/* Nudged down so its text lines up with the title's first line. */}
         <time dateTime={post.publishedAt} className="text-muted-foreground font-mono text-xs tabular-nums sm:pt-1.5">
           {formatPostDate(post.publishedAt, locale)}
         </time>
 
         <span className="min-w-0">
-          <span className="group-hover:text-primary block text-lg font-medium tracking-tight text-balance transition-colors">
+          <span className="group-hover:text-primary block text-xl leading-snug font-medium tracking-[-0.015em] text-balance transition-colors">
             <Highlight text={post.title} query={query} />
           </span>
-          <span className="text-muted-foreground mt-1.5 block text-sm leading-6 text-pretty">
-            <Highlight text={post.description} query={query} />
-          </span>
-          <PostMeta post={post} className="mt-3" />
+          {post.description && (
+            <span className="text-muted-foreground mt-2 line-clamp-2 block text-[0.9375rem] leading-relaxed text-pretty">
+              <Highlight text={post.description} query={query} />
+            </span>
+          )}
+          <PostMeta post={post} className="mt-4" />
         </span>
 
         <ArrowRight
-          className="text-muted-foreground group-hover:text-primary hidden size-4 self-center transition-all motion-safe:-translate-x-1 motion-safe:opacity-0 motion-safe:group-hover:translate-x-0 motion-safe:group-hover:opacity-100 sm:block"
+          className="text-muted-foreground group-hover:text-foreground mt-1.5 hidden size-4 transition-all motion-safe:-translate-x-1 motion-safe:opacity-0 motion-safe:group-hover:translate-x-0 motion-safe:group-hover:opacity-100 sm:block"
           aria-hidden="true"
         />
       </Link>
@@ -500,7 +529,8 @@ export default function PostsPage({ posts }: { posts: PostListItem[] }) {
 
               {(posts.length > 1 || searching) && (
                 <section aria-labelledby="posts-archive-title" className="flex flex-col gap-8">
-                  <div className="flex flex-col gap-6">
+                  {/* The same columns as the years below, so the search lines up with the list. */}
+                  <div className="grid gap-6 lg:grid-cols-[10rem_minmax(0,1fr)] lg:items-center lg:gap-10">
                     <h2 id="posts-archive-title" className="text-muted-foreground font-mono text-xs">
                       <span aria-hidden="true">~/{t.paths.posts}/</span>
                       {t.posts.archive.toLocaleLowerCase(locale)}
