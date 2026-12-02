@@ -6,6 +6,7 @@ namespace App\Markdown;
 
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
 use League\CommonMark\Extension\Footnote\FootnoteExtension;
 use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
 use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
@@ -20,6 +21,10 @@ use Phiki\Theme\Theme;
  *
  * Raw HTML is allowed, because only admins (users with `is_admin`) can write posts;
  * `javascript:` and similar links are still dropped.
+ *
+ * Markdown links to other sites open in a new tab with rel="noopener noreferrer". They are
+ * the author's own picks, so they are followed (no nofollow). Links written as raw HTML
+ * are left as written.
  */
 final class MarkdownRenderer
 {
@@ -27,9 +32,14 @@ final class MarkdownRenderer
      * Part of the cache key for rendered posts (Post::html()): bump it when the HTML this
      * class produces changes, so cached posts are rendered again.
      */
-    public const int VERSION = 2;
+    public const int VERSION = 3;
 
     private ?MarkdownConverter $converter = null;
+
+    /**
+     * @param  list<non-empty-string>  $internalHosts  The site's own hosts: links to them are not external.
+     */
+    public function __construct(private readonly array $internalHosts = []) {}
 
     public function render(string $markdown): string
     {
@@ -57,6 +67,13 @@ final class MarkdownRenderer
                     'attributes' => ['class' => 'table-wrap'],
                 ],
             ],
+            'external_link' => [
+                'internal_hosts' => $this->internalHosts,
+                'open_in_new_window' => true,
+                'noopener' => 'external',
+                'noreferrer' => 'external',
+                'nofollow' => '',
+            ],
             'heading_permalink' => [
                 'html_class' => 'heading-permalink',
                 // The id goes on the heading, not on the "#" link: the link is hidden from
@@ -74,6 +91,7 @@ final class MarkdownRenderer
         $environment->addExtension(new CommonMarkCoreExtension);
         $environment->addExtension(new GithubFlavoredMarkdownExtension);
         $environment->addExtension(new FootnoteExtension);
+        $environment->addExtension(new ExternalLinkExtension);
         $environment->addExtension(new HeadingPermalinkExtension);
         // Light colours inline, dark colours as --phiki-dark-* variables that app.css switches to.
         $environment->addExtension(new PhikiExtension(['light' => Theme::GithubLight, 'dark' => Theme::GithubDark]));
