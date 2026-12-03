@@ -10,6 +10,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * --subtle is a third text step for labels that only support other text (never for
+ * anything one must read). --brand marks the active item and the odd highlight.
+ */
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -23,8 +27,10 @@
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
+  --subtle: oklch(0.65 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
+  --brand: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
@@ -35,7 +41,7 @@
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0;
-  --sidebar: oklch(0.985 0 0);
+  --sidebar: var(--background);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -58,8 +64,10 @@
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
+  --subtle: oklch(0.6 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
+  --brand: oklch(0.922 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
@@ -69,7 +77,7 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
+  --sidebar: var(--background);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.922 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -98,6 +106,8 @@
   --font-sans: 'Google Sans Flex Variable', sans-serif;
   --font-mono: 'JetBrains Mono Variable', monospace;
   --default-font-feature-settings: 'calt' 1, 'kern' 1, 'liga' 1, 'ss01' 1;
+  --color-subtle: var(--subtle);
+  --color-brand: var(--brand);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -136,22 +146,6 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-slide-in-left: slide-in-left 0.3s ease-out both;
-
-  @keyframes slide-in-left {
-    from {
-      opacity: 0;
-      transform: translateX(20px);
-    }
-  }
-
-  @keyframes marquee {
-    to {
-      transform: translateX(-50%);
-    }
-  }
 }
 
 /*
@@ -167,7 +161,7 @@
 @layer components {
   .post-body {
     --prose-text: color-mix(in oklch, var(--foreground) 76%, var(--background));
-    @apply text-[1.0625rem] leading-[1.7] tracking-[-0.005em] wrap-break-word;
+    @apply text-[1.0625rem] leading-[1.625] tracking-[-0.01em] wrap-break-word;
     color: var(--prose-text);
   }
 
@@ -192,7 +186,7 @@
   }
 
   .post-body > h2 + * {
-    @apply mt-5;
+    @apply mt-6;
   }
 
   .post-body > :is(h3, h4) + * {
@@ -318,7 +312,7 @@
   }
 
   .post-body th {
-    @apply border-border bg-muted/40 text-muted-foreground border-b px-4 py-2.5 text-left font-mono text-xs font-medium whitespace-nowrap;
+    @apply border-border bg-muted/40 text-muted-foreground border-b px-4 py-2.5 text-left text-xs font-medium whitespace-nowrap;
   }
 
   .post-body td {
@@ -387,4 +381,65 @@
 
 .dark .post-body .phiki span {
   color: var(--phiki-dark-color) !important;
+}
+
+/*
+ * A line that draws itself under a link on hover, from the left, and withdraws to the
+ * right. Drawn as a background, so it follows the text across line breaks. `link-slide`
+ * reacts to the link itself; inside a `group` (a row or card that is the link), the title
+ * reacts to the whole row. Without motion it simply appears.
+ */
+@utility link-slide {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 100% 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  background-origin: content-box;
+  box-decoration-break: clone;
+  transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  &:hover,
+  &:focus-visible,
+  :where(.group):hover &,
+  :where(.group):focus-visible & {
+    background-position: 0 100%;
+    background-size: 100% 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* The reading line's one pulse when a post has been read to the end (pages/site/post.tsx). */
+/* The status story's progress segments (components/site/status-story.tsx). */
+@keyframes story-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The terminal's block cursor (components/site/terminal.tsx). */
+@keyframes terminal-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes reading-done {
+  0%,
+  100% {
+    opacity: 1;
+    height: 100%;
+  }
+  30% {
+    opacity: 0.35;
+    height: 300%;
+  }
+  60% {
+    opacity: 1;
+  }
 }

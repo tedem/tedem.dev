@@ -1,3 +1,4 @@
+import { ownerPhase } from '@/content/profile';
 import { LOCALES, type Messages, useMessages } from '@/i18n';
 import { usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
@@ -77,6 +78,10 @@ export function useOwnerTime() {
     isWeekend: now ? ['Sat', 'Sun'].includes(formatters.weekday.format(now)) : null,
     /** Minutes the owner is ahead of the visitor (negative = behind). getTimezoneOffset() is minutes *behind* UTC. */
     difference: now ? time.offset + now.getTimezoneOffset() : null,
+    /** Asleep, at the desk, weekend or away; null until mounted. */
+    phase: now
+      ? ownerPhase(Number(formatters.hour.format(now)), ['Sat', 'Sun'].includes(formatters.weekday.format(now)))
+      : null,
     /** The difference in words: "3h ahead of you". */
     differenceLabel: now ? describeDifference(time.offset + now.getTimezoneOffset(), t) : null,
   };

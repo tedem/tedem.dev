@@ -19,26 +19,19 @@ const en = {
     menu: 'Navigation menu',
     admin: 'Admin',
     getInTouch: 'Get in touch',
-    /** Name of the language switch, written in the language it leads to. */
-    switchLabel: 'Bu sayfanın Türkçesi',
   },
 
   /**
    * Path names shown after "~/" in navigation and section headings. Decoration only:
    * the URLs themselves are English in both languages (/about, /en/about).
    */
-  paths: {
-    about: 'about',
-    posts: 'posts',
-    contact: 'contact',
-    approach: 'approach',
-  },
+
+  language: { label: 'Language' },
 
   common: {
     opensInNewTab: '(opens in a new tab)',
+    close: 'Close',
     elsewhere: 'Elsewhere',
-    showMore: 'Show more',
-    showLess: 'Show less',
     backHome: 'Back home',
     allPosts: 'All posts',
     readAboutMe: 'Read about me',
@@ -48,21 +41,21 @@ const en = {
   },
 
   footer: {
-    sayHello: 'say-hello',
+    sounds: { label: 'Sounds', on: 'Turn sounds on', off: 'Turn sounds off' },
     sayHelloText: 'Open to new projects, questions and good ideas.',
-    elsewhere: 'elsewhere',
     rights: 'All rights reserved.',
     backToTop: 'Back to top',
     theme: { label: 'Theme', light: 'Light', dark: 'Dark', system: 'System' },
     cookieSettings: 'Cookie settings',
     feed: 'RSS feed',
     legal: 'Legal',
+    columns: { pages: 'Pages', elsewhere: 'Elsewhere', site: 'Site' },
   },
 
   /** Shared parts of the legal pages; the documents themselves are in i18n/legal. */
   legal: {
     updated: 'Last updated',
-    contents: 'on-this-page',
+    contents: 'On this page',
     summary: 'In short',
     summaryNote: 'A plain-language summary. The full text below is what applies.',
     cookieSettings: 'cookie settings',
@@ -73,7 +66,6 @@ const en = {
 
   /** Cookie banner and settings (components/site/cookie-consent.tsx). */
   cookies: {
-    path: 'cookies',
     region: 'Cookie consent',
     title: 'A few cookies, no tracking',
     text: 'This site uses cookies to work and, if you allow it, to remember your theme. No analytics, no ads, nothing shared with third parties.',
@@ -95,7 +87,7 @@ const en = {
       },
       preferences: {
         title: 'Preferences',
-        text: 'Remember the theme you pick (light, dark or system) between visits.',
+        text: 'Remember your theme, sounds and terminal look, and which statuses you have seen, between visits.',
       },
     },
   },
@@ -106,7 +98,7 @@ const en = {
     body: 'I care about accessibility, performance and maintainable code, and I like owning a feature from the first idea to production.',
     role: 'Full stack developer',
     location: 'İstanbul, Turkey',
-    focus: 'End-to-end products',
+    focus: 'Rust and Go',
     /** The owner's city, as shown next to the clock. */
     city: 'Istanbul',
     aboutDescription: 'Who I am, what I do and the tools I reach for.',
@@ -138,12 +130,17 @@ const en = {
   },
 
   time: {
+    yourTime: 'Your time',
+    showMine: 'Show my own time',
+    showOwner: (city: string) => `Show the time in ${city}`,
     sameTime: 'Same time as you',
     /** "3h ahead of you", "2h 30m behind you". */
     difference: (hours: number, minutes: number, ahead: boolean) =>
       `${[hours && `${hours}h`, minutes && `${minutes}m`].filter(Boolean).join(' ')} ${ahead ? 'ahead of' : 'behind'} you`,
     timeIn: (city: string) => `Time in ${city}`,
     localTimeIn: (city: string) => `Local time in ${city}`,
+    asleep: 'Asleep right now',
+    weekend: 'Weekend, away from my desk',
     atDesk: 'Probably at my desk',
     awayFromDesk: 'Probably away from my desk',
     workingHours: (start: string, end: string, city: string) =>
@@ -152,6 +149,9 @@ const en = {
   },
 
   hero: {
+    status: 'Status',
+    hours: 'Working hours',
+    sections: 'On this page',
     eyebrow: 'Thoughtful by design. Curious by default.',
     greeting: "Hi, I'm",
     intro: 'I turn thoughtful ideas into meaningful digital experiences, crafted with care from concept to completion.',
@@ -160,50 +160,45 @@ const en = {
   },
 
   aboutSection: {
-    tagline: 'A bit about me',
     title: 'Building the web, end to end.',
-    bio: 'Bio',
-    details: 'Details',
-    role: 'Role',
-    location: 'Location',
-    experience: 'Experience',
     years: (count: number) => `${count}+ years`,
-    focus: 'Focus',
-    timezone: 'Timezone',
+    description: (years: number) =>
+      `I have been building web products for over ${years} years. I like carrying an idea from the database to the interface myself, and making things that stay simple and last. These days I am focused on Rust and Go, building faster and sturdier systems.`,
     whatIDo: 'What I do',
-    stack: 'Stack',
-    stackIntro: 'Languages, frameworks and tools I use day to day, from web apps to native iOS.',
-    stackContinued: 'Stack, continued',
-    play: 'Play',
-    pause: 'Pause',
-    playScrolling: 'Play scrolling',
-    pauseScrolling: 'Pause scrolling',
-    moreSections: '(2 more sections: What I do and Stack)',
-  },
-
-  postsSection: {
-    tagline: 'Latest articles and thoughts',
   },
 
   posts: {
+    quote: {
+      label: 'Quote selection',
+      copyLink: 'Copy link',
+      copied: 'Copied',
+      onX: 'Quote on X',
+    },
+    tab: {
+      left: (minutes: number) => `${minutes} min left`,
+      paused: 'Half read…',
+      welcome: 'Welcome back',
+      finished: 'All done. Thanks for reading.',
+    },
+    pagination: {
+      label: 'Pages',
+      of: 'of',
+      previous: 'Previous',
+      next: 'Next',
+      page: (number: number) => `Page ${number}`,
+    },
     title: 'Things I keep thinking about.',
     description: 'A few short notes on making, noticing, and finding a clearer way through.',
     emptyTitle: 'No posts found.',
     emptyDetail: 'They may be hiding, procrastinating, or stuck in draft purgatory.',
     listTitle: 'All posts',
-    columns: { date: 'Date', title: 'Title', read: 'Read' },
     breadcrumb: 'Breadcrumb',
+    postCode: 'Post code',
     morePosts: 'More posts',
     newer: 'Newer post',
     older: 'Older post',
     published: 'Published',
     updated: 'Updated',
-    stats: {
-      label: 'Archive in numbers',
-      posts: (count: number) => (count === 1 ? '1 post' : `${count} posts`),
-      minutes: (count: number) => `${count} min of reading`,
-      since: (year: number) => `since ${year}`,
-    },
     latest: 'Latest',
     readPost: 'Read post',
     comments: (count: number) => (count === 1 ? '1 comment' : `${count} comments`),
@@ -217,8 +212,6 @@ const en = {
       emptyText: 'Try a shorter or different word.',
     },
     sort: { label: 'Sort', newest: 'Newest', oldest: 'Oldest' },
-    yearCount: (count: number) => (count === 1 ? '1 post' : `${count} posts`),
-    archive: 'Archive',
     readingTime: 'Read time',
     author: 'Author',
     onThisPage: 'On this page',
@@ -228,7 +221,6 @@ const en = {
       text: 'New posts land in your RSS reader as soon as they are out. No email, no tracking.',
       action: 'Subscribe via RSS',
     },
-    postCode: 'Post code',
     copyLink: 'Copy link',
     linkCopied: 'Link copied',
     copyCode: 'Copy code',
@@ -254,7 +246,6 @@ const en = {
 
   /** Comments under a post (components/site/comments.tsx). */
   comments: {
-    path: 'comments',
     title: 'Comments',
     count: (count: number) => (count === 1 ? '1 comment' : `${count} comments`),
     emptyTitle: 'No comments yet.',
@@ -294,7 +285,7 @@ const en = {
   },
 
   approach: {
-    tagline: 'Small steps, thoughtful outcomes',
+    label: 'Approach',
     titleStart: 'Thought first.',
     titleEnd: 'Craft always.',
     description: "A clear process makes room for good surprises. Here's how I like to get there.",
@@ -303,7 +294,8 @@ const en = {
   contact: {
     title: 'Have a good one in mind?',
     description: "Let's talk about your project and see if we're a good fit for each other.",
-    tagline: 'Good things start a conversation',
+    availabilityAsleep: 'Asleep right now, your message is the first thing I read in the morning',
+    availabilityWeekend: 'It is the weekend; your message is the first thing I read on Monday',
     availability: 'Available for new projects',
     replyTime: 'I usually reply within 24 hours.',
     emailSubject: 'Project inquiry',
@@ -313,12 +305,35 @@ const en = {
     copied: 'Copied',
     copiedMessage: 'Email address copied to clipboard',
     copyError: 'Could not copy the email address. Use the email link instead.',
-    moreLinks: (count: number) => `(${count} more ${count === 1 ? 'link' : 'links'})`,
-    writeToMe: 'Write to me',
     startEmail: 'Start an email',
-    whenToExpect: 'When to expect a reply',
     replyTimeLabel: 'Reply time',
+    replyWithin: '24 hours',
     workingHoursLabel: 'Working hours',
+    page: {
+      emailEyebrow: 'Email',
+      emailTitle: 'Email is the quickest way.',
+      emailDescription: 'I read and answer every message myself.',
+      addressLabel: 'Address',
+      includeLabel: 'Helpful to include',
+      include: ['What you want to build', 'When it needs to be ready', 'Examples or links, if you have any'],
+      statusLabel: 'Right now',
+      processEyebrow: 'Process',
+      processTitle: 'How it goes.',
+      processDescription: 'It starts with an email; we work out the rest together.',
+      steps: [
+        {
+          title: 'Write',
+          text: 'Tell me about the project, the goal and the timeline you have in mind, in a few sentences.',
+        },
+        { title: 'Talk', text: 'I reply within 24 hours; if it helps, we set up a short call.' },
+        {
+          title: 'Start',
+          text: 'Once scope and timeline are clear I get to work, and you hear from me at every step.',
+        },
+      ],
+      elsewhereEyebrow: 'Elsewhere',
+      elsewhereTitle: 'Find me elsewhere.',
+    },
   },
 
   aboutPage: {
@@ -336,30 +351,99 @@ const en = {
       elsewhere: 'Elsewhere',
     },
     step: (count: number) => `Step ${count}`,
+    nowFocus: 'Current focus',
+    stackText:
+      'My current focus is Rust and Go: services that start fast, command-line tools and systems that stay calm under load. On the web I keep working with TypeScript, React and Laravel.',
     elsewhereText: 'Find me on these, or write to me directly.',
   },
 
+  status: {
+    label: 'Status',
+    new: 'New status',
+    open: 'View statuses',
+    openNew: 'View new status',
+    count: (count: number) => `${count} ${count === 1 ? 'status' : 'statuses'}`,
+    title: (name: string) => `${name}'s status`,
+    help: 'Tap the right side for the next one and the left for the previous; hold to pause. Arrow keys and space work too.',
+    previous: 'Previous status',
+    next: 'Next status',
+    close: 'Close',
+    hint: 'Hold to pause',
+    paused: 'Paused',
+    reply: 'Reply',
+    replySubject: 'Re: your status',
+  },
+
+  terminal: {
+    minimize: 'Minimise',
+    zoom: 'Zoom',
+    unzoom: 'Restore size',
+    restore: 'Bring the terminal back',
+    lastLogin: (date: string) => `Last login: ${date} on ttys000`,
+    light: 'Light mode',
+    dark: 'Dark mode',
+    close: 'Close',
+    title: 'Terminal',
+    open: 'Open the terminal',
+    inputLabel: 'Command',
+    welcome: 'tedem.dev terminal. Type help for the commands; exit or Esc to close.',
+    help: [
+      ['help', 'shows this list'],
+      ['ls', 'lists the pages'],
+      ['cd <page>', 'goes to a page (cd posts, cd ~)'],
+      ['cat about', 'a few words about me'],
+      ['ping tedem', 'can you reach me right now'],
+      ['date', 'the time in Istanbul'],
+      ['theme <light|dark|system>', 'changes the theme'],
+      ['lang <tr|en>', 'changes the language'],
+      ['copy email', 'copies my email address'],
+      ['mail', 'opens an email draft'],
+      ['logo', 'throws the logo'],
+      ['clear', 'clears the screen'],
+      ['exit', 'closes the terminal'],
+    ] as [string, string][],
+    notFound: (command: string) => `command not found: ${command}. Try help.`,
+    noSuchFile: (file: string) => `cat: ${file}: no such file`,
+    noSuchPage: (page: string) => `cd: no such page: ${page}`,
+    going: (page: string) => `Opening ${page}…`,
+    copied: 'Email address copied to the clipboard.',
+    copyFailed: 'Could not copy; here it is:',
+    themeSet: (theme: string) => `Theme: ${theme}`,
+    themeUsage: 'usage: theme light | dark | system',
+    langUsage: 'usage: lang tr | en',
+    mail: 'Opening an email draft…',
+    logo: 'Thrown. Catch it if you can.',
+    whoami: 'A visitor. A curious one, if you found the terminal.',
+    ping: {
+      atDesk: 'tedem replies: at the desk, probably typing something.',
+      away: 'tedem replies, with some delay: away from the desk.',
+      weekend: 'tedem: weekend mode. Packets will be delivered on Monday.',
+      asleep: 'zzz… no reply. tedem is asleep; your message is the first thing read in the morning.',
+    },
+    hire: 'Great call. Opening an email draft…',
+    sudo: 'tedem will report this incident. (Kidding. Try sudo hire tedem.)',
+    rm: 'Nice try.',
+    hello: 'Hello! Thanks for coming all the way here.',
+  },
+
   errors: {
+    game: 'Or drag the logo into the hole and fall through to the home page.',
     label: (status: number) => `Error ${status}`,
     403: {
       title: 'Access denied',
       message: "This page exists, but you don't have access to it.",
-      shell: (path: string) => `cd: ${path}: Permission denied`,
     },
     404: {
       title: 'Page not found',
       message: 'The page you are looking for does not exist or has moved.',
-      shell: (path: string) => `cd: ${path}: No such file or directory`,
     },
     500: {
       title: 'Something went wrong',
       message: 'An error on my side stopped this page from loading. Please try again in a moment.',
-      shell: (path: string) => `${path}: process exited with code 1`,
     },
     503: {
       title: 'Back soon',
       message: 'The site is down for maintenance. Please check back in a few minutes.',
-      shell: (path: string) => `${path}: service unavailable`,
     },
     reportProblem: 'Report a problem',
     tryThese: 'Or try one of these',

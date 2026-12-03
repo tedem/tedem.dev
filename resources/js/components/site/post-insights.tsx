@@ -1,11 +1,11 @@
+import { RollingDigits } from '@/components/site/rolling-digits';
 import { useMessages } from '@/i18n';
-import { cn } from '@/lib/utils';
 import { type RefObject, useEffect, useState } from 'react';
 
 /*
  * The post page's sidebar, under the table of contents: how far the reader has got (a
- * percentage, the time left and a segmented bar, live as they scroll). Small and
- * monochrome, so it sits beside the text without pulling the eye away from it.
+ * percentage, the time left and a line, live as they scroll). Monochrome, so it sits
+ * beside the text without pulling the eye away from it.
  */
 
 /**
@@ -46,13 +46,13 @@ export function useReadingPercent(target: RefObject<HTMLElement | null>) {
   return percent;
 }
 
-/** Blocks in the progress meter: each stands for 5%. */
-const SEGMENTS = 20;
-
+/**
+ * How far the reader has got, in the rail's style: the heading a mono label like the
+ * other details, the percentage set large, the time left beside it, and a hairline that fills.
+ */
 export function ReadingMeter({ target, minutes }: { target: RefObject<HTMLElement | null>; minutes: number }) {
   const t = useMessages();
   const percent = useReadingPercent(target);
-  const filled = Math.round((percent / 100) * SEGMENTS);
   const left = Math.max(1, Math.ceil(minutes * (1 - percent / 100)));
   const done = percent >= 100;
 
@@ -60,34 +60,25 @@ export function ReadingMeter({ target, minutes }: { target: RefObject<HTMLElemen
 
   return (
     <section aria-labelledby="rail-reading">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="rail-reading" className="text-sm font-medium">
-          {t.posts.readingProgress}
-        </h2>
-        <span className="font-mono text-xs tabular-nums">{percent}%</span>
+      <h2 id="rail-reading" className="text-muted-foreground mb-4 text-xs font-medium">
+        {t.posts.readingProgress}
+      </h2>
+
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1.5">
+        <p className="text-[2rem] leading-none font-medium tracking-[-0.04em] tabular-nums">
+          <RollingDigits value={String(percent)} />
+          <span className="text-subtle ml-0.5 text-base tracking-normal">%</span>
+        </p>
+        <p className="text-subtle text-sm/5 whitespace-nowrap">{status}</p>
       </div>
 
-      {/* A segmented meter, like a terminal progress bar. The number above carries the value. */}
-      <div aria-hidden="true" className="mt-3 grid grid-cols-20 gap-0.5">
-        {Array.from({ length: SEGMENTS }, (_, index) => (
-          <span
-            key={index}
-            className={cn(
-              'h-1.5 transition-colors duration-300',
-              index < filled ? (done ? 'bg-emerald-500' : 'bg-foreground') : 'bg-muted',
-            )}
-          />
-        ))}
+      {/* The number above carries the value; the line only shows it. */}
+      <div aria-hidden="true" className="bg-border relative mt-4 h-px">
+        <div
+          className="bg-foreground absolute -top-px left-0 h-[3px] transition-[width] duration-200 ease-out"
+          style={{ width: `${percent}%` }}
+        />
       </div>
-
-      <p
-        className={cn(
-          'mt-3 font-mono text-xs',
-          done ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground',
-        )}
-      >
-        {status}
-      </p>
     </section>
   );
 }

@@ -1,22 +1,21 @@
 import Container from '@/components/site/container';
-import BrandMark from '@/components/shared/brand-mark';
+import { LanguageMenu } from '@/components/site/language-picker';
+import { DraggableMark } from '@/components/site/draggable-mark';
+import { StatusStory } from '@/components/site/status-story';
 import { Button } from '@/components/ui/button';
 import { MAILTO, WORDMARK } from '@/content/profile';
-import { type Locale, LOCALES, useLocale, useMessages, useRoutes, useSitePages } from '@/i18n';
+import { useMessages, useRoutes, useSitePages } from '@/i18n';
 import { dashboard } from '@/routes/admin';
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Menu, X } from 'lucide-react';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { ArrowRight, House, type LucideIcon, Mail, Newspaper, UserRound } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 /* -------------------------------------------------------------------------- */
 /* Content                                                                    */
 /* -------------------------------------------------------------------------- */
 
-/** Tailwind `md` (768px): the mobile menu is not rendered at or above this width. */
-const DESKTOP_QUERY = '(min-width: 48rem)';
-
 const focusRing =
-  'rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+  'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                    */
@@ -33,70 +32,73 @@ function isActive(href: string, path: string, isHome: boolean) {
   return path === target || path.startsWith(`${target}/`);
 }
 
-/**
- * Open state for the mobile disclosure menu.
- * Escape closes it and returns focus to the toggle; growing past `md` closes it,
- * so it never comes back "open" after a resize.
- */
-function useMobileMenu() {
-  const [open, setOpen] = useState(false);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-
-  const toggle = useCallback(() => setOpen((value) => !value), []);
-  const close = useCallback(() => setOpen(false), []);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setOpen(false);
-      toggleRef.current?.focus();
-    };
-
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open]);
-
-  useEffect(() => {
-    const query = window.matchMedia(DESKTOP_QUERY);
-    const onChange = (event: MediaQueryListEvent) => {
-      if (event.matches) setOpen(false);
-    };
-
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-  }, []);
-
-  // The page behind stays put while the menu is open; scrolling moves the menu, if anything.
-  useEffect(() => {
-    if (!open) return;
-
-    const root = document.documentElement;
-    const previous = root.style.overflow;
-    root.style.overflow = 'hidden';
-
-    return () => {
-      root.style.overflow = previous;
-    };
-  }, [open]);
-
-  return { open, toggle, close, toggleRef };
-}
-
 /* -------------------------------------------------------------------------- */
 /* Parts                                                                      */
 /* -------------------------------------------------------------------------- */
 
-function Logo() {
+/**
+ * The logo, when the owner has a status up: the mark sits in a ring (bright and turning
+ * while there is something new, grey once seen) and opens the story; the name beside it
+ * still goes home. The mark can still be dragged and thrown; a drag is not a click.
+ */
+function LogoWithStatus() {
   const routes = useRoutes();
+  const { statuses } = usePage().props;
 
   return (
-    <Link href={routes.home().url} className={`flex items-center gap-4 ${focusRing}`}>
-      <BrandMark className="size-9" />
+    <div className="flex items-center gap-3">
+      <StatusStory statuses={statuses}>
+        {({ start, hasNew, label }) => (
+          <button
+            type="button"
+            onClick={start}
+            aria-label={label}
+            title={label}
+            className={`relative flex size-9 shrink-0 items-center justify-center ${focusRing}`}
+          >
+            <span aria-hidden="true" className="absolute inset-0 overflow-hidden">
+              <span
+                className={cn(
+                  'absolute inset-[-50%]',
+                  hasNew
+                    ? 'bg-[conic-gradient(#22c55e,#3b82f6,#a855f7,#f59e0b,#22c55e)] motion-safe:animate-[spin_6s_linear_infinite]'
+                    : 'bg-border',
+                )}
+              />
+              <span className="bg-background absolute inset-[2px]" />
+            </span>
+            <DraggableMark className="size-[1.875rem] [&>span]:size-full [&>span]:text-[0.8125rem]" />
+          </button>
+        )}
+      </StatusStory>
+      <Link
+        href={routes.home().url}
+        className={`text-foreground text-base font-semibold tracking-[-0.02em] ${focusRing}`}
+      >
+        {WORDMARK}
+      </Link>
+    </div>
+  );
+}
 
-      {/* Always in the DOM so the link keeps its name; only visually hidden between md and lg. */}
-      <span className="text-foreground text-xl font-semibold tracking-wide md:max-lg:sr-only">{WORDMARK}</span>
+function Logo() {
+  const routes = useRoutes();
+  const { statuses } = usePage().props;
+
+  if (statuses.length > 0) return <LogoWithStatus />;
+
+  return (
+    // Not draggable as a link: the browser would otherwise drag the URL instead of the mark.
+    <Link
+      href={routes.home().url}
+      draggable={false}
+      onDragStart={(event) => event.preventDefault()}
+      className={`flex items-center gap-3 [-webkit-user-drag:none] ${focusRing}`}
+    >
+      {/* 32px, the height of the buttons on the right, so both ends of the bar match.
+          It can be dragged around and springs back (DraggableMark). */}
+      <DraggableMark />
+      <span className="text-foreground text-base font-semibold tracking-[-0.02em]">{WORDMARK}</span>
     </Link>
   );
 }
@@ -114,7 +116,7 @@ function NavigationLinks({
 
   return (
     <>
-      {navigation.map(({ label, code, href }, index) => {
+      {navigation.map(({ label, href }, index) => {
         const active = isActive(href, currentPath, index === 0);
 
         return (
@@ -123,14 +125,9 @@ function NavigationLinks({
             href={href}
             aria-current={active ? 'page' : undefined}
             onClick={onNavigate}
-            // The current page is marked by an underline as well as colour (WCAG 1.4.1).
-            className={`text-foreground hover:text-foreground/80 aria-[current=page]:text-primary transition-colors aria-[current=page]:underline aria-[current=page]:underline-offset-4 ${focusRing} ${className}`}
+            className={`text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground relative text-sm font-medium transition-colors ${focusRing} ${className}`}
           >
-            {/* The "~/" prefix is decoration; the visible text is symbols, so the name comes from the label. */}
-            <span className="font-mono" aria-hidden="true">
-              {code}
-            </span>
-            <span className="sr-only">{label}</span>
+            {label}
           </Link>
         );
       })}
@@ -138,60 +135,26 @@ function NavigationLinks({
   );
 }
 
-/**
- * Link to the same page in the other language (falls back to its home page), e.g. "EN".
- * Named in the language it leads to, with `lang` and `hrefLang` so screen readers pronounce it right.
- */
-function LanguageSwitch({ expanded = false, onNavigate }: { expanded?: boolean; onNavigate?: () => void }) {
-  const locale = useLocale();
-  const t = useMessages();
-  const { alternates } = usePage().props;
-
-  const target: Locale = locale === 'tr' ? 'en' : 'tr';
-  const href = alternates?.[target] ?? (target === 'tr' ? '/' : '/en');
-
-  return (
-    <Button variant={expanded ? 'outline' : 'ghost'} asChild>
-      <Link href={href} hrefLang={target} lang={target} aria-label={t.nav.switchLabel} onClick={onNavigate}>
-        <span aria-hidden="true" className="font-mono uppercase">
-          {target}
-        </span>
-        {/* The mobile menu has room for the language's own name. */}
-        {expanded && <span aria-hidden="true">{LOCALES[target].label}</span>}
-      </Link>
-    </Button>
-  );
-}
-
-function Actions({
-  contactClassName,
-  expanded = false,
-  onNavigate,
-}: {
-  contactClassName?: string;
-  expanded?: boolean;
-  onNavigate?: () => void;
-}) {
+function Actions() {
   const t = useMessages();
   const { auth } = usePage().props;
 
   return (
     <>
-      <LanguageSwitch expanded={expanded} onNavigate={onNavigate} />
+      <LanguageMenu />
 
       {/* Only the owner has an account (registration is off), so visitors get no login
           button; signed in, the owner gets a way back to the admin. */}
       {auth.user && (
-        <Button variant="outline" asChild>
-          <Link href={dashboard().url} onClick={onNavigate}>
-            {t.nav.admin}
-          </Link>
+        <Button variant="outline" size="sm" asChild>
+          <Link href={dashboard().url}>{t.nav.admin}</Link>
         </Button>
       )}
 
-      {/* Plain anchor: Inertia's Link would try to fetch a mailto: URL as a page visit. */}
-      <Button asChild className={contactClassName}>
-        <a href={MAILTO} onClick={onNavigate}>
+      {/* Plain anchor: Inertia's Link would try to fetch a mailto: URL as a page visit.
+          Below md the tab bar's Contact tab does this job. */}
+      <Button asChild size="sm" className="max-md:hidden">
+        <a href={MAILTO}>
           {t.nav.getInTouch}
           <ArrowRight aria-hidden="true" />
         </a>
@@ -205,71 +168,82 @@ function Actions({
 /* -------------------------------------------------------------------------- */
 
 export default function Header() {
-  const { open, toggle, close, toggleRef } = useMobileMenu();
-  const mobileMenuId = useId();
   const t = useMessages();
+  const { url } = usePage();
+  const currentPath = url.split(/[?#]/)[0];
 
+  // Below md the pages are in the tab bar at the bottom of the screen (TabBar), as in a
+  // phone app, so the header keeps only the logo and the language.
+  return (
+    <header className="border-border bg-background/85 sticky top-0 z-50 border-b backdrop-blur-xl">
+      <Container>
+        <div className="flex h-14 items-center gap-5 md:h-16">
+          <Logo />
+
+          {/* Desktop navigation, next to the logo as on laravel.com/cloud */}
+          <nav aria-label={t.nav.main} className="hidden items-center gap-2 md:flex">
+            {/* Full bar height, so the current page's line sits on the header's bottom rule,
+                like the tabs on laravel.com/cloud. */}
+            <NavigationLinks
+              currentPath={currentPath}
+              className="aria-[current=page]:after:bg-foreground flex h-16 items-center px-2 after:absolute after:inset-x-2 after:-bottom-px after:h-0.5"
+            />
+          </nav>
+
+          <div className="ml-auto flex items-center gap-2">
+            <Actions />
+          </div>
+        </div>
+      </Container>
+    </header>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tab bar (below md)                                                         */
+/* -------------------------------------------------------------------------- */
+
+const TAB_ICONS: readonly LucideIcon[] = [House, UserRound, Newspaper, Mail];
+
+/**
+ * The pages as a phone app's tab bar: fixed to the bottom of the screen below md, above
+ * the home indicator (safe-area inset), an icon over each label, the current tab dark with
+ * a bar on its top edge.
+ */
+export function TabBar() {
+  const t = useMessages();
+  const pages = useSitePages();
   const { url } = usePage();
   const currentPath = url.split(/[?#]/)[0];
 
   return (
-    <header className="border-border bg-background/90 sticky top-0 z-50 border-b backdrop-blur-xl">
-      <Container>
-        <div className="flex h-16 items-center justify-between gap-8">
-          <Logo />
+    <nav
+      aria-label={t.nav.main}
+      className="border-border bg-background/90 fixed inset-x-0 bottom-0 z-50 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+    >
+      <ul className="grid grid-cols-4">
+        {pages.map(({ label, href }, index) => {
+          const active = isActive(href, currentPath, index === 0);
+          const Icon = TAB_ICONS[index];
 
-          {/* Desktop navigation */}
-          <nav aria-label={t.nav.main} className="hidden items-center gap-8 md:flex">
-            <NavigationLinks currentPath={currentPath} />
-          </nav>
-
-          {/* Desktop actions */}
-          <div className="hidden items-center gap-2 md:flex">
-            <Actions contactClassName="hidden lg:flex" />
-          </div>
-
-          {/* Mobile menu toggle. The label stays fixed; aria-expanded carries the state. */}
-          <Button
-            ref={toggleRef}
-            type="button"
-            variant="outline"
-            size="icon"
-            className="md:hidden"
-            aria-label={t.nav.menu}
-            aria-controls={mobileMenuId}
-            aria-expanded={open}
-            onClick={toggle}
-          >
-            {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          </Button>
-        </div>
-      </Container>
-
-      {/* Mobile menu: drops over the page instead of pushing it down, with the rest of the
-          screen dimmed. A tap on the dimmed part closes it, like Escape. */}
-      <div hidden={!open} className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] md:hidden">
-        <div className="flex h-full flex-col">
-          {/* Only one of the two navs is exposed at a time, so they share a name. */}
-          <nav
-            id={mobileMenuId}
-            aria-label={t.nav.main}
-            className="border-border bg-background max-h-full overflow-y-auto overscroll-contain border-b py-6"
-          >
-            <Container>
-              <div className="flex flex-col gap-2">
-                <NavigationLinks currentPath={currentPath} className="py-2" onNavigate={close} />
-              </div>
-
-              <div className="mt-6 grid grid-cols-1 gap-2 sm:auto-cols-fr sm:grid-flow-col">
-                <Actions expanded onNavigate={close} />
-              </div>
-            </Container>
-          </nav>
-
-          {/* Pointer-only shortcut: keyboard users have Escape and the toggle. */}
-          <div aria-hidden="true" onClick={close} className="bg-background/70 flex-1 backdrop-blur-sm" />
-        </div>
-      </div>
-    </header>
+          return (
+            <li key={href} className="flex">
+              <Link
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'text-subtle aria-[current=page]:text-foreground relative flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium transition-colors [-webkit-tap-highlight-color:transparent] active:scale-95',
+                  'aria-[current=page]:before:bg-foreground before:absolute before:inset-x-5 before:-top-px before:h-0.5',
+                  focusRing,
+                )}
+              >
+                <Icon className="size-5" strokeWidth={active ? 2.25 : 1.75} aria-hidden="true" />
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
