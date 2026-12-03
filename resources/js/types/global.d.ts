@@ -1,6 +1,7 @@
 import type { Locale } from '@/i18n';
 import type { ConsentChoices } from '@/lib/cookie-consent';
 import type { Auth } from '@/types/auth';
+import type { SiteStatus } from '@/types/post';
 
 declare module 'react' {
   interface InputHTMLAttributes<T> {
@@ -18,6 +19,8 @@ declare module '@inertiajs/core' {
       cookieConsent: ConsentChoices | null;
       /** Comments waiting for approval, on admin pages for admins; null elsewhere. */
       pendingComments: number | null;
+      /** The owner's statuses still up, oldest first (the header logo's story); empty in the admin. */
+      statuses: SiteStatus[];
       sidebarOpen: boolean;
       /** Language of the current page; admin and auth pages are always "en". */
       locale: Locale;

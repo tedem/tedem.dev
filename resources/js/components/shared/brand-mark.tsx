@@ -14,7 +14,11 @@ export default function BrandMark({ className }: { className?: string }) {
         className,
       )}
     >
-      //.
+      {/* The dot is its own element, so the header's mark can make it look around. */}
+      //
+      <span data-brand-dot className="inline-block transition-[transform,opacity] duration-300 ease-out">
+        .
+      </span>
     </span>
   );
 }

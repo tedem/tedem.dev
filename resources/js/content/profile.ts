@@ -44,13 +44,16 @@ export const CAREER_START = new Date(2012, 0, 1);
 
 /** Group labels are translated: see `profile.stackGroups` in i18n/messages. */
 export const STACK_GROUPS: readonly StackGroup[] = [
-  { key: 'languages', items: ['TypeScript', 'JavaScript', 'PHP', 'Swift'] },
+  { key: 'languages', items: ['Rust', 'Go', 'TypeScript', 'JavaScript', 'PHP', 'Swift'] },
   { key: 'frameworks', items: ['React', 'Next.js', 'Laravel', 'SwiftUI', 'Tailwind CSS'] },
   { key: 'platform', items: ['Node.js', 'PostgreSQL', 'MySQL', 'Redis'] },
   { key: 'tooling', items: ['Docker', 'Git'] },
 ];
 
-/** Every stack item as one flat list (the home page marquee). */
+/** What I am learning and building with most right now; marked on /about. */
+export const CURRENT_FOCUS: readonly string[] = ['Rust', 'Go'];
+
+/** Every stack item as one flat list (the structured data in content/schema.ts). */
 export const STACK: readonly string[] = STACK_GROUPS.flatMap((group) => group.items);
 
 export const EMAIL = 'hello@tedem.dev';
@@ -65,6 +68,18 @@ export const WORKING_HOURS = { start: 9, end: 18 } as const;
 /** True during working hours on a weekday, in the owner's timezone. */
 export function isAtDesk(hour: number, isWeekend: boolean) {
   return !isWeekend && hour >= WORKING_HOURS.start && hour < WORKING_HOURS.end;
+}
+
+/** Hours (owner's time) when the owner is asleep: the site says so and the clock turns dark. */
+export const SLEEP_HOURS = { start: 1, end: 8 } as const;
+
+/** What the owner is most likely doing: asleep, at the desk, off for the weekend, or away. */
+export type OwnerPhase = 'asleep' | 'atDesk' | 'weekend' | 'away';
+
+export function ownerPhase(hour: number, isWeekend: boolean): OwnerPhase {
+  if (hour >= SLEEP_HOURS.start && hour < SLEEP_HOURS.end) return 'asleep';
+  if (isWeekend) return 'weekend';
+  return isAtDesk(hour, isWeekend) ? 'atDesk' : 'away';
 }
 
 /** 9 -> "09:00". */

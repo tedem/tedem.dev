@@ -11,11 +11,11 @@ const en = {
     title: 'Privacy Policy',
     description: 'What personal data tedem.dev handles, why, for how long, and your rights over it.',
     path: 'privacy',
-    updated: '2026-11-30',
+    updated: '2026-12-04',
     summary: [
       'No analytics, no advertising and no third-party trackers. Posts keep only a total read count, without cookies and without knowing who read them.',
       'The server keeps short-lived logs (IP address, page, browser) for security; they are deleted after 14 days.',
-      'Only the cookies the site needs, plus a theme cookie if you allow it.',
+      'Only the cookies the site needs; if you allow it, your preferences such as the theme are remembered too.',
       'If you email me, your message is used only to reply to you.',
     ],
     sections: [
@@ -48,8 +48,8 @@ const en = {
                   'See Cookies below',
                 ],
                 [
-                  'Theme preference (cookie and local storage)',
-                  'Remembering the light, dark or system theme between visits',
+                  'Preferences (a cookie and your browser’s local storage): theme, sounds, terminal look and which statuses you have seen',
+                  'Remembering your choices between visits. Apart from the theme cookie, they stay in your browser and are never sent to the server',
                   'Your consent (KVKK art. 5/1, GDPR art. 6(1)(a))',
                   '1 year, or until you withdraw consent',
                 ],
@@ -126,6 +126,28 @@ const en = {
             },
           },
           'Necessary cookies cannot be turned off, as the site does not work without them. The preference cookie is set only with your consent, which you can give or withdraw at any time in {cookieSettings}. Withdrawing it deletes the stored theme.',
+          'The site also writes these preferences to your browser’s local storage (localStorage). They are never sent to the server and are stored only if you consented to preferences; without consent a choice lasts for the current visit only. Withdrawing consent deletes them all:',
+          {
+            table: {
+              head: ['Name', 'Type', 'Purpose', 'Duration'],
+              rows: [
+                ['appearance', 'Preference', 'Remembers your theme', 'Until you clear it or withdraw consent'],
+                ['sounds', 'Preference', 'Remembers that sounds are on', 'Until you clear it or withdraw consent'],
+                [
+                  'terminal-theme',
+                  'Preference',
+                  'Remembers the terminal’s light or dark look',
+                  'Until you clear it or withdraw consent',
+                ],
+                [
+                  'seen-statuses',
+                  'Preference',
+                  'Remembers which statuses you have seen (status numbers only)',
+                  'Until you clear it or withdraw consent',
+                ],
+              ],
+            },
+          },
         ],
       },
       {

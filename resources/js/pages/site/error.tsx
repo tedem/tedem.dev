@@ -1,19 +1,21 @@
-import Container from '@/components/site/container';
+import { cell, Cells } from '@/components/site/cells';
+import { GUTTER } from '@/components/site/container';
+import { HoleGame } from '@/components/site/hole-game';
 import { Button } from '@/components/ui/button';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
+import { cn } from '@/lib/utils';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 /*
  * The site's error page, rendered by App\Exceptions\RenderErrorPage for 403, 404,
- * and (outside debug mode) 500 and 503. The requested path is shown as a shell
- * command that failed, in the same terminal voice as the rest of the site.
+ * and (outside debug mode) 500 and 503. Laid out like the laravel.com 404: the title,
+ * what went wrong (with the requested path), two buttons, then the main pages as cells.
  */
 
 type Status = 403 | 404 | 500 | 503;
 
-const focusRing =
-  'rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+const focusRing = 'outline-none focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-ring';
 
 export default function ErrorPage({ status }: { status: Status }) {
   const { url } = usePage();
@@ -21,66 +23,71 @@ export default function ErrorPage({ status }: { status: Status }) {
   const t = useMessages();
   const routes = useRoutes();
   const pages = useSitePages();
-  const { title, message, shell } = t.errors[status] ?? t.errors[500];
+  const { title, message } = t.errors[status] ?? t.errors[500];
 
   return (
     <>
       <Head title={`${status} ${title}`} />
 
-      <Container border={true}>
-        <div className="flex min-h-[calc(100lvh-8rem)] flex-col justify-center py-16 lg:py-24">
-          {/* The failed "command": decoration that restates the heading, so hidden from assistive tech. */}
-          <div aria-hidden="true" className="border-border bg-muted/30 max-w-2xl border font-mono text-xs">
-            <p className="border-border text-muted-foreground border-b px-4 py-2">tedem@web ~ zsh</p>
-            <div className="flex flex-col gap-1 p-4 break-all">
-              <p>
-                <span className="text-primary">$</span> cd {path}
-              </p>
-              <p className="text-destructive">{shell(path)}</p>
-              <p>
-                <span className="text-primary">$</span> <span className="motion-safe:animate-pulse">▍</span>
-              </p>
-            </div>
-          </div>
+      <section className={cn('flex min-h-[40.5rem] flex-col justify-center gap-6 py-[120px]', GUTTER)}>
+        <p className="text-muted-foreground text-xs font-medium tabular-nums">{t.errors.label(status)}</p>
+        <h1 className="text-[1.75rem]/[1.2] font-medium tracking-[-0.03em] text-pretty sm:text-[2rem]/[1.2]">
+          {title}
+        </h1>
+        <p className="text-muted-foreground max-w-[37.25rem] text-[1.0625rem]/[1.5] tracking-[-0.01em] text-pretty">
+          {status === 404 && (
+            <>
+              <code className="bg-muted text-foreground px-1.5 py-0.5 font-mono text-[0.875em] break-all">{path}</code>
+              <br />
+            </>
+          )}
+          {message}
+        </p>
 
-          <p className="text-muted-foreground mt-12 font-mono text-sm tabular-nums">{t.errors.label(status)}</p>
-          <h1 className="mt-2 text-[clamp(2.75rem,8vw,6rem)] leading-none font-medium tracking-[-0.075em] text-balance">
-            {title}
-          </h1>
-          <p className="text-muted-foreground mt-6 max-w-xl text-base leading-8 text-pretty">{message}</p>
-
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Button size="lg" asChild>
-              <Link href={routes.home().url}>
-                <ArrowLeft aria-hidden="true" />
-                {t.common.backHome}
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
-              <Link href={routes.contact().url}>
-                {t.errors.reportProblem}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
-
-          <nav aria-labelledby="error-nav-title" className="mt-16">
-            <h2 id="error-nav-title" className="text-muted-foreground font-mono text-xs font-normal">
-              {t.errors.tryThese}
-            </h2>
-            <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
-              {pages.map(({ code, label, href }) => (
-                <li key={href}>
-                  <Link href={href} className={`hover:text-primary font-mono text-sm transition-colors ${focusRing}`}>
-                    <span aria-hidden="true">{code}</span>
-                    <span className="sr-only">{label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+          <Button size="lg" className="max-sm:h-12" asChild>
+            <Link href={routes.home().url}>
+              <ArrowLeft aria-hidden="true" />
+              {t.common.backHome}
+            </Link>
+          </Button>
+          <Button size="lg" variant="outline" className="max-sm:h-12" asChild>
+            <Link href={routes.contact().url}>
+              {t.errors.reportProblem}
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
         </div>
-      </Container>
+
+        {status === 404 && <HoleGame href={routes.home().url} hint={t.errors.game} />}
+      </section>
+
+      <nav aria-labelledby="error-nav-title">
+        <h2 id="error-nav-title" className="sr-only">
+          {t.errors.tryThese}
+        </h2>
+        <Cells columns={pages.length} from="lg" as="ul" className="sm:grid-cols-2">
+          {pages.map(({ label, href }, index) => (
+            <li key={href} className="bg-background flex">
+              <Link
+                href={href}
+                className={cn(cell, 'group hover:bg-muted/50 flex flex-1 flex-col gap-10 transition-colors', focusRing)}
+              >
+                <span className="text-muted-foreground text-xs font-medium tabular-nums" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span className="flex items-center justify-between gap-4 text-lg/[1.3] font-medium tracking-[-0.02em]">
+                  {label}
+                  <ArrowRight
+                    className="text-subtle group-hover:text-foreground size-4 transition-transform motion-safe:group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </Cells>
+      </nav>
     </>
   );
 }

@@ -102,3 +102,13 @@ export type EditablePost = {
   status: PostStatus;
   url: string | null;
 };
+
+/** A status as the home page's story viewer gets it (App\Models\Status::toPublic). */
+export type SiteStatus = {
+  id: number;
+  body: string;
+  createdAt: string | null;
+  expiresAt: string;
+};
+
+export type AdminStatus = SiteStatus & { isActive: boolean };

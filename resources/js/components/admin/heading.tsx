@@ -12,11 +12,21 @@ export default function Heading({
   className?: string;
 }) {
   return (
-    <header className={cn(variant === 'small' ? '' : 'mb-8 space-y-0.5', className)}>
-      <h2 className={variant === 'small' ? 'mb-0.5 text-base font-medium' : 'text-xl font-semibold tracking-tight'}>
+    <header className={cn(variant === 'small' ? '' : 'mb-8 space-y-2', className)}>
+      <h2
+        className={
+          variant === 'small'
+            ? 'mb-0.5 text-base font-medium'
+            : 'text-[1.75rem]/[1.15] font-medium tracking-[-0.03em] text-balance'
+        }
+      >
         {title}
       </h2>
-      {description && <p className="text-muted-foreground text-sm">{description}</p>}
+      {description && (
+        <p className={cn('text-muted-foreground', variant === 'small' ? 'text-sm' : 'text-[0.9375rem]/6 text-pretty')}>
+          {description}
+        </p>
+      )}
     </header>
   );
 }

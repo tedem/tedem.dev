@@ -84,8 +84,6 @@ export function useRoutes(): SiteRoutes {
 
 export type SitePage = {
   label: string;
-  /** Terminal-style path shown instead of the label: "~/", "~/hakkımda". Decoration only: URLs are English in both languages. */
-  code: string;
   href: string;
 };
 
@@ -95,10 +93,10 @@ export function useSitePages(): readonly SitePage[] {
   const routes = useRoutes();
 
   return [
-    { label: t.nav.home, code: '~/', href: routes.home().url },
-    { label: t.nav.about, code: `~/${t.paths.about}`, href: routes.about().url },
-    { label: t.nav.posts, code: `~/${t.paths.posts}`, href: routes.posts().url },
-    { label: t.nav.contact, code: `~/${t.paths.contact}`, href: routes.contact().url },
+    { label: t.nav.home, href: routes.home().url },
+    { label: t.nav.about, href: routes.about().url },
+    { label: t.nav.posts, href: routes.posts().url },
+    { label: t.nav.contact, href: routes.contact().url },
   ];
 }
 

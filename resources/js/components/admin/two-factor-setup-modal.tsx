@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AlertError from '@/components/admin/alert-error';
 import InputError from '@/components/shared/form/input-error';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { Spinner } from '@/components/ui/spinner';
@@ -87,26 +88,31 @@ function TwoFactorSetupStep({
             <span className="bg-card relative px-2 py-1">or, enter the code manually</span>
           </div>
 
-          <div className="flex w-full space-x-2">
-            <div className="border-border flex w-full items-stretch overflow-hidden rounded-xl border">
-              {!manualSetupKey ? (
-                <div className="bg-muted flex h-full w-full items-center justify-center p-3">
-                  <Spinner />
-                </div>
-              ) : (
-                <>
-                  <input
-                    type="text"
-                    readOnly
-                    value={manualSetupKey}
-                    className="bg-background text-foreground h-full w-full p-3 outline-none"
-                  />
-                  <button onClick={() => copy(manualSetupKey)} className="border-border hover:bg-muted border-l px-3">
-                    <IconComponent className="w-4" />
-                  </button>
-                </>
-              )}
-            </div>
+          <div className="flex w-full gap-2">
+            {!manualSetupKey ? (
+              <div className="bg-muted flex h-9 w-full items-center justify-center">
+                <Spinner />
+              </div>
+            ) : (
+              <>
+                <Input
+                  readOnly
+                  value={manualSetupKey}
+                  aria-label="Setup key"
+                  className="font-mono"
+                  onFocus={(event) => event.currentTarget.select()}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label="Copy setup key"
+                  onClick={() => copy(manualSetupKey)}
+                >
+                  <IconComponent aria-hidden="true" />
+                </Button>
+              </>
+            )}
           </div>
         </>
       )}

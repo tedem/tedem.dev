@@ -1,4 +1,7 @@
+import { StatusDot } from '@/components/site/status-dot';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
 import { useMessages, useRoutes } from '@/i18n';
 import {
   acceptAll,
@@ -12,8 +15,7 @@ import {
 } from '@/lib/cookie-consent';
 import { cn } from '@/lib/utils';
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Cookie, ShieldCheck, SlidersHorizontal } from 'lucide-react';
-import { Switch as SwitchPrimitive } from 'radix-ui';
+import { ArrowRight } from 'lucide-react';
 import { useId, useState } from 'react';
 
 /* -------------------------------------------------------------------------- */
@@ -25,96 +27,33 @@ type Category = ConsentCategory | 'necessary';
 /** The cookies behind each category, shown so the visitor can check them in the browser. */
 const COOKIES: Record<Category, readonly string[]> = {
   necessary: ['session', 'XSRF-TOKEN', 'cookie_consent'],
-  preferences: ['appearance'],
+  // Keep in step with lib/preference-storage.ts and the Privacy Policy.
+  preferences: ['appearance', 'sounds', 'terminal-theme', 'seen-statuses'],
 };
 
 const focusRing =
   'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
-const buttonBase = cn(
-  'inline-flex h-9 items-center justify-center gap-2 border px-3.5 text-sm font-medium whitespace-nowrap transition-colors',
-  'motion-safe:active:translate-y-px',
-  focusRing,
-);
-
-const buttons = {
-  primary: cn(buttonBase, 'border-foreground bg-foreground text-background hover:bg-foreground/85'),
-  secondary: cn(buttonBase, 'border-border bg-background text-foreground hover:bg-muted'),
-  ghost: cn(buttonBase, 'text-muted-foreground hover:text-foreground border-transparent px-2'),
-};
-
 /* -------------------------------------------------------------------------- */
 /* Parts                                                                      */
 /* -------------------------------------------------------------------------- */
 
-function Heading({ id, className }: { id?: string; className?: string }) {
+/** The small mono label that opens the banner and the dialog, like the cell labels on the home page. */
+function Eyebrow({ className }: { className?: string }) {
   const t = useMessages();
 
-  return (
-    <p id={id} className={cn('text-muted-foreground flex items-center gap-2 font-mono text-xs', className)}>
-      <Cookie className="size-3.5" aria-hidden="true" />
-      <span>
-        <span aria-hidden="true">~/</span>
-        {t.cookies.path}
-      </span>
-    </p>
-  );
+  return <p className={cn('text-muted-foreground text-xs font-medium', className)}>{t.cookies.region}</p>;
 }
 
-/** "No tracking" status line, styled like a terminal status light. */
+/** "No tracking" note: a static dot and a line of subtle text. */
 function TrackingStatus() {
   const t = useMessages();
 
   return (
-    <p className="text-muted-foreground flex items-center gap-2 font-mono text-[0.6875rem] tracking-wide uppercase">
-      <span className="relative flex size-2" aria-hidden="true">
-        <span className="absolute inline-flex size-full bg-emerald-500/60 motion-safe:animate-ping" />
-        <span className="relative inline-flex size-2 bg-emerald-500" />
-      </span>
+    <p className="text-muted-foreground flex items-center gap-2 text-xs font-medium">
+      <StatusDot />
       {t.cookies.noTracking}
     </p>
-  );
-}
-
-/**
- * Square on/off switch matching the site's zero-radius style. Radix gives it
- * role="switch" and aria-checked; the state is also written next to it.
- */
-function Switch({
-  checked,
-  disabled,
-  onCheckedChange,
-  labelledBy,
-  describedBy,
-}: {
-  checked: boolean;
-  disabled?: boolean;
-  onCheckedChange?: (checked: boolean) => void;
-  labelledBy: string;
-  describedBy: string;
-}) {
-  return (
-    <SwitchPrimitive.Root
-      checked={checked}
-      disabled={disabled}
-      onCheckedChange={onCheckedChange}
-      aria-labelledby={labelledBy}
-      aria-describedby={describedBy}
-      className={cn(
-        'group border-border bg-muted relative inline-flex h-6 w-11 shrink-0 items-center border p-0.5 transition-colors',
-        'data-[state=checked]:border-foreground data-[state=checked]:bg-foreground',
-        'disabled:cursor-not-allowed disabled:opacity-60',
-        focusRing,
-      )}
-    >
-      <SwitchPrimitive.Thumb
-        className={cn(
-          'bg-background block size-4 shadow-sm transition-transform duration-200 ease-out',
-          'data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0',
-          'group-data-[state=unchecked]:bg-muted-foreground/70',
-        )}
-      />
-    </SwitchPrimitive.Root>
   );
 }
 
@@ -133,42 +72,37 @@ function CategoryRow({
   const copy = t.cookies.categories[category];
 
   return (
-    <li className="flex gap-4 py-5 first:pt-0 last:pb-0">
+    <li className="flex gap-6 px-6 py-5">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h3 id={`${id}-title`} className="text-foreground font-medium">
+          <h3 id={`${id}-title`} className="text-sm font-medium">
             {copy.title}
           </h3>
-          {locked && (
-            <span className="text-muted-foreground border-border inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[0.625rem] tracking-wide uppercase">
-              <ShieldCheck className="size-3" aria-hidden="true" />
-              {t.cookies.alwaysOn}
-            </span>
-          )}
+          {locked && <span className="text-muted-foreground text-[0.6875rem] font-medium">{t.cookies.alwaysOn}</span>}
         </div>
 
-        <p id={`${id}-text`} className="text-muted-foreground mt-1.5 text-sm leading-6 text-pretty">
+        <p id={`${id}-text`} className="text-muted-foreground mt-1.5 text-sm/6 text-pretty">
           {copy.text}
         </p>
 
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {COOKIES[category].map((name) => (
-            <li key={name} className="bg-muted text-muted-foreground px-1.5 py-0.5 font-mono text-[0.6875rem]">
+            <li key={name} className="border-border bg-card border px-2 py-0.5 text-xs font-medium">
               {name}
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="flex flex-col items-end gap-1.5 pt-0.5">
+      <div className="flex flex-col items-end gap-2 pt-0.5">
         <Switch
           checked={locked || checked}
           disabled={locked}
           onCheckedChange={onCheckedChange}
-          labelledBy={`${id}-title`}
-          describedBy={`${id}-text`}
+          aria-labelledby={`${id}-title`}
+          aria-describedby={`${id}-text`}
         />
-        <span className="text-muted-foreground font-mono text-[0.625rem] tracking-wide uppercase" aria-hidden="true">
+        <span className="text-muted-foreground text-[0.6875rem] font-medium" aria-hidden="true">
           {locked || checked ? t.cookies.on : t.cookies.off}
         </span>
       </div>
@@ -189,22 +123,27 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
 
   return (
     <Dialog open={open} onOpenChange={setCookieSettingsOpen}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-lg">
+      <DialogContent
+        closeLabel={t.common.close}
+        className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-lg"
+      >
         <div className="border-border border-b p-6">
-          <Heading />
-          <DialogTitle className="mt-3 text-xl font-semibold tracking-tight">{t.cookies.settingsTitle}</DialogTitle>
-          <DialogDescription className="text-muted-foreground mt-2 text-sm leading-6 text-pretty">
+          <Eyebrow />
+          <DialogTitle className="mt-4 text-lg/[1.3] font-medium tracking-[-0.02em]">
+            {t.cookies.settingsTitle}
+          </DialogTitle>
+          <DialogDescription className="text-muted-foreground mt-2 text-sm/6 text-pretty">
             {t.cookies.settingsText}
           </DialogDescription>
           <Link
             href={`${routes.privacy().url}#cookies`}
             onClick={() => setCookieSettingsOpen(false)}
             className={cn(
-              'group text-foreground decoration-border hover:decoration-foreground mt-3 inline-flex items-center gap-1.5 text-sm underline underline-offset-4 transition-colors',
+              'group text-foreground mt-3 inline-flex items-center gap-1.5 text-sm font-medium transition-colors',
               focusRing,
             )}
           >
-            {t.cookies.policyLink}
+            <span className="link-slide">{t.cookies.policyLink}</span>
             <ArrowRight
               className="size-3.5 transition-transform motion-safe:group-hover:translate-x-0.5"
               aria-hidden="true"
@@ -212,7 +151,7 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
           </Link>
         </div>
 
-        <ul className="divide-border divide-y p-6">
+        <ul className="divide-border divide-y">
           <CategoryRow category="necessary" checked />
           {OPTIONAL_CATEGORIES.map((category) => (
             <CategoryRow
@@ -224,16 +163,16 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
           ))}
         </ul>
 
-        <div className="border-border bg-muted/40 flex flex-col-reverse gap-2 border-t p-6 sm:flex-row sm:items-center">
-          <button type="button" className={cn(buttons.ghost, 'sm:mr-auto')} onClick={rejectAll}>
+        <div className="border-border flex flex-col-reverse gap-2 border-t p-6 sm:flex-row sm:items-center">
+          <Button type="button" variant="ghost" className="sm:mr-auto" onClick={rejectAll}>
             {t.cookies.rejectAll}
-          </button>
-          <button type="button" className={buttons.secondary} onClick={() => saveConsent(draft)}>
+          </Button>
+          <Button type="button" variant="outline" onClick={() => saveConsent(draft)}>
             {t.cookies.save}
-          </button>
-          <button type="button" className={buttons.primary} onClick={acceptAll}>
+          </Button>
+          <Button type="button" onClick={acceptAll}>
             {t.cookies.acceptAll}
-          </button>
+          </Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -253,52 +192,41 @@ function Banner() {
     <section
       aria-labelledby={titleId}
       className={cn(
-        'fixed inset-x-3 bottom-3 z-40 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[26rem]',
-        'border-border bg-background/95 supports-backdrop-filter:bg-background/80 border shadow-2xl shadow-black/10 backdrop-blur-md dark:shadow-black/40',
-        'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 motion-safe:duration-500 motion-safe:ease-out',
+        'fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[25rem] md:bottom-6',
+        'border-border bg-background border shadow-lg shadow-black/5 dark:shadow-black/40',
+        'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300',
       )}
     >
-      {/* Hairline accent along the top edge. */}
-      <div
-        aria-hidden="true"
-        className="via-foreground/40 absolute inset-x-0 -top-px h-px bg-linear-to-r from-transparent to-transparent"
-      />
-
-      <div className="p-5">
+      <div className="p-6">
         <div className="flex items-center justify-between gap-4">
-          <Heading />
+          <Eyebrow />
           <TrackingStatus />
         </div>
 
-        <h2 id={titleId} className="mt-4 text-lg font-semibold tracking-tight text-balance">
+        <h2 id={titleId} className="mt-4 text-[1.0625rem]/[1.3] font-medium tracking-[-0.02em] text-balance">
           {t.cookies.title}
         </h2>
-        <p className="text-muted-foreground mt-2 text-sm leading-6 text-pretty">{t.cookies.text}</p>
-
-        <button
-          type="button"
-          onClick={() => setCookieSettingsOpen(true)}
-          className={cn(
-            'group text-foreground decoration-border hover:decoration-foreground mt-3 inline-flex items-center gap-2 font-mono text-xs underline underline-offset-4 transition-colors',
-            focusRing,
-          )}
-        >
-          <SlidersHorizontal
-            className="text-muted-foreground group-hover:text-foreground size-3.5 transition-colors"
-            aria-hidden="true"
-          />
-          {t.cookies.customize}
-        </button>
+        <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">{t.cookies.text}</p>
       </div>
 
-      {/* Equal width and weight: neither answer is nudged. */}
-      <div className="border-border grid grid-cols-2 gap-2 border-t px-5 py-4">
-        <button type="button" className={buttons.secondary} onClick={rejectAll}>
-          {t.cookies.rejectAll}
-        </button>
-        <button type="button" className={buttons.primary} onClick={acceptAll}>
-          {t.cookies.acceptAll}
-        </button>
+      {/* Accept and reject at the same size: neither answer is nudged. */}
+      <div className="border-border flex flex-col gap-2 border-t p-6 pt-5">
+        <div className="grid grid-cols-2 gap-2">
+          <Button type="button" variant="outline" onClick={rejectAll}>
+            {t.cookies.rejectAll}
+          </Button>
+          <Button type="button" onClick={acceptAll}>
+            {t.cookies.acceptAll}
+          </Button>
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          className="text-muted-foreground w-full"
+          onClick={() => setCookieSettingsOpen(true)}
+        >
+          {t.cookies.customize}
+        </Button>
       </div>
     </section>
   );

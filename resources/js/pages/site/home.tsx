@@ -1,4 +1,7 @@
 import Metadata from '@/components/site/metadata';
+import { SIDEBAR_GRID } from '@/components/site/container';
+import SideNav from '@/components/site/side-nav';
+import { cn } from '@/lib/utils';
 import { useMessages } from '@/i18n';
 import Hero from '@/components/site/home/hero';
 import About from '@/components/site/home/about';
@@ -6,6 +9,23 @@ import Posts from '@/components/site/home/posts';
 import Approach from '@/components/site/home/approach';
 import Contact from '@/components/site/home/contact';
 import type { PostSummary } from '@/types';
+
+/** The section menu in the left column on wide screens, as on laravel.com/cloud. */
+function SectionMenu() {
+  const t = useMessages();
+  const items = [
+    { id: 'about', label: t.nav.about },
+    { id: 'posts', label: t.nav.posts },
+    { id: 'approach', label: t.approach.label },
+    { id: 'contact', label: t.nav.contact },
+  ];
+
+  return (
+    <aside className="border-border border-r px-8 py-20 max-xl:hidden">
+      <SideNav label={t.hero.sections} items={items} className="sticky top-36" />
+    </aside>
+  );
+}
 
 export default function HomePage({ latestPosts }: { latestPosts: PostSummary[] }) {
   const t = useMessages();
@@ -15,10 +35,17 @@ export default function HomePage({ latestPosts }: { latestPosts: PostSummary[] }
       <Metadata description={t.profile.lead} />
 
       <Hero />
-      <About />
-      <Posts latest={latestPosts} />
-      <Approach />
-      <Contact />
+
+      <div className={cn('border-border xl:border-t', SIDEBAR_GRID, 'xl:[&>div>section:first-child]:border-t-0')}>
+        <SectionMenu />
+
+        <div className="min-w-0">
+          <About />
+          <Posts latest={latestPosts} />
+          <Approach />
+          <Contact />
+        </div>
+      </div>
     </>
   );
 }

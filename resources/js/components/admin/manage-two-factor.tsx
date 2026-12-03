@@ -1,7 +1,7 @@
 import { Form } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import Heading from '@/components/admin/heading';
+import SettingsSection from '@/components/admin/settings-section';
 import TwoFactorRecoveryCodes from '@/components/admin/two-factor-recovery-codes';
 import TwoFactorSetupModal from '@/components/admin/two-factor-setup-modal';
 import { Button } from '@/components/ui/button';
@@ -45,12 +45,7 @@ export default function ManageTwoFactor(props: Props) {
   }
 
   return (
-    <div className="space-y-6">
-      <Heading
-        variant="small"
-        title="Two-factor authentication"
-        description="Manage your two-factor authentication settings"
-      />
+    <SettingsSection title="Two-factor authentication" description="Manage your two-factor authentication settings">
       {twoFactorEnabled ? (
         <div className="flex flex-col items-start justify-start space-y-4">
           <p className="text-muted-foreground text-sm">
@@ -111,6 +106,6 @@ export default function ManageTwoFactor(props: Props) {
         fetchSetupData={fetchSetupData}
         errors={errors}
       />
-    </div>
+    </SettingsSection>
   );
 }

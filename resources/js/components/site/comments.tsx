@@ -1,3 +1,8 @@
+import { StatusDot } from '@/components/site/status-dot';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { formatPostDate, useLocale, useMessages, useRoutes } from '@/i18n';
 import { useLegalDocument } from '@/i18n/legal';
 import { cn } from '@/lib/utils';
@@ -24,12 +29,6 @@ const HONEYPOT = 'hp_field';
 
 const focusRing =
   'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
-
-const field = cn(
-  'border-border bg-background placeholder:text-muted-foreground/70 w-full border px-3 text-sm transition-colors',
-  'hover:border-foreground/30 focus-visible:border-foreground aria-invalid:border-destructive',
-  'focus-visible:ring-ring/30 outline-none focus-visible:ring-2',
-);
 
 type PostRef = { slug: string; publicId: string };
 
@@ -127,7 +126,7 @@ function Avatar({ name, owner }: { name: string; owner: boolean }) {
     <span
       aria-hidden="true"
       className={cn(
-        'flex size-9 shrink-0 items-center justify-center border font-mono text-xs font-medium',
+        'flex size-9 shrink-0 items-center justify-center border text-xs font-medium',
         owner ? 'border-foreground bg-foreground text-background' : 'border-border bg-muted text-muted-foreground',
       )}
     >
@@ -164,14 +163,14 @@ function CommentItem({
               {comment.name}
             </h3>
             {comment.isOwner && (
-              <span className="border-foreground/30 inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[0.625rem] tracking-wide uppercase">
+              <span className="border-foreground/30 inline-flex items-center gap-1 border px-1.5 py-0.5 text-[0.625rem] font-medium">
                 <BadgeCheck className="size-3" aria-hidden="true" />
                 {t.comments.author}
               </span>
             )}
             <a
               href={`#comment-${comment.id}`}
-              className={cn('text-muted-foreground hover:text-foreground font-mono text-xs tabular-nums', focusRing)}
+              className={cn('text-muted-foreground hover:text-foreground text-xs font-medium tabular-nums', focusRing)}
             >
               <time dateTime={comment.createdAt}>{formatPostDate(comment.createdAt.slice(0, 10), locale)}</time>
             </a>
@@ -182,19 +181,18 @@ function CommentItem({
           </p>
 
           {!isReply && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="xs"
               onClick={() => onReply(open ? null : comment.id)}
               aria-expanded={open}
               aria-label={t.comments.replyTo(comment.name)}
-              className={cn(
-                'text-muted-foreground hover:text-foreground mt-3 inline-flex items-center gap-1.5 font-mono text-xs transition-colors',
-                focusRing,
-              )}
+              className="text-muted-foreground mt-2 -ml-2"
             >
-              <CornerDownRight className="size-3.5" aria-hidden="true" />
+              <CornerDownRight aria-hidden="true" />
               {t.comments.reply}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -244,27 +242,14 @@ function Sent({ action, onAction }: { action: string; onAction: () => void }) {
       className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 scroll-mt-28 scroll-mb-8"
     >
       <p className="flex items-center gap-2 font-medium">
-        <span className="relative flex size-2" aria-hidden="true">
-          <span className="absolute inline-flex size-full bg-emerald-500/60 motion-safe:animate-ping" />
-          <span className="relative inline-flex size-2 bg-emerald-500" />
-        </span>
+        <StatusDot />
         {t.comments.sent.title}
       </p>
       <p className="text-muted-foreground mt-2 text-sm leading-6">{t.comments.sent.text}</p>
-      <button
-        type="button"
-        onClick={onAction}
-        className={cn(
-          'group text-foreground decoration-border hover:decoration-foreground mt-4 inline-flex items-center gap-1.5 font-mono text-xs underline underline-offset-4',
-          focusRing,
-        )}
-      >
+      <Button type="button" variant="outline" size="sm" onClick={onAction} className="mt-4">
         {action}
-        <ArrowRight
-          className="size-3.5 transition-transform motion-safe:group-hover:translate-x-0.5"
-          aria-hidden="true"
-        />
-      </button>
+        <ArrowRight aria-hidden="true" />
+      </Button>
     </div>
   );
 }
@@ -354,10 +339,8 @@ function CommentForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor={`${id}-name`} className="text-muted-foreground font-mono text-xs">
-            {t.comments.form.name}
-          </label>
-          <input
+          <Label htmlFor={`${id}-name`}>{t.comments.form.name}</Label>
+          <Input
             id={`${id}-name`}
             name="author_name"
             type="text"
@@ -368,16 +351,14 @@ function CommentForm({
             onChange={(event) => form.setData('author_name', event.target.value)}
             aria-invalid={errors.name ? true : undefined}
             aria-describedby={errors.name ? `${id}-name-error` : undefined}
-            className={cn(field, 'mt-2 h-10')}
+            className="mt-2 h-10"
           />
           <FieldError id={`${id}-name-error`} message={errors.name} />
         </div>
 
         <div>
-          <label htmlFor={`${id}-email`} className="text-muted-foreground font-mono text-xs">
-            {t.comments.form.email}
-          </label>
-          <input
+          <Label htmlFor={`${id}-email`}>{t.comments.form.email}</Label>
+          <Input
             id={`${id}-email`}
             name="author_email"
             type="email"
@@ -388,7 +369,7 @@ function CommentForm({
             onChange={(event) => form.setData('author_email', event.target.value)}
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={cn(`${id}-email-hint`, errors.email && `${id}-email-error`)}
-            className={cn(field, 'mt-2 h-10')}
+            className="mt-2 h-10"
           />
           <p id={`${id}-email-hint`} className="text-muted-foreground mt-1.5 text-xs leading-5">
             {t.comments.form.emailHint}
@@ -399,12 +380,10 @@ function CommentForm({
 
       <div>
         <div className="flex items-baseline justify-between gap-4">
-          <label htmlFor={`${id}-body`} className="text-muted-foreground font-mono text-xs">
-            {t.comments.form.body}
-          </label>
+          <Label htmlFor={`${id}-body`}>{t.comments.form.body}</Label>
           <span
             className={cn(
-              'font-mono text-[0.6875rem] tabular-nums',
+              'text-[0.6875rem] font-medium tabular-nums',
               form.data.body.length > MAX_LENGTH ? 'text-destructive' : 'text-muted-foreground',
             )}
             aria-hidden="true"
@@ -412,7 +391,7 @@ function CommentForm({
             {t.comments.form.characters(form.data.body.length, MAX_LENGTH)}
           </span>
         </div>
-        <textarea
+        <Textarea
           id={`${id}-body`}
           name="body"
           required
@@ -423,7 +402,7 @@ function CommentForm({
           onChange={(event) => form.setData('body', event.target.value)}
           aria-invalid={errors.body ? true : undefined}
           aria-describedby={errors.body ? `${id}-body-error` : undefined}
-          className={cn(field, 'mt-2 min-h-24 resize-y py-2.5 leading-6')}
+          className="mt-2 min-h-24 resize-y py-2.5 leading-6"
         />
         <FieldError id={`${id}-body-error`} message={errors.body} />
       </div>
@@ -439,29 +418,14 @@ function CommentForm({
 
         <div className="flex shrink-0 items-center gap-2">
           {onCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              className={cn(
-                'text-muted-foreground hover:text-foreground inline-flex h-10 items-center px-3 text-sm',
-                focusRing,
-              )}
-            >
+            <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
               {t.comments.cancel}
-            </button>
+            </Button>
           )}
-          <button
-            type="submit"
-            disabled={form.processing}
-            className={cn(
-              'border-foreground bg-foreground text-background hover:bg-foreground/85 inline-flex h-10 items-center gap-2 border px-4 text-sm font-medium transition-colors',
-              'disabled:cursor-wait disabled:opacity-70 motion-safe:active:translate-y-px',
-              focusRing,
-            )}
-          >
+          <Button type="submit" size="lg" disabled={form.processing} className="disabled:cursor-wait">
             {form.processing ? t.comments.form.sending : parent ? t.comments.form.submitReply : t.comments.form.submit}
-            <Send className="size-3.5" aria-hidden="true" />
-          </button>
+            <Send aria-hidden="true" />
+          </Button>
         </div>
       </div>
     </form>
@@ -481,18 +445,12 @@ export default function Comments({ comments, post }: { comments: PostComment[]; 
     <section id="comments" aria-labelledby="comments-title" className="scroll-mt-28">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-primary font-mono text-xs" aria-hidden="true">
-            ~/{t.comments.path}
-          </p>
-          <h2 id="comments-title" className="mt-3 text-3xl font-medium tracking-tight">
+          <h2 id="comments-title" className="text-2xl/[1.3] font-medium tracking-[-0.02em]">
             {t.comments.title}
           </h2>
         </div>
         {total > 0 && (
-          <p className="text-muted-foreground border-border inline-flex items-center gap-2 border px-3 py-1 font-mono text-xs tabular-nums">
-            <MessageSquare className="size-3.5" aria-hidden="true" />
-            {t.comments.count(total)}
-          </p>
+          <p className="text-muted-foreground text-xs font-medium tabular-nums">{t.comments.count(total)}</p>
         )}
       </header>
 

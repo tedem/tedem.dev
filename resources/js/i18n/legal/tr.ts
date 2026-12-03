@@ -10,11 +10,11 @@ const tr: LegalDocuments = {
     description:
       'tedem.dev’in hangi kişisel verileri, neden ve ne kadar süreyle işlediği ve bu verilerle ilgili hakların.',
     path: 'gizlilik',
-    updated: '2026-11-30',
+    updated: '2026-12-04',
     summary: [
       'Analitik yok, reklam yok, üçüncü taraf izleyici yok. Yazılar yalnızca toplam okunma sayılarını çerezsiz ve kimliksiz olarak tutar.',
       'Sunucu, güvenlik için kısa süreli kayıtlar (IP adresi, sayfa, tarayıcı) tutar; bunlar 14 gün sonra silinir.',
-      'Yalnızca sitenin ihtiyaç duyduğu çerezler ve izin verirsen bir tema çerezi.',
+      'Yalnızca sitenin ihtiyaç duyduğu çerezler; izin verirsen tema gibi tercihlerin de hatırlanır.',
       'Bana e-posta yazarsan mesajın yalnızca sana yanıt vermek için kullanılır.',
     ],
     sections: [
@@ -47,8 +47,8 @@ const tr: LegalDocuments = {
                   'Aşağıdaki Çerezler bölümüne bak',
                 ],
                 [
-                  'Tema tercihi (çerez ve yerel depolama)',
-                  'Açık, koyu ya da sistem temasını ziyaretler arasında hatırlamak',
+                  'Tercihler (çerez ve tarayıcının yerel depolaması): tema, sesler, terminal görünümü ve hangi durumları gördüğün',
+                  'Seçtiklerini ziyaretler arasında hatırlamak. Tema çerezi dışındakiler yalnızca tarayıcında kalır, sunucuya gönderilmez',
                   'Açık rızan (KVKK md. 5/1, GDPR md. 6(1)(a))',
                   '1 yıl ya da rızanı geri alana kadar',
                 ],
@@ -115,6 +115,28 @@ const tr: LegalDocuments = {
             },
           },
           'Site onlarsız çalışmadığı için zorunlu çerezler kapatılamaz. Tercih çerezi yalnızca rızanla kullanılır; rızanı istediğin zaman {cookieSettings} bölümünden verebilir ya da geri alabilirsin. Geri aldığında kayıtlı tema silinir.',
+          'Site ayrıca tarayıcının yerel depolamasına (localStorage) şu tercihleri yazar. Bunlar sunucuya gönderilmez ve yalnızca tercihlere rıza verdiysen kaydedilir; rıza yoksa seçimin yalnızca o ziyaret boyunca geçerlidir. Rızanı geri aldığında hepsi silinir:',
+          {
+            table: {
+              head: ['Ad', 'Tür', 'Amaç', 'Süre'],
+              rows: [
+                ['appearance', 'Tercih', 'Temanı hatırlar', 'Sen silene ya da rızanı geri alana kadar'],
+                ['sounds', 'Tercih', 'Seslerin açık olduğunu hatırlar', 'Sen silene ya da rızanı geri alana kadar'],
+                [
+                  'terminal-theme',
+                  'Tercih',
+                  'Terminalin açık ya da koyu görünümünü hatırlar',
+                  'Sen silene ya da rızanı geri alana kadar',
+                ],
+                [
+                  'seen-statuses',
+                  'Tercih',
+                  'Hangi durumları gördüğünü hatırlar (yalnızca durum numaraları)',
+                  'Sen silene ya da rızanı geri alana kadar',
+                ],
+              ],
+            },
+          },
         ],
       },
       {

@@ -2,7 +2,7 @@ import { Form, Head, usePage } from '@inertiajs/react';
 import { Link } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Admin/Settings/ProfileController';
 import DeleteUser from '@/components/admin/delete-user';
-import Heading from '@/components/admin/heading';
+import SettingsSection from '@/components/admin/settings-section';
 import InputError from '@/components/shared/form/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,9 +24,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
 
       <h1 className="sr-only">Profile settings</h1>
 
-      <div className="space-y-6">
-        <Heading variant="small" title="Profile" description="Update your name and email address" />
-
+      <SettingsSection title="Profile" description="Update your name and email address">
         <Form
           {...ProfileController.update.form()}
           options={{
@@ -98,7 +96,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
             </>
           )}
         </Form>
-      </div>
+      </SettingsSection>
 
       <DeleteUser />
     </>

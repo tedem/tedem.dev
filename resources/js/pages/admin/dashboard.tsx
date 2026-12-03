@@ -1,4 +1,4 @@
-import Heading from '@/components/admin/heading';
+import AdminPage from '@/components/admin/page';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes/admin';
@@ -30,9 +30,13 @@ const SHORTCUTS = [
 
 const number = new Intl.NumberFormat('en');
 
-const card = 'border-sidebar-border/70 dark:border-sidebar-border rounded-xl border';
+/** Cells ruled by one-pixel gaps, as on laravel.com/cloud: the gap shows the border colour. */
+const cells = 'bg-border border-border grid gap-px border';
 
-const cardLink = 'hover:bg-muted/50 focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2';
+const cardLink =
+  'hover:bg-card focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset';
+
+const eyebrow = 'text-muted-foreground font-medium text-xs';
 
 function Stat({
   label,
@@ -52,22 +56,22 @@ function Stat({
 }) {
   const body = (
     <>
-      <span className="text-muted-foreground flex items-center justify-between text-sm">
-        {label}
-        <Icon className="size-4" aria-hidden="true" />
+      <span className="flex items-center justify-between gap-4">
+        <span className={eyebrow}>{label}</span>
+        <Icon className="text-subtle size-4" aria-hidden="true" />
       </span>
-      <span className="flex items-center gap-2 text-3xl font-semibold tracking-tight tabular-nums">
+      <span className="mt-8 flex items-center gap-2.5 text-[2rem] leading-none font-medium tracking-[-0.04em] tabular-nums">
         {number.format(value)}
-        {attention && <span className="size-2 rounded-full bg-amber-500" aria-hidden="true" />}
+        {attention && <span className="bg-brand size-2 rounded-full" aria-hidden="true" />}
       </span>
-      <span className="text-muted-foreground text-xs">{hint}</span>
+      <span className="text-muted-foreground text-sm">{hint}</span>
     </>
   );
 
-  const className = cn(card, 'flex h-full flex-col gap-2 p-5');
+  const className = 'bg-background flex h-full flex-col gap-2 p-6';
 
   return (
-    <li>
+    <li className="flex flex-col">
       {href ? (
         <Link href={href} className={cn(className, cardLink)}>
           {body}
@@ -84,12 +88,12 @@ function Overview({ overview }: { overview: Overview }) {
 
   return (
     <>
-      <section aria-labelledby="overview-title" className="space-y-4">
-        <h2 id="overview-title" className="sr-only">
+      <section aria-labelledby="overview-title">
+        <h2 id="overview-title" className={cn(eyebrow, 'mb-4')}>
           Overview
         </h2>
 
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className={cn(cells, 'sm:grid-cols-2 xl:grid-cols-4')}>
           <Stat
             label="Pending comments"
             value={pendingComments}
@@ -110,37 +114,39 @@ function Overview({ overview }: { overview: Overview }) {
         </ul>
       </section>
 
-      <section aria-labelledby="top-posts-title" className={cn(card, 'p-5')}>
-        <h2 id="top-posts-title" className="mb-3 font-medium">
+      <section aria-labelledby="top-posts-title">
+        <h2 id="top-posts-title" className={cn(eyebrow, 'mb-4')}>
           Most read
         </h2>
 
-        {topPosts.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No reads yet. Posts show up here once people read them.</p>
-        ) : (
-          <ol className="divide-border -mx-2 divide-y">
-            {topPosts.map((post) => (
-              <li key={post.id}>
-                <a
-                  href={post.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={cn(cardLink, 'group flex items-center gap-3 rounded-md px-2 py-2.5 text-sm')}
-                >
-                  <span className="min-w-0 flex-1 truncate">{post.title}</span>
-                  <span className="text-muted-foreground shrink-0 tabular-nums">
-                    {number.format(post.reads)} {post.reads === 1 ? 'read' : 'reads'}
-                  </span>
-                  <ArrowUpRight
-                    className="text-muted-foreground group-hover:text-foreground size-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        )}
+        <div className="border-border border">
+          {topPosts.length === 0 ? (
+            <p className="text-muted-foreground p-6 text-sm">No reads yet. Posts show up here once people read them.</p>
+          ) : (
+            <ol className="divide-border divide-y">
+              {topPosts.map((post) => (
+                <li key={post.id}>
+                  <a
+                    href={post.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={cn(cardLink, 'group flex items-center gap-4 px-6 py-3.5 text-sm')}
+                  >
+                    <span className="min-w-0 flex-1 truncate font-medium">{post.title}</span>
+                    <span className="text-muted-foreground shrink-0 text-xs font-medium tabular-nums">
+                      {number.format(post.reads)} {post.reads === 1 ? 'read' : 'reads'}
+                    </span>
+                    <ArrowUpRight
+                      className="text-subtle group-hover:text-foreground size-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
       </section>
     </>
   );
@@ -153,46 +159,40 @@ export default function Dashboard({ overview }: { overview: Overview | null }) {
     <>
       <Head title="Dashboard" />
 
-      <div className="flex flex-1 flex-col gap-8 p-4">
-        <h1 className="sr-only">Dashboard</h1>
-
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <Heading
-            className="mb-0"
-            title={`Welcome back, ${auth.user.name}`}
-            description={overview ? 'What needs you, and how the posts are doing.' : 'Manage your account settings.'}
-          />
-
-          {overview && (
+      <AdminPage
+        title={`Welcome back, ${auth.user.name}`}
+        description={overview ? 'What needs you, and how the posts are doing.' : 'Manage your account settings.'}
+        actions={
+          overview && (
             <Button asChild>
               <Link href={createPost()}>
                 <Plus aria-hidden="true" />
                 New post
               </Link>
             </Button>
-          )}
-        </div>
-
+          )
+        }
+      >
         {overview && <Overview overview={overview} />}
 
         <section aria-labelledby="account-title">
-          <h2 id="account-title" className="text-muted-foreground mb-3 text-sm font-medium">
+          <h2 id="account-title" className={cn(eyebrow, 'mb-4')}>
             Account
           </h2>
 
-          <ul className="grid gap-4 md:grid-cols-3">
+          <ul className={cn(cells, 'md:grid-cols-3')}>
             {SHORTCUTS.map(({ title, description, href, icon: Icon }) => (
-              <li key={title}>
-                <Link href={href} className={cn(card, cardLink, 'flex h-full flex-col gap-3 p-5')}>
-                  <Icon className="text-muted-foreground size-5" aria-hidden="true" />
-                  <span className="font-medium">{title}</span>
+              <li key={title} className="flex flex-col">
+                <Link href={href} className={cn(cardLink, 'bg-background flex h-full flex-col gap-1 p-6')}>
+                  <Icon className="text-subtle mb-6 size-4" aria-hidden="true" />
+                  <span className="text-sm font-medium">{title}</span>
                   <span className="text-muted-foreground text-sm">{description}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </section>
-      </div>
+      </AdminPage>
     </>
   );
 }

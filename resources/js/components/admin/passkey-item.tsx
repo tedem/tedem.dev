@@ -35,7 +35,7 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
           <div className="flex items-center gap-2.5">
             <p className="font-medium tracking-tight">{passkey.name}</p>
             {passkey.authenticator && (
-              <span className="bg-muted text-muted-foreground ring-border inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium tracking-wide uppercase ring-1 ring-inset">
+              <span className="bg-muted text-muted-foreground ring-border inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset">
                 {passkey.authenticator}
               </span>
             )}
