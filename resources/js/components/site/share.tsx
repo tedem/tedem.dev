@@ -1,10 +1,11 @@
 import { Bluesky, X } from '@/components/shared/icons/brands';
+import { buttonVariants } from '@/components/ui/button';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { usePage } from '@inertiajs/react';
-import { Check, Link2, Linkedin, Mail, Share2 } from 'lucide-react';
-import { type ComponentType, type SVGProps, useEffect, useState } from 'react';
+import { Check, Link2, Linkedin, Mail } from 'lucide-react';
+import type { ComponentType, SVGProps } from 'react';
 
 /*
  * Sharing a post: plain links to each network's own share page, opened in a new tab.
@@ -22,9 +23,6 @@ type Target = {
   /** Opens in a new tab; email opens the mail app instead. */
   external: boolean;
 };
-
-const focusRing =
-  'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 /** Hacker News has no icon set here; its mark is a "Y" in a square. */
 function HackerNews({ className }: SVGProps<SVGSVGElement>) {
@@ -76,13 +74,6 @@ function useTargets(title: string, url: string): Target[] {
   ];
 }
 
-/** Whether the browser has a native share sheet; known only after hydration. */
-function useCanShare() {
-  const [canShare, setCanShare] = useState(false);
-  useEffect(() => setCanShare(typeof navigator.share === 'function'), []);
-  return canShare;
-}
-
 function CopyButton({ url, variant }: { url: string; variant: 'plain' | 'icon' }) {
   const t = useMessages();
   const { status, copy } = useCopyToClipboard();
@@ -109,15 +100,9 @@ function CopyButton({ url, variant }: { url: string; variant: 'plain' | 'icon' }
   );
 }
 
-const plainIcon = cn(
-  'text-muted-foreground hover:text-foreground hover:bg-muted flex size-9 items-center justify-center transition-colors',
-  focusRing,
-);
+const plainIcon = buttonVariants({ variant: 'ghost', size: 'icon', className: 'text-muted-foreground' });
 
-const iconButton = cn(
-  'border-border text-muted-foreground hover:text-foreground hover:border-foreground/40 flex size-10 items-center justify-center border transition-colors',
-  focusRing,
-);
+const iconButton = buttonVariants({ variant: 'outline', size: 'icon-lg', className: 'text-muted-foreground' });
 
 /** Icons without frames, for the post sidebar. Names show on hover and are read out. */
 export function ShareIcons({ title, url }: { title: string; url: string }) {
@@ -147,58 +132,5 @@ export function ShareIcons({ title, url }: { title: string; url: string }) {
         <CopyButton url={url} variant="plain" />
       </li>
     </ul>
-  );
-}
-
-/** A row of icon buttons, for the end of the post on narrower screens. */
-export function ShareBar({ title, url, className }: { title: string; url: string; className?: string }) {
-  const t = useMessages();
-  const targets = useTargets(title, url);
-  const canShare = useCanShare();
-
-  return (
-    <section
-      aria-labelledby="share-bar-title"
-      className={cn('flex flex-wrap items-center justify-between gap-4', className)}
-    >
-      <h2 id="share-bar-title" className="text-muted-foreground font-mono text-xs">
-        <span aria-hidden="true">~/</span>
-        {t.posts.share.label.toLocaleLowerCase()}
-      </h2>
-      <ul className="flex flex-wrap gap-2">
-        {canShare && (
-          <li>
-            <button
-              type="button"
-              onClick={() => navigator.share({ title, url }).catch(() => undefined)}
-              className={cn(iconButton, 'w-auto gap-2 px-3 text-sm')}
-            >
-              <Share2 className="size-4" aria-hidden="true" />
-              {t.posts.share.native}
-            </button>
-          </li>
-        )}
-        {targets.map(({ name, href, icon: Icon, external }) => {
-          const label = external ? t.posts.share.on(name) : name;
-
-          return (
-            <li key={name}>
-              <a
-                href={href}
-                {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
-                aria-label={external ? `${label} ${t.common.opensInNewTab}` : label}
-                title={label}
-                className={iconButton}
-              >
-                <Icon className="size-4" />
-              </a>
-            </li>
-          );
-        })}
-        <li>
-          <CopyButton url={url} variant="icon" />
-        </li>
-      </ul>
-    </section>
   );
 }

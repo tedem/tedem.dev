@@ -1,9 +1,16 @@
+import { StatusDot } from '@/components/site/status-dot';
+import { AnalogClock } from '@/components/site/analog-clock';
+import { RollingDigits } from '@/components/site/rolling-digits';
 import Container from '@/components/site/container';
+import { cell, CellLabel, Cells } from '@/components/site/cells';
+import { DotField } from '@/components/site/ornaments';
 import { Button } from '@/components/ui/button';
-import { useOwnerTime } from '@/hooks/use-owner-time';
+import { formatUtcOffset, useOwnerTime } from '@/hooks/use-owner-time';
+import { useState } from 'react';
 import { useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
-import { formatHour, isAtDesk, NAME, WORKING_HOURS } from '@/content/profile';
+import { formatHour, NAME, WORKING_HOURS } from '@/content/profile';
+import { usePage } from '@inertiajs/react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 
 /* -------------------------------------------------------------------------- */
@@ -14,52 +21,29 @@ const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 const SCALE_LABELS = ['00:00', '06:00', '12:00', '18:00'];
 
 /* -------------------------------------------------------------------------- */
-/* Left column                                                                */
+/* Intro                                                                      */
 /* -------------------------------------------------------------------------- */
 
-function Eyebrow() {
+/**
+ * A status line above the title: open to new projects, unless it is the middle of the
+ * night or the weekend in Istanbul, when it says so and when the message will be read.
+ * Prerendered with the daytime line; the client swaps it in after mount.
+ */
+function Availability() {
   const t = useMessages();
+  const { phase } = useOwnerTime();
+  const line =
+    phase === 'asleep'
+      ? t.contact.availabilityAsleep
+      : phase === 'weekend'
+        ? t.contact.availabilityWeekend
+        : t.contact.availability;
 
   return (
-    <p className="mbe-6 font-mono text-[13px]">
-      {/* The comment markers are decoration; screen readers would read them as symbols. */}
-      <span className="text-muted-foreground" aria-hidden="true">
-        /**
-      </span>
-      <span className="mx-[1ch]">{t.hero.eyebrow}</span>
-      <span className="text-muted-foreground" aria-hidden="true">
-        */
-      </span>
+    <p className="text-muted-foreground flex items-center gap-2 text-xs font-medium" suppressHydrationWarning>
+      <StatusDot phase={phase === 'asleep' || phase === 'weekend' ? phase : 'atDesk'} />
+      {line}
     </p>
-  );
-}
-
-function Title() {
-  const greeting = useMessages().hero.greeting;
-
-  return (
-    <h1 id="hero-title" className="text-[clamp(5rem,10.6vw,9.375rem)] leading-none">
-      {/* Read once as plain text. The per-character animation below is visual only,
-          otherwise assistive tech may announce the name letter by letter. */}
-      <span className="sr-only">{`${greeting} ${NAME}.`}</span>
-
-      <span aria-hidden="true">
-        <span className="block font-extralight tracking-[-0.075em]">{greeting}</span>
-        {/* Plain CSS, so the name slides in as soon as the page paints, before any
-            script loads; motion-safe leaves it still for visitors who ask for less motion. */}
-        <span className="text-muted-foreground block font-extrabold">
-          {Array.from(`${NAME}.`, (character, index) => (
-            <span
-              key={index}
-              className="motion-safe:animate-slide-in-left inline-block whitespace-pre"
-              style={{ animationDelay: `${index * 50}ms` }}
-            >
-              {character}
-            </span>
-          ))}
-        </span>
-      </span>
-    </h1>
   );
 }
 
@@ -68,14 +52,14 @@ function Actions() {
 
   // Plain anchors: in-page hash links need no Inertia visit.
   return (
-    <div className="flex flex-col gap-4 sm:flex-row">
-      <Button asChild size="lg">
-        <a href="#work">
+    <div className="flex flex-col gap-3 sm:flex-row sm:gap-2">
+      <Button asChild size="lg" className="max-sm:h-12">
+        <a href="#posts">
           {t.hero.exploreWork}
           <ArrowDown aria-hidden="true" />
         </a>
       </Button>
-      <Button asChild size="lg" variant="outline">
+      <Button asChild size="lg" variant="outline" className="max-sm:h-12">
         <a href="#about">
           {t.hero.aboutMe}
           <ArrowRight aria-hidden="true" />
@@ -86,21 +70,8 @@ function Actions() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Right column: a day in the owner's timezone                                */
+/* A day in the owner's timezone                                              */
 /* -------------------------------------------------------------------------- */
-
-function StatusDot({ active }: { active: boolean }) {
-  if (!active) {
-    return <span className="bg-muted-foreground/50 inline-flex size-2 rounded-full" aria-hidden="true" />;
-  }
-
-  return (
-    <span className="relative inline-flex size-2" aria-hidden="true">
-      <span className="absolute inline-flex size-full rounded-full bg-emerald-500/60 motion-safe:animate-ping" />
-      <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-    </span>
-  );
-}
 
 /**
  * 24 bars, one per hour of the owner's day. Taller bars are working hours, the
@@ -121,14 +92,14 @@ function DayStrip({ currentHour }: { currentHour: number | null }) {
               className={cn(
                 'flex-1',
                 inShift ? 'h-full' : 'h-5',
-                isCurrent ? 'bg-primary motion-safe:animate-pulse' : inShift ? 'bg-muted-foreground/40' : 'bg-border',
+                isCurrent ? 'bg-brand motion-safe:animate-pulse' : inShift ? 'bg-input' : 'bg-muted',
               )}
             />
           );
         })}
       </div>
 
-      <div className="text-muted-foreground mt-2 grid grid-cols-4 font-mono text-xs">
+      <div className="text-muted-foreground mt-3 grid grid-cols-4 text-xs font-medium">
         {SCALE_LABELS.map((label) => (
           <span key={label}>{label}</span>
         ))}
@@ -138,62 +109,112 @@ function DayStrip({ currentHour }: { currentHour: number | null }) {
 }
 
 /**
- * Big clock for the owner's timezone (from Laravel), a "probably at my desk"
- * hint and the offset from the visitor's own timezone.
+ * Three cells under the intro, like the numbered strip on laravel.com/cloud: the time in
+ * the owner's city, whether they are probably at their desk, and their working day.
  */
-function TimeCard({ className }: { className?: string }) {
-  const { city, offsetLabel, clock, hour, isWeekend, differenceLabel } = useOwnerTime();
+function Day() {
+  const { city, offsetLabel, clock, hour, phase, differenceLabel } = useOwnerTime();
+  const { offset } = usePage().props.time;
+  const [mine, setMine] = useState(false);
+  const [spinning, setSpinning] = useState(false);
+  // The visitor's UTC offset in minutes (getTimezoneOffset counts the other way).
+  const visitorOffset = clock ? -new Date().getTimezoneOffset() : offset;
+  const visitorTime = clock
+    ? new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date())
+    : null;
+  const toggle = () => {
+    setMine((value) => !value);
+    setSpinning(true);
+    setTimeout(() => setSpinning(false), 950);
+  };
   const t = useMessages();
 
   const ready = clock !== null && hour !== null;
-  const atDesk = ready && isAtDesk(hour, isWeekend ?? false);
   const time = clock && `${clock.hours}:${clock.minutes}`;
+  const shown = mine ? visitorTime : time;
 
   return (
-    <section aria-labelledby="hero-time-title" className={cn('border-border bg-muted/30 border', className)}>
-      <div className="border-border text-muted-foreground flex items-center justify-between gap-4 border-b px-6 py-3 font-mono text-xs">
-        <p id="hero-time-title">{t.time.timeIn(city)}</p>
-        <p>{offsetLabel}</p>
-      </div>
+    // Stacked until lg: three cells with the md gutter leave too little room for the clock.
+    <Cells columns={3} from="lg">
+      <section aria-labelledby="hero-time-title" className={cn(cell, 'flex flex-col gap-8')}>
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="hero-time-title">
+            <CellLabel>{mine ? t.time.yourTime : t.time.timeIn(city)}</CellLabel>
+          </h2>
+          <span className="text-muted-foreground text-xs font-medium">
+            {mine ? formatUtcOffset(visitorOffset) : offsetLabel}
+          </span>
+        </div>
 
-      <div className="flex flex-col gap-8 p-6 sm:p-8">
-        <div>
-          <p className="text-[clamp(4rem,8vw,7rem)] leading-none font-extralight tracking-[-0.075em] tabular-nums">
-            {clock ? (
-              <time dateTime={time ?? undefined}>
-                <span className="sr-only">{time}</span>
-                <span aria-hidden="true">
-                  {clock.hours}
-                  <span className="motion-safe:animate-pulse">:</span>
-                  {clock.minutes}
-                </span>
+        <div className="mt-auto flex items-end justify-between gap-6">
+          {/* A click swaps the clock to the visitor's own time and back; the hands sweep over. */}
+          <button
+            type="button"
+            onClick={toggle}
+            aria-pressed={mine}
+            aria-label={mine ? t.time.showOwner(city) : t.time.showMine}
+            title={mine ? t.time.showOwner(city) : t.time.showMine}
+            className="focus-visible:ring-ring focus-visible:ring-offset-background cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-offset-4"
+          >
+            <AnalogClock
+              offset={mine ? visitorOffset : offset}
+              inverted={mine}
+              spin={spinning}
+              className="size-28 shrink-0"
+            />
+          </button>
+
+          <p className="text-right text-[2rem] leading-none font-medium tracking-[-0.04em] tabular-nums">
+            {shown ? (
+              <time dateTime={shown}>
+                <RollingDigits value={shown} />
               </time>
             ) : (
-              // Placeholder until the browser knows the time; keeps the card from jumping.
+              // Placeholder until the browser knows the time; keeps the cell from jumping.
               <span aria-hidden="true">--:--</span>
             )}
           </p>
+        </div>
+      </section>
 
-          {/* min-h reserves each line so nothing shifts when the clock mounts. */}
-          <p className="mt-6 flex min-h-6 items-center gap-2 text-sm">
+      <section aria-labelledby="hero-status-title" className={cn(cell, 'flex flex-col gap-8')}>
+        <h2 id="hero-status-title">
+          <CellLabel>{t.hero.status}</CellLabel>
+        </h2>
+
+        {/* min-h reserves each line so nothing shifts when the clock mounts. */}
+        <div className="mt-auto">
+          <p className="flex min-h-6 items-center gap-2.5 font-medium">
             {ready && (
               <>
-                <StatusDot active={atDesk} />
-                {atDesk ? t.time.atDesk : t.time.awayFromDesk}
+                <StatusDot phase={phase ?? 'away'} />
+                {phase === 'atDesk'
+                  ? t.time.atDesk
+                  : phase === 'asleep'
+                    ? t.time.asleep
+                    : phase === 'weekend'
+                      ? t.time.weekend
+                      : t.time.awayFromDesk}
               </>
             )}
           </p>
-          <p className="text-muted-foreground min-h-6 text-sm">{differenceLabel}</p>
+          <p className="text-muted-foreground mt-1 min-h-6 text-sm">{differenceLabel}</p>
         </div>
+      </section>
 
-        <div>
+      <section aria-labelledby="hero-hours-title" className={cn(cell, 'flex flex-col gap-8')}>
+        <h2 id="hero-hours-title">
+          <CellLabel>{t.hero.hours}</CellLabel>
+        </h2>
+
+        <div className="mt-auto">
           <DayStrip currentHour={hour} />
-          <p className="text-muted-foreground mt-4 text-sm leading-6">
+          <p className="text-muted-foreground mt-4 text-sm text-pretty">
             {t.time.workingHours(formatHour(WORKING_HOURS.start), formatHour(WORKING_HOURS.end), city)}
           </p>
         </div>
-      </div>
-    </section>
+      </section>
+    </Cells>
   );
 }
 
@@ -205,23 +226,37 @@ export default function Hero() {
   const t = useMessages();
 
   return (
-    <section id="hero" aria-labelledby="hero-title">
-      <Container border={true}>
-        <div className="grid grid-cols-1 gap-8 py-8 lg:grid-cols-2 lg:gap-16 lg:py-16">
-          <div>
-            <Eyebrow />
-            <Title />
+    <section id="hero" aria-labelledby="hero-title" className="relative isolate">
+      {/* The same dot field as the other pages' headers. */}
+      <DotField className="inset-y-0 right-0 -z-10 hidden w-1/2 lg:block" />
 
-            <p className="text-muted-foreground mbs-8 mbe-7 max-w-lg text-base leading-relaxed tracking-tight text-balance md:text-lg">
-              {t.hero.intro}
-            </p>
+      {/* The inner pages' title scale (PageIntro): the title lands where theirs does, with
+          the status line taking its share of the space above. */}
+      <Container className="flex flex-col gap-6 pt-20 pb-12 sm:pt-14 md:pt-40 lg:pb-16">
+        <Availability />
 
-            <Actions />
-          </div>
+        {/* Capped so the second line breaks into two balanced lines on wide screens instead of
+            running across the page into the dot field. */}
+        <h1
+          id="hero-title"
+          className="max-w-3xl text-[2.5rem]/[1.05] font-medium tracking-[-0.05em] text-balance sm:text-[3.5rem]/[1.02] lg:text-[4.5rem]/[1]"
+        >
+          <span className="block">
+            {t.hero.greeting} {NAME}.
+          </span>
+          <span className="text-subtle block">{t.hero.eyebrow}</span>
+        </h1>
 
-          <TimeCard className="lg:self-end" />
+        <p className="text-muted-foreground max-w-[37.25rem] text-[1.0625rem]/[1.5] font-medium tracking-[-0.01em] text-pretty">
+          {t.hero.intro}
+        </p>
+
+        <div className="mt-2">
+          <Actions />
         </div>
       </Container>
+
+      <Day />
     </section>
   );
 }

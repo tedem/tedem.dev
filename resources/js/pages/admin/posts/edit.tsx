@@ -1,5 +1,5 @@
 import PostController from '@/actions/App/Http/Controllers/Admin/PostController';
-import Heading from '@/components/admin/heading';
+import AdminPage from '@/components/admin/page';
 import PostForm from '@/components/admin/post-form';
 import { Button } from '@/components/ui/button';
 import { index } from '@/routes/admin/posts';
@@ -12,17 +12,14 @@ export default function EditPost({ post }: { post: EditablePost }) {
     <>
       <Head title={`Edit: ${post.title}`} />
 
-      <div className="flex flex-1 flex-col p-4">
-        <h1 className="sr-only">Edit post</h1>
-        <Heading title="Edit post" />
-
+      <AdminPage title="Edit post" description={post.title}>
         {/* Keyed by id, so switching posts starts from that post's values. */}
         <PostForm key={post.id} post={post} />
 
         <Form
           {...PostController.destroy.form(post.id)}
           onBefore={() => window.confirm(`Delete "${post.title}"? This cannot be undone.`)}
-          className="border-sidebar-border/70 dark:border-sidebar-border mt-12 flex items-center justify-between gap-4 border-t pt-6"
+          className="border-border mt-2 flex items-center justify-between gap-4 border-t pt-6"
         >
           {({ processing }) => (
             <>
@@ -34,7 +31,7 @@ export default function EditPost({ post }: { post: EditablePost }) {
             </>
           )}
         </Form>
-      </div>
+      </AdminPage>
     </>
   );
 }

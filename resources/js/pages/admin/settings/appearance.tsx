@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react';
 import AppearanceTabs from '@/components/admin/appearance-tabs';
-import Heading from '@/components/admin/heading';
+import SettingsSection from '@/components/admin/settings-section';
 import { edit as editAppearance } from '@/routes/admin/appearance';
 
 export default function Appearance() {
@@ -10,14 +10,9 @@ export default function Appearance() {
 
       <h1 className="sr-only">Appearance settings</h1>
 
-      <div className="space-y-6">
-        <Heading
-          variant="small"
-          title="Appearance settings"
-          description="Update the appearance settings for your account"
-        />
+      <SettingsSection title="Appearance settings" description="Update the appearance settings for your account">
         <AppearanceTabs />
-      </div>
+      </SettingsSection>
     </>
   );
 }

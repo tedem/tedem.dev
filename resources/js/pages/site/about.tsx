@@ -1,16 +1,20 @@
-import Container from '@/components/site/container';
-import { Badge } from '@/components/ui/badge';
+import { cell, CellLabel, Cells } from '@/components/site/cells';
+import { GUTTER, SIDEBAR_GRID } from '@/components/site/container';
+import PageIntro from '@/components/site/page-intro';
+import SideNav from '@/components/site/side-nav';
 import { Button } from '@/components/ui/button';
-import { CAREER_START, EMAIL, MAILTO, SOCIALS, STACK_GROUPS, yearsSince } from '@/content/profile';
+import { CAREER_START, CURRENT_FOCUS, EMAIL, MAILTO, SOCIALS, STACK_GROUPS, yearsSince } from '@/content/profile';
 import { useOwnerTime } from '@/hooks/use-owner-time';
 import { type Messages, useMessages } from '@/i18n';
 import Metadata from '@/components/site/metadata';
+import { cn } from '@/lib/utils';
 import { ArrowUpRight, Mail } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /*
- * /about reads like a document rather than a landing page: a sticky index with the
- * key facts on the left, and numbered chapters on the right. The copy lives in
+ * /about reads like a document rather than a landing page: the side menu column of the
+ * home page with the key facts and the chapters in it, and numbered chapters of cells
+ * on the right. The copy lives in
  * i18n/messages and the data in content/profile.ts, both shared with the home page.
  */
 
@@ -30,7 +34,7 @@ const CHAPTERS: readonly Chapter[] = [
 const pad = (value: number) => String(value).padStart(2, '0');
 
 const focusRing =
-  'rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+  'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 /* -------------------------------------------------------------------------- */
 /* Intro                                                                      */
@@ -40,22 +44,11 @@ function Intro() {
   const t = useMessages();
 
   return (
-    <header className="border-border border-b">
-      <Container border={true}>
-        <div className="py-16 lg:py-24">
-          <p className="text-primary font-mono text-xs">
-            {/* Decoration: the heading below names the page. */}
-            <span aria-hidden="true">~/{t.paths.about}</span>
-          </p>
-
-          <h1 className="mt-6 max-w-5xl text-[clamp(2.25rem,5.2vw,4.5rem)] leading-[1.05] font-medium tracking-[-0.05em] text-balance">
-            {t.profile.lead}
-          </h1>
-
-          <p className="text-muted-foreground mt-8 max-w-2xl text-base leading-8 text-pretty">{t.profile.body}</p>
-        </div>
-      </Container>
-    </header>
+    <PageIntro title={t.aboutSection.title} lead={t.profile.lead}>
+      <p className="text-muted-foreground max-w-[37.25rem] text-[1.0625rem]/[1.5] tracking-[-0.01em] text-pretty">
+        {t.profile.body}
+      </p>
+    </PageIntro>
   );
 }
 
@@ -95,12 +88,12 @@ function AtAGlance() {
   ];
 
   return (
-    <section aria-labelledby="glance-title" className="border-border bg-muted/30 border p-6">
-      <h2 id="glance-title" className="text-muted-foreground font-mono text-xs font-normal">
-        {t.aboutPage.atAGlance}
+    <section aria-labelledby="glance-title" className={cn('border-border py-10 xl:border-b xl:py-8', GUTTER)}>
+      <h2 id="glance-title">
+        <CellLabel>{t.aboutPage.atAGlance}</CellLabel>
       </h2>
 
-      <dl className="mt-4 flex flex-col gap-4">
+      <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-5 xl:flex xl:flex-col xl:gap-4">
         {facts.map(({ label, value }) => (
           <div key={label}>
             <dt className="text-muted-foreground text-xs">{label}</dt>
@@ -119,27 +112,11 @@ function OnThisPage() {
   const t = useMessages();
 
   return (
-    <nav aria-labelledby="toc-title" className="max-lg:hidden">
-      <h2 id="toc-title" className="text-muted-foreground font-mono text-xs font-normal">
-        {t.aboutPage.onThisPage}
-      </h2>
-
-      <ol className="mt-4 flex flex-col gap-1">
-        {CHAPTERS.map(({ id, key }, index) => (
-          <li key={id}>
-            <a
-              href={`#${id}`}
-              className={`group hover:text-primary flex items-baseline gap-3 py-1 text-sm transition-colors ${focusRing}`}
-            >
-              <span className="text-muted-foreground group-hover:text-primary font-mono text-xs tabular-nums">
-                {pad(index + 1)}
-              </span>
-              {t.aboutPage.chapters[key]}
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
+    <SideNav
+      title={t.aboutPage.onThisPage}
+      items={CHAPTERS.map(({ id, key }) => ({ id, label: t.aboutPage.chapters[key] }))}
+      className="px-8 py-8 max-xl:hidden"
+    />
   );
 }
 
@@ -147,29 +124,27 @@ function OnThisPage() {
 /* Chapters                                                                   */
 /* -------------------------------------------------------------------------- */
 
-/** A numbered chapter. scroll-mt clears the sticky site header when jumping from the index. */
-function ChapterSection({ index, children }: { index: number; children: ReactNode }) {
+/**
+ * A numbered chapter, laid out like a home page section: the heading in the gutter, then
+ * cells edge to edge. scroll-mt clears the sticky site header when jumping from the menu.
+ */
+function ChapterSection({ index, intro, children }: { index: number; intro?: ReactNode; children: ReactNode }) {
   const { id, key } = CHAPTERS[index];
   const title = useMessages().aboutPage.chapters[key];
 
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className="border-border scroll-mt-24 border-t py-12 first:border-t-0 first:pt-0 lg:py-16"
-    >
-      <div className="grid gap-6 md:grid-cols-[5rem_1fr]">
-        <p className="text-primary font-mono text-xs tabular-nums md:pt-2" aria-hidden="true">
-          {pad(index + 1)}
+    <section id={id} aria-labelledby={`${id}-title`} className="border-border scroll-mt-16 border-t first:border-t-0">
+      <div className={cn('pt-12 pb-8 lg:pt-16', GUTTER)}>
+        <p className="text-muted-foreground flex gap-3 text-xs font-medium" aria-hidden="true">
+          <span className="text-foreground tabular-nums">{pad(index + 1)}</span>
+          {`/ ${pad(CHAPTERS.length)}`}
         </p>
-
-        <div className="min-w-0">
-          <h2 id={`${id}-title`} className="text-2xl font-medium tracking-tight sm:text-3xl">
-            {title}
-          </h2>
-          <div className="mt-8">{children}</div>
-        </div>
+        <h2 id={`${id}-title`} className="mt-4 text-xl/[1.35] font-medium tracking-[-0.02em]">
+          {title}
+        </h2>
+        {intro}
       </div>
+      {children}
     </section>
   );
 }
@@ -179,14 +154,14 @@ function WhatIDo() {
 
   return (
     <ChapterSection index={0}>
-      <ul className="flex flex-col gap-8">
+      <Cells columns={3} from="lg" as="dl">
         {t.profile.focusAreas.map(({ label, value }) => (
-          <li key={label} className="grid gap-2 sm:grid-cols-[8rem_1fr] sm:gap-8">
-            <span className="font-medium">{label}</span>
-            <span className="text-muted-foreground leading-7 text-pretty">{value}</span>
-          </li>
+          <div key={label} className={cn(cell, 'flex flex-col gap-3')}>
+            <dt className="text-sm font-medium">{label}</dt>
+            <dd className="text-muted-foreground text-sm/6 text-pretty">{value}</dd>
+          </div>
         ))}
-      </ul>
+      </Cells>
     </ChapterSection>
   );
 }
@@ -196,43 +171,62 @@ function HowIWork() {
 
   return (
     <ChapterSection index={1}>
-      {/* role="list" keeps the list semantics in Safari, which drops them for unstyled lists. */}
-      <ol role="list" className="flex flex-col gap-10">
+      <Cells columns={3} from="lg" as="ol">
         {t.profile.principles.map(({ title, detail }, index) => (
-          <li key={title} className="border-primary border-l-2 pl-6">
-            <p className="text-muted-foreground font-mono text-xs tabular-nums" aria-hidden="true">
+          <li key={title} className={cell}>
+            <p className="text-muted-foreground text-xs font-medium tabular-nums" aria-hidden="true">
               {t.aboutPage.step(index + 1)}
             </p>
-            <p className="mt-2 text-xl font-medium tracking-tight text-balance">{title}</p>
-            <p className="text-muted-foreground mt-2 max-w-xl leading-7 text-pretty">{detail}</p>
+            <p className="mt-8 font-medium tracking-[-0.015em] text-balance">{title}</p>
+            <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">{detail}</p>
           </li>
         ))}
-      </ol>
+      </Cells>
     </ChapterSection>
   );
 }
 
 function Stack() {
-  const labels = useMessages().profile.stackGroups;
+  const t = useMessages();
+  const labels = t.profile.stackGroups;
 
   return (
-    <ChapterSection index={2}>
-      <dl className="border-border grid border sm:grid-cols-2">
+    <ChapterSection
+      index={2}
+      intro={<p className="text-muted-foreground mt-4 max-w-xl text-sm/6 text-pretty">{t.aboutPage.stackText}</p>}
+    >
+      <Cells columns={2} as="dl">
         {STACK_GROUPS.map(({ key, items }) => (
-          <div key={key} className="border-border p-6 max-sm:not-last:border-b sm:odd:border-r sm:nth-[-n+2]:border-b">
-            <dt className="text-muted-foreground font-mono text-xs">{labels[key]}</dt>
-            <dd className="mt-4">
-              <ul className="flex flex-wrap gap-2" aria-label={labels[key]}>
-                {items.map((item) => (
-                  <li key={item}>
-                    <Badge variant="outline">{item}</Badge>
-                  </li>
-                ))}
+          <div key={key} className={cell}>
+            <dt>
+              <CellLabel>{labels[key]}</CellLabel>
+            </dt>
+            <dd className="mt-5">
+              <ul className="flex flex-wrap gap-1.5" aria-label={labels[key]}>
+                {items.map((item) => {
+                  const focus = CURRENT_FOCUS.includes(item);
+
+                  return (
+                    <li
+                      key={item}
+                      className={cn(
+                        'flex items-center gap-1.5 border px-2 py-0.5 text-xs font-medium',
+                        focus ? 'border-foreground bg-foreground text-background' : 'border-border bg-card',
+                      )}
+                    >
+                      {focus && (
+                        <span className="size-1.5 bg-emerald-400 motion-safe:animate-pulse" aria-hidden="true" />
+                      )}
+                      {item}
+                      {focus && <span className="sr-only">({t.aboutPage.nowFocus})</span>}
+                    </li>
+                  );
+                })}
               </ul>
             </dd>
           </div>
         ))}
-      </dl>
+      </Cells>
     </ChapterSection>
   );
 }
@@ -241,37 +235,45 @@ function Elsewhere() {
   const t = useMessages();
 
   return (
-    <ChapterSection index={3}>
-      <p className="text-muted-foreground max-w-xl leading-7 text-pretty">{t.aboutPage.elsewhereText}</p>
-
-      <ul className="mt-8 grid gap-2 sm:grid-cols-2">
+    <ChapterSection
+      index={3}
+      intro={
+        <>
+          <p className="text-muted-foreground mt-4 max-w-xl text-sm/6 text-pretty">{t.aboutPage.elsewhereText}</p>
+          <Button size="lg" className="mt-8 max-sm:h-12 max-sm:w-full" asChild>
+            <a href={MAILTO}>
+              <Mail aria-hidden="true" />
+              {EMAIL}
+            </a>
+          </Button>
+        </>
+      }
+    >
+      <Cells columns={2} as="ul">
         {SOCIALS.map(({ href, label, handle, icon: Icon }) => (
-          <li key={label}>
+          <li key={label} className="bg-background flex">
             <a
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className={`group border-border hover:border-primary flex items-center gap-4 border p-4 transition-colors ${focusRing}`}
+              className={cn(
+                cell,
+                'group hover:bg-muted/50 flex flex-1 items-center gap-4 transition-colors',
+                focusRing,
+              )}
             >
               <Icon className="size-5 shrink-0" aria-hidden="true" />
-              <span className="font-medium">{label}</span>
+              <span className="text-sm font-medium">{label}</span>
               <span className="text-muted-foreground ml-auto truncate text-sm">{handle}</span>
               <span className="sr-only">{t.common.opensInNewTab}</span>
               <ArrowUpRight
-                className="text-muted-foreground group-hover:text-primary size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                className="text-subtle group-hover:text-foreground size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
                 aria-hidden="true"
               />
             </a>
           </li>
         ))}
-      </ul>
-
-      <Button size="lg" className="mt-8" asChild>
-        <a href={MAILTO}>
-          <Mail aria-hidden="true" />
-          {EMAIL}
-        </a>
-      </Button>
+      </Cells>
     </ChapterSection>
   );
 }
@@ -289,22 +291,22 @@ export default function AboutPage() {
 
       <Intro />
 
-      <Container border={true}>
-        <div className="grid gap-12 py-12 lg:grid-cols-[16rem_1fr] lg:gap-16 lg:py-16">
-          {/* Sticky below the 4rem site header on large screens; a plain block above the chapters on small ones. */}
-          <aside className="flex flex-col gap-10 lg:sticky lg:top-24 lg:self-start">
+      <div className={cn('border-border border-t', SIDEBAR_GRID)}>
+        {/* Sticky below the 4rem site header on wide screens; a plain block above the chapters below that. */}
+        <aside className="border-border max-xl:border-b xl:border-r">
+          <div className="xl:sticky xl:top-16">
             <AtAGlance />
             <OnThisPage />
-          </aside>
-
-          <div className="min-w-0">
-            <WhatIDo />
-            <HowIWork />
-            <Stack />
-            <Elsewhere />
           </div>
+        </aside>
+
+        <div className="min-w-0">
+          <WhatIDo />
+          <HowIWork />
+          <Stack />
+          <Elsewhere />
         </div>
-      </Container>
+      </div>
     </>
   );
 }

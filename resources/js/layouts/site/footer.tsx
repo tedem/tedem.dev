@@ -1,11 +1,29 @@
-import Container from '@/components/site/container';
-import { EMAIL, MAILTO, SOCIALS, WORDMARK } from '@/content/profile';
+import BrandMark from '@/components/shared/brand-mark';
+import { GUTTER } from '@/components/site/container';
+import { LanguageLinks } from '@/components/site/language-picker';
+import { OPEN_TERMINAL_EVENT } from '@/components/site/terminal';
+import { Kbd } from '@/components/ui/kbd';
+import { Button } from '@/components/ui/button';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { mailtoWithSubject, SOCIALS, WORDMARK } from '@/content/profile';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
-import { useMessages, useRoutes } from '@/i18n';
+import { useMessages, useRoutes, useSitePages } from '@/i18n';
 import { useLegalDocument } from '@/i18n/legal';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { openCookieSettings } from '@/lib/cookie-consent';
-import { ArrowUp, ArrowUpRight, Cookie, Monitor, Moon, Rss, Sun, type LucideIcon } from 'lucide-react';
+import { playSound, setSoundsEnabled, useSoundsEnabled } from '@/lib/sounds';
+import { cn } from '@/lib/utils';
+import {
+  ArrowRight,
+  Mail,
+  SquareTerminal,
+  Monitor,
+  Moon,
+  Sun,
+  Volume2,
+  VolumeOff,
+  type LucideIcon,
+} from 'lucide-react';
 
 /* -------------------------------------------------------------------------- */
 /* Content                                                                    */
@@ -22,67 +40,69 @@ const THEMES: readonly ThemeOption[] = [
   { value: 'system', icon: Monitor },
 ];
 
-const subheading = 'text-muted-foreground font-mono text-xs font-normal';
-
 const focusRing =
-  'rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+  'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+
+// Each link is a 32px row, so the list needs no gap (laravel.com/cloud's footer rhythm).
+/** The look of the footer's square controls: one height, one hairline border. */
+const control = `border-border text-subtle hover:text-foreground flex h-8 items-center border transition-colors ${focusRing}`;
+
+const link = `text-muted-foreground hover:text-foreground link-slide block w-fit text-sm/6 font-medium tracking-[-0.01em] transition-colors ${focusRing}`;
 
 /* -------------------------------------------------------------------------- */
 /* Parts                                                                      */
 /* -------------------------------------------------------------------------- */
 
-function Contact() {
+/** The brand column: the logo and name at the header's size and one line about the site. */
+function Brand() {
   const t = useMessages();
+  const routes = useRoutes();
 
   return (
-    <section aria-labelledby="footer-contact-title">
-      <h2 id="footer-contact-title" className={subheading}>
-        <span aria-hidden="true">~/</span>
-        {t.footer.sayHello}
-      </h2>
-
-      <p className="text-muted-foreground mt-4 max-w-sm text-sm leading-7 text-pretty">{t.footer.sayHelloText}</p>
-
-      <a
-        href={MAILTO}
-        className={`hover:text-primary mt-4 inline-block text-xl font-medium tracking-tight break-all transition-colors sm:text-2xl ${focusRing}`}
-      >
-        {EMAIL}
-      </a>
-    </section>
+    <div className="flex flex-col items-start gap-4">
+      <Link href={routes.home().url} className={`flex items-center gap-3 ${focusRing}`}>
+        <BrandMark className="size-8 text-sm" />
+        <span className="text-base font-semibold tracking-[-0.02em]">{WORDMARK}</span>
+      </Link>
+      <p className="text-muted-foreground max-w-xs text-sm/6 text-pretty">{t.footer.sayHelloText}</p>
+    </div>
   );
 }
 
-function Socials() {
+/**
+ * The band above the links, like "Ready to ship?" on laravel.com/cloud: the question,
+ * a line under it and two buttons. Left out on the home and contact pages, which end
+ * with the same invitation.
+ */
+function CallToAction() {
   const t = useMessages();
+  const routes = useRoutes();
 
   return (
-    <section aria-labelledby="footer-social-title">
-      <h2 id="footer-social-title" className={subheading}>
-        <span aria-hidden="true">~/</span>
-        {t.footer.elsewhere}
+    <section aria-labelledby="footer-cta-title" className={cn('border-border border-b py-24 md:py-32', GUTTER)}>
+      <h2
+        id="footer-cta-title"
+        className="text-[1.75rem]/[1.2] font-medium tracking-[-0.03em] text-balance sm:text-[2rem]/[1.2]"
+      >
+        {t.contact.title}
       </h2>
-
-      <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
-        {SOCIALS.map(({ href, label, icon: Icon }) => (
-          <li key={label}>
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`group hover:text-primary flex items-center gap-2 py-1 transition-colors ${focusRing}`}
-            >
-              <Icon className="size-5 shrink-0" aria-hidden="true" />
-              <span className="font-medium">{label}</span>
-              <span className="sr-only">{t.common.opensInNewTab}</span>
-              <ArrowUpRight
-                className="text-muted-foreground group-hover:text-primary size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
-                aria-hidden="true"
-              />
-            </a>
-          </li>
-        ))}
-      </ul>
+      <p className="text-muted-foreground mt-6 max-w-[37.25rem] text-[1.0625rem]/[1.5] tracking-[-0.01em] text-pretty">
+        {t.contact.description}
+      </p>
+      <div className="mt-8 flex flex-col gap-3 sm:mt-12 sm:flex-row sm:gap-2">
+        <Button size="lg" className="max-sm:h-12" asChild>
+          <a href={mailtoWithSubject(t.contact.emailSubject)}>
+            <Mail aria-hidden="true" />
+            {t.contact.startEmail}
+          </a>
+        </Button>
+        <Button size="lg" variant="outline" className="max-sm:h-12" asChild>
+          <Link href={routes.contact().url}>
+            {t.nav.contact}
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </Button>
+      </div>
     </section>
   );
 }
@@ -90,53 +110,94 @@ function Socials() {
 /**
  * Light / dark / system picker. Reuses the starter kit's useAppearance hook, so
  * the choice is stored and applied the same way as everywhere else in the app.
- * Icon-only buttons: each has a name (aria-label) and a tooltip (title), and the
- * selected one is exposed with aria-pressed, not just a different background.
+ * A shadcn/ui toggle group of icon-only items: each has a name (aria-label) and a
+ * tooltip (title); Radix exposes the selected one to assistive tech.
  */
 function ThemeSwitch() {
   const { appearance, updateAppearance } = useAppearance();
   const t = useMessages();
 
   return (
-    <div role="group" aria-label={t.footer.theme.label} className="border-border inline-flex border">
-      {THEMES.map(({ value, icon: Icon }) => {
-        const selected = appearance === value;
-        const label = t.footer.theme[value];
+    <ToggleGroup
+      type="single"
+      size="sm"
+      value={appearance}
+      onValueChange={(value) => {
+        if (!value) return;
+        updateAppearance(value as Appearance);
+        playSound('click');
+      }}
+      aria-label={t.footer.theme.label}
+      className="border-border divide-border h-8 gap-0 divide-x border"
+    >
+      {THEMES.map(({ value, icon: Icon }) => (
+        <ToggleGroupItem
+          key={value}
+          value={value}
+          aria-label={t.footer.theme[value]}
+          title={t.footer.theme[value]}
+          className="text-subtle hover:text-foreground data-[state=on]:text-foreground data-[state=on]:bg-muted h-full w-8 min-w-8 px-0"
+        >
+          <Icon aria-hidden="true" />
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  );
+}
 
-        return (
-          <button
-            key={value}
-            type="button"
-            aria-label={label}
-            aria-pressed={selected}
-            title={label}
-            onClick={() => updateAppearance(value)}
-            className={`flex size-8 items-center justify-center transition-colors ${focusRing} ${
-              selected ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <Icon className="size-4" aria-hidden="true" />
-          </button>
-        );
-      })}
-    </div>
+/** Turns the site's small control sounds (lib/sounds.ts) on and off; off by default. */
+function SoundSwitch() {
+  const t = useMessages();
+  const enabled = useSoundsEnabled();
+  const label = enabled ? t.footer.sounds.off : t.footer.sounds.on;
+
+  return (
+    <button
+      type="button"
+      onClick={() => setSoundsEnabled(!enabled)}
+      aria-pressed={enabled}
+      aria-label={t.footer.sounds.label}
+      title={label}
+      className={cn(control, 'w-8 justify-center', enabled && 'bg-muted text-foreground')}
+    >
+      {enabled ? (
+        <Volume2 className="size-4" aria-hidden="true" />
+      ) : (
+        <VolumeOff className="size-4" aria-hidden="true" />
+      )}
+    </button>
+  );
+}
+
+/** The terminal (components/site/terminal.tsx); ⌘K / Ctrl+K opens it too. */
+function TerminalButton() {
+  const t = useMessages();
+
+  return (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new Event(OPEN_TERMINAL_EVENT))}
+      aria-label={t.terminal.open}
+      title={t.terminal.open}
+      className={cn(control, 'gap-2 px-2.5')}
+    >
+      <SquareTerminal className="size-4" aria-hidden="true" />
+      <Kbd className="max-md:hidden">⌘K</Kbd>
+    </button>
   );
 }
 
 /**
- * Oversized wordmark. Purely decorative: hidden from assistive tech, not
- * selectable, ignores the pointer, and fades out towards the bottom.
- * The size follows the width of its own box (cqw), so it spans the container
- * on any screen.
- * The colour is solid on purpose: a semi-transparent colour (e.g. text-foreground/10)
- * gets darker wherever two letters touch. Default letter spacing keeps them apart.
+ * The visitor's settings in one row of controls of the same height: language, theme,
+ * sounds and the terminal. Kept apart from the links, so the two never mix.
  */
-function Wordmark() {
+function Preferences() {
   return (
-    <div aria-hidden="true" className="@container pointer-events-none overflow-hidden select-none">
-      <p className="text-muted mask-[linear-gradient(to_bottom,black_35%,transparent)] text-center text-[clamp(6rem,30cqw,40rem)] leading-none font-extrabold whitespace-nowrap">
-        {WORDMARK}
-      </p>
+    <div className="flex flex-wrap items-center gap-2">
+      <LanguageLinks />
+      <ThemeSwitch />
+      <SoundSwitch />
+      <TerminalButton />
     </div>
   );
 }
@@ -148,74 +209,97 @@ function Wordmark() {
 export default function Footer() {
   const t = useMessages();
   const routes = useRoutes();
+  const pages = useSitePages();
   const terms = useLegalDocument('terms');
   const privacy = useLegalDocument('privacy');
+  const { url } = usePage();
+  const path = url.split(/[?#]/)[0];
+  const showInvitation = path !== routes.home().url && path !== routes.contact().url;
 
+  // The brand with the visitor's settings beside it, then two short lists of links, then one
+  // line with the copyright on the left and the accounts on the right. Contact details are in the
+  // invitation above (or on the page itself), so they are not repeated here.
   return (
     <footer className="border-border border-t">
-      <Container border={true}>
-        <div className="grid grid-cols-1 gap-8 py-8 md:grid-cols-2 md:gap-16 lg:py-16">
-          <Contact />
-          <Socials />
+      {showInvitation && <CallToAction />}
+
+      {/* The brand, then two lines of links side by side: the pages on the left, the site's
+          own links (feed, legal, cookies) on the right. */}
+      <div className={cn('flex flex-col gap-8 py-10 lg:py-12', GUTTER)}>
+        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+          <Brand />
+          <Preferences />
         </div>
 
-        <div className="border-border text-muted-foreground flex flex-wrap items-center justify-between gap-4 border-t py-6 text-sm">
-          {/* The year is computed in the browser, so a prerendered page never shows a stale one. */}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <p>
-              © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {WORDMARK}. {t.footer.rights}
-            </p>
-
-            <nav aria-label={t.footer.legal}>
-              <ul className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <li>
-                  <Link
-                    href={routes.privacy().url}
-                    className={`hover:text-primary py-1 transition-colors ${focusRing}`}
-                  >
-                    {privacy.title}
+        <div className="flex flex-col gap-x-12 gap-y-6 md:flex-row md:items-center md:justify-between">
+          <nav aria-label={t.footer.columns.pages}>
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              {pages.map(({ label, href }) => (
+                <li key={href}>
+                  <Link href={href} className={cn(link, 'text-foreground')}>
+                    {label}
                   </Link>
                 </li>
-                <li>
-                  <Link href={routes.terms().url} className={`hover:text-primary py-1 transition-colors ${focusRing}`}>
-                    {terms.title}
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-          </div>
+              ))}
+            </ul>
+          </nav>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-            <ThemeSwitch />
-
-            {/* A file, not a page: a plain link, so Inertia does not try to visit it. */}
-            <a
-              href={routes.feed().url}
-              type="application/atom+xml"
-              className={`hover:text-primary flex items-center gap-2 py-1 transition-colors ${focusRing}`}
-            >
-              <Rss className="size-4" aria-hidden="true" />
-              {t.footer.feed}
-            </a>
-
-            <button
-              type="button"
-              onClick={openCookieSettings}
-              className={`hover:text-primary flex items-center gap-2 py-1 transition-colors ${focusRing}`}
-            >
-              <Cookie className="size-4" aria-hidden="true" />
-              {t.footer.cookieSettings}
-            </button>
-
-            <a href="#" className={`hover:text-primary flex items-center gap-2 py-1 transition-colors ${focusRing}`}>
-              {t.footer.backToTop}
-              <ArrowUp className="size-4" aria-hidden="true" />
-            </a>
-          </div>
+          <nav aria-label={t.footer.columns.site}>
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              <li>
+                {/* A file, not a page: a plain link, so Inertia does not try to visit it. */}
+                <a href={routes.feed().url} type="application/atom+xml" className={link}>
+                  {t.footer.feed}
+                </a>
+              </li>
+              <li>
+                <Link href={routes.privacy().url} className={link}>
+                  {privacy.title}
+                </Link>
+              </li>
+              <li>
+                <Link href={routes.terms().url} className={link}>
+                  {terms.title}
+                </Link>
+              </li>
+              <li>
+                <button type="button" onClick={openCookieSettings} className={link}>
+                  {t.footer.cookieSettings}
+                </button>
+              </li>
+            </ul>
+          </nav>
         </div>
+      </div>
 
-        <Wordmark />
-      </Container>
+      <div
+        className={cn(
+          'border-border text-subtle flex flex-col gap-4 border-t py-5 text-[13px]/[normal] sm:flex-row sm:items-center sm:justify-between',
+          GUTTER,
+        )}
+      >
+        {/* The year is computed in the browser, so a prerendered page never shows a stale one. */}
+        <p className="max-sm:order-last">
+          © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {WORDMARK}. {t.footer.rights}
+        </p>
+
+        <ul className="flex items-center gap-4" aria-label={t.footer.columns.elsewhere}>
+          {SOCIALS.map(({ href, label, icon: Icon }) => (
+            <li key={label} className="flex">
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${label} ${t.common.opensInNewTab}`}
+                title={label}
+                className={`hover:text-foreground flex transition-colors ${focusRing}`}
+              >
+                <Icon className="size-4" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </footer>
   );
 }

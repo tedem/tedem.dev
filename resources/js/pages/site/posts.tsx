@@ -1,21 +1,27 @@
-import Container from '@/components/site/container';
+import { Kbd } from '@/components/ui/kbd';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { playSound } from '@/lib/sounds';
+import { GUTTER } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
+import PageIntro from '@/components/site/page-intro';
 import { Button } from '@/components/ui/button';
 import { formatPostDate, LOCALES, useLocale, useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { PostListItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { ArrowDownUp, ArrowLeft, ArrowRight, ArrowUpRight, Clock, Eye, MessageSquare, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Rss, Search, X } from 'lucide-react';
 import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 
 /*
- * /posts: a header with the archive in numbers, the latest post as a feature, then the
- * whole archive grouped by year, with an instant search (press "/") and a sort toggle.
- * Set for scanning: titles lead, summaries are capped at two lines, details stay small.
- * Everything is filtered in the browser: the list is small and already on the page.
+ * /posts, laid out like laravel.com/blog without its cards: a large title, a row with the
+ * sort tabs and the search, then every post as a one-line row, ten to a page. Everything
+ * is filtered in the browser (press "/" to search): the list is small and already here.
  */
 
 type Order = 'newest' | 'oldest';
+
+/** Posts per page of the list. */
+const PAGE_SIZE = 10;
 
 const focusRing =
   'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
@@ -51,7 +57,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   while (index !== -1 && needle) {
     parts.push(text.slice(from, index));
     parts.push(
-      <mark key={index} className="bg-primary/15 text-foreground decoration-primary underline underline-offset-4">
+      <mark key={index} className="bg-muted text-foreground underline underline-offset-4">
         {text.slice(index, index + needle.length)}
       </mark>,
     );
@@ -63,176 +69,14 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return <>{parts}</>;
 }
 
-function PostMeta({ post, className }: { post: PostListItem; className?: string }) {
-  const t = useMessages();
-  const locale = useLocale();
-
-  return (
-    <span
-      className={cn('text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs', className)}
-    >
-      <span className="inline-flex items-center gap-1.5 tabular-nums">
-        <Clock className="size-3.5" aria-hidden="true" />
-        {t.common.minutesRead(post.readingMinutes)}
-      </span>
-      {post.commentCount > 0 && (
-        <span className="inline-flex items-center gap-1.5 tabular-nums">
-          <MessageSquare className="size-3.5" aria-hidden="true" />
-          {t.posts.comments(post.commentCount)}
-        </span>
-      )}
-      {post.reads > 0 && (
-        <span className="inline-flex items-center gap-1.5 tabular-nums">
-          <Eye className="size-3.5" aria-hidden="true" />
-          {t.posts.reads(post.reads, new Intl.NumberFormat(LOCALES[locale].intl).format(post.reads))}
-        </span>
-      )}
-    </span>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Intro                                                                      */
-/* -------------------------------------------------------------------------- */
-
-function Stats({ posts }: { posts: readonly PostListItem[] }) {
-  const t = useMessages();
-
-  if (posts.length === 0) return null;
-
-  const minutes = posts.reduce((total, post) => total + post.readingMinutes, 0);
-  const firstYear = Math.min(...posts.map((post) => Number(post.publishedAt.slice(0, 4))));
-
-  const items = [t.posts.stats.posts(posts.length), t.posts.stats.minutes(minutes), t.posts.stats.since(firstYear)];
-
-  return (
-    <ul aria-label={t.posts.stats.label} className="mt-10 flex flex-wrap gap-2 font-mono text-xs">
-      {items.map((item) => (
-        <li key={item} className="border-border text-muted-foreground border px-3 py-1.5 tabular-nums">
-          {item}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Intro({ posts }: { posts: readonly PostListItem[] }) {
-  const t = useMessages();
-
-  return (
-    <header className="border-border border-b">
-      <Container border={true}>
-        <div className="grid gap-8 py-16 md:grid-cols-[1fr_auto] md:items-end lg:py-24">
-          <div>
-            <p className="text-primary font-mono text-xs">
-              {/* Decoration: the heading below names the page. */}
-              <span aria-hidden="true">~/{t.paths.posts}</span>
-            </p>
-
-            <h1 className="mt-6 max-w-3xl text-[clamp(2.625rem,6vw,4.375rem)] leading-none font-medium tracking-[-0.075em] text-balance">
-              {t.posts.title}
-            </h1>
-
-            <Stats posts={posts} />
-          </div>
-
-          <p className="text-muted-foreground max-w-xs text-sm leading-7 text-pretty">{t.posts.description}</p>
-        </div>
-      </Container>
-    </header>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Featured                                                                   */
-/* -------------------------------------------------------------------------- */
-
-/** The publication date as a calendar leaf: the day large, month and year under it. */
-function DateLeaf({ day }: { day: string }) {
-  const locale = useLocale();
-  const date = new Date(`${day}T00:00:00Z`);
-  const { intl } = LOCALES[locale];
-
-  return (
-    <span className="flex flex-col font-mono tabular-nums">
-      <span className="text-[4.5rem] leading-none font-medium tracking-[-0.06em]">
-        {new Intl.DateTimeFormat(intl, { day: '2-digit', timeZone: 'UTC' }).format(date)}
-      </span>
-      <span className="text-muted-foreground mt-3 text-xs">
-        {new Intl.DateTimeFormat(intl, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date)}
-      </span>
-    </span>
-  );
-}
-
-/**
- * The newest post, large. On wider screens a side panel shows its date as a calendar
- * leaf on the dotted grid the post page's header also uses.
- */
-function Featured({ post }: { post: PostListItem }) {
-  const locale = useLocale();
-  const t = useMessages();
-  const routes = useRoutes();
-
-  return (
-    <section aria-labelledby="featured-title">
-      <Link
-        href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
-        className={cn(
-          'group border-border hover:border-foreground/40 grid border transition-colors md:grid-cols-[minmax(0,1fr)_15rem]',
-          focusRing,
-        )}
-      >
-        <div className="flex flex-col p-6 sm:p-10 lg:p-12">
-          <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs tabular-nums">
-            <span className="bg-foreground text-background px-2 py-1 tracking-wide uppercase">{t.posts.latest}</span>
-            {/* The side panel shows the date from md up. */}
-            <time dateTime={post.publishedAt} className="md:sr-only">
-              {formatPostDate(post.publishedAt, locale)}
-            </time>
-          </p>
-
-          <h2
-            id="featured-title"
-            className="group-hover:text-primary mt-6 text-[clamp(1.875rem,3.6vw,3rem)] leading-[1.08] font-medium tracking-[-0.035em] text-balance transition-colors"
-          >
-            {post.title}
-          </h2>
-
-          {post.description && (
-            <p className="text-muted-foreground mt-5 max-w-2xl text-lg leading-[1.6] text-pretty">{post.description}</p>
-          )}
-
-          <div className="border-border mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-6">
-            <PostMeta post={post} />
-            <span className="inline-flex items-center gap-2 text-sm font-medium">
-              {t.posts.readPost}
-              <ArrowRight
-                className="size-4 transition-transform motion-safe:group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </span>
-          </div>
-        </div>
-
-        {/* Decoration: the date is also in the text column for assistive tech. */}
-        <div
-          aria-hidden="true"
-          className="border-border bg-muted/20 relative isolate hidden flex-col justify-end overflow-hidden border-l p-8 md:flex"
-        >
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(color-mix(in_oklch,var(--foreground)_16%,transparent)_1px,transparent_1px)] mask-[linear-gradient(to_top,black,transparent)] bg-size-[16px_16px]" />
-          <ArrowUpRight className="text-muted-foreground group-hover:text-foreground absolute top-6 right-6 size-5 transition-all motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
-          <DateLeaf day={post.publishedAt} />
-        </div>
-      </Link>
-    </section>
-  );
-}
-
 /* -------------------------------------------------------------------------- */
 /* Toolbar                                                                    */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * The row under the title: sort tabs on the left (the category tabs of laravel.com/blog),
+ * the search and the RSS link on the right. 48px tall; the active tab is underlined.
+ */
 function Toolbar({
   query,
   onQuery,
@@ -249,6 +93,7 @@ function Toolbar({
   total: number;
 }) {
   const t = useMessages();
+  const routes = useRoutes();
   const input = useRef<HTMLInputElement>(null);
 
   // "/" focuses the search from anywhere on the page, unless the visitor is typing elsewhere.
@@ -266,124 +111,134 @@ function Toolbar({
   }, []);
 
   return (
-    <div className="flex items-center gap-2 sm:gap-3">
-      <div className="relative min-w-0 flex-1">
-        <Search
-          className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-          aria-hidden="true"
-        />
-        <label htmlFor="posts-search" className="sr-only">
-          {t.posts.search.label}
-        </label>
-        <input
-          ref={input}
-          id="posts-search"
-          type="search"
-          value={query}
-          onChange={(event) => onQuery(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') onQuery('');
-          }}
-          placeholder={t.posts.search.placeholder}
-          aria-describedby="posts-search-shortcut posts-search-count"
-          autoComplete="off"
-          className={cn(
-            'border-border bg-background placeholder:text-muted-foreground/70 h-11 w-full border pr-10 pl-9 text-sm text-ellipsis transition-colors sm:pr-24 [&::-webkit-search-cancel-button]:hidden',
-            'hover:border-foreground/30 focus-visible:border-foreground focus-visible:ring-ring/30 outline-none focus-visible:ring-2',
-          )}
-        />
-        <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-2">
+    <div className={cn('flex flex-wrap items-center justify-between gap-x-8', GUTTER)}>
+      <Tabs
+        value={order}
+        onValueChange={(value) => {
+          onOrder(value as Order);
+          playSound('click');
+        }}
+        className="gap-0"
+      >
+        <TabsList variant="line" aria-label={t.posts.sort.label} className="h-12 gap-8 p-0">
+          {(['newest', 'oldest'] as const).map((value) => (
+            <TabsTrigger
+              key={value}
+              value={value}
+              className="h-12 flex-none rounded-none border-0 px-0 group-data-horizontal/tabs:after:bottom-0"
+            >
+              {t.posts.sort[value]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+
+      <div className="flex min-w-0 items-center gap-6 max-sm:w-full">
+        <div className="relative flex h-12 min-w-0 items-center max-sm:flex-1 sm:w-64">
+          <Search className="text-subtle pointer-events-none absolute left-0 size-4" aria-hidden="true" />
+          <label htmlFor="posts-search" className="sr-only">
+            {t.posts.search.label}
+          </label>
+          <input
+            ref={input}
+            id="posts-search"
+            type="search"
+            value={query}
+            onChange={(event) => onQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') onQuery('');
+            }}
+            placeholder={t.posts.search.label}
+            aria-describedby="posts-search-shortcut posts-search-count"
+            autoComplete="off"
+            className="placeholder:text-subtle h-full w-full bg-transparent pr-8 pl-6 text-sm font-medium outline-none [&::-webkit-search-cancel-button]:hidden"
+          />
           {query ? (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               onClick={() => {
                 onQuery('');
                 input.current?.focus();
               }}
               aria-label={t.posts.search.clear}
-              className={cn('text-muted-foreground hover:text-foreground p-1', focusRing)}
+              className="text-subtle absolute right-0"
             >
-              <X className="size-4" aria-hidden="true" />
-            </button>
+              <X aria-hidden="true" />
+            </Button>
           ) : (
-            <kbd
-              aria-hidden="true"
-              className="border-border text-muted-foreground hidden border px-1.5 py-0.5 font-mono text-[0.6875rem] sm:inline-block"
-            >
+            <Kbd aria-hidden="true" className="absolute right-0 max-sm:hidden">
               /
-            </kbd>
+            </Kbd>
           )}
+          <span id="posts-search-shortcut" className="sr-only">
+            {t.posts.search.shortcut}
+          </span>
+          <span id="posts-search-count" role="status" className="sr-only">
+            {query && t.posts.search.results(shown, total)}
+          </span>
         </div>
-        <span id="posts-search-shortcut" className="sr-only">
-          {t.posts.search.shortcut}
-        </span>
-      </div>
 
-      <div className="flex shrink-0 items-center gap-3">
-        {/* On phones the count is only announced: the row has no room for it. */}
-        <span
-          id="posts-search-count"
-          role="status"
-          className="text-muted-foreground font-mono text-xs tabular-nums max-sm:sr-only sm:min-w-16 sm:text-right"
-        >
-          {query && t.posts.search.results(shown, total)}
-        </span>
-
-        <button
-          type="button"
-          onClick={() => onOrder(order === 'newest' ? 'oldest' : 'newest')}
-          aria-label={`${t.posts.sort.label}: ${order === 'newest' ? t.posts.sort.newest : t.posts.sort.oldest}`}
+        <a
+          href={routes.feed().url}
           className={cn(
-            'border-border hover:border-foreground/30 text-muted-foreground hover:text-foreground inline-flex h-11 items-center gap-2 border px-3 font-mono text-xs transition-colors',
+            'text-subtle hover:text-foreground flex h-12 shrink-0 items-center gap-2 text-sm font-medium transition-colors',
             focusRing,
           )}
         >
-          <ArrowDownUp className="size-3.5" aria-hidden="true" />
-          {order === 'newest' ? t.posts.sort.newest : t.posts.sort.oldest}
-        </button>
+          <Rss className="size-4" aria-hidden="true" />
+          RSS
+        </a>
       </div>
     </div>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* Archive                                                                    */
+/* List                                                                       */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * One post as a row, as on laravel.com/blog: date, title, reads, reading time and a
+ * chevron, on one line from md (stacked below it). Rows are ruled inside the gutter.
+ */
 function PostRow({ post, query }: { post: PostListItem; query: string }) {
+  const t = useMessages();
   const locale = useLocale();
   const routes = useRoutes();
+  const minutes = t.common.minutes(post.readingMinutes);
+  const reads =
+    post.reads > 0 ? t.posts.reads(post.reads, new Intl.NumberFormat(LOCALES[locale].intl).format(post.reads)) : '';
+
+  const detail = 'text-muted-foreground text-sm/5 tracking-[-0.02em] tabular-nums';
 
   return (
-    <li>
+    <li className="border-border border-b">
       <Link
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
         className={cn(
-          'group hover:bg-muted/30 relative grid gap-2 px-5 py-6 transition-colors sm:grid-cols-[6.5rem_minmax(0,1fr)_1rem] sm:gap-x-6 sm:px-6 sm:py-7',
-          // A rule grows down the left edge on hover, marking the row the pointer is on.
-          'before:bg-foreground before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:origin-top before:scale-y-0 before:transition-transform before:duration-300 hover:before:scale-y-100 focus-visible:before:scale-y-100',
-          'focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-inset',
+          'group grid grid-cols-1 gap-x-8 gap-y-1 py-5 md:grid-cols-[8rem_minmax(0,1fr)_8rem_4rem_1rem] md:items-center',
+          focusRing,
         )}
       >
-        {/* Nudged down so its text lines up with the title's first line. */}
-        <time dateTime={post.publishedAt} className="text-muted-foreground font-mono text-xs tabular-nums sm:pt-1.5">
-          {formatPostDate(post.publishedAt, locale)}
-        </time>
-
-        <span className="min-w-0">
-          <span className="group-hover:text-primary block text-xl leading-snug font-medium tracking-[-0.015em] text-balance transition-colors">
+        <span className={detail}>
+          <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt, locale)}</time>
+          <span className="md:hidden">
+            {' '}
+            · {minutes}
+            {reads && ` · ${reads}`}
+          </span>
+        </span>
+        <span className="text-base/6 font-medium tracking-[-0.025em] md:truncate">
+          <span className="link-slide">
             <Highlight text={post.title} query={query} />
           </span>
-          {post.description && (
-            <span className="text-muted-foreground mt-2 line-clamp-2 block text-[0.9375rem] leading-relaxed text-pretty">
-              <Highlight text={post.description} query={query} />
-            </span>
-          )}
-          <PostMeta post={post} className="mt-4" />
         </span>
-
-        <ArrowRight
-          className="text-muted-foreground group-hover:text-foreground mt-1.5 hidden size-4 transition-all motion-safe:-translate-x-1 motion-safe:opacity-0 motion-safe:group-hover:translate-x-0 motion-safe:group-hover:opacity-100 sm:block"
+        <span className={cn(detail, 'truncate max-md:hidden')}>{reads}</span>
+        <span className={cn(detail, 'whitespace-nowrap max-md:hidden')}>{minutes}</span>
+        <ChevronRight
+          className="text-subtle group-hover:text-foreground size-4 justify-self-end transition-[color,translate] group-hover:translate-x-px max-md:hidden"
           aria-hidden="true"
         />
       </Link>
@@ -391,46 +246,67 @@ function PostRow({ post, query }: { post: PostListItem; query: string }) {
   );
 }
 
-/** Posts grouped by year. On wide screens the year sits in a sticky column on the left. */
-function Archive({ posts, query, order }: { posts: readonly PostListItem[]; query: string; order: Order }) {
+/**
+ * Under the list, as on laravel.com/blog: which posts are showing out of how many, and
+ * the pages. Previous and next are always there, disabled at either end.
+ */
+function Pagination({
+  page,
+  pages,
+  from,
+  to,
+  total,
+  onPage,
+}: {
+  page: number;
+  pages: number;
+  from: number;
+  to: number;
+  total: number;
+  onPage: (page: number) => void;
+}) {
   const t = useMessages();
 
-  const years = useMemo(() => {
-    const groups = new Map<string, PostListItem[]>();
-    for (const post of posts) {
-      const year = post.publishedAt.slice(0, 4);
-      groups.set(year, [...(groups.get(year) ?? []), post]);
-    }
-    const entries = [...groups.entries()];
-    return order === 'newest' ? entries : entries.reverse();
-  }, [posts, order]);
-
   return (
-    <div className="flex flex-col gap-10">
-      {years.map(([year, items]) => (
-        <section
-          key={year}
-          aria-labelledby={`year-${year}`}
-          className="grid gap-4 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-10"
-        >
-          <header className="lg:sticky lg:top-24 lg:self-start">
-            <h3
-              id={`year-${year}`}
-              className="font-mono text-3xl font-medium tracking-tighter tabular-nums lg:text-4xl"
-            >
-              {year}
-            </h3>
-            <p className="text-muted-foreground mt-1 font-mono text-xs">{t.posts.yearCount(items.length)}</p>
-          </header>
+    <nav
+      aria-label={t.posts.pagination.label}
+      className={cn('border-border flex min-h-12 items-center justify-between gap-6 border-t', GUTTER)}
+    >
+      <p className="text-muted-foreground text-sm/5 tabular-nums">
+        <span className="text-foreground font-medium">
+          {from}–{to}
+        </span>{' '}
+        {t.posts.pagination.of} {total}
+      </p>
 
-          <ol role="list" className="divide-border border-border divide-y border">
-            {(order === 'newest' ? items : [...items].reverse()).map((post) => (
-              <PostRow key={post.publicId} post={post} query={query} />
-            ))}
-          </ol>
-        </section>
-      ))}
-    </div>
+      <div className="flex items-center gap-1">
+        <Button type="button" variant="ghost" size="sm" disabled={page === 1} onClick={() => onPage(page - 1)}>
+          <ChevronLeft aria-hidden="true" />
+          {t.posts.pagination.previous}
+        </Button>
+        <ol className="flex items-center gap-1">
+          {Array.from({ length: pages }, (_, index) => index + 1).map((number) => (
+            <li key={number}>
+              <Button
+                type="button"
+                variant={number === page ? 'outline' : 'ghost'}
+                size="icon-sm"
+                onClick={() => onPage(number)}
+                aria-current={number === page ? 'page' : undefined}
+                aria-label={t.posts.pagination.page(number)}
+                className="tabular-nums"
+              >
+                {number}
+              </Button>
+            </li>
+          ))}
+        </ol>
+        <Button type="button" variant="ghost" size="sm" disabled={page === pages} onClick={() => onPage(page + 1)}>
+          {t.posts.pagination.next}
+          <ChevronRight aria-hidden="true" />
+        </Button>
+      </div>
+    </nav>
   );
 }
 
@@ -438,9 +314,8 @@ function NoResults({ query, onClear }: { query: string; onClear: () => void }) {
   const t = useMessages();
 
   return (
-    <div className="border-border flex flex-col items-center border border-dashed px-6 py-16 text-center">
-      <Search className="text-muted-foreground size-5" aria-hidden="true" />
-      <p className="mt-4 font-medium text-balance">{t.posts.search.emptyTitle(query)}</p>
+    <div className="flex flex-col items-start py-16">
+      <p className="font-medium text-balance">{t.posts.search.emptyTitle(query)}</p>
       <p className="text-muted-foreground mt-1 text-sm">{t.posts.search.emptyText}</p>
       <Button variant="outline" className="mt-6" onClick={onClear}>
         <X aria-hidden="true" />
@@ -459,35 +334,25 @@ function EmptyState() {
   const routes = useRoutes();
 
   return (
-    <div className="border-border bg-muted/30 flex flex-col items-center border px-6 py-20 text-center sm:py-28">
-      {/* Three faded rows: the shape of the posts that are not here yet. */}
-      <div aria-hidden="true" className="flex w-full max-w-sm flex-col gap-3">
-        {[100, 80, 60].map((width) => (
-          <div key={width} className="flex items-center gap-4 opacity-40">
-            <span className="bg-border h-2 w-12 shrink-0" />
-            <span className="bg-border h-2" style={{ width: `${width}%` }} />
-          </div>
-        ))}
-      </div>
+    <section className={cn('border-border border-t py-16 lg:py-24', GUTTER)}>
+      <p className="text-xl font-medium tracking-[-0.02em]">{t.posts.emptyTitle}</p>
+      <p className="text-muted-foreground mt-2 max-w-sm text-sm/6 text-pretty">{t.posts.emptyDetail}</p>
 
-      <p className="mt-12 text-xl font-medium tracking-tight">{t.posts.emptyTitle}</p>
-      <p className="text-muted-foreground mt-2 max-w-sm text-sm leading-7 text-pretty">{t.posts.emptyDetail}</p>
-
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Button variant="outline" asChild>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Button variant="outline" size="lg" asChild>
           <Link href={routes.home().url}>
             <ArrowLeft aria-hidden="true" />
             {t.common.backHome}
           </Link>
         </Button>
-        <Button variant="outline" asChild>
+        <Button variant="outline" size="lg" asChild>
           <Link href={routes.about().url}>
             {t.common.readAboutMe}
             <ArrowRight aria-hidden="true" />
           </Link>
         </Button>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -502,60 +367,80 @@ export default function PostsPage({ posts }: { posts: PostListItem[] }) {
   const [order, setOrder] = useState<Order>('newest');
   // Typing stays responsive; the list catches up a frame later.
   const deferredQuery = useDeferredValue(query.trim());
-
-  const latest = posts[0];
   const searching = deferredQuery !== '';
 
   const results = useMemo(() => {
-    if (!searching) return posts.slice(1);
+    const sorted = order === 'newest' ? posts : [...posts].reverse();
+    if (!searching) return sorted;
     const needle = normalize(deferredQuery, locale);
-    return posts.filter((post) => normalize(`${post.title} ${post.description}`, locale).includes(needle));
-  }, [posts, searching, deferredQuery, locale]);
+    return sorted.filter((post) => normalize(`${post.title} ${post.description}`, locale).includes(needle));
+  }, [posts, order, searching, deferredQuery, locale]);
+
+  // Ten to a page, as on laravel.com/blog; a new search or order starts again at page one.
+  const [page, setPage] = useState(1);
+  const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const shown = results.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const list = useRef<HTMLElement>(null);
+
+  useEffect(() => setPage(1), [deferredQuery, order]);
+
+  const goTo = (next: number) => {
+    setPage(next);
+    list.current?.scrollIntoView({ block: 'start' });
+  };
 
   return (
     <>
       <Metadata title={t.nav.posts} description={t.posts.description} pageType="CollectionPage" />
 
-      <Intro posts={posts} />
+      <PageIntro title={t.posts.title} lead={t.posts.description} />
 
-      <Container border={true}>
-        <div className="flex flex-col gap-12 py-12 lg:gap-16 lg:py-16">
-          {posts.length === 0 ? (
-            <EmptyState />
-          ) : (
-            <>
-              {/* While searching, the feature steps aside so results start at the top. */}
-              {!searching && <Featured post={latest} />}
+      {posts.length === 0 ? (
+        <EmptyState />
+      ) : (
+        <>
+          <Toolbar
+            query={query}
+            onQuery={setQuery}
+            order={order}
+            onOrder={setOrder}
+            shown={results.length}
+            total={posts.length}
+          />
 
-              {(posts.length > 1 || searching) && (
-                <section aria-labelledby="posts-archive-title" className="flex flex-col gap-8">
-                  {/* The same columns as the years below, so the search lines up with the list. */}
-                  <div className="grid gap-6 lg:grid-cols-[10rem_minmax(0,1fr)] lg:items-center lg:gap-10">
-                    <h2 id="posts-archive-title" className="text-muted-foreground font-mono text-xs">
-                      <span aria-hidden="true">~/{t.paths.posts}/</span>
-                      {t.posts.archive.toLocaleLowerCase(locale)}
-                    </h2>
-                    <Toolbar
-                      query={query}
-                      onQuery={setQuery}
-                      order={order}
-                      onOrder={setOrder}
-                      shown={results.length}
-                      total={posts.length}
-                    />
-                  </div>
-
-                  {results.length > 0 ? (
-                    <Archive posts={results} query={deferredQuery} order={order} />
-                  ) : (
-                    <NoResults query={deferredQuery} onClear={() => setQuery('')} />
-                  )}
-                </section>
-              )}
-            </>
-          )}
-        </div>
-      </Container>
+          <section
+            ref={list}
+            aria-labelledby="posts-list-title"
+            className="border-border scroll-mt-16 border-t pb-16 lg:pb-24"
+          >
+            <h2 id="posts-list-title" className="sr-only">
+              {t.posts.listTitle}
+            </h2>
+            {results.length > 0 ? (
+              <>
+                <ol role="list" className={cn('[&>li:last-child]:border-b-0', GUTTER)}>
+                  {shown.map((post) => (
+                    <PostRow key={post.publicId} post={post} query={deferredQuery} />
+                  ))}
+                </ol>
+                <Pagination
+                  page={current}
+                  pages={pages}
+                  from={(current - 1) * PAGE_SIZE + 1}
+                  to={(current - 1) * PAGE_SIZE + shown.length}
+                  total={results.length}
+                  onPage={goTo}
+                />
+              </>
+            ) : (
+              <div className={GUTTER}>
+                <NoResults query={deferredQuery} onClear={() => setQuery('')} />
+              </div>
+            )}
+          </section>
+        </>
+      )}
     </>
   );
 }

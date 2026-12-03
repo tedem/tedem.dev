@@ -2,32 +2,19 @@ import type { HTMLAttributes } from 'react';
 
 import { cn } from '@/lib/utils';
 
-type ContainerSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
+/**
+ * The side padding every block inside the site's frame uses (layouts/site/layout.tsx), so
+ * text lines up from the header down to the footer: 24px, 48px from md, and 32px inside
+ * the ruled frame from lg, as on laravel.com/cloud. The frame sets the width.
+ */
+export const GUTTER = 'px-6 md:px-12 lg:px-8';
 
-export interface ContainerProps extends HTMLAttributes<HTMLDivElement> {
-  size?: ContainerSize;
-  border?: boolean;
-}
+/** Two columns from xl: the 213px side menu column of laravel.com/cloud, then the content. */
+export const SIDEBAR_GRID = 'xl:grid xl:grid-cols-[213px_minmax(0,1fr)]';
 
-const sizeClasses: Record<ContainerSize, string> = {
-  sm: 'max-w-3xl',
-  md: 'max-w-5xl',
-  lg: 'max-w-6xl',
-  xl: 'max-w-7xl',
-  full: 'max-w-none',
-};
-
-export default function Container({ size = 'xl', className = '', border = false, children, ...props }: ContainerProps) {
+export default function Container({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      className={cn(
-        'mx-auto w-full px-4 md:px-8 lg:px-16 2xl:border-x 2xl:border-transparent',
-        sizeClasses[size],
-        className,
-        border && '2xl:border-border',
-      )}
-      {...props}
-    >
+    <div className={cn('w-full', GUTTER, className)} {...props}>
       {children}
     </div>
   );

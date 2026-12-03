@@ -1,3 +1,4 @@
+import { playSound } from '@/lib/sounds';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export type CopyStatus = 'idle' | 'copied' | 'error';
@@ -18,6 +19,7 @@ export function useCopyToClipboard(resetDelay = 2000) {
       try {
         await navigator.clipboard.writeText(text);
         setStatus('copied');
+        playSound('pop');
       } catch {
         // Clipboard API unavailable or permission denied.
         setStatus('error');
