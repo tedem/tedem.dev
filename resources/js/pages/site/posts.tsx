@@ -216,6 +216,7 @@ function PostRow({ post, query }: { post: PostListItem; query: string }) {
   return (
     <li className="border-border border-b">
       <Link
+        prefetch
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
         className={cn(
           'group grid grid-cols-1 gap-x-8 gap-y-1 py-5 md:grid-cols-[8rem_minmax(0,1fr)_8rem_4rem_1rem] md:items-center',

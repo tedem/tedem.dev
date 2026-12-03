@@ -560,6 +560,7 @@ function PostCard({ post, label }: { post: PostSummary; label: string }) {
 
   return (
     <Link
+      prefetch
       href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
       className={cn(cell, 'group hover:bg-muted/40 flex h-full flex-1 flex-col gap-6 transition-colors', focusRing)}
     >

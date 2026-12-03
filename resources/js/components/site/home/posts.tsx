@@ -28,6 +28,7 @@ function PostCell({ post }: { post: PostSummary }) {
   return (
     <li className="bg-background flex">
       <Link
+        prefetch
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
         className={cn(
           cell,

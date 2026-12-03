@@ -121,6 +121,7 @@ function NavigationLinks({
 
         return (
           <Link
+            prefetch
             key={label}
             href={href}
             aria-current={active ? 'page' : undefined}
@@ -229,6 +230,7 @@ export function TabBar() {
           return (
             <li key={href} className="flex">
               <Link
+                prefetch
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(

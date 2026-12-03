@@ -235,7 +235,7 @@ export default function Footer() {
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               {pages.map(({ label, href }) => (
                 <li key={href}>
-                  <Link href={href} className={cn(link, 'text-foreground')}>
+                  <Link href={href} prefetch className={cn(link, 'text-foreground')}>
                     {label}
                   </Link>
                 </li>
