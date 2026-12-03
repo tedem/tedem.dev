@@ -64,19 +64,23 @@ void createInertiaApp({
 initializeTheme();
 
 // Inertia looks up the #fragment as the URL spells it, so a heading with Turkish letters
-// (#kullan%C4%B1m) is not found and the page jumps to the top. Look it up decoded once
-// Inertia has had its turn, without the smooth scroll: it jumps, as a link to a section should.
-// Plain ASCII fragments are left to Inertia.
+// (#kullan%C4%B1m) is not found and the page jumps to the top: when a page opens with it, and
+// when a "#" link on the page is followed (Inertia resets the scroll on that popstate). Look it
+// up decoded once Inertia has had its turn, without the smooth scroll: it jumps, as a link to
+// a section should. Plain ASCII fragments are left to Inertia.
+function scrollToEncodedFragment() {
+  const hash = window.location.hash.slice(1);
+  let id: string;
+  try {
+    id = decodeURIComponent(hash);
+  } catch {
+    return;
+  }
+  if (id === hash) return;
+  setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }));
+}
+
 if (typeof window !== 'undefined') {
-  router.on('navigate', () => {
-    const hash = window.location.hash.slice(1);
-    let id: string;
-    try {
-      id = decodeURIComponent(hash);
-    } catch {
-      return;
-    }
-    if (id === hash) return;
-    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }));
-  });
+  router.on('navigate', scrollToEncodedFragment);
+  window.addEventListener('hashchange', scrollToEncodedFragment);
 }
