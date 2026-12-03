@@ -1,6 +1,7 @@
 import Container from '@/components/site/container';
 import { LanguageMenu } from '@/components/site/language-picker';
 import { DraggableMark } from '@/components/site/draggable-mark';
+import { StatusStory } from '@/components/site/status-story';
 import { Button } from '@/components/ui/button';
 import { MAILTO, WORDMARK } from '@/content/profile';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
@@ -35,8 +36,56 @@ function isActive(href: string, path: string, isHome: boolean) {
 /* Parts                                                                      */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * The logo, when the owner has a status up: the mark sits in a ring (bright and turning
+ * while there is something new, grey once seen) and opens the story; the name beside it
+ * still goes home. The mark can still be dragged and thrown; a drag is not a click.
+ */
+function LogoWithStatus() {
+  const routes = useRoutes();
+  const { statuses } = usePage().props;
+
+  return (
+    <div className="flex items-center gap-3">
+      <StatusStory statuses={statuses}>
+        {({ start, hasNew, label }) => (
+          <button
+            type="button"
+            onClick={start}
+            aria-label={label}
+            title={label}
+            className={`relative flex size-9 shrink-0 items-center justify-center ${focusRing}`}
+          >
+            <span aria-hidden="true" className="absolute inset-0 overflow-hidden">
+              <span
+                className={cn(
+                  'absolute inset-[-50%]',
+                  hasNew
+                    ? 'bg-[conic-gradient(#22c55e,#3b82f6,#a855f7,#f59e0b,#22c55e)] motion-safe:animate-[spin_6s_linear_infinite]'
+                    : 'bg-border',
+                )}
+              />
+              <span className="bg-background absolute inset-[2px]" />
+            </span>
+            <DraggableMark className="size-[1.875rem] [&>span]:size-full [&>span]:text-[0.8125rem]" />
+          </button>
+        )}
+      </StatusStory>
+      <Link
+        href={routes.home().url}
+        className={`text-foreground text-base font-semibold tracking-[-0.02em] ${focusRing}`}
+      >
+        {WORDMARK}
+      </Link>
+    </div>
+  );
+}
+
 function Logo() {
   const routes = useRoutes();
+  const { statuses } = usePage().props;
+
+  if (statuses.length > 0) return <LogoWithStatus />;
 
   return (
     // Not draggable as a link: the browser would otherwise drag the URL instead of the mark.

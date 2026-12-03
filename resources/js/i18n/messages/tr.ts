@@ -79,7 +79,7 @@ const tr: Messages = {
       },
       preferences: {
         title: 'Tercihler',
-        text: 'Seçtiğin temayı, sesleri ve terminal görünümünü ziyaretler arasında hatırlar.',
+        text: 'Seçtiğin temayı, sesleri ve terminal görünümünü, bir de hangi durumları gördüğünü ziyaretler arasında hatırlar.',
       },
     },
   },
@@ -340,6 +340,23 @@ const tr: Messages = {
     stackText:
       'Şu an odağım Rust ve Go: hızlı açılan servisler, komut satırı araçları ve yük altında da sakin kalan sistemler. Web tarafında TypeScript, React ve Laravel ile çalışmaya devam ediyorum.',
     elsewhereText: 'Beni bu platformlarda bulabilir ya da doğrudan bana yazabilirsin.',
+  },
+
+  status: {
+    label: 'Durum',
+    new: 'Yeni durum',
+    open: 'Durumları gör',
+    openNew: 'Yeni durumu gör',
+    count: (count: number) => `${count} durum`,
+    title: (name: string) => `${name} durumu`,
+    help: 'Sağa dokununca sonraki, sola dokununca önceki; basılı tutunca durur. Ok tuşları ve boşluk da çalışır.',
+    previous: 'Önceki durum',
+    next: 'Sonraki durum',
+    close: 'Kapat',
+    hint: 'Durdurmak için basılı tut',
+    paused: 'Durduruldu',
+    reply: 'Yanıtla',
+    replySubject: 'Durumuna yanıt',
   },
 
   terminal: {

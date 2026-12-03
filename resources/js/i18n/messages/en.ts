@@ -87,7 +87,7 @@ const en = {
       },
       preferences: {
         title: 'Preferences',
-        text: 'Remember your theme, sounds and terminal look between visits.',
+        text: 'Remember your theme, sounds and terminal look, and which statuses you have seen, between visits.',
       },
     },
   },
@@ -355,6 +355,23 @@ const en = {
     stackText:
       'My current focus is Rust and Go: services that start fast, command-line tools and systems that stay calm under load. On the web I keep working with TypeScript, React and Laravel.',
     elsewhereText: 'Find me on these, or write to me directly.',
+  },
+
+  status: {
+    label: 'Status',
+    new: 'New status',
+    open: 'View statuses',
+    openNew: 'View new status',
+    count: (count: number) => `${count} ${count === 1 ? 'status' : 'statuses'}`,
+    title: (name: string) => `${name}'s status`,
+    help: 'Tap the right side for the next one and the left for the previous; hold to pause. Arrow keys and space work too.',
+    previous: 'Previous status',
+    next: 'Next status',
+    close: 'Close',
+    hint: 'Hold to pause',
+    paused: 'Paused',
+    reply: 'Reply',
+    replySubject: 'Re: your status',
   },
 
   terminal: {

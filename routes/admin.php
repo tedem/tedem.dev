@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PostPreviewController;
 use App\Http\Controllers\Admin\Settings\ProfileController;
 use App\Http\Controllers\Admin\Settings\SecurityController;
+use App\Http\Controllers\Admin\StatusController;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
@@ -45,6 +46,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::middleware('can:manage-posts')->group(function (): void {
             Route::post('posts/preview', PostPreviewController::class)->name('posts.preview');
             Route::resource('posts', PostController::class)->except('show');
+            Route::resource('statuses', StatusController::class)->only(['index', 'store', 'destroy']);
 
             Route::get('comments', [CommentController::class, 'index'])->name('comments.index');
             Route::patch('comments/{comment}/approve', ApproveCommentController::class)->name('comments.approve');
