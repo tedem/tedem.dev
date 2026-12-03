@@ -1,3 +1,4 @@
+import { LEGAL_TITLES } from '@/i18n/legal/titles';
 import type { LegalDocuments } from '@/i18n/legal/types';
 
 /*
@@ -8,7 +9,7 @@ import type { LegalDocuments } from '@/i18n/legal/types';
 
 const en = {
   privacy: {
-    title: 'Privacy Policy',
+    title: LEGAL_TITLES.en.privacy,
     description: 'What personal data tedem.dev handles, why, for how long, and your rights over it.',
     path: 'privacy',
     updated: '2026-12-04',
@@ -210,7 +211,7 @@ const en = {
   },
 
   terms: {
-    title: 'Terms of Service',
+    title: LEGAL_TITLES.en.terms,
     description: 'The rules for using tedem.dev: content ownership, acceptable use, accounts and liability.',
     path: 'terms',
     updated: '2026-11-28',

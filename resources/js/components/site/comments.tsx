@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { formatPostDate, useLocale, useMessages, useRoutes } from '@/i18n';
-import { useLegalDocument } from '@/i18n/legal';
+import { useLegalTitles } from '@/i18n/legal/titles';
 import { cn } from '@/lib/utils';
 import type { PostComment } from '@/types';
 import { Link, useForm } from '@inertiajs/react';
@@ -94,19 +94,18 @@ function Linkified({ text }: { text: string }) {
 function useNotice() {
   const t = useMessages();
   const routes = useRoutes();
-  const terms = useLegalDocument('terms');
-  const privacy = useLegalDocument('privacy');
+  const legal = useLegalTitles();
   const link = 'text-foreground decoration-border hover:decoration-foreground underline underline-offset-4';
 
   const tokens: Record<string, ReactNode> = {
     terms: (
       <Link href={routes.terms().url} className={cn(link, focusRing)}>
-        {terms.title}
+        {legal.terms}
       </Link>
     ),
     privacy: (
       <Link href={routes.privacy().url} className={cn(link, focusRing)}>
-        {privacy.title}
+        {legal.privacy}
       </Link>
     ),
   };

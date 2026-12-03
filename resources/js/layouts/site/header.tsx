@@ -5,7 +5,7 @@ import { StatusStory } from '@/components/site/status-story';
 import { Button } from '@/components/ui/button';
 import { MAILTO, WORDMARK } from '@/content/profile';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
-import { dashboard } from '@/routes/admin';
+import DashboardController from '@/actions/App/Http/Controllers/Admin/DashboardController';
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowRight, House, type LucideIcon, Mail, Newspaper, UserRound } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -121,6 +121,7 @@ function NavigationLinks({
 
         return (
           <Link
+            prefetch
             key={label}
             href={href}
             aria-current={active ? 'page' : undefined}
@@ -147,7 +148,7 @@ function Actions() {
           button; signed in, the owner gets a way back to the admin. */}
       {auth.user && (
         <Button variant="outline" size="sm" asChild>
-          <Link href={dashboard().url}>{t.nav.admin}</Link>
+          <Link href={DashboardController().url}>{t.nav.admin}</Link>
         </Button>
       )}
 
@@ -229,6 +230,7 @@ export function TabBar() {
           return (
             <li key={href} className="flex">
               <Link
+                prefetch
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
