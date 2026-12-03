@@ -412,6 +412,16 @@
 }
 
 /* The reading line's one pulse when a post has been read to the end (pages/site/post.tsx). */
+/* The status story's progress segments (components/site/status-story.tsx). */
+@keyframes story-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* The terminal's block cursor (components/site/terminal.tsx). */
 @keyframes terminal-blink {
   50% {

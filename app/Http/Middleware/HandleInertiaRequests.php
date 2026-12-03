@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\Locale;
 use App\Models\Comment;
+use App\Models\Status;
 use App\Support\CookieConsent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -57,6 +58,10 @@ final class HandleInertiaRequests extends Middleware
             'pendingComments' => fn (): ?int => $request->routeIs('admin.*') && $request->user()?->can('manage-posts')
                 ? Comment::query()->pending()->count()
                 : null,
+            // The owner's statuses still up, for the story on the header's logo; none in the admin.
+            'statuses' => fn (): array => $request->routeIs('admin.*')
+                ? []
+                : Status::query()->active()->get()->map(fn (Status $status): array => $status->toPublic())->all(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             // Lazy: the site routes set the language in SetLocale, which runs after this middleware.
             'locale' => fn (): string => Locale::current()->value,

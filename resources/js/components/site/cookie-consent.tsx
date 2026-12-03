@@ -28,7 +28,7 @@ type Category = ConsentCategory | 'necessary';
 const COOKIES: Record<Category, readonly string[]> = {
   necessary: ['session', 'XSRF-TOKEN', 'cookie_consent'],
   // Keep in step with lib/preference-storage.ts and the Privacy Policy.
-  preferences: ['appearance', 'sounds', 'terminal-theme'],
+  preferences: ['appearance', 'sounds', 'terminal-theme', 'seen-statuses'],
 };
 
 const focusRing =

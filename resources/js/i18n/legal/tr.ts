@@ -47,7 +47,7 @@ const tr: LegalDocuments = {
                   'Aşağıdaki Çerezler bölümüne bak',
                 ],
                 [
-                  'Tercihler (çerez ve tarayıcının yerel depolaması): tema, sesler ve terminal görünümü',
+                  'Tercihler (çerez ve tarayıcının yerel depolaması): tema, sesler, terminal görünümü ve hangi durumları gördüğün',
                   'Seçtiklerini ziyaretler arasında hatırlamak. Tema çerezi dışındakiler yalnızca tarayıcında kalır, sunucuya gönderilmez',
                   'Açık rızan (KVKK md. 5/1, GDPR md. 6(1)(a))',
                   '1 yıl ya da rızanı geri alana kadar',
@@ -126,6 +126,12 @@ const tr: LegalDocuments = {
                   'terminal-theme',
                   'Tercih',
                   'Terminalin açık ya da koyu görünümünü hatırlar',
+                  'Sen silene ya da rızanı geri alana kadar',
+                ],
+                [
+                  'seen-statuses',
+                  'Tercih',
+                  'Hangi durumları gördüğünü hatırlar (yalnızca durum numaraları)',
                   'Sen silene ya da rızanı geri alana kadar',
                 ],
               ],

@@ -48,7 +48,7 @@ const en = {
                   'See Cookies below',
                 ],
                 [
-                  'Preferences (a cookie and your browser’s local storage): theme, sounds and terminal look',
+                  'Preferences (a cookie and your browser’s local storage): theme, sounds, terminal look and which statuses you have seen',
                   'Remembering your choices between visits. Apart from the theme cookie, they stay in your browser and are never sent to the server',
                   'Your consent (KVKK art. 5/1, GDPR art. 6(1)(a))',
                   '1 year, or until you withdraw consent',
@@ -137,6 +137,12 @@ const en = {
                   'terminal-theme',
                   'Preference',
                   'Remembers the terminal’s light or dark look',
+                  'Until you clear it or withdraw consent',
+                ],
+                [
+                  'seen-statuses',
+                  'Preference',
+                  'Remembers which statuses you have seen (status numbers only)',
                   'Until you clear it or withdraw consent',
                 ],
               ],
