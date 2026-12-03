@@ -1,4 +1,4 @@
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import SiteLayout from '@/layouts/site/layout';
@@ -62,3 +62,21 @@ void createInertiaApp({
 
 // This will set light / dark mode on load...
 initializeTheme();
+
+// Inertia looks up the #fragment as the URL spells it, so a heading with Turkish letters
+// (#kullan%C4%B1m) is not found and the page jumps to the top. Look it up decoded once
+// Inertia has had its turn, without the smooth scroll: it jumps, as a link to a section should.
+// Plain ASCII fragments are left to Inertia.
+if (typeof window !== 'undefined') {
+  router.on('navigate', () => {
+    const hash = window.location.hash.slice(1);
+    let id: string;
+    try {
+      id = decodeURIComponent(hash);
+    } catch {
+      return;
+    }
+    if (id === hash) return;
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }));
+  });
+}
