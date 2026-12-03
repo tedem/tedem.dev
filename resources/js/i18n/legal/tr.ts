@@ -1,3 +1,4 @@
+import { LEGAL_TITLES } from '@/i18n/legal/titles';
 import type { LegalDocuments } from '@/i18n/legal/types';
 
 /*
@@ -6,7 +7,7 @@ import type { LegalDocuments } from '@/i18n/legal/types';
 
 const tr: LegalDocuments = {
   privacy: {
-    title: 'Gizlilik Politikası',
+    title: LEGAL_TITLES.tr.privacy,
     description:
       'tedem.dev’in hangi kişisel verileri, neden ve ne kadar süreyle işlediği ve bu verilerle ilgili hakların.',
     path: 'gizlilik',
@@ -199,7 +200,7 @@ const tr: LegalDocuments = {
   },
 
   terms: {
-    title: 'Kullanım Koşulları',
+    title: LEGAL_TITLES.tr.terms,
     description: 'tedem.dev’i kullanma kuralları: içerik sahipliği, kabul edilebilir kullanım, hesaplar ve sorumluluk.',
     path: 'koşullar',
     updated: '2026-11-28',

@@ -8,7 +8,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { mailtoWithSubject, SOCIALS, WORDMARK } from '@/content/profile';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
-import { useLegalDocument } from '@/i18n/legal';
+import { useLegalTitles } from '@/i18n/legal/titles';
 import { Link, usePage } from '@inertiajs/react';
 import { openCookieSettings } from '@/lib/cookie-consent';
 import { playSound, setSoundsEnabled, useSoundsEnabled } from '@/lib/sounds';
@@ -210,8 +210,7 @@ export default function Footer() {
   const t = useMessages();
   const routes = useRoutes();
   const pages = useSitePages();
-  const terms = useLegalDocument('terms');
-  const privacy = useLegalDocument('privacy');
+  const legal = useLegalTitles();
   const { url } = usePage();
   const path = url.split(/[?#]/)[0];
   const showInvitation = path !== routes.home().url && path !== routes.contact().url;
@@ -254,12 +253,12 @@ export default function Footer() {
               </li>
               <li>
                 <Link href={routes.privacy().url} className={link}>
-                  {privacy.title}
+                  {legal.privacy}
                 </Link>
               </li>
               <li>
                 <Link href={routes.terms().url} className={link}>
-                  {terms.title}
+                  {legal.terms}
                 </Link>
               </li>
               <li>
