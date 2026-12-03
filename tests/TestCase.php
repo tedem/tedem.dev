@@ -15,6 +15,9 @@ abstract class TestCase extends BaseTestCase
 
         // Render pages without a Vite manifest or dev server, so tests never depend on built assets.
         $this->withoutVite();
+
+        // Sign-in and password resets wait 200ms against timing attacks; tests need no such guard.
+        config(['auth.timebox_duration' => 0]);
     }
 
     protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void
