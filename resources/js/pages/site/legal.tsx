@@ -1,7 +1,10 @@
-import Container from '@/components/site/container';
+import { cell, CellLabel, Cells } from '@/components/site/cells';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { GUTTER, SIDEBAR_GRID } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
+import PageIntro from '@/components/site/page-intro';
+import SideNav from '@/components/site/side-nav';
 import { EMAIL, LEGAL_NAME, MAILTO } from '@/content/profile';
-import { useActiveSection } from '@/hooks/use-active-section';
 import { formatPostDate, useLocale, useMessages, useRoutes } from '@/i18n';
 import {
   type LegalBlock,
@@ -13,14 +16,14 @@ import {
 import { openCookieSettings } from '@/lib/cookie-consent';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
-import { ArrowRight, ArrowUpRight, Check, FileText, Mail, ShieldCheck } from 'lucide-react';
-import { Fragment, type ReactNode, useEffect, useState } from 'react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { Fragment, type ReactNode, useEffect } from 'react';
 
 /*
  * /terms-of-service and /privacy-policy: one page for both legal documents (the route
- * passes `document`). A header with the dates, a plain-language summary, then the full
- * text in numbered sections with a table of contents that follows the reader.
- * The copy lives in i18n/legal, per language.
+ * passes `document`). The title and date, then the side menu column of the home page
+ * with the sections in it; on the right a plain-language summary in cells and the full
+ * text in numbered sections. The copy lives in i18n/legal, per language.
  */
 
 type LegalPageProps = {
@@ -90,44 +93,40 @@ function useRichText() {
  * A real table when the text column is wide enough (a container query, so the sidebar
  * counts); narrower, each row becomes a card of label/value pairs.
  */
-function Table({ table }: { table: LegalTable }) {
+function LegalTableView({ table }: { table: LegalTable }) {
   const rich = useRichText();
 
   return (
     <>
-      <div className="border-border hidden overflow-x-auto border @3xl:block">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead className="bg-muted/50">
-            <tr>
+      <div className="border-border hidden border @3xl:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
               {table.head.map((cell) => (
-                <th
-                  key={cell}
-                  scope="col"
-                  className="text-muted-foreground border-border border-b px-4 py-3 font-mono text-[0.6875rem] font-normal tracking-wide uppercase"
-                >
+                <TableHead key={cell} scope="col" className="text-muted-foreground h-11 px-4 text-xs">
                   {cell}
-                </th>
+                </TableHead>
               ))}
-            </tr>
-          </thead>
-          <tbody className="divide-border divide-y">
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {table.rows.map((row) => (
-              <tr key={row[0]} className="align-top">
+              <TableRow key={row[0]} className="align-top hover:bg-transparent">
                 {row.map((cell, index) => (
-                  <td
+                  <TableCell
                     key={index}
                     className={cn(
-                      'px-4 py-3.5 leading-6',
+                      'px-4 py-3.5 leading-6 whitespace-normal',
                       index === 0 ? 'text-foreground font-medium' : 'text-muted-foreground',
                     )}
                   >
                     {rich(cell)}
-                  </td>
+                  </TableCell>
                 ))}
-              </tr>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       <ul className="grid gap-3 @xl:grid-cols-2 @3xl:hidden">
@@ -137,9 +136,7 @@ function Table({ table }: { table: LegalTable }) {
             <dl className="mt-3 flex flex-col gap-2.5">
               {row.slice(1).map((cell, index) => (
                 <div key={index}>
-                  <dt className="text-muted-foreground font-mono text-[0.625rem] tracking-wide uppercase">
-                    {table.head[index + 1]}
-                  </dt>
+                  <dt className="text-muted-foreground text-xs font-medium">{table.head[index + 1]}</dt>
                   <dd className="text-muted-foreground mt-0.5 text-sm leading-6">{rich(cell)}</dd>
                 </div>
               ))}
@@ -155,15 +152,15 @@ function Block({ block }: { block: LegalBlock }) {
   const rich = useRichText();
 
   if (typeof block === 'string') {
-    return <p className="text-muted-foreground leading-7 text-pretty">{rich(block)}</p>;
+    return <p className="text-muted-foreground max-w-[42rem] leading-7 text-pretty">{rich(block)}</p>;
   }
 
   if ('list' in block) {
     return (
-      <ul className="flex flex-col gap-2.5">
+      <ul className="flex max-w-[42rem] flex-col gap-2.5">
         {block.list.map((item) => (
           <li key={item} className="text-muted-foreground flex gap-3 leading-7">
-            <span className="bg-foreground/60 mt-[0.7rem] size-1.5 shrink-0" aria-hidden="true" />
+            <span className="bg-subtle mt-[0.7rem] size-1 shrink-0" aria-hidden="true" />
             <span className="text-pretty">{rich(item)}</span>
           </li>
         ))}
@@ -171,7 +168,7 @@ function Block({ block }: { block: LegalBlock }) {
     );
   }
 
-  return <Table table={block.table} />;
+  return <LegalTableView table={block.table} />;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -187,141 +184,103 @@ function Header({ documentKey }: { documentKey: LegalDocumentKey }) {
   const other = useLegalDocument(otherKey);
 
   return (
-    <header className="border-border border-b">
-      <Container border={true}>
-        <div className="py-16 lg:py-24">
-          {/* Decoration: the heading below names the page. */}
-          <p className="text-primary font-mono text-xs" aria-hidden="true">
-            ~/{doc.path}
-          </p>
-
-          <h1 className="mt-6 text-[clamp(2.5rem,7vw,6rem)] leading-[0.95] font-medium tracking-[-0.06em] text-balance">
-            {doc.title}
-          </h1>
-
-          <p className="text-muted-foreground mt-8 max-w-2xl text-lg leading-8 text-pretty">{doc.description}</p>
-
-          <div className="mt-10 flex flex-wrap items-center gap-3 font-mono text-xs">
-            <span className="border-border text-muted-foreground inline-flex items-center gap-2 border px-3 py-1.5">
-              <FileText className="size-3.5" aria-hidden="true" />
-              {t.legal.updated}{' '}
-              <time dateTime={doc.updated} className="text-foreground tabular-nums">
-                {formatPostDate(doc.updated, locale)}
-              </time>
-            </span>
-
-            <Link
-              href={routes[otherKey]().url}
-              className={cn(
-                'group border-border text-muted-foreground hover:text-foreground hover:border-foreground/40 inline-flex items-center gap-2 border px-3 py-1.5 transition-colors',
-                focusRing,
-              )}
-            >
-              {other.title}
-              <ArrowRight
-                className="size-3.5 transition-transform motion-safe:group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
-        </div>
-      </Container>
-    </header>
+    <PageIntro title={doc.title} lead={doc.description}>
+      <p className="text-subtle flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
+        <span>
+          {t.legal.updated}{' '}
+          <time dateTime={doc.updated} className="text-foreground tabular-nums">
+            {formatPostDate(doc.updated, locale)}
+          </time>
+        </span>
+        <Link
+          href={routes[otherKey]().url}
+          className={cn('group hover:text-foreground inline-flex items-center gap-1.5 transition-colors', focusRing)}
+        >
+          {other.title}
+          <ArrowRight
+            className="size-3.5 transition-transform motion-safe:group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </Link>
+      </p>
+    </PageIntro>
   );
 }
 
+/** The plain-language summary: a label in the gutter, then one cell per point. */
 function Summary({ points }: { points: readonly string[] }) {
   const t = useMessages();
 
   return (
-    <section aria-labelledby="legal-summary" className="border-border bg-muted/30 relative border p-6 sm:p-8">
-      {/* Corner accent, like a terminal window's title bar. */}
-      <div aria-hidden="true" className="bg-foreground absolute top-0 left-0 h-px w-16" />
-      <div aria-hidden="true" className="bg-foreground absolute top-0 left-0 h-16 w-px" />
-
-      <h2 id="legal-summary" className="flex items-center gap-2 font-mono text-xs">
-        <ShieldCheck className="text-primary size-4" aria-hidden="true" />
-        {t.legal.summary}
+    <section aria-labelledby="legal-summary">
+      <h2 id="legal-summary" className={cn('pt-12 pb-8 lg:pt-16', GUTTER)}>
+        <CellLabel>{t.legal.summary}</CellLabel>
       </h2>
 
-      <ul className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-        {points.map((point) => (
-          <li key={point} className="flex gap-3 text-sm leading-6">
-            <span
-              className="border-border bg-background mt-0.5 flex size-5 shrink-0 items-center justify-center border"
-              aria-hidden="true"
-            >
-              <Check className="size-3" />
+      <Cells columns={2} as="ul">
+        {points.map((point, index) => (
+          <li key={point} className={cn(cell, 'flex flex-col gap-6')}>
+            <span className="text-foreground text-xs font-medium tabular-nums" aria-hidden="true">
+              {number(index)}
             </span>
-            <span className="text-pretty">{point}</span>
+            <span className="text-sm/6 text-pretty">{point}</span>
           </li>
         ))}
-      </ul>
+      </Cells>
 
-      <p className="text-muted-foreground border-border mt-6 border-t pt-4 text-xs leading-5">{t.legal.summaryNote}</p>
+      <p className={cn('text-subtle border-border border-t py-4 text-xs/5', GUTTER)}>{t.legal.summaryNote}</p>
     </section>
   );
 }
 
+/** The sections as a list, for screens without the side column. */
 function Contents({ sections }: { sections: readonly LegalSection[] }) {
   const t = useMessages();
-  const [ids] = useState(() => sections.map((section) => section.id));
-  const active = useActiveSection(ids);
 
   return (
-    <nav aria-labelledby="legal-contents" className="lg:sticky lg:top-28">
-      <h2 id="legal-contents" className="text-muted-foreground font-mono text-xs">
-        <span aria-hidden="true">~/</span>
-        {t.legal.contents}
+    <nav aria-labelledby="legal-contents" className={cn('border-border border-b py-10 xl:hidden', GUTTER)}>
+      <h2 id="legal-contents">
+        <CellLabel>{t.legal.contents}</CellLabel>
       </h2>
 
-      <ol className="border-border mt-4 border-l">
-        {sections.map((section, index) => {
-          const current = section.id === active;
-
-          return (
-            <li key={section.id}>
-              <a
-                href={`#${section.id}`}
-                aria-current={current ? 'location' : undefined}
-                className={cn(
-                  '-ml-px flex gap-3 border-l py-1.5 pl-4 text-sm leading-6 transition-colors',
-                  current
-                    ? 'border-foreground text-foreground'
-                    : 'text-muted-foreground hover:text-foreground border-transparent',
-                  focusRing,
-                )}
-              >
-                <span className="font-mono text-xs leading-6 tabular-nums opacity-60">{number(index)}</span>
-                {section.title}
-              </a>
-            </li>
-          );
-        })}
+      <ol className="mt-6 grid gap-x-8 gap-y-3 md:grid-cols-2">
+        {sections.map((section, index) => (
+          <li key={section.id}>
+            <a
+              href={`#${section.id}`}
+              className={cn(
+                'text-muted-foreground hover:text-foreground flex gap-3 text-sm/5 font-medium transition-colors',
+                focusRing,
+              )}
+            >
+              <span className="text-muted-foreground text-xs/5 font-medium tabular-nums">{number(index)}</span>
+              {section.title}
+            </a>
+          </li>
+        ))}
       </ol>
     </nav>
   );
 }
 
-function Section({ section, index }: { section: LegalSection; index: number }) {
+function Section({ section, index, total }: { section: LegalSection; index: number; total: number }) {
   return (
-    <section id={section.id} aria-labelledby={`${section.id}-title`} className="scroll-mt-28">
-      <h2 id={`${section.id}-title`} className="group flex items-baseline gap-4 text-2xl font-medium tracking-tight">
-        <span className="text-muted-foreground font-mono text-sm tabular-nums">{number(index)}</span>
-        <span className="text-balance">{section.title}</span>
-        <a
-          href={`#${section.id}`}
-          className={cn(
-            'text-muted-foreground hover:text-foreground font-mono text-sm opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100',
-            focusRing,
-          )}
-          aria-label={section.title}
-        >
-          #
+    <section
+      id={section.id}
+      aria-labelledby={`${section.id}-title`}
+      className={cn('border-border scroll-mt-16 border-t py-12 lg:py-16', GUTTER)}
+    >
+      <p className="text-muted-foreground flex gap-3 text-xs font-medium" aria-hidden="true">
+        <span className="text-foreground tabular-nums">{number(index)}</span>
+        {`/ ${String(total).padStart(2, '0')}`}
+      </p>
+      <h2 id={`${section.id}-title`} className="mt-4 text-xl/[1.35] font-medium tracking-[-0.02em] text-balance">
+        <a href={`#${section.id}`} className={cn('link-slide', focusRing)}>
+          {section.title}
         </a>
       </h2>
 
-      <div className="mt-6 flex flex-col gap-5 sm:pl-10">
+      <div className="mt-8 flex flex-col gap-5">
         {section.blocks.map((block, blockIndex) => (
           <Block key={blockIndex} block={block} />
         ))}
@@ -336,41 +295,35 @@ function Footnote({ documentKey }: { documentKey: LegalDocumentKey }) {
   const otherKey = documentKey === 'terms' ? 'privacy' : 'terms';
   const other = useLegalDocument(otherKey);
 
-  const card = cn(
-    'group border-border hover:bg-muted/40 flex flex-col justify-between gap-6 border p-6 transition-colors',
-    focusRing,
-  );
+  const card = cn(cell, 'group hover:bg-muted/50 flex flex-col justify-between gap-10 transition-colors', focusRing);
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <Cells columns={2}>
       <Link href={routes[otherKey]().url} className={card}>
-        <span className="text-muted-foreground font-mono text-xs">{t.legal.readAlso}</span>
-        <span className="flex items-center justify-between gap-4 text-lg font-medium tracking-tight">
+        <CellLabel>{t.legal.readAlso}</CellLabel>
+        <span className="flex items-center justify-between gap-4 text-lg/[1.3] font-medium tracking-[-0.02em]">
           {other.title}
           <ArrowRight
-            className="text-muted-foreground group-hover:text-foreground size-5 transition-transform motion-safe:group-hover:translate-x-1"
+            className="text-subtle group-hover:text-foreground size-4 transition-transform motion-safe:group-hover:translate-x-0.5"
             aria-hidden="true"
           />
         </span>
       </Link>
 
       <a href={MAILTO} className={card}>
-        <span className="text-muted-foreground flex items-center gap-2 font-mono text-xs">
-          <Mail className="size-3.5" aria-hidden="true" />
-          {t.legal.questions}
-        </span>
+        <CellLabel>{t.legal.questions}</CellLabel>
         <span className="flex flex-col gap-1">
           <span className="text-muted-foreground text-sm">{t.legal.questionsText}</span>
-          <span className="flex items-center justify-between gap-4 text-lg font-medium tracking-tight break-all">
+          <span className="flex items-center justify-between gap-4 text-lg/[1.3] font-medium tracking-[-0.02em] break-all">
             {EMAIL}
             <ArrowUpRight
-              className="text-muted-foreground group-hover:text-foreground size-5 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+              className="text-subtle group-hover:text-foreground size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
               aria-hidden="true"
             />
           </span>
         </span>
       </a>
-    </div>
+    </Cells>
   );
 }
 
@@ -379,6 +332,7 @@ function Footnote({ documentKey }: { documentKey: LegalDocumentKey }) {
 /* -------------------------------------------------------------------------- */
 
 export default function Legal({ document: documentKey }: LegalPageProps) {
+  const t = useMessages();
   const doc = useLegalDocument(documentKey);
 
   // Opening /privacy-policy#cookies (e.g. from the cookie settings) lands on that section,
@@ -394,23 +348,27 @@ export default function Legal({ document: documentKey }: LegalPageProps) {
 
       <Header documentKey={documentKey} />
 
-      <Container border={true}>
-        <div className="grid gap-12 py-12 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16 lg:py-20">
-          <aside>
-            <Contents key={documentKey} sections={doc.sections} />
-          </aside>
+      <div className={cn('border-border border-t', SIDEBAR_GRID)}>
+        <aside className="border-border border-r px-8 py-16 max-xl:hidden">
+          <SideNav
+            key={documentKey}
+            title={t.legal.contents}
+            items={doc.sections.map(({ id, title }) => ({ id, label: title }))}
+            className="sticky top-32"
+          />
+        </aside>
 
-          <div className="@container flex min-w-0 flex-col gap-16 lg:max-w-4xl">
-            <Summary points={doc.summary} />
+        <div className="@container min-w-0">
+          <Contents sections={doc.sections} />
+          <Summary points={doc.summary} />
 
-            {doc.sections.map((section, index) => (
-              <Section key={section.id} section={section} index={index} />
-            ))}
+          {doc.sections.map((section, index) => (
+            <Section key={section.id} section={section} index={index} total={doc.sections.length} />
+          ))}
 
-            <Footnote documentKey={documentKey} />
-          </div>
+          <Footnote documentKey={documentKey} />
         </div>
-      </Container>
+      </div>
     </>
   );
 }

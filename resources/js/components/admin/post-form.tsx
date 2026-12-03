@@ -4,8 +4,12 @@ import PostStatusBadge from '@/components/admin/post-status-badge';
 import InputError from '@/components/shared/form/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Kbd } from '@/components/ui/kbd';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { preview as previewRoute } from '@/routes/admin/posts';
 import { type Locale, LOCALES } from '@/i18n';
 import type { EditablePost } from '@/types';
@@ -22,9 +26,6 @@ import { xsrfToken } from '@/lib/xsrf';
  */
 
 type Tab = 'write' | 'preview';
-
-const textareaClass =
-  'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]';
 
 /**
  * Same rules as PostRequest::slug on the server, to show what an empty slug will become:
@@ -76,24 +77,21 @@ function LanguagePicker({
   return (
     <fieldset className="grid gap-2">
       <legend className="mb-2 text-sm leading-none font-medium">Language</legend>
-      <div className="border-input grid grid-cols-2 gap-1 rounded-md border p-1">
+      <input type="hidden" name="locale" value={value} />
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        spacing={0}
+        value={value}
+        onValueChange={(next) => next && onChange(next as Locale)}
+        className="grid w-full grid-cols-2"
+      >
         {(Object.keys(LOCALES) as Locale[]).map((locale) => (
-          <label
-            key={locale}
-            className="has-checked:bg-muted has-focus-visible:ring-ring/50 text-muted-foreground has-checked:text-foreground flex cursor-pointer items-center justify-center rounded-sm px-3 py-1.5 text-sm transition-colors has-checked:font-medium has-focus-visible:ring-[3px]"
-          >
-            <input
-              type="radio"
-              name="locale"
-              value={locale}
-              checked={value === locale}
-              onChange={() => onChange(locale)}
-              className="sr-only"
-            />
+          <ToggleGroupItem key={locale} value={locale} className="data-[state=on]:text-foreground">
             {LOCALES[locale].label}
-          </label>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
       <p className="text-muted-foreground text-xs">Listed on this language's pages only.</p>
       <InputError message={error} />
     </fieldset>
@@ -204,13 +202,9 @@ function BodyEditor({
     requestAnimationFrame(() => textarea.current?.focus());
   }
 
-  const tabClass = (active: boolean) =>
-    cn(
-      'focus-visible:ring-ring/50 relative flex h-10 items-center gap-1.5 px-3 text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset',
-      active
-        ? 'text-foreground after:bg-foreground font-medium after:absolute after:inset-x-0 after:-bottom-px after:h-0.5'
-        : 'text-muted-foreground hover:text-foreground',
-    );
+  // The line tabs of shadcn/ui, squared off to the editor's frame with the rule on its edge.
+  const tabClass =
+    'h-10 flex-none rounded-none border-0 px-3 group-data-horizontal/tabs:after:-bottom-px focus-visible:ring-inset';
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-2">
@@ -226,31 +220,23 @@ function BodyEditor({
         )}
       >
         {/* Stays at the top of the window while a long post scrolls under it. */}
-        <div className="border-input sticky top-0 z-10 flex items-stretch border-b bg-[color-mix(in_oklch,var(--muted)_30%,var(--background))]">
-          <div role="tablist" aria-label="Editor mode" className="flex shrink-0">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'write'}
-              aria-controls="body"
-              className={tabClass(tab === 'write')}
-              onClick={showWrite}
-            >
-              <PenLine className="size-3.5" aria-hidden="true" />
-              Write
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'preview'}
-              aria-controls="body-preview"
-              className={tabClass(tab === 'preview')}
-              onClick={showPreview}
-            >
-              <Eye className="size-3.5" aria-hidden="true" />
-              Preview
-            </button>
-          </div>
+        <div className="border-input sticky top-16 z-[5] flex items-stretch border-b bg-[color-mix(in_oklch,var(--muted)_30%,var(--background))] group-has-data-[collapsible=icon]/sidebar-wrapper:top-12">
+          <Tabs
+            value={tab}
+            onValueChange={(next) => (next === 'write' ? showWrite() : showPreview())}
+            className="shrink-0 gap-0"
+          >
+            <TabsList variant="line" aria-label="Editor mode" className="h-10 gap-0 p-0">
+              <TabsTrigger value="write" aria-controls="body" className={tabClass}>
+                <PenLine className="size-3.5" aria-hidden="true" />
+                Write
+              </TabsTrigger>
+              <TabsTrigger value="preview" aria-controls="body-preview" className={tabClass}>
+                <Eye className="size-3.5" aria-hidden="true" />
+                Preview
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
 
           {tab === 'write' && (
             <>
@@ -302,7 +288,7 @@ function BodyEditor({
           </div>
         )}
 
-        <div className="border-input text-muted-foreground flex items-center justify-between gap-4 border-t px-3 py-1.5 font-mono text-[0.6875rem]">
+        <div className="border-input text-muted-foreground flex items-center justify-between gap-4 border-t px-3 py-1.5 text-[0.6875rem] font-medium">
           <span className="flex items-center gap-1.5">
             <FileText className="size-3" aria-hidden="true" />
             Markdown
@@ -374,8 +360,8 @@ export default function PostForm({ post }: { post?: EditablePost }) {
           </div>
 
           {/* Beside the body on wide screens, it stays in view (Save included) while a long post scrolls. */}
-          <aside className="grid content-start gap-6 xl:sticky xl:top-4 xl:self-start">
-            <div className="border-sidebar-border/70 dark:border-sidebar-border grid gap-4 rounded-xl border p-4">
+          <aside className="grid content-start gap-6 xl:sticky xl:top-24 xl:self-start">
+            <div className="border-border grid gap-4 border p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium">Status</span>
                 <PostStatusBadge status={post?.status ?? 'draft'} />
@@ -423,9 +409,9 @@ export default function PostForm({ post }: { post?: EditablePost }) {
               >
                 {processing && <Spinner />}
                 {post ? 'Save' : 'Create post'}
-                <kbd className="ml-auto font-mono text-[0.6875rem] font-normal opacity-60">
+                <Kbd className="bg-primary-foreground/15 text-primary-foreground/80 ml-auto">
                   {isApple ? '⌘S' : 'Ctrl+S'}
-                </kbd>
+                </Kbd>
               </Button>
               {isDirty && !processing && (
                 <p
@@ -469,7 +455,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
 
             <div className="grid gap-2">
               <Label htmlFor="description">Description</Label>
-              <textarea
+              <Textarea
                 id="description"
                 name="description"
                 defaultValue={post?.description ?? ''}
@@ -477,7 +463,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                 maxLength={300}
                 rows={4}
                 lang={locale}
-                className={textareaClass}
+                className="min-h-24 resize-y"
               />
               <p className="text-muted-foreground text-xs">Shown in post lists, search results and link previews.</p>
               <InputError message={errors.description} />

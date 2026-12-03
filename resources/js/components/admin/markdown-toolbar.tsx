@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button';
+import { Kbd } from '@/components/ui/kbd';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   codeBlock,
@@ -270,7 +272,7 @@ export function MarkdownToolbar({
             return (
               <Tooltip key={action.id}>
                 <TooltipTrigger asChild>
-                  <button
+                  <Button
                     ref={(element) => {
                       buttons.current[position] = element;
                     }}
@@ -282,21 +284,16 @@ export function MarkdownToolbar({
                     onMouseDown={(event) => event.preventDefault()}
                     onFocus={() => setActive(position)}
                     onClick={() => run(action)}
-                    className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 active:bg-muted/70 flex size-8 shrink-0 items-center justify-center transition-colors outline-none focus-visible:ring-[3px]"
+                    variant="ghost"
+                    size="icon-sm"
+                    className="text-muted-foreground focus-visible:ring-offset-0 focus-visible:ring-inset"
                   >
-                    <Icon className="size-4" aria-hidden="true" />
-                  </button>
+                    <Icon aria-hidden="true" />
+                  </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" sideOffset={6}>
                   {action.label}
-                  {action.keys && (
-                    <kbd
-                      data-slot="kbd"
-                      className="bg-background/15 text-background/80 ml-1 inline-flex items-center gap-0.5 px-1 py-px font-mono text-[0.625rem] font-medium"
-                    >
-                      {action.keys.map(keyLabel).join(isApple ? '' : '+')}
-                    </kbd>
-                  )}
+                  {action.keys && <Kbd className="ml-1">{action.keys.map(keyLabel).join(isApple ? '' : '+')}</Kbd>}
                 </TooltipContent>
               </Tooltip>
             );

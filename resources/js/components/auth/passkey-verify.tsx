@@ -50,7 +50,7 @@ export default function PasskeyVerify({ routes, label, loadingLabel, separator }
         <div className="absolute inset-0 flex items-center">
           <Separator className="w-full" />
         </div>
-        <div className="relative flex justify-center text-xs uppercase">
+        <div className="relative flex justify-center text-xs">
           <span className="bg-background text-muted-foreground px-2">{separator ?? 'Or continue with email'}</span>
         </div>
       </div>
