@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Site;
 use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Models\Post;
+use App\Support\GitHubRepositories;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -14,7 +15,10 @@ final class HomeController extends Controller
 {
     private const int LATEST_POSTS = 3;
 
-    public function __invoke(): Response
+    /** Repositories beside the featured project in the home page's projects section. */
+    private const int LATEST_REPOSITORIES = 2;
+
+    public function __invoke(GitHubRepositories $repositories): Response
     {
         return Inertia::render('site/home', [
             'latestPosts' => Post::query()
@@ -24,6 +28,7 @@ final class HomeController extends Controller
                 ->limit(self::LATEST_POSTS)
                 ->get()
                 ->map(fn (Post $post): array => $post->toSummary()),
+            'repositories' => $repositories->latest(self::LATEST_REPOSITORIES),
         ]);
     }
 }

@@ -13,6 +13,7 @@ The personal website of [tedem](https://tedem.dev/), built with [Laravel](https:
 
 - **Two languages:** Turkish at `/` and English under `/en`, with translated pages, `hreflang` links, a bilingual sitemap and error pages in the visitor's language. The copy lives in `resources/js/i18n/messages`.
 - **Blog:** posts are written in Markdown in the admin area (`/admin`), each in one language, with code highlighting ([Phiki](https://github.com/phikiphp/phiki)) and short, permanent URLs (`/posts/{slug}/{id}`).
+- **Projects:** the products I run and my public GitHub repositories at `/projects`, fetched and cached on the server (setup and the optional token: [deploy/README.md](deploy/README.md#github-repositories)).
 - **SEO:** canonical URLs, Open Graph and Twitter cards, JSON-LD structured data, `sitemap.xml`, `robots.txt` and `noindex` on everything that is not a public page.
 - **Server-side rendering** with Inertia, so pages arrive as full HTML.
 

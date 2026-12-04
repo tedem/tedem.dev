@@ -11,6 +11,7 @@ const tr: Messages = {
   nav: {
     home: 'Ana sayfa',
     about: 'Hakkımda',
+    projects: 'Projeler',
     posts: 'Yazılar',
     contact: 'İletişim',
     main: 'Ana menü',
@@ -157,6 +158,59 @@ const tr: Messages = {
     description: (years: number) =>
       `${years} yılı aşkın süredir web ürünleri geliştiriyorum. Bir fikri veritabanından arayüze kadar tek elden taşımayı, sade ve uzun ömürlü işler çıkarmayı seviyorum. Bugünlerde Rust ve Go ile daha hızlı, daha sağlam sistemler kurmaya odaklanıyorum.`,
     whatIDo: 'Neler yapıyorum',
+  },
+
+  /** /projects and the home page's projects section (pages/site/projects.tsx). */
+  projects: {
+    title: 'Yaptığım şeyler.',
+    description: 'Yayında olan ürünlerim ve açıkta tuttuğum kodlar.',
+    homeTitle: 'Üzerinde çalıştıklarım.',
+    homeDescription: 'Kendi ürünüm ve GitHub’da paylaştığım kodlar.',
+    products: 'Ürünler',
+    productsText: 'Kendim kurup yürüttüğüm ürünler.',
+    openSource: 'Açık kaynak',
+    openSourceText: 'GitHub’daki açık depolarım, en son güncellenen önce.',
+    live: 'Yayında',
+    kinds: { website: 'Web sitesi', repository: 'Depo' },
+    visit: 'Siteye git',
+    allProjects: 'Tüm projeler',
+    allOnGitHub: 'GitHub’da tümü',
+    noDescription: 'Henüz açıklama yok.',
+    updated: 'Güncelleme',
+    language: 'Dil',
+    stars: (count: number) => `${count} yıldız`,
+    emptyTitle: 'GitHub’a şu an ulaşılamadı.',
+    emptyDetail: 'Bu arada depoların hepsi GitHub’da.',
+    /** The Settiny showcase on /projects (components/site/projects/settiny.tsx). */
+    settiny: {
+      tagline: 'Ayarlarını keşfet.',
+      intro:
+        'Profesyoneller neyle oynuyor? Settiny profesyonel oyuncuların oyun içi ayarlarını ve ekipmanlarını bir arada tutuyor; başlamak için bir kurulum bul, sonra kendine göre ayarla.',
+      browsePlayers: 'Oyunculara göz at',
+      games: 'Oyunlar',
+      features: [
+        { title: 'Oyuncu ayarları', text: 'Hassasiyet, DPI, çözünürlük ve nişangah, oyuncu oyuncu.' },
+        { title: 'Ekipman', text: 'Her profesyonelin kullandığı fare, klavye, kulaklık ve monitör.' },
+        { title: 'Takımlar', text: 'Profesyonel takımlar ve oyuncuları.' },
+        { title: 'Hassasiyet dönüştürücü', text: 'Nişan alışkanlığını bir oyundan diğerine taşı.' },
+      ],
+      calculator: {
+        title: 'Küçük bir tadımlık: eDPI',
+        text: 'Settiny’de oyuncuları karşılaştırdığımız sayı. Kendi değerlerini gir, nerede durduğunu gör.',
+        dpi: 'Fare DPI',
+        sensitivity: 'Oyun içi hassasiyet',
+        edpi: 'eDPI',
+        cm360: 'cm/360°',
+        cm360Help: 'CS2’de tam bir tur için farenin gittiği yol.',
+      },
+    },
+    items: {
+      settiny: {
+        summary:
+          'Profesyonel e-spor oyuncularının oyun ayarları ve ekipmanları tek yerde: profesyonellerin neyle oynadığını gör, hassasiyetini bir oyundan diğerine taşı.',
+        tags: ['E-spor', 'Oyun ayarları', 'CS2'],
+      },
+    },
   },
 
   posts: {
