@@ -210,6 +210,57 @@ Posts' share images (the picture in link previews) are drawn on first request wi
 (`resources/og/post-image.mjs`) and kept in `storage/app/og/`, one per version of a post. They
 need nothing set up; deleting the folder just has them drawn again.
 
+## GitHub repositories
+
+The projects page (`/projects`) and the home page list the public repositories of the
+GitHub account in `GITHUB_USERNAME` (`tedem` by default), read from GitHub's API by the
+server (`app/Support/GitHubRepositories.php`). Visitors' browsers never talk to GitHub.
+
+The list is cached: for an hour it is served as is, after that it is still served while a
+new copy is fetched once the response has gone out, so visitors do not wait on GitHub. If
+GitHub cannot be reached, the last list it returned is shown and a warning goes to
+`storage/logs/laravel.log`. Every `deploy:update` clears the cache, so the list is fetched
+again on the first visit after a deploy.
+
+### Token
+
+A token is optional. Without one GitHub allows 60 requests an hour from the server's IP
+address, which the cache keeps well clear of. Add one if the log shows
+`GitHub repositories could not be fetched.` with a rate limit error, or to be safe:
+
+1. On GitHub, open **Settings → Developer settings → Personal access tokens →
+   Fine-grained tokens** and choose **Generate new token**.
+2. Name it after its use (for example `tedem.dev projects page`) and pick an expiration;
+   note the date, the list stops updating when it passes (see below).
+3. Under **Repository access** choose **Public repositories**. Add no permissions: reading
+   public repositories needs none, so the token can do nothing else even if it leaks.
+4. Generate it and copy it (it starts with `github_pat_`); GitHub shows it only once.
+
+On the server (as `deploy`, in `/var/www/tedem.dev`), put it in `.env`:
+
+```dotenv
+GITHUB_TOKEN=github_pat_...
+```
+
+Then cache the config again (the site reads the cached copy, not `.env`) and drop the cached
+list, so the next visit fetches it with the token:
+
+```bash
+php artisan optimize
+php artisan cache:forget github.repositories
+```
+
+`.env` is not in git, so the token stays on the server; keep it out of commits and chats.
+
+When the token expires or is revoked, GitHub turns down every request made with it, even
+for public data: the page keeps showing the last list it fetched and the log gets the
+warning above on every refresh. Generate a new token and repeat the steps, or empty
+`GITHUB_TOKEN=` to go back to requests without one.
+
+To list another account's repositories, set `GITHUB_USERNAME` and run the same two commands.
+Forks, archived repositories and the profile repository (the one named after the account)
+are never listed.
+
 ## Checking compression and HTTP/3
 
 From any machine:

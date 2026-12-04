@@ -33,6 +33,7 @@ const MESSAGES: Record<Locale, Messages> = { tr, en };
 type SiteRoutes = {
   home: () => { url: string };
   about: () => { url: string };
+  projects: () => { url: string };
   posts: () => { url: string };
   contact: () => { url: string };
   terms: () => { url: string };
@@ -46,6 +47,7 @@ const ROUTES: Record<Locale, SiteRoutes> = {
   tr: {
     home: routesTr.home,
     about: routesTr.about,
+    projects: routesTr.projects,
     posts: routesTr.posts,
     contact: routesTr.contact,
     terms: routesTr.terms,
@@ -57,6 +59,7 @@ const ROUTES: Record<Locale, SiteRoutes> = {
   en: {
     home: routesEn.home,
     about: routesEn.about,
+    projects: routesEn.projects,
     posts: routesEn.posts,
     contact: routesEn.contact,
     terms: routesEn.terms,
@@ -87,7 +90,7 @@ export type SitePage = {
   href: string;
 };
 
-/** The four public pages in the current language: home, about, posts, contact. */
+/** The main public pages in the current language: home, about, projects, posts, contact. */
 export function useSitePages(): readonly SitePage[] {
   const t = useMessages();
   const routes = useRoutes();
@@ -95,6 +98,7 @@ export function useSitePages(): readonly SitePage[] {
   return [
     { label: t.nav.home, href: routes.home().url },
     { label: t.nav.about, href: routes.about().url },
+    { label: t.nav.projects, href: routes.projects().url },
     { label: t.nav.posts, href: routes.posts().url },
     { label: t.nav.contact, href: routes.contact().url },
   ];
