@@ -7,7 +7,7 @@ import { MAILTO, WORDMARK } from '@/content/profile';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
 import DashboardController from '@/actions/App/Http/Controllers/Admin/DashboardController';
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowRight, House, type LucideIcon, Mail, Newspaper, UserRound } from 'lucide-react';
+import { ArrowRight, FolderGit2, House, type LucideIcon, Mail, Newspaper, UserRound } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /* -------------------------------------------------------------------------- */
@@ -204,7 +204,7 @@ export default function Header() {
 /* Tab bar (below md)                                                         */
 /* -------------------------------------------------------------------------- */
 
-const TAB_ICONS: readonly LucideIcon[] = [House, UserRound, Newspaper, Mail];
+const TAB_ICONS: readonly LucideIcon[] = [House, UserRound, FolderGit2, Newspaper, Mail];
 
 /**
  * The pages as a phone app's tab bar: fixed to the bottom of the screen below md, above
@@ -222,7 +222,7 @@ export function TabBar() {
       aria-label={t.nav.main}
       className="border-border bg-background/90 fixed inset-x-0 bottom-0 z-50 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
     >
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {pages.map(({ label, href }, index) => {
           const active = isActive(href, currentPath, index === 0);
           const Icon = TAB_ICONS[index];

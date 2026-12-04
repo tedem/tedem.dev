@@ -9,6 +9,7 @@ use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\PostController;
 use App\Http\Controllers\Site\PostImageController;
 use App\Http\Controllers\Site\PostReadController;
+use App\Http\Controllers\Site\ProjectController;
 use App\Http\Controllers\Site\RobotsController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Middleware\SetLocale;
@@ -28,6 +29,7 @@ foreach (Locale::cases() as $locale) {
         ->group(function (): void {
             Route::get('/', HomeController::class)->name('home');
             Route::inertia('about', 'site/about')->name('about');
+            Route::get('projects', ProjectController::class)->name('projects');
             Route::get('posts', [PostController::class, 'index'])->name('posts');
             // The public id finds the post; the slug is for people and is corrected if it is out of date.
             Route::get('posts/{slug}/{publicId}', [PostController::class, 'show'])
