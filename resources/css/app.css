@@ -213,6 +213,14 @@
     @apply text-muted-foreground hover:text-foreground ml-2 font-normal no-underline opacity-0 transition-opacity;
   }
 
+  /* Shown only on hover, so on touch screens it would be an unseen target at the end of
+     every heading: leave it out there. */
+  @media (hover: none) {
+    .post-body .heading-permalink {
+      @apply hidden;
+    }
+  }
+
   .post-body :is(h2, h3, h4):hover .heading-permalink,
   .post-body .heading-permalink:focus-visible {
     @apply opacity-100;
