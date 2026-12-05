@@ -558,7 +558,7 @@ function Sidebar({ post, article, url }: { post: Post; article: React.RefObject<
 
   return (
     <aside aria-label={t.posts.aboutPost} className="border-border hidden border-l lg:block">
-      <div className="sticky top-16 max-h-[calc(100dvh-4rem)] [scrollbar-width:none] overflow-y-auto [&::-webkit-scrollbar]:hidden">
+      <div className="sticky top-16 max-h-[calc(100dvh-4rem)] [scrollbar-width:thin] overflow-y-auto">
         {hasOutline && (
           <SidebarSection title={t.posts.onThisPage} id="sidebar-outline">
             <nav aria-labelledby="sidebar-outline">
