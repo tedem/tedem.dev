@@ -164,7 +164,7 @@ function Toolbar({
                 input.current?.focus();
               }}
               aria-label={t.posts.search.clear}
-              className="text-subtle absolute right-0"
+              className="text-subtle absolute right-0 max-sm:size-8"
             >
               <X aria-hidden="true" />
             </Button>
