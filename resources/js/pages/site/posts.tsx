@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { formatPostDate, LOCALES, useLocale, useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { PostListItem } from '@/types';
-import { Link } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Rss, Search, X } from 'lucide-react';
 import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -134,7 +134,8 @@ function Toolbar({
       </Tabs>
 
       <div className="flex min-w-0 items-center gap-6 max-sm:w-full">
-        <div className="relative flex h-12 min-w-0 items-center max-sm:flex-1 sm:w-64">
+        {/* The field has no box of its own; while it has focus a bar on the rule marks it, as the active tab is marked. */}
+        <div className="has-[input:focus-visible]:after:bg-foreground relative flex h-12 min-w-0 items-center after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 max-sm:flex-1 sm:w-64">
           <Search className="text-subtle pointer-events-none absolute left-0 size-4" aria-hidden="true" />
           <label htmlFor="posts-search" className="sr-only">
             {t.posts.search.label}
@@ -151,7 +152,7 @@ function Toolbar({
             placeholder={t.posts.search.label}
             aria-describedby="posts-search-shortcut posts-search-count"
             autoComplete="off"
-            className="placeholder:text-subtle h-full w-full bg-transparent pr-8 pl-6 text-sm font-medium outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="placeholder:text-muted-foreground h-full w-full bg-transparent pr-8 pl-6 text-sm font-medium outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
             <Button
@@ -163,7 +164,7 @@ function Toolbar({
                 input.current?.focus();
               }}
               aria-label={t.posts.search.clear}
-              className="text-subtle absolute right-0"
+              className="text-subtle absolute right-0 max-sm:size-8"
             >
               <X aria-hidden="true" />
             </Button>
@@ -357,6 +358,31 @@ function EmptyState() {
   );
 }
 
+type ListState = { query: string; order: Order; page: number };
+
+/** The list's state from a URL's query string; anything unknown falls back to the default. */
+function readListState(url: string): ListState {
+  const params = new URLSearchParams(url.split('?')[1]?.split('#')[0] ?? '');
+  const page = Number(params.get('page'));
+
+  return {
+    query: params.get('q') ?? '',
+    order: params.get('sort') === 'oldest' ? 'oldest' : 'newest',
+    page: Number.isInteger(page) && page > 1 ? page : 1,
+  };
+}
+
+/** The path with only the parts of the state that differ from the default. */
+function listUrl(path: string, { query, order, page }: ListState) {
+  const params = new URLSearchParams();
+  if (query) params.set('q', query);
+  if (order === 'oldest') params.set('sort', order);
+  if (page > 1) params.set('page', String(page));
+  const search = params.toString();
+
+  return search ? `${path}?${search}` : path;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Page                                                                       */
 /* -------------------------------------------------------------------------- */
@@ -364,8 +390,12 @@ function EmptyState() {
 export default function PostsPage({ posts }: { posts: PostListItem[] }) {
   const t = useMessages();
   const locale = LOCALES[useLocale()].intl;
-  const [query, setQuery] = useState('');
-  const [order, setOrder] = useState<Order>('newest');
+  // The search, the order and the page live in the address too (?q=&sort=oldest&page=2), so
+  // coming back from a post, reloading or sharing the link lands on the same list.
+  const { url } = usePage();
+  const [initial] = useState(() => readListState(url));
+  const [query, setQueryState] = useState(initial.query);
+  const [order, setOrderState] = useState<Order>(initial.order);
   // Typing stays responsive; the list catches up a frame later.
   const deferredQuery = useDeferredValue(query.trim());
   const searching = deferredQuery !== '';
@@ -378,13 +408,28 @@ export default function PostsPage({ posts }: { posts: PostListItem[] }) {
   }, [posts, order, searching, deferredQuery, locale]);
 
   // Ten to a page, as on laravel.com/blog; a new search or order starts again at page one.
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initial.page);
   const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const shown = results.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const list = useRef<HTMLElement>(null);
 
-  useEffect(() => setPage(1), [deferredQuery, order]);
+  const setQuery = (next: string) => {
+    setQueryState(next);
+    setPage(1);
+  };
+  const setOrder = (next: Order) => {
+    setOrderState(next);
+    setPage(1);
+  };
+
+  // Replaces the history entry rather than adding one, so Back still leaves the page.
+  useEffect(() => {
+    const next = listUrl(window.location.pathname, { query: deferredQuery, order, page: current });
+    if (next !== window.location.pathname + window.location.search) {
+      router.replace({ url: next + window.location.hash, preserveScroll: true, preserveState: true });
+    }
+  }, [deferredQuery, order, current]);
 
   const goTo = (next: number) => {
     setPage(next);
