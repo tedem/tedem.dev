@@ -134,7 +134,8 @@ function Toolbar({
       </Tabs>
 
       <div className="flex min-w-0 items-center gap-6 max-sm:w-full">
-        <div className="relative flex h-12 min-w-0 items-center max-sm:flex-1 sm:w-64">
+        {/* The field has no box of its own; while it has focus a bar on the rule marks it, as the active tab is marked. */}
+        <div className="has-[input:focus-visible]:after:bg-foreground relative flex h-12 min-w-0 items-center after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 max-sm:flex-1 sm:w-64">
           <Search className="text-subtle pointer-events-none absolute left-0 size-4" aria-hidden="true" />
           <label htmlFor="posts-search" className="sr-only">
             {t.posts.search.label}
@@ -151,7 +152,7 @@ function Toolbar({
             placeholder={t.posts.search.label}
             aria-describedby="posts-search-shortcut posts-search-count"
             autoComplete="off"
-            className="placeholder:text-subtle h-full w-full bg-transparent pr-8 pl-6 text-sm font-medium outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="placeholder:text-muted-foreground h-full w-full bg-transparent pr-8 pl-6 text-sm font-medium outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
             <Button
