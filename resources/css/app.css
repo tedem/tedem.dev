@@ -172,6 +172,14 @@
     color: var(--prose-text);
   }
 
+  /*
+   * Running text stops at about 75 characters a line (Baymard: 50-75); the face averages
+   * 7.5px a character at this size, so 34rem. Code, tables and images keep the full column.
+   */
+  .post-body > :is(p, ul, ol, dl, blockquote, h2, h3, h4, h5, h6) {
+    @apply max-w-[34rem];
+  }
+
   .post-body > * + * {
     @apply mt-[1.25em];
   }
