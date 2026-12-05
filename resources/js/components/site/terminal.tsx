@@ -498,7 +498,7 @@ export function Terminal() {
               onClick={toggleScheme}
               aria-label={scheme === 'dark' ? t.terminal.light : t.terminal.dark}
               title={scheme === 'dark' ? t.terminal.light : t.terminal.dark}
-              className="relative ml-auto flex size-6 items-center justify-center text-(color:--term-dim) transition-colors outline-none hover:text-(color:--term-fg) focus-visible:ring-2 focus-visible:ring-(color:--term-path)"
+              className="relative ml-auto flex size-8 items-center justify-center text-(color:--term-dim) transition-colors outline-none hover:text-(color:--term-fg) focus-visible:ring-2 focus-visible:ring-(color:--term-path) sm:size-6"
             >
               {scheme === 'dark' ? (
                 <Sun className="size-3.5" aria-hidden="true" />

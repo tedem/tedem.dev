@@ -270,6 +270,8 @@ const tr: Messages = {
     copyLink: 'Bağlantıyı kopyala',
     linkCopied: 'Bağlantı kopyalandı',
     copyCode: 'Kodu kopyala',
+    codeRegion: (language: string) => `Kod: ${language}`,
+    tableRegion: 'Tablo',
     codeCopied: 'Kopyalandı',
     readingProgress: 'Okuma ilerlemesi',
     jumpToComments: 'Yorumlara git',

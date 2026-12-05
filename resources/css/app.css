@@ -13,6 +13,9 @@
 /*
  * --subtle is a third text step for labels that only support other text (never for
  * anything one must read). --brand marks the active item and the odd highlight.
+ * --field is the edge of form fields: at least 3:1 against the background, since nothing
+ * else marks where a field is (WCAG 1.4.11); --input stays faint for outline buttons, whose
+ * label already shows them. --ring, the focus outline, is held to 3:1 for the same reason.
  */
 :root {
   --background: oklch(1 0 0);
@@ -34,7 +37,8 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --field: oklch(0.66 0 0);
+  --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -53,24 +57,26 @@
 
 .dark {
   --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
+  /* A touch below white, so large text does not glare on the dark ground (NN/g, dark mode). */
+  --foreground: oklch(0.95 0 0);
   --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
+  --card-foreground: oklch(0.95 0 0);
   --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  --popover-foreground: oklch(0.95 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
+  --secondary-foreground: oklch(0.95 0 0);
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
   --subtle: oklch(0.6 0 0);
   --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --accent-foreground: oklch(0.95 0 0);
   --brand: oklch(0.922 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
+  --field: oklch(1 0 0 / 35%);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -78,11 +84,11 @@
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --sidebar: var(--background);
-  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.95 0 0);
   --sidebar-primary: oklch(0.922 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-accent-foreground: oklch(0.95 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 }
@@ -123,6 +129,7 @@
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
+  --color-field: var(--field);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -165,6 +172,14 @@
     color: var(--prose-text);
   }
 
+  /*
+   * Running text stops at about 75 characters a line (Baymard: 50-75); the face averages
+   * 7.5px a character at this size, so 34rem. Code, tables and images keep the full column.
+   */
+  .post-body > :is(p, ul, ol, dl, blockquote, h2, h3, h4, h5, h6) {
+    @apply max-w-[34rem];
+  }
+
   .post-body > * + * {
     @apply mt-[1.25em];
   }
@@ -196,6 +211,14 @@
   /* The "#" link after each heading, for copying a link to it; hidden from assistive tech. */
   .post-body .heading-permalink {
     @apply text-muted-foreground hover:text-foreground ml-2 font-normal no-underline opacity-0 transition-opacity;
+  }
+
+  /* Shown only on hover, so on touch screens it would be an unseen target at the end of
+     every heading: leave it out there. */
+  @media (hover: none) {
+    .post-body .heading-permalink {
+      @apply hidden;
+    }
   }
 
   .post-body :is(h2, h3, h4):hover .heading-permalink,
@@ -307,6 +330,24 @@
     @apply border-border overflow-x-auto border;
   }
 
+  /*
+   * Code and tables that scroll sideways show a soft edge on the side with more to see:
+   * the two covers move with the content (local), the two shades stay put (scroll), so a
+   * shade shows only where the content runs past the box. Focusable when they scroll
+   * (useScrollableRegions in post.tsx), with the usual ring.
+   */
+  .post-body :is(pre, .table-wrap) {
+    --edge: color-mix(in srgb, var(--foreground) 12%, transparent);
+    /* The covers must match the box's own fill: the page, or the code theme's (below). */
+    --cover: var(--background);
+    background:
+      linear-gradient(to right, var(--cover) 40%, transparent) left / 2.5rem 100% no-repeat local,
+      linear-gradient(to left, var(--cover) 40%, transparent) right / 2.5rem 100% no-repeat local,
+      linear-gradient(to right, var(--edge), transparent) left / 1rem 100% no-repeat scroll,
+      linear-gradient(to left, var(--edge), transparent) right / 1rem 100% no-repeat scroll;
+    @apply focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-inset;
+  }
+
   .post-body table {
     @apply w-full border-collapse text-[0.9375rem] leading-normal tabular-nums;
   }
@@ -374,7 +415,13 @@
 }
 
 /* Code highlighting: Phiki writes the light theme inline and the dark one as variables. */
+.post-body .phiki {
+  /* GitHub Light's background (MarkdownRenderer), which Phiki writes inline. */
+  --cover: #fff;
+}
+
 .dark .post-body .phiki {
+  --cover: var(--phiki-dark-background-color);
   background-color: var(--phiki-dark-background-color) !important;
   color: var(--phiki-dark-color) !important;
 }
