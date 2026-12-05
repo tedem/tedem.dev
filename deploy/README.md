@@ -1,24 +1,93 @@
 # Deploying tedem.dev
 
-The site runs on a Google Cloud VM (Debian 13) with nginx, PHP 8.6-FPM, PostgreSQL and
-Node.js for the asset build and server-side rendering. HTTPS comes from Let's Encrypt.
+This guide takes tedem.dev from an empty cloud server to a live site, and keeps it running
+afterwards. It covers two starting points:
 
-New versions go out from GitHub: push to `main`, then run `php artisan deploy:update` on
-the server (see [Updating](#updating)). It:
+- **A server of its own**: a new VM with nothing on it. Do [Part 1](#part-1-the-server),
+  then [Part 2](#part-2-the-site).
+- **Next to another site**: a VM that already runs a site set up the same way (settiny.com's
+  guide, for example). Part 1 is done; [check the server](#16-checking-a-server-that-already-runs-a-site),
+  then do Part 2. tedem.dev keeps to its own folder, database, PHP-FPM pool, SSR port and
+  service, and changes nothing of the other site's.
 
-1. fetches `main` from GitHub (the site stays up if this fails),
-2. puts the site into maintenance mode (a static page, `resources/views/maintenance.blade.php`),
-3. checks out the new commit,
-4. runs `composer install`, `npm ci`, migrations, the client and SSR builds and `optimize`,
-5. restarts the SSR server and brings the site back up.
+Part 1 is everything a server needs once, whatever runs on it; Part 2 is everything one site
+needs, and is the same in both cases. The site starts empty: posts, comments and statuses are
+written again in the admin area, or come from a backup ([Backups](#backups)).
 
-If a step after 2 fails, the site stays in maintenance mode instead of serving half-updated
-code. Fix the cause and run the command again; `php artisan up` brings the site back as it is.
+## Contents
 
-Tests are not run on the server: the pre-push hook runs them on your machine before `main`
-reaches GitHub.
+- [Overview](#overview)
+- [Before you start](#before-you-start)
+- [Part 1: The server](#part-1-the-server)
+- [Part 2: The site](#part-2-the-site)
+- [Part 3: Going live](#part-3-going-live)
+- [Updating](#updating)
+- [Operations](#operations)
+- [Troubleshooting](#troubleshooting)
+- [Removing the site](#removing-the-site)
 
-Files in this folder:
+## Overview
+
+### The stack
+
+| Layer       | What                                                                    |
+| ----------- | ----------------------------------------------------------------------- |
+| Server      | Google Cloud Compute Engine VM, Debian 13 (trixie)                      |
+| Edge        | Cloudflare proxy: DNS, TLS to visitors, HTTP/3, caching of static files |
+| Web server  | nginx with Brotli and HTTP/3, TLS certificate from Let's Encrypt        |
+| Application | Laravel 13 on PHP 8.6-FPM                                               |
+| Rendering   | Inertia server-side rendering on Node.js 24                             |
+| Database    | PostgreSQL 17, on the same server, localhost only                       |
+| Jobs        | none: queued jobs run in the request (`QUEUE_CONNECTION=sync`)          |
+| Code        | GitHub (`tedem/tedem.dev`), read-only deploy key                        |
+
+A request goes:
+
+```text
+visitor ──HTTP/3──▶ Cloudflare ──HTTPS──▶ nginx ─┬─▶ public/build (files)
+                                                  └─▶ PHP-FPM (tedem pool) ──▶ PostgreSQL
+                                                         ├─▶ SSR server (127.0.0.1:13714)
+                                                         └─▶ node (share images, first request)
+```
+
+Cloudflare is the first plan, not a requirement: nginx compresses with Brotli and speaks
+HTTP/3 itself, so with the proxy turned off visitors reach the VM directly and lose nothing
+but Cloudflare's cache ([3.5](#35-turning-the-proxy-off)).
+
+There is no queue worker and no scheduler: the site has no job that needs one. Mail is not
+set up either; password-reset messages only go to the log.
+
+### What the site owns on the server
+
+Everything tedem.dev needs has its own name, so it can share a server without touching what
+another site has:
+
+| What        | tedem.dev                                                      |
+| ----------- | -------------------------------------------------------------- |
+| Code        | `/var/www/tedem.dev`, its `.env` and `storage/`                |
+| Database    | database and role `tedem`                                      |
+| PHP         | PHP-FPM pool `tedem`, socket `/run/php/php8.6-fpm-tedem.sock`  |
+| SSR         | `127.0.0.1:13714`                                              |
+| Services    | `tedem-ssr`                                                    |
+| GitHub      | deploy key `~/.ssh/github-tedem`, SSH host name `github-tedem` |
+| Certificate | `/etc/letsencrypt/live/tedem.dev/`                             |
+| nginx       | `/etc/nginx/sites-available/tedem.dev`                         |
+
+### Sites on one server
+
+Sites that share a server each take their own SSR port and names. Inertia's default port,
+13714, is the first site's; each one after it takes the next:
+
+| Site        | SSR port | Pool, database, services prefix |
+| ----------- | -------- | ------------------------------- |
+| tedem.dev   | 13714    | `tedem`                         |
+| settiny.com | 13715    | `settiny`                       |
+| next site   | 13716    | its own short name              |
+
+tedem.dev keeps Inertia's default, so its port is set in one place, `config/inertia.php`
+(`ssr.url`).
+
+### Files in this folder
 
 | File                      | Goes to                                    |
 | ------------------------- | ------------------------------------------ |
@@ -27,47 +96,99 @@ Files in this folder:
 | `tedem-ssr.service`       | `/etc/systemd/system/tedem-ssr.service`    |
 | `.env.production.example` | `/var/www/tedem.dev/.env` (then filled in) |
 
-## First-time setup
+Each file starts with a comment on what it does and where it goes.
 
-Commands below run on the VM as your own sudo user unless the step says `deploy`.
+### Releases
 
-### 1. Google Cloud and DNS
+New versions go out from GitHub: push to `main`, then run `php artisan deploy:update` on the
+server ([Updating](#updating)). Tests are not run on the server: the pre-push hook runs them
+on your machine before `main` reaches GitHub.
 
-- Give the VM a static external IP (VPC network → IP addresses → Reserve).
-- Allow HTTP and HTTPS traffic on the VM (Edit → Firewalls → both boxes).
-- Open UDP 443 as well, for HTTP/3. The HTTPS box only opens TCP. In Cloud Shell:
+## Before you start
 
-  ```bash
-  gcloud compute firewall-rules create allow-https-udp --network=default \
-    --allow=udp:443 --target-tags=https-server --source-ranges=0.0.0.0/0
-  ```
+Have these at hand:
 
-  Without it the site still works over HTTP/2; browsers just never switch to HTTP/3.
+- **Google Cloud**: a project with Compute Engine enabled, and the rights to create VMs and
+  firewall rules. Next to another site: SSH access to that VM with a sudo account.
+- **Cloudflare**: access to the `tedem.dev` zone (DNS and settings).
+- **GitHub**: admin rights on `tedem/tedem.dev`, to add a deploy key.
+- **Optional**: a GitHub token for the projects page ([Token](#token)); the site works without one.
+- **Your machine**: an SSH key and `scp`.
 
-- Point an `A` record for `tedem.dev` (and `www.tedem.dev`) at that IP. DNS is on Cloudflare:
-  keep the records unproxied (grey cloud) until the site is up, then follow
-  [Cloudflare](#cloudflare).
+Conventions in this guide:
 
-### 2. Swap
+- Commands run on the VM as **your own sudo user**, unless the step says **as `deploy`**
+  (`sudo -iu deploy` opens its shell; `exit` leaves it). `deploy` has no sudo rights.
+- `SERVER_IP` is the VM's static IP; `your-user` is your sudo account on it.
+- A command that prints a secret (a password, a key) prints it once: keep it in your
+  password manager, never in a chat or a commit.
 
-Each deploy runs `npm ci` and two Vite builds (about 1 GB at peak) next to PHP-FPM,
-PostgreSQL and the SSR server, and Google's Debian images come without swap. An e2-medium
-(4 GB) gets by without it, but a little swap keeps an unusual peak from ending in the
-kernel killing PostgreSQL or the build. Low swappiness keeps it for emergencies only.
-On an e2-micro or e2-small, swap is required.
+## Part 1: The server
+
+Once per server. **Next to another site, skip to
+[1.6](#16-checking-a-server-that-already-runs-a-site).**
+
+### 1.1 Create the VM
+
+Google Cloud → Compute Engine → VM instances → **Create instance**:
+
+| Setting      | Value                                    | Why                                                                                                    |
+| ------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Region       | `europe-west` (near most visitors)       | Latency to the origin; Cloudflare covers the rest.                                                     |
+| Machine type | **e2-medium** (2 vCPU, 4 GB) or larger   | A deploy runs `npm ci` and two Vite builds (about 1 GB at peak) beside PHP-FPM, PostgreSQL and SSR.    |
+| Boot disk    | **Debian 13 (trixie)**, balanced, 20 GB+ | The site itself needs a few GB (`node_modules`, builds, logs); the rest leaves room for a second site. |
+| Firewall     | **Allow HTTP** and **Allow HTTPS**       | Opens TCP 80 and 443. SSH (22) is open by default. UDP 443 for HTTP/3 comes next.                      |
+
+Two sites on one server need 4 GB at least; a third, 8 GB (e2-standard-2).
+
+The HTTPS box opens TCP only. HTTP/3 runs over UDP, which nginx needs when the Cloudflare proxy
+is off ([3.5](#35-turning-the-proxy-off)); open it once per server, in Cloud Shell:
+
+```bash
+gcloud compute firewall-rules create allow-https-udp --network=default \
+  --allow=udp:443 --target-tags=https-server --source-ranges=0.0.0.0/0
+```
+
+Behind the proxy nothing reaches it; it stays open so plan B needs no change on the server.
+
+### 1.2 Static IP
+
+VPC network → IP addresses → **Reserve external static IP address**, attached to the VM. An
+ephemeral IP changes when the VM stops, and the DNS records would point nowhere.
+
+Do not change DNS yet: tedem.dev moves here at [the switch](#33-the-switch).
+
+### 1.3 First login and updates
+
+Connect (Compute Engine → SSH, or `ssh your-user@SERVER_IP` with your key in the project's
+metadata), then bring the system up to date and let it install security updates on its own:
+
+```bash
+sudo apt update && sudo apt full-upgrade -y
+sudo apt install -y unattended-upgrades
+sudo dpkg-reconfigure -plow unattended-upgrades     # answer Yes
+timedatectl                                         # Time zone: Etc/UTC (the app counts in UTC)
+```
+
+Debian's security updates then install every day; `sudo reboot` after a kernel update
+(`/var/run/reboot-required` exists then). The services below start again on their own.
+
+### 1.4 Swap
+
+Google's Debian images come without swap. A little keeps an unusual peak (a build beside a
+busy hour) from ending in the kernel killing PostgreSQL or the build; low swappiness keeps it
+for emergencies only:
 
 ```bash
 sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swappiness.conf && sudo sysctl --system
+free -h                                             # Swap: 2.0Gi
 ```
 
-`free -h` shows it.
-
-### 3. Packages
+### 1.5 Packages and the deploy user
 
 ```bash
-sudo apt update
 sudo apt install -y ca-certificates curl git unzip nginx libnginx-mod-http-brotli-filter postgresql certbot
 
 # PHP 8.6 (Debian 13 ships 8.4) from the sury.org repository.
@@ -88,129 +209,446 @@ rm /tmp/composer-setup.php
 curl -fsSL https://deb.nodesource.com/setup_24.x -o /tmp/nodesource_setup.sh
 sudo bash /tmp/nodesource_setup.sh && sudo apt install -y nodejs
 rm /tmp/nodesource_setup.sh
+
+# The user the code, PHP-FPM and SSR run as. In www-data, so nginx can read public files.
+sudo adduser --disabled-password --gecos "" deploy
+sudo usermod -aG www-data deploy
+
+# Debian's welcome page: every site brings its own server block.
+sudo rm /etc/nginx/sites-enabled/default
+sudo nginx -t && sudo systemctl reload nginx
 ```
 
 Debian 13's `postgresql` is PostgreSQL 17. It listens on localhost only, which is all the
-app needs: it connects over `127.0.0.1` with Laravel's `pgsql` driver.
+sites need, and brings `pg_dump` for backups. Node.js also draws the posts' share images at
+run time, not only at build time. The Let's Encrypt check needs `/var/www/html` to exist (it
+does: nginx's package makes it), and each site's nginx file answers it from there.
 
-### 4. Database
+The server is ready. Continue with [Part 2](#part-2-the-site).
+
+### 1.6 Checking a server that already runs a site
+
+Next to another site, check that its setup left what tedem.dev needs. Each line should print
+what its comment says:
+
+```bash
+cat /etc/debian_version                             # 13.x
+free -h                                             # Mem: 3.8Gi or more, Swap: 2.0Gi
+php -v | head -1                                    # PHP 8.6
+php -m | grep -ciE '^(pdo_pgsql|intl|zip|bcmath|mbstring)$'   # 5
+node -v                                             # v24
+composer --version                                  # Composer 2
+psql --version                                      # 17
+id deploy                                           # ... groups=...,33(www-data)
+ss -ltn | grep -E ':1371[0-9]'                      # 13714 is not in the list
+ls /etc/nginx/sites-enabled/                        # no "default"
+```
+
+What is missing:
+
+- **Less than 4 GB**: stop the VM, Edit → Machine type, start it again (the static IP stays).
+- **No swap**: [1.4](#14-swap).
+- **A PHP extension**, for example:
+  `sudo apt install -y php8.6-intl && sudo systemctl reload php8.6-fpm`.
+- **No `deploy` user**: the two `deploy` lines of [1.5](#15-packages-and-the-deploy-user).
+- **13714 taken**: another site already uses Inertia's default port. Give tedem.dev the next
+  free one in `config/inertia.php` (`ssr.url`) and in `vite.config.ts`
+  (`inertia({ ssr: { port: 13716, host: '127.0.0.1' } })`, as settiny.com does), and update the tables above, before Part 2.
+
+Deploy one site at a time: two builds at once can run the server out of memory.
+
+## Part 2: The site
+
+Once per site, the same on a new server and next to another site.
+
+### 2.1 Database
 
 ```bash
 DB_PASSWORD="$(openssl rand -hex 24)"; echo "$DB_PASSWORD"   # keep it for .env
 sudo -u postgres psql -v ON_ERROR_STOP=1 \
   -c "CREATE ROLE tedem LOGIN PASSWORD '$DB_PASSWORD';" \
   -c "CREATE DATABASE tedem OWNER tedem ENCODING 'UTF8' TEMPLATE template0;"
-```
-
-The `tedem` role owns its database and nothing else: it can create the app's tables but
-has no rights on other databases. Check the login the way the app makes it:
-
-```bash
 PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U tedem -d tedem -c 'select version();'
 ```
 
-Backups: `pg_dump -Fc` as `postgres`, for example
-`sudo -u postgres pg_dump -Fc tedem > tedem-$(date +%F).dump` (restore with `pg_restore`).
+The `tedem` role owns its database and nothing else: next to another site, neither can read
+the other's data. The last line logs in the way the app does.
 
-### 5. The deploy user and the code
+### 2.2 Folder, deploy key and code
+
+As your sudo user (`deploy` cannot write in `/var/www`):
 
 ```bash
-sudo adduser --disabled-password --gecos "" deploy
-sudo usermod -aG www-data deploy
 sudo install -d -o deploy -g www-data -m 750 /var/www/tedem.dev
 ```
 
-As `deploy` (`sudo -iu deploy`), give the server read access to the repository with a
-deploy key:
+As `deploy`, make a key that can read this one repository. GitHub accepts a deploy key for
+one repository only, so each site's key gets its own SSH host name, here `github-tedem`;
+another site's key on the same user stays as it is:
 
 ```bash
-ssh-keygen -t ed25519 -C "tedem.dev server" -f ~/.ssh/github -N ""
-printf 'Host github.com\n  IdentityFile ~/.ssh/github\n  IdentitiesOnly yes\n' >> ~/.ssh/config
-cat ~/.ssh/github.pub
+ssh-keygen -t ed25519 -C "tedem.dev server" -f ~/.ssh/github-tedem -N ""
+printf 'Host github-tedem\n  HostName github.com\n  IdentityFile ~/.ssh/github-tedem\n  IdentitiesOnly yes\n' >> ~/.ssh/config
+cat ~/.ssh/github-tedem.pub
 ```
 
-Add that public key on GitHub: repository → Settings → Deploy keys → Add deploy key
-(leave "Allow write access" off). Then, still as `deploy`:
+On GitHub: tedem/tedem.dev → Settings → Deploy keys → **Add deploy key**, paste the public
+key, leave **Allow write access** off. Then, still as `deploy`:
 
 ```bash
-git clone git@github.com:tedem/tedem.dev.git /var/www/tedem.dev   # accept GitHub's host key
-cd /var/www/tedem.dev
-cp deploy/.env.production.example .env
-nano .env                                                       # DB_PASSWORD from step 4
-composer install --no-dev --optimize-autoloader                 # Artisan needs vendor/ to start
-php artisan deploy:install
+git clone git@github-tedem:tedem/tedem.dev.git /var/www/tedem.dev
 ```
 
-Check GitHub's host key fingerprint against
+When `git clone` asks about GitHub's host key, compare it with
 [GitHub's published fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
-when `git clone` asks.
+before answering yes (next to another site it has usually been accepted already).
 
-### 6. PHP-FPM, SSR, HTTPS and nginx
+A server set up from an earlier version of this guide has the key as `~/.ssh/github` under
+`Host github.com` and clones from `git@github.com:`. It keeps working as it is; before
+another site's key is added to the same user, move it to the host name above
+(`git remote set-url origin git@github-tedem:tedem/tedem.dev.git`), or `github.com` would
+answer with tedem.dev's key for every repository.
 
-Back as your own sudo user (`exit` the `deploy` shell): `deploy` has no sudo rights. Your
-user cannot enter `/var/www/tedem.dev` (it is `deploy`'s, mode 750), so the files are
-copied by full path, which `sudo` can read.
+### 2.3 Environment
+
+As `deploy`, in `/var/www/tedem.dev`:
+
+```bash
+cp deploy/.env.production.example .env
+chmod 600 .env
+nano .env
+```
+
+Fill in:
+
+| Variable               | Value                                                                              |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| `APP_URL`              | `https://tedem.dev` (already in the file)                                          |
+| `DB_PASSWORD`          | from [2.1](#21-database)                                                           |
+| `GITHUB_TOKEN`         | optional: raises GitHub's rate limit for the projects page ([Token](#token))       |
+| `REGISTRATION_ENABLED` | leave `false`: accounts come from `admin:create` ([2.4](#24-install))              |
+| `MAIL_MAILER`          | leave `log` until mail is set up; nothing on the site needs it but password resets |
+
+Leave `APP_KEY` empty: `deploy:install` generates it. Then install the PHP dependencies once,
+since Artisan needs `vendor/` to start:
+
+```bash
+composer install --no-dev --optimize-autoloader
+```
+
+### 2.4 Install
+
+As `deploy`, in `/var/www/tedem.dev`:
+
+```bash
+php artisan deploy:install
+php artisan admin:create       # asks for a name, an email address and a password
+```
+
+`deploy:install` generates the app key, links `public/storage`, installs the dependencies,
+runs the migrations, builds the client and SSR bundles and caches the config. It is safe to
+run again.
+
+Copy `APP_KEY` from `.env` to your password manager now. It encrypts the sessions and the
+admins' two-factor secrets in the database: a backup restored under another key loses them.
+
+`admin:create` makes an admin whose email address counts as verified, since mail only goes to
+the log. Sign-up stays closed; `php artisan admin:grant you@example.com` gives an existing
+account admin rights (`--revoke` takes them away).
+
+### 2.5 PHP-FPM and SSR
+
+As your sudo user. Your user cannot enter `/var/www/tedem.dev` (it is `deploy`'s, mode 750),
+so the files are copied by full path, which `sudo` can read:
 
 ```bash
 sudo cp /var/www/tedem.dev/deploy/php-fpm.conf /etc/php/8.6/fpm/pool.d/tedem.conf
-sudo systemctl reload php8.6-fpm
+sudo php-fpm8.6 -t && sudo systemctl reload php8.6-fpm
 
 sudo cp /var/www/tedem.dev/deploy/tedem-ssr.service /etc/systemd/system/
-sudo systemctl daemon-reload && sudo systemctl enable --now tedem-ssr
+sudo systemctl daemon-reload
+sudo systemctl enable --now tedem-ssr
+systemctl is-active tedem-ssr                       # active
+```
 
-# The default nginx site still serves /var/www/html on port 80, which certbot needs here.
-sudo certbot certonly --webroot -w /var/www/html -d tedem.dev -d www.tedem.dev \
-  --deploy-hook "systemctl reload nginx"
+The pool starts PHP workers on demand, at most 8, and stops them after 30 idle seconds, so an
+idle site costs next to no memory and a busy one cannot take every PHP process on a shared
+server.
 
+### 2.6 Certificate
+
+The certificate comes from Let's Encrypt through certbot. Let's Encrypt checks that a name is
+yours before it signs, usually by fetching a file over HTTP (`--webroot`). Until the switch
+tedem.dev does not point at this server, so that check would not reach it: the first
+certificate is checked by DNS instead. certbot asks for TXT records, which you add in
+Cloudflare:
+
+```bash
+sudo certbot certonly --manual --preferred-challenges dns \
+  -d tedem.dev -d www.tedem.dev
+```
+
+For each of the two names, one at a time:
+
+1. Cloudflare → DNS → Records: add a **TXT** record with the name certbot shows
+   (`_acme-challenge`, then `_acme-challenge.www`) and its value.
+2. From another terminal, wait until it shows:
+   `dig +short TXT _acme-challenge.tedem.dev @1.1.1.1` (`_acme-challenge.www.tedem.dev` for the second).
+3. Press Enter in certbot.
+
+certbot prints where the certificate is (`/etc/letsencrypt/live/tedem.dev/`) and when it
+expires (90 days). A certificate checked by hand does not renew on its own:
+[3.4](#34-after-the-switch) moves it to the file check, which does.
+
+### 2.7 nginx
+
+```bash
 sudo cp /var/www/tedem.dev/deploy/nginx.conf /etc/nginx/sites-available/tedem.dev
 sudo ln -s /etc/nginx/sites-available/tedem.dev /etc/nginx/sites-enabled/
-sudo rm /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Certificates renew on their own (certbot's systemd timer); `sudo certbot renew --dry-run`
-checks it. Without a `www` DNS record, drop `-d www.tedem.dev` and the `www` server block.
+`nginx -t` checks every site together; on an error nothing changes, and another site on the
+server keeps running as it was.
 
-The site is now live. Sign-up is closed (`REGISTRATION_ENABLED=false` in `.env`), so create
-your admin account (as `deploy`, in `/var/www/tedem.dev`) with `php artisan admin:create`,
-which asks for a name, email and password, then sign in at `/admin/login`. The account's
-email address counts as verified, since mail only goes to the log until it is set up.
+nginx speaks HTTP/1.1, HTTP/2 and HTTP/3 (QUIC on UDP 443) and compresses with Brotli, so
+the site needs nothing from Cloudflare to be fast. Behind the proxy, visitors get HTTP/3 from
+Cloudflare and these listeners sit idle; with the proxy off they serve visitors.
 
-To open sign-up for a while, set `REGISTRATION_ENABLED=true` and run `php artisan optimize`
-(the config is cached); set it back the same way. `php artisan admin:grant you@example.com`
-gives a registered account admin rights (and verifies its email address).
+`reuseport` may appear on one `quic` listener per address on the whole server. tedem.dev's
+main server block has it; another site next to it listens with plain `listen 443 quic;`, or
+nginx refuses to load.
+
+### 2.8 Check the site on the server
+
+Before any DNS change, ask nginx for the site directly on the VM:
+
+```bash
+curl -sk --resolve tedem.dev:443:127.0.0.1 -o /dev/null -w '%{http_code}\n' https://tedem.dev/up
+curl -sk --resolve tedem.dev:443:127.0.0.1 https://tedem.dev/ | grep -c '<h1'
+curl -sk --resolve tedem.dev:443:127.0.0.1 -o /dev/null -w '%{http_code}\n' https://tedem.dev/admin/login
+sudo -u deploy php /var/www/tedem.dev/artisan inertia:check-ssr
+curl -skI --resolve tedem.dev:443:127.0.0.1 -H 'Accept-Encoding: br' https://tedem.dev/ | grep -iE '^(content-encoding|alt-svc)'
+sudo ss -lun | grep -c ':443 '
+```
+
+- `200`: nginx, PHP-FPM, the app and the database answer.
+- `1`: the home page arrives rendered, heading and all (without SSR it has none until
+  JavaScript runs).
+- `200` for the login page: the page with the largest headers gets through nginx (a `502`
+  here is the header-size limit, see [Troubleshooting](#troubleshooting)).
+- "Inertia SSR server is running.": the SSR server answers on 13714.
+- `content-encoding: br` and `alt-svc: h3=":443"; ma=86400`: nginx compresses with Brotli and
+  offers HTTP/3.
+- `2`: nginx listens for QUIC on UDP 443, IPv4 and IPv6.
+
+## Part 3: Going live
+
+### 3.1 Cloudflare
+
+Check these settings once before the switch; a new zone starts with some of them wrong, and
+the checks in [3.4](#34-after-the-switch) confirm them. Paths are as of November 2026; if one
+has moved, Cloudflare's docs name the current place.
+
+| Where                                           | Setting                   | Value             | Why                                                                                                                          |
+| ----------------------------------------------- | ------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| SSL/TLS → Overview                              | Encryption mode           | **Full (strict)** | Encrypted to the VM and its certificate checked. The default "Automatic" may pick less; Flexible talks plain HTTP and loops. |
+| SSL/TLS → Edge Certificates                     | Always Use HTTPS          | **On**            | Cloudflare redirects `http://` itself, without a trip to the VM.                                                             |
+| Security → Settings (filter: Client-side abuse) | Email Address Obfuscation | **Off**           | On by default. Rewrites `mailto:` links and adds a script, which no longer matches what React rendered.                      |
+| Security → Settings (filter: Bot traffic)       | Bot Fight Mode            | **Off**           | Challenges link-preview bots (X, LinkedIn, WhatsApp), so shared posts lose their image.                                      |
+| Speed → Settings → Content Optimization         | Rocket Loader             | **Off**           | Reorders scripts and breaks React/Inertia.                                                                                   |
+| Speed → Settings → Protocol Optimization        | HTTP/3                    | **On**            | Visitors speak HTTP/3 to Cloudflare; nginx's own is for plan B.                                                              |
+| DNS → Records                                   | `tedem.dev` and `www` (A) | **Proxied**       | The orange cloud.                                                                                                            |
+
+Leave these off:
+
+- **Cache Everything** (a cache rule for HTML): pages carry the session and CSRF cookies, so
+  one visitor's page and token would be handed to others. Cloudflare already caches `/build/`
+  and the share images; pages stay `DYNAMIC`.
+- **Web Analytics** (Browser Insights): it adds a script and a cookie, and the privacy policy
+  says there are no analytics and lists every cookie.
+- **HSTS**: the app sends the header (`AddSecurityHeaders`); both would send it twice.
+
+The privacy policy (`resources/js/i18n/legal/`, Turkish and English) names Cloudflare and
+what it does for the site. If Cloudflare starts doing more (a setting above, a new feature),
+update both languages and their `updated` date.
+
+nginx trusts `CF-Connecting-IP` only from Cloudflare's address ranges, listed in `nginx.conf`
+from <https://www.cloudflare.com/ips/>, so rate limits, read counts and logs see real
+visitors. If Cloudflare ever changes the ranges, update the `set_real_ip_from` lines.
+
+### 3.2 Trying the server before the switch
+
+Until the switch tedem.dev points elsewhere (an older server, or nowhere); there is no second
+name. To try the new server under the real one, point `tedem.dev` at it on your own machine
+only, through the hosts file. Nothing changes for visitors, and the certificate of
+[2.6](#26-certificate) is valid for the name.
+
+1. On your Mac, send your browser straight to the VM:
+
+   ```bash
+   echo 'SERVER_IP tedem.dev www.tedem.dev' | sudo tee -a /etc/hosts
+   sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder
+   curl -sI https://tedem.dev/ | grep -i '^server'      # server: nginx, not cloudflare
+   ```
+
+2. By hand: open the home page, `/projects` (the GitHub list), `/posts`, `/about`, `/contact`
+   and a legal page in both languages; sign in at `/admin/login`, write a post, approve a
+   comment, set a status; open the post's share image (`/og/posts/<public-id>.png`).
+3. Take the line out again, or the switch will be invisible to you:
+
+   ```bash
+   sudo sed -i '' '/ tedem.dev www.tedem.dev$/d' /etc/hosts
+   sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder
+   ```
+
+What you write while trying stays in the server's database: delete test posts and comments
+in the admin area before the switch.
+
+### 3.3 The switch
+
+Cloudflare → DNS → Records: point the **A** records of `tedem.dev` and `www` at `SERVER_IP`,
+proxied. With the proxy on, the change reaches visitors within a minute.
+
+When an older server ran the site, going back is moving the two records back; what was
+written on the new server since the switch stays there.
+
+### 3.4 After the switch
+
+Once tedem.dev points here, move the certificate to the file check, which certbot renews on
+its own (its systemd timer):
+
+```bash
+sudo certbot certonly --webroot -w /var/www/html --cert-name tedem.dev \
+  -d tedem.dev -d www.tedem.dev --deploy-hook "systemctl reload nginx"
+sudo certbot renew --dry-run
+```
+
+When certbot says a certificate exists, choose **Renew & replace**: from then on it renews
+with the file check. The check comes in through Cloudflare, over HTTP or HTTPS, and
+`nginx.conf` answers it from `/var/www/html` either way. Then:
+
+- delete the two `_acme-challenge` TXT records in Cloudflare;
+- add `https://tedem.dev/up` to an uptime monitor ([Monitoring](#monitoring));
+- run the checks below.
+
+```bash
+curl -sI https://tedem.dev/ | grep -iE '^server|cf-ray|content-encoding'
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://www.tedem.dev/
+curl -s https://tedem.dev/ | grep -cE 'email-protection|rocket-loader'
+curl -sI https://tedem.dev/admin/login | head -1
+```
+
+- `server: cloudflare`, a `cf-ray` header and `content-encoding: br`: the proxy is on and
+  compresses.
+- `301 https://tedem.dev/`: `www` moves to the bare name.
+- `0`: no email obfuscation or Rocket Loader in the page.
+- `HTTP/2 200` for the login page: its large headers get through nginx.
+
+Share images are cached at Cloudflare: request one twice (any post's
+`/og/posts/<public-id>.png`) and the second answer says `cf-cache-status: HIT`.
+
+On the VM, `sudo tail -5 /var/log/nginx/access.log` should show visitors' own addresses, not
+Cloudflare's (`104.x`, `172.6x.x`, `162.158.x`, …).
+
+### 3.5 Turning the proxy off
+
+Plan B, when Cloudflare is down or has to go: visitors then reach nginx directly, which
+gives them TLS, Brotli and HTTP/3 itself. Nothing on the server changes.
+
+1. Cloudflare → DNS → Records: turn both **A** records grey (DNS only). If Cloudflare's DNS
+   itself is the problem, point the domain's name servers at another DNS provider with the
+   same two A records to `SERVER_IP`.
+2. Wait a few minutes (the records' TTL), then check from your machine:
+
+   ```bash
+   curl -sI -H 'Accept-Encoding: br' https://tedem.dev/ | grep -iE '^server|content-encoding|alt-svc'
+   curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://tedem.dev/
+   ```
+
+   - `server: nginx`, `content-encoding: br` and `alt-svc: h3=":443"; ma=86400`: visitors
+     reach the VM, compressed, and are offered HTTP/3.
+   - `301 https://tedem.dev/`: nginx redirects plain HTTP itself now.
+
+   In the browser, the Network panel's Protocol column shows `h3` from the second page load
+   on (the first learns about HTTP/3 from `alt-svc`). If it stays at `h2`, UDP 443 is closed:
+   the firewall rule of [1.1](#11-create-the-vm).
+
+What changes for visitors: the VM's IP is public, files come from the VM instead of
+Cloudflare's cache, and the security headers, HSTS among them, still come from the app. What
+keeps working: certificate renewals (the file check comes in over HTTP on port 80), real
+visitor IPs (`CF-Connecting-IP` is only trusted from Cloudflare's addresses, so it changes
+nothing), and every Cloudflare setting of [3.1](#31-cloudflare), which applies only to
+proxied traffic and can stay as it is.
+
+To go back, turn the two records orange again.
 
 ## Updating
 
-After pushing to `main`, on the server (as `deploy`, in `/var/www/tedem.dev`):
+After pushing to `main`, as `deploy` in `/var/www/tedem.dev`:
 
 ```bash
 php artisan deploy:update
 ```
 
-Or in one go from your own machine (`your-user` is your sudo account on the VM):
+Or in one go from your own machine:
 
 ```bash
-ssh your-user@tedem.dev 'sudo -iu deploy sh -c "cd /var/www/tedem.dev && php artisan deploy:update"'
+ssh your-user@SERVER_IP 'sudo -iu deploy sh -c "cd /var/www/tedem.dev && php artisan deploy:update"'
 ```
 
-`--branch=name` deploys another branch.
+It:
 
-`deploy:update` only changes the code. When a file in `deploy/` changes, copy it to where
-it goes (the table at the top) as your own sudo user, then test and reload, for nginx:
+1. fetches `main` from GitHub (the site stays up if this fails),
+2. puts the site into maintenance mode (a static page, `resources/views/maintenance.blade.php`),
+3. checks out the new commit,
+4. runs `composer install`, `npm ci`, the migrations, `optimize:clear` (which empties the
+   cache, the GitHub list among it), the client and SSR builds and `optimize`,
+5. restarts the SSR server and brings the site back up.
 
-```bash
-sudo cp /var/www/tedem.dev/deploy/nginx.conf /etc/nginx/sites-available/tedem.dev
-sudo nginx -t && sudo systemctl reload nginx
-```
+If a step after 2 fails, the site stays in maintenance mode instead of serving half-updated
+code. Fix the cause and run the command again; `php artisan up` brings the site back as it
+is. `--branch=name` deploys another branch.
 
-`nginx -t` catches a broken file before the running site sees it; on an error nothing changes.
+### Rolling back
+
+Revert the commit on your machine (`git revert`), push, and run `deploy:update` again. The
+migrations only go forward in production: a release that changed the database is undone with
+a new migration, or, as a last resort, by restoring a backup ([Backups](#backups)).
+
+### When a file in `deploy/` changes
+
+`deploy:update` only changes the code. Copy a changed file to where it goes
+([Files in this folder](#files-in-this-folder)) as your sudo user, check it, then reload:
+
+| File                      | After copying                                                              |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `nginx.conf`              | `sudo nginx -t && sudo systemctl reload nginx`                             |
+| `php-fpm.conf`            | `sudo php-fpm8.6 -t && sudo systemctl reload php8.6-fpm`                   |
+| `tedem-ssr.service`       | `sudo systemctl daemon-reload && sudo systemctl restart tedem-ssr`         |
+| `.env.production.example` | add the new variables to `.env`, then `php artisan optimize` (as `deploy`) |
+
+## Operations
+
+### Services and logs
+
+| Part        | Status                                                        | Logs                                                            |
+| ----------- | ------------------------------------------------------------- | --------------------------------------------------------------- |
+| App         | `curl -s -o /dev/null -w '%{http_code}' https://tedem.dev/up` | `/var/www/tedem.dev/storage/logs/laravel-*.log` (14 days)       |
+| SSR         | `systemctl status tedem-ssr`                                  | `journalctl -u tedem-ssr`                                       |
+| PHP-FPM     | `systemctl status php8.6-fpm`                                 | `journalctl -u php8.6-fpm`                                      |
+| nginx       | `systemctl status nginx`                                      | `/var/log/nginx/error.log`, `access.log` (shared by every site) |
+| PostgreSQL  | `systemctl status postgresql`                                 | `/var/log/postgresql/`                                          |
+| Certificate | `sudo certbot certificates`                                   | `/var/log/letsencrypt/`                                         |
+
+`php artisan` commands run as `deploy` in `/var/www/tedem.dev`. The app logs warnings and
+errors only (`LOG_LEVEL=warning`), one file a day.
 
 Posts' share images (the picture in link previews) are drawn on first request with Node
-(`resources/og/post-image.mjs`) and kept in `storage/app/og/`, one per version of a post. They
-need nothing set up; deleting the folder just has them drawn again.
+(`resources/og/post-image.mjs`) and kept in `storage/app/og/`, one per version of a post.
+Deleting the folder just has them drawn again.
 
-## GitHub repositories
+### GitHub repositories
 
 The projects page (`/projects`) and the home page list the public repositories of the
 GitHub account in `GITHUB_USERNAME` (`tedem` by default), read from GitHub's API by the
@@ -218,11 +656,15 @@ server (`app/Support/GitHubRepositories.php`). Visitors' browsers never talk to 
 
 The list is cached: for an hour it is served as is, after that it is still served while a
 new copy is fetched once the response has gone out, so visitors do not wait on GitHub. If
-GitHub cannot be reached, the last list it returned is shown and a warning goes to
-`storage/logs/laravel.log`. Every `deploy:update` clears the cache, so the list is fetched
-again on the first visit after a deploy.
+GitHub cannot be reached, the last list it returned is shown and a warning goes to the log.
+Every `deploy:update` empties the cache, so the list is fetched again on the first visit
+after a deploy.
 
-### Token
+To list another account's repositories, set `GITHUB_USERNAME`, then run
+`php artisan optimize` and `php artisan cache:forget github.repositories`. Forks, archived
+repositories and the profile repository (the one named after the account) are never listed.
+
+#### Token
 
 A token is optional. Without one GitHub allows 60 requests an hour from the server's IP
 address, which the cache keeps well clear of. Add one if the log shows
@@ -236,13 +678,8 @@ address, which the cache keeps well clear of. Add one if the log shows
    public repositories needs none, so the token can do nothing else even if it leaks.
 4. Generate it and copy it (it starts with `github_pat_`); GitHub shows it only once.
 
-On the server (as `deploy`, in `/var/www/tedem.dev`), put it in `.env`:
-
-```dotenv
-GITHUB_TOKEN=github_pat_...
-```
-
-Then cache the config again (the site reads the cached copy, not `.env`) and drop the cached
+As `deploy`, in `/var/www/tedem.dev`, put it in `.env` (`GITHUB_TOKEN=github_pat_...`), then
+cache the config again (the site reads the cached copy, not `.env`) and drop the cached
 list, so the next visit fetches it with the token:
 
 ```bash
@@ -250,121 +687,102 @@ php artisan optimize
 php artisan cache:forget github.repositories
 ```
 
-`.env` is not in git, so the token stays on the server; keep it out of commits and chats.
-
 When the token expires or is revoked, GitHub turns down every request made with it, even
 for public data: the page keeps showing the last list it fetched and the log gets the
 warning above on every refresh. Generate a new token and repeat the steps, or empty
 `GITHUB_TOKEN=` to go back to requests without one.
 
-To list another account's repositories, set `GITHUB_USERNAME` and run the same two commands.
-Forks, archived repositories and the profile repository (the one named after the account)
-are never listed.
+### Backups
 
-## Checking compression and HTTP/3
+Nothing backs the site up on its own: there is no scheduler and no backup package. What is
+worth keeping is the database (posts, comments, statuses, accounts) and `APP_KEY`, already in
+your password manager ([2.4](#24-install)); `storage/` holds only logs and share images,
+which are drawn again.
 
-From any machine:
-
-```bash
-curl -sI -H 'Accept-Encoding: br' https://tedem.dev/ | grep -iE 'content-encoding|alt-svc'
-```
-
-It should print `content-encoding: br` and `alt-svc: h3=":443"; ma=86400`. In the browser,
-the Network panel's Protocol column shows `h3` from the second page load on (the first one
-learns about HTTP/3 from `alt-svc`). If it stays at `h2`, UDP 443 is closed: check the
-firewall rule in step 1.
-
-## Cloudflare
-
-DNS is on Cloudflare with the proxy on (orange cloud): visitors connect to a nearby
-Cloudflare server, which serves static files and share images from its cache and forwards
-the rest to the VM. `nginx.conf` works with the proxy on or off:
-
-- Let's Encrypt's renewal check is answered over HTTP and HTTPS, so renewals pass however
-  Cloudflare forwards it.
-- For requests from Cloudflare's addresses, the visitor's IP comes from `CF-Connecting-IP`,
-  so rate limits, read counts and logs see real visitors, not Cloudflare. Cloudflare
-  publishes the ranges at <https://www.cloudflare.com/ips/>; if they ever change, update the
-  `set_real_ip_from` lines.
-
-### Dashboard settings
-
-Each of these matters; a new zone starts with some of them wrong. Paths are as of
-November 2026; if one has moved, Cloudflare's docs name the current place.
-
-| Where                                           | Setting                   | Value             | Why                                                                                                                                          |
-| ----------------------------------------------- | ------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| SSL/TLS → Overview                              | Encryption mode           | **Full (strict)** | Encrypted to the VM and its certificate checked. The default "Automatic" may pick less; Flexible talks plain HTTP and loops on the redirect. |
-| SSL/TLS → Edge Certificates                     | Always Use HTTPS          | **On**            | Cloudflare redirects `http://` itself, without a trip to the VM.                                                                             |
-| Security → Settings (filter: Client-side abuse) | Email Address Obfuscation | **Off**           | On by default. Rewrites `mailto:` links in the HTML and adds a script, which no longer matches what React rendered.                          |
-| Security → Settings (filter: Bot traffic)       | Bot Fight Mode            | **Off**           | Challenges link-preview bots (X, LinkedIn, WhatsApp), so shared posts lose their image.                                                      |
-| Speed → Settings → Content Optimization         | Rocket Loader             | **Off**           | Reorders scripts and breaks React/Inertia.                                                                                                   |
-| Speed → Settings → Protocol Optimization        | HTTP/3                    | **On**            | One round trip less to connect.                                                                                                              |
-| DNS → Records                                   | `tedem.dev` and `www` (A) | **Proxied**       | The orange cloud.                                                                                                                            |
-
-Direct links (pick the account and zone when asked):
-<https://dash.cloudflare.com/?to=/:account/:zone/ssl-tls>,
-<https://dash.cloudflare.com/?to=/:account/:zone/ssl-tls/edge-certificates>,
-<https://dash.cloudflare.com/?to=/:account/:zone/security/settings>,
-<https://dash.cloudflare.com/?to=/:account/:zone/speed/optimization>.
-
-On a new server, keep the clouds grey until step 6 is done and the site answers over
-HTTPS, then go through the table.
-
-### Leave these off
-
-Not in the table because they start off, but turning one on breaks something:
-
-- **Cache Everything** (a cache rule for HTML): pages carry the session and CSRF cookies, so
-  one visitor's page, session and token would be handed to others. Cloudflare already caches
-  what should be cached (`/build/`, share images); pages stay `DYNAMIC`.
-- **Web Analytics** (or Browser Insights) and **Bot Fight Mode**: they add a script or a
-  cookie to every page. The privacy policy says there are no analytics and lists every
-  cookie, and it would no longer be true.
-- **HSTS** (SSL/TLS → Edge Certificates): the app already sends the header
-  (`AddSecurityHeaders`); both together send it twice.
-
-The privacy policy (`resources/js/i18n/legal/`, Turkish and English) names Cloudflare and
-what it does for the site. If Cloudflare starts doing more (a setting above, a new
-feature), update both languages and their `updated` date.
-
-### Checking it
-
-From any machine:
+Take a dump before a release that changes the database, and now and then, as your sudo user,
+then copy it off the server from your own machine:
 
 ```bash
-curl -sI https://tedem.dev/ | grep -iE '^server|cf-ray|content-encoding'
-curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://tedem.dev/
-curl -s https://tedem.dev/ | grep -cE 'email-protection|rocket-loader'
-curl -sI https://tedem.dev/admin/login | head -1
+sudo -u postgres pg_dump -Fc tedem > /tmp/tedem-$(date +%F).dump
 ```
-
-- `server: cloudflare` and a `cf-ray` header: the proxy is on.
-- `301 https://tedem.dev/`: the redirect works (Cloudflare answers it, so a `curl -s`
-  of it shows no "nginx" at the bottom).
-- `0`: no email obfuscation or Rocket Loader in the page.
-- `HTTP/2 200` for the login page: the page with the largest headers gets through nginx.
-
-Share images are cached at Cloudflare: request one twice and the second answer says
-`cf-cache-status: HIT`.
 
 ```bash
-curl -sI https://tedem.dev/og/posts/EFRGPX.png | grep -iE 'cf-cache-status|set-cookie'
+scp your-user@SERVER_IP:/tmp/tedem-YYYY-MM-DD.dump ~/Backups/
+ssh your-user@SERVER_IP 'rm /tmp/tedem-YYYY-MM-DD.dump'
 ```
 
-On the VM, renewals should still pass, and the access log should show visitors' own
-addresses rather than Cloudflare's (`104.x`, `172.6x.x`, `162.158.x`, ...):
+The dump holds commenters' names and email addresses: keep it somewhere private.
+
+**Restoring**, after sending the dump back up (`scp tedem-YYYY-MM-DD.dump your-user@SERVER_IP:/tmp/`
+and `sudo chown deploy /tmp/tedem-YYYY-MM-DD.dump` on the VM), as `deploy` in
+`/var/www/tedem.dev`:
 
 ```bash
-sudo certbot renew --dry-run
-sudo tail -5 /var/log/nginx/access.log
+php artisan down
+PGPASSWORD=… pg_restore -h 127.0.0.1 -U tedem -d tedem --clean --if-exists --no-owner --no-privileges /tmp/tedem-YYYY-MM-DD.dump
+php artisan optimize:clear && php artisan optimize && php artisan up
+rm /tmp/tedem-YYYY-MM-DD.dump
 ```
 
-### Turning the proxy off
+`--clean --if-exists` replaces what the database held; `--no-owner` gives every table to
+`tedem`, whoever made the dump. `pg_restore` must not be older than the `pg_dump` that wrote
+the file (both PostgreSQL 17 here). `APP_KEY` must be the one the dump was made under, or
+sessions end and admins' two-factor sign-in stops working. Try a restore on a scratch
+database now and then: a backup that was never restored is not known to work.
 
-Turn both clouds grey; nothing on the server changes, and the dashboard settings above
-only apply to proxied traffic, so they can stay as they are. Keep the UDP 443 firewall rule
-from step 1: without Cloudflare, HTTP/3 comes from nginx itself.
+### Monitoring
 
-Logs: `storage/logs/` for the app, `journalctl -u tedem-ssr` for SSR,
-`/var/log/nginx/error.log` for nginx.
+- **Uptime**: `https://tedem.dev/up` answers 200 when the app and its database work. Add it
+  to an uptime monitor (UptimeRobot, Better Stack) that alerts you.
+- **Errors**: `storage/logs/laravel-*.log`; there is no error tracker.
+- **Certificate**: certbot renews 30 days before expiry; Let's Encrypt no longer mails, so
+  the uptime monitor's certificate check is the alarm if renewals stop.
+- **GitHub list**: the warning `GitHub repositories could not be fetched.` in the log
+  ([Token](#token)).
+- **Disk**: `df -h /` now and then; logs and dumps left in `/tmp` are what grows.
+
+### Server upkeep
+
+- Security updates install on their own ([1.3](#13-first-login-and-updates)). Reboot when
+  `/var/run/reboot-required` exists; every service comes back by itself.
+- Other updates, PHP's minor releases among them: `sudo apt update && sudo apt upgrade`, then
+  check the site.
+- Node.js and PHP major versions change with the code (`composer.json`, `package.json`):
+  install the new one next to the old, move the pool and unit over, deploy, then remove it.
+
+## Troubleshooting
+
+| Symptom                                  | Likely cause                                       | What to do                                                                                                               |
+| ---------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Cloudflare error 521 or 522              | nginx down, or the firewall closes 443             | `systemctl status nginx`; the VM's HTTPS firewall box                                                                    |
+| Cloudflare error 526                     | the certificate expired or does not cover the name | `sudo certbot certificates`; renew ([3.4](#34-after-the-switch))                                                         |
+| 502 Bad Gateway                          | PHP-FPM pool down, or headers too large            | `systemctl status php8.6-fpm`; `/var/log/nginx/error.log` names the cause                                                |
+| The maintenance page stays               | a `deploy:update` step failed                      | read its output, fix, run it again; `php artisan up` brings the site back as it is                                       |
+| Pages arrive empty until JavaScript runs | the SSR server is down                             | `php artisan inertia:check-ssr`, `journalctl -u tedem-ssr`                                                               |
+| No password-reset email                  | mail is not set up (`MAIL_MAILER=log`)             | expected; change it signed in at `/admin/settings/security`, or make another admin with `admin:create`                   |
+| A `.env` change does nothing             | the config is cached                               | `php artisan optimize`                                                                                                   |
+| "Permission denied" in `storage/`        | a command ran as root or your user                 | run Artisan as `deploy`; `sudo chown -R deploy:www-data /var/www/tedem.dev/storage`                                      |
+| Share images fail (500 on `/og/posts/…`) | `node` missing, or `storage/app/og` not writable   | `node -v` as `deploy`; the permissions line above                                                                        |
+| The projects page shows an old list      | GitHub unreachable, rate limited or token expired  | the log's `GitHub repositories could not be fetched.` line ([Token](#token))                                             |
+| Only `h2` with the proxy off             | UDP 443 closed                                     | the `allow-https-udp` firewall rule ([1.1](#11-create-the-vm)); the UDP check of [2.8](#28-check-the-site-on-the-server) |
+| A deploy is killed (exit code 137)       | out of memory during the build                     | `free -h`: add swap ([1.4](#14-swap)) or a larger machine; deploy one site at a time                                     |
+| `git fetch` asks for a password or fails | the deploy key or `~/.ssh/config` entry is missing | `ssh -T git@github-tedem` as `deploy` should greet you by repository                                                     |
+
+## Removing the site
+
+To take tedem.dev off a server it shares, without touching the other site:
+
+```bash
+sudo systemctl disable --now tedem-ssr
+sudo rm /etc/systemd/system/tedem-ssr.service
+sudo systemctl daemon-reload
+sudo rm /etc/nginx/sites-enabled/tedem.dev /etc/nginx/sites-available/tedem.dev
+sudo nginx -t && sudo systemctl reload nginx
+sudo rm /etc/php/8.6/fpm/pool.d/tedem.conf && sudo systemctl reload php8.6-fpm
+sudo certbot delete --cert-name tedem.dev
+```
+
+Then, after a last dump has been copied off the server ([Backups](#backups)), the database
+(`sudo -u postgres dropdb tedem && sudo -u postgres dropuser tedem`), the folder
+(`sudo rm -rf /var/www/tedem.dev`), the `github-tedem` lines in `deploy`'s `~/.ssh/config`
+with its key, and the deploy key on GitHub.
