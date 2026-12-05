@@ -314,6 +314,24 @@
     @apply border-border overflow-x-auto border;
   }
 
+  /*
+   * Code and tables that scroll sideways show a soft edge on the side with more to see:
+   * the two covers move with the content (local), the two shades stay put (scroll), so a
+   * shade shows only where the content runs past the box. Focusable when they scroll
+   * (useScrollableRegions in post.tsx), with the usual ring.
+   */
+  .post-body :is(pre, .table-wrap) {
+    --edge: color-mix(in srgb, var(--foreground) 12%, transparent);
+    /* The covers must match the box's own fill: the page, or the code theme's (below). */
+    --cover: var(--background);
+    background:
+      linear-gradient(to right, var(--cover) 40%, transparent) left / 2.5rem 100% no-repeat local,
+      linear-gradient(to left, var(--cover) 40%, transparent) right / 2.5rem 100% no-repeat local,
+      linear-gradient(to right, var(--edge), transparent) left / 1rem 100% no-repeat scroll,
+      linear-gradient(to left, var(--edge), transparent) right / 1rem 100% no-repeat scroll;
+    @apply focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-inset;
+  }
+
   .post-body table {
     @apply w-full border-collapse text-[0.9375rem] leading-normal tabular-nums;
   }
@@ -381,7 +399,13 @@
 }
 
 /* Code highlighting: Phiki writes the light theme inline and the dark one as variables. */
+.post-body .phiki {
+  /* GitHub Light's background (MarkdownRenderer), which Phiki writes inline. */
+  --cover: #fff;
+}
+
 .dark .post-body .phiki {
+  --cover: var(--phiki-dark-background-color);
   background-color: var(--phiki-dark-background-color) !important;
   color: var(--phiki-dark-color) !important;
 }

@@ -458,6 +458,44 @@ function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: strin
   }, [body, html, t]);
 }
 
+/**
+ * Code blocks and tables that are wider than the column scroll sideways inside their box.
+ * Those that do are made a named stop in the tab order, so the arrow keys can scroll them
+ * without a mouse (WCAG 2.1.1); those that fit stay out of it. Checked again on resize.
+ */
+function useScrollableRegions(body: React.RefObject<HTMLDivElement | null>, html: string) {
+  const t = useMessages();
+
+  useEffect(() => {
+    const root = body.current;
+    if (!root) return;
+
+    const regions = [...root.querySelectorAll<HTMLElement>('pre, .table-wrap')];
+    const update = () => {
+      for (const region of regions) {
+        if (region.scrollWidth > region.clientWidth) {
+          region.tabIndex = 0;
+          region.setAttribute('role', 'region');
+          region.setAttribute(
+            'aria-label',
+            region.matches('pre') ? t.posts.codeRegion(languageLabel(region.dataset.language)) : t.posts.tableRegion,
+          );
+        } else {
+          region.removeAttribute('tabindex');
+          region.removeAttribute('role');
+          region.removeAttribute('aria-label');
+        }
+      }
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    regions.forEach((region) => observer.observe(region));
+
+    return () => observer.disconnect();
+  }, [body, html, t]);
+}
+
 /* -------------------------------------------------------------------------- */
 /* Sidebar                                                                    */
 /* -------------------------------------------------------------------------- */
@@ -640,6 +678,7 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
   const url = useShareUrl(routes.post({ slug: post.slug, publicId: post.publicId }).url);
 
   useCodeBlocks(body, post.html);
+  useScrollableRegions(body, post.html);
   useReadTracker(article, post.publicId, post.readingMinutes);
 
   return (
