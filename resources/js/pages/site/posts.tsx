@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { formatPostDate, LOCALES, useLocale, useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { PostListItem } from '@/types';
-import { Link } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Rss, Search, X } from 'lucide-react';
 import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -358,6 +358,31 @@ function EmptyState() {
   );
 }
 
+type ListState = { query: string; order: Order; page: number };
+
+/** The list's state from a URL's query string; anything unknown falls back to the default. */
+function readListState(url: string): ListState {
+  const params = new URLSearchParams(url.split('?')[1]?.split('#')[0] ?? '');
+  const page = Number(params.get('page'));
+
+  return {
+    query: params.get('q') ?? '',
+    order: params.get('sort') === 'oldest' ? 'oldest' : 'newest',
+    page: Number.isInteger(page) && page > 1 ? page : 1,
+  };
+}
+
+/** The path with only the parts of the state that differ from the default. */
+function listUrl(path: string, { query, order, page }: ListState) {
+  const params = new URLSearchParams();
+  if (query) params.set('q', query);
+  if (order === 'oldest') params.set('sort', order);
+  if (page > 1) params.set('page', String(page));
+  const search = params.toString();
+
+  return search ? `${path}?${search}` : path;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Page                                                                       */
 /* -------------------------------------------------------------------------- */
@@ -365,8 +390,12 @@ function EmptyState() {
 export default function PostsPage({ posts }: { posts: PostListItem[] }) {
   const t = useMessages();
   const locale = LOCALES[useLocale()].intl;
-  const [query, setQuery] = useState('');
-  const [order, setOrder] = useState<Order>('newest');
+  // The search, the order and the page live in the address too (?q=&sort=oldest&page=2), so
+  // coming back from a post, reloading or sharing the link lands on the same list.
+  const { url } = usePage();
+  const [initial] = useState(() => readListState(url));
+  const [query, setQueryState] = useState(initial.query);
+  const [order, setOrderState] = useState<Order>(initial.order);
   // Typing stays responsive; the list catches up a frame later.
   const deferredQuery = useDeferredValue(query.trim());
   const searching = deferredQuery !== '';
@@ -379,13 +408,28 @@ export default function PostsPage({ posts }: { posts: PostListItem[] }) {
   }, [posts, order, searching, deferredQuery, locale]);
 
   // Ten to a page, as on laravel.com/blog; a new search or order starts again at page one.
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initial.page);
   const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const shown = results.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const list = useRef<HTMLElement>(null);
 
-  useEffect(() => setPage(1), [deferredQuery, order]);
+  const setQuery = (next: string) => {
+    setQueryState(next);
+    setPage(1);
+  };
+  const setOrder = (next: Order) => {
+    setOrderState(next);
+    setPage(1);
+  };
+
+  // Replaces the history entry rather than adding one, so Back still leaves the page.
+  useEffect(() => {
+    const next = listUrl(window.location.pathname, { query: deferredQuery, order, page: current });
+    if (next !== window.location.pathname + window.location.search) {
+      router.replace({ url: next + window.location.hash, preserveScroll: true, preserveState: true });
+    }
+  }, [deferredQuery, order, current]);
 
   const goTo = (next: number) => {
     setPage(next);
