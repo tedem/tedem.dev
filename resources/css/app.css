@@ -314,6 +314,14 @@
     @apply border-border overflow-x-auto border;
   }
 
+  /*
+   * Code and tables that scroll sideways are focusable when they do (useScrollableRegions in
+   * post.tsx), with the usual ring.
+   */
+  .post-body :is(pre, .table-wrap) {
+    @apply focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-inset;
+  }
+
   .post-body table {
     @apply w-full border-collapse text-[0.9375rem] leading-normal tabular-nums;
   }

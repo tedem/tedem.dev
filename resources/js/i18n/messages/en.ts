@@ -278,6 +278,8 @@ const en = {
     copyLink: 'Copy link',
     linkCopied: 'Link copied',
     copyCode: 'Copy code',
+    codeRegion: (language: string) => `Code: ${language}`,
+    tableRegion: 'Table',
     codeCopied: 'Copied',
     readingProgress: 'Reading progress',
     jumpToComments: 'Jump to comments',
