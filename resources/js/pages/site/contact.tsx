@@ -141,7 +141,7 @@ function Email() {
               </>
             )}
           </p>
-          <p className="text-subtle min-h-6 text-sm" suppressHydrationWarning>
+          <p className="text-muted-foreground min-h-6 text-sm" suppressHydrationWarning>
             {differenceLabel}
           </p>
         </div>
