@@ -14,9 +14,20 @@ export type FeaturedProject = {
   host: string;
   /** Games it covers, as their own names (not translated). */
   games?: readonly string[];
-  /** A page on the site worth a second button ("Browse players"). */
-  browseUrl?: string;
+  /** The version now live, shown beside the address. */
+  version?: string;
+  /** A path on the site worth a second button ("Browse players"). */
+  browsePath?: string;
+  /** Whether the site serves English at its root and other languages under their code ("/tr"). */
+  localized?: boolean;
 };
+
+/** A page of the project, in the visitor's language when the project has it. */
+export function projectUrl(project: FeaturedProject, locale: string, path = '') {
+  const prefix = project.localized && locale !== 'en' ? `/${locale}` : '';
+
+  return `${project.url}${prefix}${path}`;
+}
 
 export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
   {
@@ -24,7 +35,9 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     name: 'Settiny',
     url: 'https://settiny.com',
     host: 'settiny.com',
-    games: ['Counter-Strike 2', 'Project CW'],
-    browseUrl: 'https://settiny.com/players',
+    version: '2.0',
+    games: ['Counter-Strike 2', 'VALORANT', 'Fortnite'],
+    browsePath: '/players',
+    localized: true,
   },
 ];
