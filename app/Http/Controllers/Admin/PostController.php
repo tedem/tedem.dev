@@ -4,18 +4,35 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PostRequest;
 use App\Models\Post;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
 use Inertia\Inertia;
 use Inertia\Response;
 
 final class PostController extends Controller
 {
-    public function index(): Response
+    /** The status tabs over the list; "all" first, as the default. */
+    private const array STATUSES = ['all', 'draft', 'scheduled', 'published'];
+
+    /**
+     * Every post, newest change first, narrowed by status (?status=) and language
+     * (?locale=). Each tab's count follows the chosen language, so the numbers always
+     * add up to what the tabs show.
+     */
+    public function index(Request $request): Response
     {
-        $posts = Post::query()
+        $status = in_array($request->query('status'), self::STATUSES, true) ? (string) $request->query('status') : 'all';
+        $locale = Locale::tryFrom((string) $request->query('locale'));
+
+        $inLocale = fn (): Builder => Post::query()->when($locale, fn (Builder $query, Locale $locale) => $query->inLocale($locale));
+
+        $posts = $this->withStatus($inLocale(), $status)
             ->latest('updated_at')
             ->get()
             ->map(fn (Post $post): array => [
@@ -31,7 +48,13 @@ final class PostController extends Controller
                 'updatedAt' => $post->updated_at?->toIso8601String(),
             ]);
 
-        return Inertia::render('admin/posts/index', ['posts' => $posts]);
+        return Inertia::render('admin/posts/index', [
+            'posts' => $posts,
+            'filter' => ['status' => $status, 'locale' => $locale?->value],
+            'counts' => collect(self::STATUSES)
+                ->mapWithKeys(fn (string $tab): array => [$tab => $this->withStatus($inLocale(), $tab)->count()])
+                ->all(),
+        ]);
     }
 
     public function create(): Response
@@ -87,6 +110,22 @@ final class PostController extends Controller
     /**
      * @return 'draft'|'scheduled'|'published'
      */
+    /**
+     * Narrows a post query to one status, as status() names them.
+     *
+     * @param  Builder<Post>  $query
+     * @return Builder<Post>
+     */
+    private function withStatus(Builder $query, string $status): Builder
+    {
+        return match ($status) {
+            'draft' => $query->whereNull('published_at'),
+            'scheduled' => $query->where('published_at', '>', Date::now()),
+            'published' => $query->published(),
+            default => $query,
+        };
+    }
+
     private function status(Post $post): string
     {
         return match (true) {

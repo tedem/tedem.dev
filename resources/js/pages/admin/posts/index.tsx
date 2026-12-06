@@ -1,18 +1,82 @@
+import FilterTabs from '@/components/admin/filter-tabs';
 import AdminPage from '@/components/admin/page';
 import PostStatusBadge from '@/components/admin/post-status-badge';
 import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { type Locale, LOCALES } from '@/i18n';
+import { cn } from '@/lib/utils';
 import { create, edit, index } from '@/routes/admin/posts';
-import { LOCALES } from '@/i18n';
-import type { AdminPostRow } from '@/types';
+import type { AdminPostRow, PostFilter } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+
+/*
+ * Every post, newest change first. Tabs narrow the list to one status and links on the
+ * right to one language; both live in the URL (?status=&locale=), so a filtered list can be
+ * reloaded and reached with Back. Below md the table becomes one stacked row per post, so
+ * nothing has to be scrolled sideways on a phone.
+ */
+
+type PostsPageProps = {
+  posts: AdminPostRow[];
+  filter: { status: PostFilter; locale: Locale | null };
+  counts: Record<PostFilter, number>;
+};
+
+const STATUSES: { value: PostFilter; label: string; empty: string }[] = [
+  { value: 'all', label: 'All', empty: 'No posts yet.' },
+  { value: 'draft', label: 'Drafts', empty: 'No drafts.' },
+  { value: 'scheduled', label: 'Scheduled', empty: 'Nothing scheduled.' },
+  { value: 'published', label: 'Published', empty: 'Nothing published yet.' },
+];
 
 const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 const formatDate = (iso: string | null) => (iso ? DATE_FORMAT.format(new Date(iso)) : '—');
 
-export default function PostsIndex({ posts }: { posts: AdminPostRow[] }) {
+/** The list's URL for a status and a language; defaults are left out. */
+function listUrl(status: PostFilter, locale: Locale | null) {
+  const query: Record<string, string> = {};
+  if (status !== 'all') query.status = status;
+  if (locale) query.locale = locale;
+
+  return index({ query }).url;
+}
+
+/** "All · Türkçe · English": which language's posts the list shows. */
+function LanguageFilter({ filter }: { filter: PostsPageProps['filter'] }) {
+  const options: { value: Locale | null; label: string }[] = [
+    { value: null, label: 'All languages' },
+    ...(Object.keys(LOCALES) as Locale[]).map((value) => ({ value, label: LOCALES[value].label })),
+  ];
+
+  return (
+    <nav aria-label="Filter posts by language" className="flex items-center gap-1 pb-1.5">
+      {options.map(({ value, label }) => {
+        const active = value === filter.locale;
+
+        return (
+          <Link
+            key={value ?? 'all'}
+            href={listUrl(filter.status, value)}
+            preserveScroll
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+              'focus-visible:ring-ring flex h-8 items-center px-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2',
+              active ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export default function PostsIndex({ posts, filter, counts }: PostsPageProps) {
+  const empty = STATUSES.find(({ value }) => value === filter.status)?.empty ?? 'No posts.';
+
   return (
     <>
       <Head title="Posts" />
@@ -29,46 +93,76 @@ export default function PostsIndex({ posts }: { posts: AdminPostRow[] }) {
           </Button>
         }
       >
+        <FilterTabs
+          label="Filter posts by status"
+          tabs={STATUSES.map(({ value, label }) => ({
+            key: value,
+            label,
+            count: counts[value],
+            href: listUrl(value, filter.locale),
+            active: value === filter.status,
+          }))}
+          aside={<LanguageFilter filter={filter} />}
+        />
+
         {posts.length === 0 ? (
           <div className="border-border text-muted-foreground border border-dashed p-10 text-center text-sm">
-            No posts yet.
+            {filter.locale ? `${empty.slice(0, -1)} in ${LOCALES[filter.locale].label}.` : empty}
           </div>
         ) : (
-          <div className="border-border border">
-            <Table>
-              <TableHeader className="bg-card">
-                <TableRow>
-                  <TableHead className="px-4">Title</TableHead>
-                  <TableHead className="px-4">Language</TableHead>
-                  <TableHead className="px-4">Status</TableHead>
-                  <TableHead className="px-4">Publish date</TableHead>
-                  <TableHead className="px-4">Updated</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {posts.map((post) => (
-                  <TableRow key={post.id}>
-                    <TableCell className="px-4 py-3">
-                      <Link href={edit(post.id)} className="link-slide font-medium">
-                        {post.title}
-                      </Link>
-                      <div className="text-muted-foreground font-mono text-xs">{post.path}</div>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground px-4 py-3">{LOCALES[post.locale].label}</TableCell>
-                    <TableCell className="px-4 py-3">
-                      <PostStatusBadge status={post.status} />
-                    </TableCell>
-                    <TableCell className="text-muted-foreground px-4 py-3 tabular-nums">
-                      {formatDate(post.publishedAt)}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground px-4 py-3 tabular-nums">
-                      {formatDate(post.updatedAt)}
-                    </TableCell>
+          <>
+            {/* Phones: one stacked row per post, title first, the details on one line under it. */}
+            <ul className="border-border divide-border divide-y border md:hidden">
+              {posts.map((post) => (
+                <li key={post.id} className="flex flex-col gap-2 p-4">
+                  <Link href={edit(post.id)} className="link-slide self-start font-medium">
+                    {post.title}
+                  </Link>
+                  <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums">
+                    <PostStatusBadge status={post.status} />
+                    <span>{LOCALES[post.locale].label}</span>
+                    <span>{formatDate(post.publishedAt)}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="border-border hidden border md:block">
+              <Table>
+                <TableHeader className="bg-card">
+                  <TableRow>
+                    <TableHead className="px-4">Title</TableHead>
+                    <TableHead className="px-4">Language</TableHead>
+                    <TableHead className="px-4">Status</TableHead>
+                    <TableHead className="px-4">Publish date</TableHead>
+                    <TableHead className="px-4">Updated</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {posts.map((post) => (
+                    <TableRow key={post.id}>
+                      <TableCell className="px-4 py-3">
+                        <Link href={edit(post.id)} className="link-slide font-medium">
+                          {post.title}
+                        </Link>
+                        <div className="text-muted-foreground font-mono text-xs">{post.path}</div>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground px-4 py-3">{LOCALES[post.locale].label}</TableCell>
+                      <TableCell className="px-4 py-3">
+                        <PostStatusBadge status={post.status} />
+                      </TableCell>
+                      <TableCell className="text-muted-foreground px-4 py-3 tabular-nums">
+                        {formatDate(post.publishedAt)}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground px-4 py-3 tabular-nums">
+                        {formatDate(post.updatedAt)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </>
         )}
       </AdminPage>
     </>
