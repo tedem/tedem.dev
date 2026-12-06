@@ -1,6 +1,6 @@
 import { cell } from '@/components/site/cells';
 import { GitHub } from '@/components/shared/icons/brands';
-import type { FeaturedProject } from '@/content/projects';
+import { type FeaturedProject, projectUrl } from '@/content/projects';
 import { formatPostDate, useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { GitHubRepository } from '@/types';
@@ -58,15 +58,21 @@ export function LiveBadge() {
 
 export function ProductCell({ project }: { project: FeaturedProject }) {
   const t = useMessages();
+  const locale = useLocale();
 
   return (
     <li className="bg-background flex">
-      <a href={project.url} target="_blank" rel="noopener noreferrer" className={link}>
+      <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer" className={link}>
         <span className={row}>
           <KindBadge icon={Globe} label={t.projects.kinds.website} />
           <span>{project.host}</span>
         </span>
-        <span className="mt-6 text-lg/[1.35] font-medium tracking-[-0.02em] text-balance">{project.name}</span>
+        <span className="mt-6 flex items-baseline gap-2 text-lg/[1.35] font-medium tracking-[-0.02em] text-balance">
+          {project.name}
+          {project.version && (
+            <span className="text-muted-foreground text-xs tabular-nums">{t.projects.version(project.version)}</span>
+          )}
+        </span>
         <span className="text-muted-foreground line-clamp-3 text-sm/6 text-pretty">
           {t.projects.items[project.key].summary}
         </span>

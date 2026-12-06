@@ -5,7 +5,7 @@ import PageIntro from '@/components/site/page-intro';
 import { LiveBadge } from '@/components/site/project-cells';
 import { Settiny } from '@/components/site/projects/settiny';
 import { Button } from '@/components/ui/button';
-import { FEATURED_PROJECTS, type FeaturedProject } from '@/content/projects';
+import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
 import { formatPostDate, useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { GitHubRepository } from '@/types';
@@ -39,6 +39,7 @@ function Section({ id, title, text, children }: { id: string; title: string; tex
 /** A product in two cells: what it is on the left, where and what about on the right. */
 function Product({ project }: { project: FeaturedProject }) {
   const t = useMessages();
+  const locale = useLocale();
   const copy = t.projects.items[project.key];
 
   return (
@@ -62,7 +63,7 @@ function Product({ project }: { project: FeaturedProject }) {
         <div className="mt-auto flex flex-wrap items-center justify-between gap-4">
           <span className="text-muted-foreground text-sm">{project.host}</span>
           <Button variant="outline" asChild>
-            <a href={project.url} target="_blank" rel="noopener noreferrer">
+            <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer">
               {t.projects.visit}
               <span className="sr-only"> {t.common.opensInNewTab}</span>
               <ArrowUpRight data-icon="inline-end" aria-hidden="true" />

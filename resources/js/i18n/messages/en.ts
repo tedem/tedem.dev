@@ -189,18 +189,28 @@ const en = {
     stars: (count: number) => (count === 1 ? '1 star' : `${count} stars`),
     emptyTitle: 'GitHub could not be reached just now.',
     emptyDetail: 'The repositories are all on GitHub in the meantime.',
+    version: (version: string) => `Version ${version}`,
     /** The Settiny showcase on /projects (components/site/projects/settiny.tsx). */
     settiny: {
       tagline: 'Discover your settings.',
       intro:
-        'What do the pros play with? Settiny keeps the in-game settings and gear of professional players together, so you can find a setup to start from and make it your own.',
+        'What do the pros play with? Settiny keeps the settings and gear of professional players together. Version 2.0 opens it to everyone: make a player profile of your own, find a team, and carry your aim from one game to another, in ten languages.',
       browsePlayers: 'Browse players',
-      games: 'Games',
+      games: 'Player settings for',
       features: [
-        { title: 'Player settings', text: 'Sensitivity, DPI, resolution and crosshair, player by player.' },
+        {
+          title: 'Player settings',
+          text: 'Sensitivity, crosshair and video settings for CS2, VALORANT and Fortnite; put two players side by side.',
+        },
         { title: 'Gear', text: 'The mouse, keyboard, headset and monitor each pro uses.' },
-        { title: 'Teams', text: 'Professional teams and the players in them.' },
-        { title: 'Sensitivity converter', text: 'Carry your aim from one game to another.' },
+        {
+          title: 'Your profile and team finder',
+          text: 'Add your own settings and gear, then find a team, or players for yours.',
+        },
+        {
+          title: 'Tools',
+          text: 'A sensitivity converter for more than fifteen games, a CS2 crosshair preview, and calculators and tests from eDPI to reaction time.',
+        },
       ],
       calculator: {
         title: 'A taste: your eDPI',
@@ -210,13 +220,14 @@ const en = {
         edpi: 'eDPI',
         cm360: 'cm/360°',
         cm360Help: 'Mouse travel for a full turn in CS2.',
+        moreTools: 'More tools on Settiny',
       },
     },
     items: {
       settiny: {
         summary:
-          'The settings and gear of professional esports players in one place: see what the pros play with, and carry your sensitivity from one game to another.',
-        tags: ['Esports', 'Game settings', 'CS2'],
+          'The settings and gear of professional esports players, a profile of your own and a team finder: see what the pros play with, and carry your sensitivity from one game to another.',
+        tags: ['Esports', 'Game settings', 'Team finder'],
       },
     },
   },

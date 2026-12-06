@@ -3,20 +3,27 @@ import { LiveBadge } from '@/components/site/project-cells';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { FeaturedProject } from '@/content/projects';
+import { type FeaturedProject, projectUrl } from '@/content/projects';
 import { LOCALES, useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
-import { ArrowLeftRight, ArrowUpRight, Crosshair, Mouse, type LucideIcon, Users } from 'lucide-react';
+import { ArrowUpRight, Crosshair, Mouse, type LucideIcon, UserPlus, Wrench } from 'lucide-react';
 import { useId, useState } from 'react';
 
 /*
- * Settiny on /projects, dressed in its own indigo: what it is, a small working piece of it
+ * Settiny on /projects, dressed in its own sage (the --settiny tokens in app.css): what 2.0 is, a small working piece of it
  * (the eDPI the site compares players by), and what is on it. Nothing is loaded from
- * settiny.com; the page only links there.
+ * settiny.com; the page only links there, in the visitor's language.
  */
 
 /** One icon per feature, in the order of projects.settiny.features. */
-const FEATURE_ICONS: readonly LucideIcon[] = [Crosshair, Mouse, Users, ArrowLeftRight];
+const FEATURE_ICONS: readonly LucideIcon[] = [Crosshair, Mouse, UserPlus, Wrench];
+
+/** Each game's tag in its tone on settiny.com; a game without one takes the sage. */
+const GAME_TONES: Record<string, string> = {
+  'Counter-Strike 2': 'border-settiny-cs/30 bg-settiny-cs/10 text-settiny-cs',
+  VALORANT: 'border-settiny-valorant/30 bg-settiny-valorant/10 text-settiny-valorant',
+  Fortnite: 'border-settiny-fortnite/30 bg-settiny-fortnite/10 text-settiny-fortnite',
+};
 
 /** CS2's degrees per count at sensitivity 1 (its "m_yaw"), for cm/360. */
 const CS2_YAW = 0.022;
@@ -28,10 +35,11 @@ function parse(value: string) {
 }
 
 /** DPI and sensitivity in, eDPI and the CS2 cm/360 out, as the visitor types. */
-function Calculator() {
+function Calculator({ project }: { project: FeaturedProject }) {
   const t = useMessages();
   const copy = t.projects.settiny.calculator;
-  const intl = LOCALES[useLocale()].intl;
+  const locale = useLocale();
+  const intl = LOCALES[locale].intl;
   const id = useId();
   const [dpi, setDpi] = useState('800');
   const [sensitivity, setSensitivity] = useState('1.25');
@@ -78,40 +86,55 @@ function Calculator() {
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-px border border-indigo-500/30 bg-indigo-500/30" aria-live="polite">
-        <div className="bg-[color-mix(in_srgb,var(--color-indigo-500)_8%,var(--background))] px-4 py-3">
+      <dl className="border-settiny/30 bg-settiny/30 grid grid-cols-2 gap-px border" aria-live="polite">
+        <div className="bg-[color-mix(in_oklab,var(--settiny)_8%,var(--background))] px-4 py-3">
           <dt className="text-muted-foreground text-xs font-medium">{copy.edpi}</dt>
-          <dd className="mt-1 text-2xl font-medium tracking-[-0.03em] text-indigo-600 tabular-nums dark:text-indigo-400">
-            {format(edpi, 0)}
-          </dd>
+          <dd className="text-settiny mt-1 text-2xl font-medium tracking-[-0.03em] tabular-nums">{format(edpi, 0)}</dd>
         </div>
-        <div className="bg-[color-mix(in_srgb,var(--color-indigo-500)_8%,var(--background))] px-4 py-3">
+        <div className="bg-[color-mix(in_oklab,var(--settiny)_8%,var(--background))] px-4 py-3">
           <dt className="text-muted-foreground text-xs font-medium">{copy.cm360}</dt>
           <dd className="mt-1 text-2xl font-medium tracking-[-0.03em] tabular-nums">{format(cm360, 1)}</dd>
         </div>
       </dl>
       <p className="text-muted-foreground -mt-3 text-xs">{copy.cm360Help}</p>
+
+      <a
+        href={projectUrl(project, locale, '/tools')}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="link-slide mt-auto self-start text-sm font-medium"
+      >
+        {copy.moreTools}
+        <span className="sr-only"> {t.common.opensInNewTab}</span>
+        <ArrowUpRight className="ml-0.5 inline size-3.5 align-[-0.125em]" aria-hidden="true" />
+      </a>
     </div>
   );
 }
 
 export function Settiny({ project }: { project: FeaturedProject }) {
   const t = useMessages();
+  const locale = useLocale();
   const copy = t.projects.settiny;
 
   return (
     <>
       <Cells columns={2} from="lg">
         <div className={cn(cell, 'relative isolate flex flex-col gap-6 overflow-hidden')}>
-          {/* A soft wash of Settiny's indigo behind the copy. */}
+          {/* A soft wash of Settiny's sage behind the copy. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_70%_at_0%_0%,color-mix(in_oklch,var(--color-indigo-500)_16%,transparent),transparent_70%)]"
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_70%_at_0%_0%,color-mix(in_oklab,var(--settiny)_16%,transparent),transparent_70%)]"
           />
 
           <p className="flex items-center gap-4 text-xs font-medium">
             <LiveBadge />
             <span className="text-muted-foreground">{project.host}</span>
+            {project.version && (
+              <span className="border-settiny/30 text-settiny border px-1.5 py-0.5 tabular-nums">
+                {t.projects.version(project.version)}
+              </span>
+            )}
           </p>
 
           <div>
@@ -131,7 +154,10 @@ export function Settiny({ project }: { project: FeaturedProject }) {
               {project.games.map((game) => (
                 <span
                   key={game}
-                  className="border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-xs font-medium text-indigo-700 dark:text-indigo-300"
+                  className={cn(
+                    'border px-2.5 py-1 text-xs font-medium',
+                    GAME_TONES[game] ?? 'border-settiny/30 bg-settiny/10 text-settiny',
+                  )}
                 >
                   {game}
                 </span>
@@ -140,16 +166,16 @@ export function Settiny({ project }: { project: FeaturedProject }) {
           )}
 
           <div className="mt-auto flex flex-wrap gap-3 pt-2">
-            <Button asChild className="bg-indigo-600 text-white hover:bg-indigo-500">
-              <a href={project.url} target="_blank" rel="noopener noreferrer">
+            <Button asChild className="bg-settiny text-settiny-foreground hover:bg-settiny/90">
+              <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer">
                 {t.projects.visit}
                 <span className="sr-only"> {t.common.opensInNewTab}</span>
                 <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
               </a>
             </Button>
-            {project.browseUrl && (
+            {project.browsePath && (
               <Button variant="outline" asChild>
-                <a href={project.browseUrl} target="_blank" rel="noopener noreferrer">
+                <a href={projectUrl(project, locale, project.browsePath)} target="_blank" rel="noopener noreferrer">
                   {copy.browsePlayers}
                   <span className="sr-only"> {t.common.opensInNewTab}</span>
                   <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
@@ -159,7 +185,7 @@ export function Settiny({ project }: { project: FeaturedProject }) {
           </div>
         </div>
 
-        <Calculator />
+        <Calculator project={project} />
       </Cells>
 
       <Cells as="ul" columns={copy.features.length} from="md">
@@ -168,7 +194,7 @@ export function Settiny({ project }: { project: FeaturedProject }) {
 
           return (
             <li key={title} className={cell}>
-              <Icon className="size-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+              <Icon className="text-settiny size-5" aria-hidden="true" />
               <h4 className="mt-8 text-sm font-medium">{title}</h4>
               <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">{text}</p>
             </li>
