@@ -52,7 +52,7 @@ visitor ──HTTP/3──▶ Cloudflare ──HTTPS──▶ nginx ─┬─▶
 
 Cloudflare is the first plan, not a requirement: nginx compresses with Brotli and speaks
 HTTP/3 itself, so with the proxy turned off visitors reach the VM directly and lose nothing
-but Cloudflare's cache ([3.5](#35-turning-the-proxy-off)).
+but Cloudflare's cache ([Turning the proxy off](#turning-the-proxy-off)).
 
 There is no queue worker and no scheduler: the site has no job that needs one. Mail is not
 set up either; password-reset messages only go to the log.
@@ -142,7 +142,7 @@ Google Cloud → Compute Engine → VM instances → **Create instance**:
 Two sites on one server need 4 GB at least; a third, 8 GB (e2-standard-2).
 
 The HTTPS box opens TCP only. HTTP/3 runs over UDP, which nginx needs when the Cloudflare proxy
-is off ([3.5](#35-turning-the-proxy-off)); open it once per server, in Cloud Shell:
+is off ([Turning the proxy off](#turning-the-proxy-off)); open it once per server, in Cloud Shell:
 
 ```bash
 gcloud compute firewall-rules create allow-https-udp --network=default \
@@ -216,6 +216,43 @@ sudo usermod -aG www-data deploy
 
 # Debian's welcome page: every site brings its own server block.
 sudo rm /etc/nginx/sites-enabled/default
+```
+
+In its place goes a default site that belongs to no site. It closes the connection for names
+no site serves, so the server never shows one site under another's or a stranger's name. It
+also holds `reuseport` for HTTP/3: QUIC needs it for nginx's workers to share UDP 443, and it
+may appear only once per address and port on the whole server, so no site's own file carries
+it. The self-signed certificate (Debian's `ssl-cert` package) is there only because an HTTPS
+listener needs one:
+
+```bash
+sudo apt install -y ssl-cert
+sudo tee /etc/nginx/sites-available/00-default >/dev/null <<'NGINX'
+# Default site: names no site serves get their connection closed. Holds the server's one
+# `reuseport` for HTTP/3; sites' own files listen on 443 quic without it.
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    listen 443 quic reuseport default_server;
+    listen [::]:443 quic reuseport default_server;
+    server_name _;
+
+    ssl_certificate /etc/ssl/certs/ssl-cert-snakeoil.pem;
+    ssl_certificate_key /etc/ssl/private/ssl-cert-snakeoil.key;
+
+    # Let's Encrypt's file check for a name whose site is not set up yet.
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/html;
+    }
+
+    location / {
+        return 444;
+    }
+}
+NGINX
+sudo ln -s /etc/nginx/sites-available/00-default /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
@@ -242,7 +279,10 @@ psql --version                                      # 17
 id deploy                                           # ... groups=...,33(www-data)
 ss -ltn | grep -E ':1371[0-9]'                      # 13714 is not in the list
 ls /etc/nginx/sites-enabled/                        # no "default"
+grep -rl 'quic reuseport' /etc/nginx/sites-enabled/ # exactly one file
 ```
+
+In Cloud Shell, `gcloud compute firewall-rules list` should list a rule allowing `udp:443`.
 
 What is missing:
 
@@ -251,6 +291,10 @@ What is missing:
 - **A PHP extension**, for example:
   `sudo apt install -y php8.6-intl && sudo systemctl reload php8.6-fpm`.
 - **No `deploy` user**: the two `deploy` lines of [1.5](#15-packages-and-the-deploy-user).
+- **No file with `quic reuseport`**: the default site of [1.5](#15-packages-and-the-deploy-user).
+  When another site's own file has it (an older setup), leave it there and add no second
+  one: `nginx -t` would refuse it.
+- **No UDP 443 rule**: the `gcloud` command of [1.1](#11-create-the-vm).
 - **13714 taken**: another site already uses Inertia's default port. Give tedem.dev the next
   free one in `config/inertia.php` (`ssr.url`) and in `vite.config.ts`
   (`inertia({ ssr: { port: 13716, host: '127.0.0.1' } })`, as settiny.com does), and update the tables above, before Part 2.
@@ -411,13 +455,15 @@ sudo nginx -t && sudo systemctl reload nginx
 `nginx -t` checks every site together; on an error nothing changes, and another site on the
 server keeps running as it was.
 
-nginx speaks HTTP/1.1, HTTP/2 and HTTP/3 (QUIC on UDP 443) and compresses with Brotli, so
-the site needs nothing from Cloudflare to be fast. Behind the proxy, visitors get HTTP/3 from
-Cloudflare and these listeners sit idle; with the proxy off they serve visitors.
+nginx speaks HTTP/1.1, HTTP/2 and HTTP/3 and compresses with Brotli (gzip for clients
+without it), so the site needs Cloudflare for none of them. Its `listen 443 quic` lines carry
+no `reuseport`: the default site holds it for the whole server.
 
-`reuseport` may appear on one `quic` listener per address on the whole server. tedem.dev's
-main server block has it; another site next to it listens with plain `listen 443 quic;`, or
-nginx refuses to load.
+A server set up from an earlier version of this guide has no default site, and tedem.dev's
+own file holds `reuseport`. Move it over in one go, so `nginx -t` never sees it twice: copy
+the new `nginx.conf` to `sites-available` (first line above), run the `ssl-cert`, `tee` and
+`ln -s` lines of the default site in [1.5](#15-packages-and-the-deploy-user), then
+`sudo nginx -t && sudo systemctl reload nginx` once for both.
 
 ### 2.8 Check the site on the server
 
@@ -429,7 +475,7 @@ curl -sk --resolve tedem.dev:443:127.0.0.1 https://tedem.dev/ | grep -c '<h1'
 curl -sk --resolve tedem.dev:443:127.0.0.1 -o /dev/null -w '%{http_code}\n' https://tedem.dev/admin/login
 sudo -u deploy php /var/www/tedem.dev/artisan inertia:check-ssr
 curl -skI --resolve tedem.dev:443:127.0.0.1 -H 'Accept-Encoding: br' https://tedem.dev/ | grep -iE '^(content-encoding|alt-svc)'
-sudo ss -lun | grep -c ':443 '
+curl -sk --resolve unknown.example:443:127.0.0.1 https://unknown.example/; echo "exit $?"
 ```
 
 - `200`: nginx, PHP-FPM, the app and the database answer.
@@ -440,7 +486,7 @@ sudo ss -lun | grep -c ':443 '
 - "Inertia SSR server is running.": the SSR server answers on 13714.
 - `content-encoding: br` and `alt-svc: h3=":443"; ma=86400`: nginx compresses with Brotli and
   offers HTTP/3.
-- `2`: nginx listens for QUIC on UDP 443, IPv4 and IPv6.
+- `exit 52` (empty reply): the default site closes the connection for a name no site serves.
 
 ## Part 3: Going live
 
@@ -484,18 +530,38 @@ name. To try the new server under the real one, point `tedem.dev` at it on your 
 only, through the hosts file. Nothing changes for visitors, and the certificate of
 [2.6](#26-certificate) is valid for the name.
 
-1. On your Mac, send your browser straight to the VM:
+1. On the VM, have its own requests to tedem.dev reach its nginx, then check every page in
+   both languages, and the feeds, sitemap and robots file, through nginx, PHP-FPM and SSR:
+
+   ```bash
+   echo '127.0.0.1 tedem.dev www.tedem.dev' | sudo tee -a /etc/hosts
+   for path in / /about /projects /posts /contact /terms-of-service /privacy-policy /feed.xml \
+     /en /en/about /en/projects /en/posts /en/contact /en/terms-of-service /en/privacy-policy /en/feed.xml \
+     /sitemap.xml /robots.txt /up; do
+     curl -s -o /dev/null -w "%{http_code} $path\n" "https://tedem.dev$path"
+   done
+   sudo sed -i '/ tedem.dev www.tedem.dev$/d' /etc/hosts
+   ```
+
+   Every line starts with `200`.
+
+2. On your Mac, send your browser straight to the VM:
 
    ```bash
    echo 'SERVER_IP tedem.dev www.tedem.dev' | sudo tee -a /etc/hosts
    sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder
-   curl -sI https://tedem.dev/ | grep -i '^server'      # server: nginx, not cloudflare
+   curl -sI -H 'Accept-Encoding: br' https://tedem.dev/ | grep -iE '^(server|alt-svc|content-encoding)'
    ```
 
-2. By hand: open the home page, `/projects` (the GitHub list), `/posts`, `/about`, `/contact`
+   `server: nginx` (not cloudflare), `alt-svc: h3=":443"` and `content-encoding: br`: the
+   site exactly as visitors get it with the proxy off. In the browser's Network panel the
+   Protocol column shows `h3` from the second load on (the first learns of it from
+   `alt-svc`); `h2` means UDP 443 is closed ([1.1](#11-create-the-vm)).
+
+3. By hand: open the home page, `/projects` (the GitHub list), `/posts`, `/about`, `/contact`
    and a legal page in both languages; sign in at `/admin/login`, write a post, approve a
    comment, set a status; open the post's share image (`/og/posts/<public-id>.png`).
-3. Take the line out again, or the switch will be invisible to you:
+4. Take the line out again, or the switch will be invisible to you:
 
    ```bash
    sudo sed -i '' '/ tedem.dev www.tedem.dev$/d' /etc/hosts
@@ -551,37 +617,39 @@ Share images are cached at Cloudflare: request one twice (any post's
 On the VM, `sudo tail -5 /var/log/nginx/access.log` should show visitors' own addresses, not
 Cloudflare's (`104.x`, `172.6x.x`, `162.158.x`, …).
 
-### 3.5 Turning the proxy off
+### Turning the proxy off
 
-Plan B, when Cloudflare is down or has to go: visitors then reach nginx directly, which
-gives them TLS, Brotli and HTTP/3 itself. Nothing on the server changes.
+Plan B, for when Cloudflare is down, misbehaves or has to go: turn the orange clouds of
+`tedem.dev` and `www` grey in Cloudflare → DNS → Records. DNS still answers from Cloudflare,
+but visitors connect to this server directly. Nothing on the server changes: it already does
+everything the proxy did for the site. If Cloudflare's DNS itself is down, move the domain's
+name servers to another DNS provider with the same two A records to `SERVER_IP`.
 
-1. Cloudflare → DNS → Records: turn both **A** records grey (DNS only). If Cloudflare's DNS
-   itself is the problem, point the domain's name servers at another DNS provider with the
-   same two A records to `SERVER_IP`.
-2. Wait a few minutes (the records' TTL), then check from your machine:
+| What                   | With the proxy                 | Without it                                  |
+| ---------------------- | ------------------------------ | ------------------------------------------- |
+| HTTPS certificate      | Cloudflare's, at the edge      | Let's Encrypt's, from nginx                 |
+| HTTP/3                 | Cloudflare                     | nginx (UDP 443, [1.1](#11-create-the-vm))   |
+| Brotli                 | Cloudflare                     | nginx                                       |
+| `http://` → `https://` | Cloudflare (Always Use HTTPS)  | nginx                                       |
+| Static files cached    | at the edge and in the browser | in the browser (`Cache-Control` from nginx) |
+| Share images cached    | at the edge                    | in `storage/app/og/` on the server          |
+| Visitors' IP addresses | from `CF-Connecting-IP`        | the connection's own                        |
+| Certificate renewals   | file check through Cloudflare  | file check straight to nginx                |
 
-   ```bash
-   curl -sI -H 'Accept-Encoding: br' https://tedem.dev/ | grep -iE '^server|content-encoding|alt-svc'
-   curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://tedem.dev/
-   ```
+What goes: Cloudflare's DDoS protection and edge cache, and the server's IP becomes public
+in DNS. The security headers, HSTS among them, come from the app either way. The dashboard
+settings of [3.1](#31-cloudflare) apply to proxied traffic only, so they can stay as they
+are. Check it from any machine:
 
-   - `server: nginx`, `content-encoding: br` and `alt-svc: h3=":443"; ma=86400`: visitors
-     reach the VM, compressed, and are offered HTTP/3.
-   - `301 https://tedem.dev/`: nginx redirects plain HTTP itself now.
+```bash
+dig +short tedem.dev                         # SERVER_IP, no longer Cloudflare's addresses
+curl -sI -H 'Accept-Encoding: br' https://tedem.dev/ | grep -iE '^(server|alt-svc|content-encoding)'
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://tedem.dev/
+```
 
-   In the browser, the Network panel's Protocol column shows `h3` from the second page load
-   on (the first learns about HTTP/3 from `alt-svc`). If it stays at `h2`, UDP 443 is closed:
-   the firewall rule of [1.1](#11-create-the-vm).
-
-What changes for visitors: the VM's IP is public, files come from the VM instead of
-Cloudflare's cache, and the security headers, HSTS among them, still come from the app. What
-keeps working: certificate renewals (the file check comes in over HTTP on port 80), real
-visitor IPs (`CF-Connecting-IP` is only trusted from Cloudflare's addresses, so it changes
-nothing), and every Cloudflare setting of [3.1](#31-cloudflare), which applies only to
-proxied traffic and can stay as it is.
-
-To go back, turn the two records orange again.
+`server: nginx`, `alt-svc: h3=":443"` and `content-encoding: br`, then
+`301 https://tedem.dev/` from nginx itself. Turning the clouds orange again goes back the
+same way, within a minute.
 
 ## Updating
 
@@ -752,21 +820,21 @@ database now and then: a backup that was never restored is not known to work.
 
 ## Troubleshooting
 
-| Symptom                                  | Likely cause                                       | What to do                                                                                                               |
-| ---------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Cloudflare error 521 or 522              | nginx down, or the firewall closes 443             | `systemctl status nginx`; the VM's HTTPS firewall box                                                                    |
-| Cloudflare error 526                     | the certificate expired or does not cover the name | `sudo certbot certificates`; renew ([3.4](#34-after-the-switch))                                                         |
-| 502 Bad Gateway                          | PHP-FPM pool down, or headers too large            | `systemctl status php8.6-fpm`; `/var/log/nginx/error.log` names the cause                                                |
-| The maintenance page stays               | a `deploy:update` step failed                      | read its output, fix, run it again; `php artisan up` brings the site back as it is                                       |
-| Pages arrive empty until JavaScript runs | the SSR server is down                             | `php artisan inertia:check-ssr`, `journalctl -u tedem-ssr`                                                               |
-| No password-reset email                  | mail is not set up (`MAIL_MAILER=log`)             | expected; change it signed in at `/admin/settings/security`, or make another admin with `admin:create`                   |
-| A `.env` change does nothing             | the config is cached                               | `php artisan optimize`                                                                                                   |
-| "Permission denied" in `storage/`        | a command ran as root or your user                 | run Artisan as `deploy`; `sudo chown -R deploy:www-data /var/www/tedem.dev/storage`                                      |
-| Share images fail (500 on `/og/posts/…`) | `node` missing, or `storage/app/og` not writable   | `node -v` as `deploy`; the permissions line above                                                                        |
-| The projects page shows an old list      | GitHub unreachable, rate limited or token expired  | the log's `GitHub repositories could not be fetched.` line ([Token](#token))                                             |
-| Only `h2` with the proxy off             | UDP 443 closed                                     | the `allow-https-udp` firewall rule ([1.1](#11-create-the-vm)); the UDP check of [2.8](#28-check-the-site-on-the-server) |
-| A deploy is killed (exit code 137)       | out of memory during the build                     | `free -h`: add swap ([1.4](#14-swap)) or a larger machine; deploy one site at a time                                     |
-| `git fetch` asks for a password or fails | the deploy key or `~/.ssh/config` entry is missing | `ssh -T git@github-tedem` as `deploy` should greet you by repository                                                     |
+| Symptom                                  | Likely cause                                         | What to do                                                                                             |
+| ---------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Cloudflare error 521 or 522              | nginx down, or the firewall closes 443               | `systemctl status nginx`; the VM's HTTPS firewall box                                                  |
+| Cloudflare error 526                     | the certificate expired or does not cover the name   | `sudo certbot certificates`; renew ([3.4](#34-after-the-switch))                                       |
+| 502 Bad Gateway                          | PHP-FPM pool down, or headers too large              | `systemctl status php8.6-fpm`; `/var/log/nginx/error.log` names the cause                              |
+| The maintenance page stays               | a `deploy:update` step failed                        | read its output, fix, run it again; `php artisan up` brings the site back as it is                     |
+| Pages arrive empty until JavaScript runs | the SSR server is down                               | `php artisan inertia:check-ssr`, `journalctl -u tedem-ssr`                                             |
+| No password-reset email                  | mail is not set up (`MAIL_MAILER=log`)               | expected; change it signed in at `/admin/settings/security`, or make another admin with `admin:create` |
+| A `.env` change does nothing             | the config is cached                                 | `php artisan optimize`                                                                                 |
+| "Permission denied" in `storage/`        | a command ran as root or your user                   | run Artisan as `deploy`; `sudo chown -R deploy:www-data /var/www/tedem.dev/storage`                    |
+| Share images fail (500 on `/og/posts/…`) | `node` missing, or `storage/app/og` not writable     | `node -v` as `deploy`; the permissions line above                                                      |
+| The projects page shows an old list      | GitHub unreachable, rate limited or token expired    | the log's `GitHub repositories could not be fetched.` line ([Token](#token))                           |
+| Browser stays on `h2` with the proxy off | UDP 443 closed, or no `quic reuseport` on the server | the firewall rule of [1.1](#11-create-the-vm); `grep -rl 'quic reuseport' /etc/nginx/sites-enabled/`   |
+| A deploy is killed (exit code 137)       | out of memory during the build                       | `free -h`: add swap ([1.4](#14-swap)) or a larger machine; deploy one site at a time                   |
+| `git fetch` asks for a password or fails | the deploy key or `~/.ssh/config` entry is missing   | `ssh -T git@github-tedem` as `deploy` should greet you by repository                                   |
 
 ## Removing the site
 
@@ -782,7 +850,8 @@ sudo rm /etc/php/8.6/fpm/pool.d/tedem.conf && sudo systemctl reload php8.6-fpm
 sudo certbot delete --cert-name tedem.dev
 ```
 
-Then, after a last dump has been copied off the server ([Backups](#backups)), the database
+The default site `00-default` belongs to the server, not to tedem.dev: leave it for the
+other sites. Then, after a last dump has been copied off the server ([Backups](#backups)), the database
 (`sudo -u postgres dropdb tedem && sudo -u postgres dropuser tedem`), the folder
 (`sudo rm -rf /var/www/tedem.dev`), the `github-tedem` lines in `deploy`'s `~/.ssh/config`
 with its key, and the deploy key on GitHub.
