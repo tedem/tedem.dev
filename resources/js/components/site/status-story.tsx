@@ -141,8 +141,9 @@ export function StatusStory({
               setPaused((value) => !value);
             }
           }}
+          // Holding pauses, so a long press must not also select text or open the copy menu.
           className={cn(
-            'flex h-[min(88dvh,46rem)] w-[min(94vw,26rem)] max-w-none flex-col gap-0 overflow-hidden rounded-none bg-neutral-950 p-0 text-white ring-white/10 sm:max-w-none',
+            'flex h-[min(88dvh,46rem)] w-[min(94vw,26rem)] max-w-none flex-col gap-0 overflow-hidden rounded-none bg-neutral-950 p-0 text-white ring-white/10 select-none [-webkit-touch-callout:none] sm:max-w-none',
             current && BACKGROUNDS[current.id % BACKGROUNDS.length],
           )}
         >
@@ -195,15 +196,19 @@ export function StatusStory({
               </p>
             )}
 
-            {/* Tap zones over the card: the left third goes back, the rest goes on. */}
+            {/* Tap zones over the card: the left third goes back, the rest goes on. A long
+                press pauses: no context menu (Android) and no touch gestures (touch-none), so
+                the browser never takes the press over and cancels it halfway. */}
             <button
               type="button"
               aria-label={t.status.previous}
               onPointerDown={onPress}
               onPointerUp={onRelease(-1)}
               onPointerLeave={() => setPaused(false)}
+              onPointerCancel={() => setPaused(false)}
+              onContextMenu={(event) => event.preventDefault()}
               onClick={(event) => event.detail === 0 && go(-1)}
-              className="absolute inset-y-0 left-0 w-1/3 outline-none focus-visible:bg-white/5"
+              className="absolute inset-y-0 left-0 w-1/3 touch-none outline-none focus-visible:bg-white/5"
             />
             <button
               type="button"
@@ -211,8 +216,10 @@ export function StatusStory({
               onPointerDown={onPress}
               onPointerUp={onRelease(1)}
               onPointerLeave={() => setPaused(false)}
+              onPointerCancel={() => setPaused(false)}
+              onContextMenu={(event) => event.preventDefault()}
               onClick={(event) => event.detail === 0 && go(1)}
-              className="absolute inset-y-0 right-0 w-2/3 outline-none focus-visible:bg-white/5"
+              className="absolute inset-y-0 right-0 w-2/3 touch-none outline-none focus-visible:bg-white/5"
             />
           </div>
 
