@@ -38,6 +38,13 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --field: oklch(0.66 0 0);
+  /* Settiny's own colours, for its showcase on /projects (components/site/projects/settiny.tsx),
+     as settiny.com's app.css sets them: sage for its actions, a tone per game for the tags. */
+  --settiny: oklch(0.5 0.06 140);
+  --settiny-foreground: oklch(1 0 0);
+  --settiny-cs: oklch(0.5 0.12 60);
+  --settiny-valorant: oklch(0.52 0.18 22);
+  --settiny-fortnite: oklch(0.5 0.16 295);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -77,6 +84,11 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --field: oklch(1 0 0 / 35%);
+  --settiny: oklch(0.8 0.06 140);
+  --settiny-foreground: oklch(0.2 0.02 140);
+  --settiny-cs: oklch(0.82 0.13 75);
+  --settiny-valorant: oklch(0.8 0.13 20);
+  --settiny-fortnite: oklch(0.8 0.11 295);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -130,6 +142,11 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-field: var(--field);
+  --color-settiny: var(--settiny);
+  --color-settiny-foreground: var(--settiny-foreground);
+  --color-settiny-cs: var(--settiny-cs);
+  --color-settiny-valorant: var(--settiny-valorant);
+  --color-settiny-fortnite: var(--settiny-fortnite);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
