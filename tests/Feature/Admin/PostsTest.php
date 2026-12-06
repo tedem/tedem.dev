@@ -198,3 +198,38 @@ test('the preview renders markdown like the public page', function (): void {
             && str_contains($html, 'type="checkbox"')
             && str_contains($html, 'class="phiki language-php'));
 });
+
+test('admins can narrow the list to one status and one language, with counts that follow the language', function (): void {
+    Post::factory()->create(['title' => 'Live tr', 'locale' => 'tr']);
+    Post::factory()->create(['title' => 'Live en', 'locale' => 'en']);
+    Post::factory()->draft()->create(['title' => 'Draft en', 'locale' => 'en']);
+    Post::factory()->scheduled()->create(['title' => 'Later tr', 'locale' => 'tr']);
+
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->get(route('admin.posts.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('filter', ['status' => 'all', 'locale' => null])
+            ->has('posts', 4)
+            ->where('counts', ['all' => 4, 'draft' => 1, 'scheduled' => 1, 'published' => 2]));
+
+    $this->get(route('admin.posts.index', ['status' => 'published', 'locale' => 'en']))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('filter', ['status' => 'published', 'locale' => 'en'])
+            ->where('posts', fn ($posts): bool => collect($posts)->pluck('title')->all() === ['Live en'])
+            ->where('counts', ['all' => 2, 'draft' => 1, 'scheduled' => 0, 'published' => 1]));
+
+    $this->get(route('admin.posts.index', ['status' => 'scheduled']))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('posts', fn ($posts): bool => collect($posts)->pluck('title')->all() === ['Later tr']));
+});
+
+test('unknown filters fall back to every post', function (): void {
+    Post::factory()->count(2)->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.posts.index', ['status' => 'deleted', 'locale' => 'de']))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('filter', ['status' => 'all', 'locale' => null])
+            ->has('posts', 2));
+});
