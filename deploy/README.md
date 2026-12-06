@@ -279,7 +279,7 @@ psql --version                                      # 17
 id deploy                                           # ... groups=...,33(www-data)
 ss -ltn | grep -E ':1371[0-9]'                      # 13714 is not in the list
 ls /etc/nginx/sites-enabled/                        # no "default"
-grep -rl 'quic reuseport' /etc/nginx/sites-enabled/ # exactly one file
+grep -Rl 'quic reuseport' /etc/nginx/sites-enabled/ # exactly one file (-R: the entries are links)
 ```
 
 In Cloud Shell, `gcloud compute firewall-rules list` should list a rule allowing `udp:443`.
@@ -486,7 +486,8 @@ curl -sk --resolve unknown.example:443:127.0.0.1 https://unknown.example/; echo 
 - "Inertia SSR server is running.": the SSR server answers on 13714.
 - `content-encoding: br` and `alt-svc: h3=":443"; ma=86400`: nginx compresses with Brotli and
   offers HTTP/3.
-- `exit 52` (empty reply): the default site closes the connection for a name no site serves.
+- `exit 52` (empty reply) or `exit 56` (connection reset), depending on how TLS closes: the
+  default site drops the connection for a name no site serves, without a page.
 
 ## Part 3: Going live
 
@@ -832,7 +833,7 @@ database now and then: a backup that was never restored is not known to work.
 | "Permission denied" in `storage/`        | a command ran as root or your user                   | run Artisan as `deploy`; `sudo chown -R deploy:www-data /var/www/tedem.dev/storage`                    |
 | Share images fail (500 on `/og/posts/…`) | `node` missing, or `storage/app/og` not writable     | `node -v` as `deploy`; the permissions line above                                                      |
 | The projects page shows an old list      | GitHub unreachable, rate limited or token expired    | the log's `GitHub repositories could not be fetched.` line ([Token](#token))                           |
-| Browser stays on `h2` with the proxy off | UDP 443 closed, or no `quic reuseport` on the server | the firewall rule of [1.1](#11-create-the-vm); `grep -rl 'quic reuseport' /etc/nginx/sites-enabled/`   |
+| Browser stays on `h2` with the proxy off | UDP 443 closed, or no `quic reuseport` on the server | the firewall rule of [1.1](#11-create-the-vm); `grep -Rl 'quic reuseport' /etc/nginx/sites-enabled/`   |
 | A deploy is killed (exit code 137)       | out of memory during the build                       | `free -h`: add swap ([1.4](#14-swap)) or a larger machine; deploy one site at a time                   |
 | `git fetch` asks for a password or fails | the deploy key or `~/.ssh/config` entry is missing   | `ssh -T git@github-tedem` as `deploy` should greet you by repository                                   |
 
