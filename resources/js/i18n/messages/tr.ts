@@ -181,18 +181,28 @@ const tr: Messages = {
     stars: (count: number) => `${count} yıldız`,
     emptyTitle: 'GitHub’a şu an ulaşılamadı.',
     emptyDetail: 'Bu arada depoların hepsi GitHub’da.',
+    version: (version: string) => `Sürüm ${version}`,
     /** The Settiny showcase on /projects (components/site/projects/settiny.tsx). */
     settiny: {
       tagline: 'Ayarlarını keşfet.',
       intro:
-        'Profesyoneller neyle oynuyor? Settiny profesyonel oyuncuların oyun içi ayarlarını ve ekipmanlarını bir arada tutuyor; başlamak için bir kurulum bul, sonra kendine göre ayarla.',
+        'Profesyoneller neyle oynuyor? Settiny profesyonel oyuncuların ayarlarını ve ekipmanlarını bir arada tutuyor. 2.0 sürümüyle herkese açıldı: kendi oyuncu profilini oluştur, takım bul, nişan alışkanlığını bir oyundan diğerine taşı; on dilde.',
       browsePlayers: 'Oyunculara göz at',
-      games: 'Oyunlar',
+      games: 'Oyuncu ayarları',
       features: [
-        { title: 'Oyuncu ayarları', text: 'Hassasiyet, DPI, çözünürlük ve nişangah, oyuncu oyuncu.' },
+        {
+          title: 'Oyuncu ayarları',
+          text: 'CS2, VALORANT ve Fortnite için hassasiyet, nişangah ve görüntü ayarları; iki oyuncuyu yan yana karşılaştır.',
+        },
         { title: 'Ekipman', text: 'Her profesyonelin kullandığı fare, klavye, kulaklık ve monitör.' },
-        { title: 'Takımlar', text: 'Profesyonel takımlar ve oyuncuları.' },
-        { title: 'Hassasiyet dönüştürücü', text: 'Nişan alışkanlığını bir oyundan diğerine taşı.' },
+        {
+          title: 'Profilin ve takım bulucu',
+          text: 'Kendi ayarlarını ve ekipmanını ekle, sonra bir takım ya da takımına oyuncu bul.',
+        },
+        {
+          title: 'Araçlar',
+          text: 'On beşten fazla oyun için hassasiyet dönüştürücü, CS2 nişangah önizlemesi, eDPI’dan tepki süresine hesaplayıcılar ve testler.',
+        },
       ],
       calculator: {
         title: 'Küçük bir tadımlık: eDPI',
@@ -202,13 +212,14 @@ const tr: Messages = {
         edpi: 'eDPI',
         cm360: 'cm/360°',
         cm360Help: 'CS2’de tam bir tur için farenin gittiği yol.',
+        moreTools: 'Settiny’deki diğer araçlar',
       },
     },
     items: {
       settiny: {
         summary:
-          'Profesyonel e-spor oyuncularının oyun ayarları ve ekipmanları tek yerde: profesyonellerin neyle oynadığını gör, hassasiyetini bir oyundan diğerine taşı.',
-        tags: ['E-spor', 'Oyun ayarları', 'CS2'],
+          'Profesyonel e-spor oyuncularının ayarları ve ekipmanları, kendi profilin ve takım bulucu: profesyonellerin neyle oynadığını gör, hassasiyetini bir oyundan diğerine taşı.',
+        tags: ['E-spor', 'Oyun ayarları', 'Takım bulucu'],
       },
     },
   },
