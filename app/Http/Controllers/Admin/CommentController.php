@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Comment;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -21,7 +22,10 @@ final class CommentController extends Controller
 {
     private const array FILTERS = ['pending', 'approved', 'all'];
 
-    public function index(Request $request): Response
+    /** Comments per page; the filter's count says how many there are in all. */
+    private const int PER_PAGE = 50;
+
+    public function index(Request $request): Response|RedirectResponse
     {
         $filter = in_array($request->query('status'), self::FILTERS, true) ? $request->query('status') : 'pending';
 
@@ -30,8 +34,19 @@ final class CommentController extends Controller
             ->when($filter === 'pending', fn ($query) => $query->pending())
             ->when($filter === 'approved', fn ($query) => $query->approved())
             ->latest()
-            ->limit(200)
-            ->get()
+            ->paginate(self::PER_PAGE)
+            ->withQueryString();
+
+        // Past the last page (the last comments there were approved or deleted): go to the
+        // last page that has any, rather than showing an empty list.
+        if ($comments->isEmpty() && $comments->currentPage() > 1) {
+            return to_route('admin.comments.index', array_filter([
+                'status' => $request->query('status'),
+                'page' => $comments->lastPage() > 1 ? $comments->lastPage() : null,
+            ]));
+        }
+
+        $items = $comments->getCollection()
             ->map(fn (Comment $comment): array => [
                 'id' => $comment->id,
                 'name' => $comment->author_name,
@@ -51,7 +66,8 @@ final class CommentController extends Controller
             ]);
 
         return Inertia::render('admin/comments/index', [
-            'comments' => $comments,
+            'comments' => $items,
+            'pagination' => $this->pagination($comments),
             'filter' => $filter,
             'counts' => [
                 'pending' => Comment::query()->pending()->count(),
@@ -85,5 +101,24 @@ final class CommentController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Comment deleted.')]);
 
         return back();
+    }
+
+    /**
+     * Where the list stands, for the pager under it.
+     *
+     * @param  LengthAwarePaginator<int, Comment>  $paginator
+     * @return array{page: int, lastPage: int, from: int|null, to: int|null, total: int, previous: string|null, next: string|null}
+     */
+    private function pagination(LengthAwarePaginator $paginator): array
+    {
+        return [
+            'page' => $paginator->currentPage(),
+            'lastPage' => $paginator->lastPage(),
+            'from' => $paginator->firstItem(),
+            'to' => $paginator->lastItem(),
+            'total' => $paginator->total(),
+            'previous' => $paginator->previousPageUrl(),
+            'next' => $paginator->nextPageUrl(),
+        ];
     }
 }

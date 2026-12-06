@@ -6,9 +6,11 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { approve, destroy, index, reply, update } from '@/routes/admin/comments';
-import type { AdminComment, CommentFilter } from '@/types';
+import type { AdminComment, AdminPagination, CommentFilter } from '@/types';
 import AdminPage from '@/components/admin/page';
-import { Form, Head, Link } from '@inertiajs/react';
+import FilterTabs from '@/components/admin/filter-tabs';
+import Pager from '@/components/admin/pager';
+import { Form, Head } from '@inertiajs/react';
 import {
   BadgeCheck,
   Check,
@@ -31,6 +33,7 @@ import { useState } from 'react';
 
 type CommentsPageProps = {
   comments: AdminComment[];
+  pagination: AdminPagination;
   filter: CommentFilter;
   counts: Record<CommentFilter, number>;
 };
@@ -51,34 +54,17 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
 
 function Filters({ filter, counts }: { filter: CommentFilter; counts: CommentsPageProps['counts'] }) {
   return (
-    <nav aria-label="Filter comments" className="border-border mb-6 flex border-b">
-      {FILTERS.map(({ value, label }) => {
-        const active = value === filter;
-
-        return (
-          <Link
-            key={value}
-            href={index({ query: { status: value } })}
-            preserveScroll
-            aria-current={active ? 'page' : undefined}
-            className={cn(
-              '-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors',
-              active
-                ? 'border-brand text-foreground font-medium'
-                : 'text-muted-foreground hover:text-foreground border-transparent',
-            )}
-          >
-            {label}
-            <Badge
-              variant={value === 'pending' && counts.pending > 0 ? 'default' : 'secondary'}
-              className="min-w-5 tabular-nums"
-            >
-              {counts[value]}
-            </Badge>
-          </Link>
-        );
-      })}
-    </nav>
+    <FilterTabs
+      label="Filter comments"
+      tabs={FILTERS.map(({ value, label }) => ({
+        key: value,
+        label,
+        count: counts[value],
+        href: index({ query: { status: value } }).url,
+        active: value === filter,
+        urgent: value === 'pending',
+      }))}
+    />
   );
 }
 
@@ -282,7 +268,7 @@ function CommentCard({ comment }: { comment: AdminComment }) {
   );
 }
 
-export default function CommentsIndex({ comments, filter, counts }: CommentsPageProps) {
+export default function CommentsIndex({ comments, pagination, filter, counts }: CommentsPageProps) {
   return (
     <>
       <Head title="Comments" />
@@ -297,11 +283,14 @@ export default function CommentsIndex({ comments, filter, counts }: CommentsPage
               {filter === 'pending' ? 'Nothing waiting for review.' : 'No comments yet.'}
             </div>
           ) : (
-            <ul className="flex flex-col gap-3">
-              {comments.map((comment) => (
-                <CommentCard key={comment.id} comment={comment} />
-              ))}
-            </ul>
+            <>
+              <ul className="flex flex-col gap-3">
+                {comments.map((comment) => (
+                  <CommentCard key={comment.id} comment={comment} />
+                ))}
+              </ul>
+              <Pager pagination={pagination} label="Comment pages" />
+            </>
           )}
         </div>
       </AdminPage>

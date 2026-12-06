@@ -127,3 +127,34 @@ test('a corrected comment still needs a name, an email and some text', function 
         ->patch(route('admin.comments.update', $comment), ['author_name' => '', 'author_email' => 'not-an-email', 'body' => 'x'])
         ->assertSessionHasErrors(['author_name', 'author_email', 'body']);
 });
+
+test('the list is paged, fifty to a page, and says where it stands', function (): void {
+    Comment::factory()->count(51)->create();
+
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->get(route('admin.comments.index', ['status' => 'all']))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->has('comments', 50)
+            ->where('pagination.page', 1)
+            ->where('pagination.lastPage', 2)
+            ->where('pagination.from', 1)
+            ->where('pagination.to', 50)
+            ->where('pagination.total', 51)
+            ->where('pagination.previous', null)
+            ->where('pagination.next', fn (string $next): bool => str_contains($next, 'status=all') && str_contains($next, 'page=2')));
+
+    $this->get(route('admin.comments.index', ['status' => 'all', 'page' => 2]))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->has('comments', 1)
+            ->where('pagination.from', 51)
+            ->where('pagination.next', null));
+});
+
+test('a page past the end goes to the last page that has comments', function (): void {
+    Comment::factory()->count(3)->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.comments.index', ['status' => 'approved', 'page' => 4]))
+        ->assertRedirect(route('admin.comments.index', ['status' => 'approved']));
+});
