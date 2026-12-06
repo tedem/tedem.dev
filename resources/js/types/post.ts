@@ -74,6 +74,20 @@ export type AdminComment = {
 
 export type CommentFilter = 'pending' | 'approved' | 'all';
 
+/** Where a paginated admin list stands (App\Http\Controllers\Admin\CommentController). */
+export type AdminPagination = {
+  page: number;
+  lastPage: number;
+  from: number | null;
+  to: number | null;
+  total: number;
+  previous: string | null;
+  next: string | null;
+};
+
+/** The status tabs over the admin post list: every post, or one status. */
+export type PostFilter = 'all' | PostStatus;
+
 export type PostStatus = 'draft' | 'scheduled' | 'published';
 
 /** A row in the admin post list. Dates are ISO 8601. */
