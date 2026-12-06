@@ -74,6 +74,9 @@ export type AdminComment = {
 
 export type CommentFilter = 'pending' | 'approved' | 'all';
 
+/** The status tabs over the admin post list: every post, or one status. */
+export type PostFilter = 'all' | PostStatus;
+
 export type PostStatus = 'draft' | 'scheduled' | 'published';
 
 /** A row in the admin post list. Dates are ISO 8601. */
