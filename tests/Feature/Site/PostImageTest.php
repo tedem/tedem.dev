@@ -62,7 +62,7 @@ test('a published post has a share image, drawn once and then reused', function 
         && $process->command[1] === 'resources/og/post-image.mjs', 1);
 });
 
-test('the image text is in the post’s language', function (Locale $locale, string $label, string $reading, string $date): void {
+test('the image text is in the post’s language', function (Locale $locale, string $section, array $labels, string $date, string $minutes): void {
     $inputs = fakeRenderer();
     $post = Post::factory()->create([
         'locale' => $locale,
@@ -76,12 +76,17 @@ test('the image text is in the post’s language', function (Locale $locale, str
     expect($inputs[0])
         ->title->toBe('Title')
         ->description->toBe('Description.')
-        ->label->toBe($label)
-        ->meta->toBe("Medet Erdal · {$date} · {$post->readingMinutes()} {$reading}")
+        ->section->toBe($section)
+        ->code->toBe("#{$post->public_id}")
+        ->details->toBe([
+            ['label' => $labels[0], 'value' => $date],
+            ['label' => $labels[1], 'value' => "{$post->readingMinutes()} {$minutes}"],
+            ['label' => $labels[2], 'value' => 'Medet Erdal'],
+        ])
         ->site->toBe(parse_url(config('app.url'), PHP_URL_HOST));
 })->with([
-    'Turkish' => [Locale::Turkish, '~/yazılar', 'dk okuma', '29.11.2026'],
-    'English' => [Locale::English, '~/posts', 'min read', '29/11/2026'],
+    'Turkish' => [Locale::Turkish, 'Yazılar', ['Yayın', 'Okuma süresi', 'Yazar'], '29 Kas 2026', 'dk'],
+    'English' => [Locale::English, 'Posts', ['Published', 'Reading time', 'Author'], '29 Nov 2026', 'min'],
 ]);
 
 test('an edited post gets a new image and the old one is removed', function (): void {
@@ -106,7 +111,7 @@ test('the version changes with the post and with the design', function (): void 
 
     expect($version)->toMatch('/^\d+-[0-9a-f]{8}$/')
         ->toStartWith($post->updated_at->getTimestamp().'-')
-        ->toEndWith(mb_substr(md5_file(base_path('resources/og/post-image.mjs')), 0, 8));
+        ->toEndWith(mb_substr(hash('xxh128', File::get(base_path('resources/og/post-image.mjs')).File::get(base_path('resources/og/card.mjs'))), 0, 8));
 });
 
 test('drafts and scheduled posts have no image', function (): void {
