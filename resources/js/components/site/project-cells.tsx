@@ -4,14 +4,14 @@ import { type FeaturedProject, projectUrl } from '@/content/projects';
 import { formatPostDate, useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { GitHubRepository } from '@/types';
-import { ArrowUpRight, BookMarked, Globe, Star } from 'lucide-react';
+import { AppWindow, ArrowUpRight, BookMarked, Globe, Star } from 'lucide-react';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 
 /*
  * The cells of the home page's projects section: a product of the owner's and their
  * GitHub repositories, each one link to the project's own site. Laid out like the post
  * cells beside them (components/site/home/posts.tsx). A badge at the top says which kind
- * each one is, a website or a repository, so the two do not blur together in one row.
+ * each one is, a website, an app or a repository, so they do not blur together in one row.
  */
 
 const link = cn(
@@ -74,6 +74,23 @@ export function LiveBadge() {
   );
 }
 
+/** "Coming soon" with an empty dot, for a product that is not out yet. */
+function SoonBadge() {
+  const t = useMessages();
+
+  return (
+    <span className="text-foreground flex items-center gap-2">
+      <span className="border-subtle size-1.5 rounded-full border" aria-hidden="true" />
+      {t.projects.soon}
+    </span>
+  );
+}
+
+/** Whether a product is out: "Live" or "Coming soon". */
+export function ProductStatus({ project }: { project: FeaturedProject }) {
+  return project.status === 'soon' ? <SoonBadge /> : <LiveBadge />;
+}
+
 export function ProductCell({ project }: { project: FeaturedProject }) {
   const t = useMessages();
   const locale = useLocale();
@@ -82,8 +99,12 @@ export function ProductCell({ project }: { project: FeaturedProject }) {
     <li className="bg-background flex">
       <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer" className={link}>
         <span className={row}>
-          <KindBadge icon={Globe} label={t.projects.kinds.website} />
-          <span>{project.host}</span>
+          {project.kind === 'app' ? (
+            <KindBadge icon={AppWindow} label={t.projects.kinds.app} />
+          ) : (
+            <KindBadge icon={Globe} label={t.projects.kinds.website} />
+          )}
+          <span>{project.platform ?? project.host}</span>
         </span>
         <span className="mt-6 flex items-baseline gap-2 text-lg/[1.35] font-medium tracking-[-0.02em] text-balance">
           {project.icon && <img src={project.icon} alt="" width={32} height={32} className={icon} />}
@@ -97,7 +118,7 @@ export function ProductCell({ project }: { project: FeaturedProject }) {
         </span>
         <span className="sr-only">{t.common.opensInNewTab}</span>
         <Footer>
-          <LiveBadge />
+          <ProductStatus project={project} />
         </Footer>
       </a>
     </li>

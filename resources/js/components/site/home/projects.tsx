@@ -10,7 +10,7 @@ import { ArrowRight } from 'lucide-react';
 const COLUMNS = 3;
 
 /**
- * The owner's products, then the newest GitHub repositories (HomeController sends two), in
+ * The owner's products, then the newest GitHub repository (HomeController sends one), in
  * one row of cells; the rest is on /projects.
  */
 export default function Projects({ repositories }: { repositories: readonly GitHubRepository[] }) {
