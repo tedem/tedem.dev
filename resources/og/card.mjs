@@ -2,7 +2,7 @@
  * The share cards of the site (1200x630 PNG, for Open Graph and Twitter), as the site draws
  * its pages in the light theme: the framed column and the header with the logo, the dots
  * fading in from the top right, a title, the summary as a lead and a row of details. Used
- * by post-image.mjs (one card per post).
+ * by post-image.mjs (one card per post) and site-image.mjs (the card of every other page).
  *
  * satori lays the card out (flexbox, like the site) and draws it as SVG; resvg turns the
  * SVG into a PNG. Fonts are the site's own, from the static @fontsource packages (satori

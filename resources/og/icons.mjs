@@ -1,7 +1,8 @@
 /*
  * Draws the site's icons from its logo: the "//." square of the header (BrandMark in
  * resources/js/components/shared/brand-mark.tsx), set in Google Sans Flex like the page.
- * Run `npm run images` after changing the mark or its colours; it writes into public/:
+ * Run `npm run images` after changing the mark or its colours (it also draws the share
+ * images of site-image.mjs); this script writes into public/:
  *
  *   favicon.svg           the tab icon, following the system's light or dark theme
  *   favicon.ico           16, 32 and 48 px, for browsers and tools that ask for /favicon.ico
