@@ -48,7 +48,11 @@ function Product({ project }: { project: FeaturedProject }) {
         <p className="text-xs font-medium">
           <LiveBadge />
         </p>
-        <h3 className="mt-6 text-2xl/[1.2] font-medium tracking-[-0.03em]">{project.name}</h3>
+        <h3 className="mt-6 flex items-center gap-3 text-2xl/[1.2] font-medium tracking-[-0.03em]">
+          {/* The project's own icon; decorative, as its name follows. It carries its own margin. */}
+          {project.icon && <img src={project.icon} alt="" width={56} height={56} className="-my-2 -ml-1.5 size-14" />}
+          {project.name}
+        </h3>
         <p className="text-muted-foreground max-w-xl text-base/7 text-pretty">{copy.summary}</p>
       </div>
 

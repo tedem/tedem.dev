@@ -138,7 +138,9 @@ export function Settiny({ project }: { project: FeaturedProject }) {
           </p>
 
           <div>
-            <h3 className="text-muted-foreground text-sm font-medium">
+            <h3 className="text-muted-foreground flex items-center gap-2.5 text-sm font-medium">
+              {/* The site's own icon; decorative, as its name follows. Drawn with a margin, like an app's. */}
+              {project.icon && <img src={project.icon} alt="" width={40} height={40} className="-my-1 -ml-1 size-10" />}
               <span className="text-foreground">{project.name}</span>
             </h3>
             <p className="mt-3 text-[2rem]/[1.1] font-medium tracking-[-0.04em] text-balance sm:text-[2.5rem]/[1.05]">
