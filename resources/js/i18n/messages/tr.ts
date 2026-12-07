@@ -177,6 +177,7 @@ const tr: Messages = {
     onGitHub: 'GitHub’da gör',
     download: 'İndir',
     downloadSoon: 'Henüz çıkmadı',
+    visitSoon: 'Henüz açılmadı',
     allProjects: 'Tüm projeler',
     allOnGitHub: 'GitHub’da tümü',
     noDescription: 'Henüz açıklama yok.',
@@ -224,6 +225,11 @@ const tr: Messages = {
         summary:
           'Profesyonel e-spor oyuncularının ayarları ve ekipmanları, kendi profilin ve takım bulucu: profesyonellerin neyle oynadığını gör, hassasiyetini bir oyundan diğerine taşı.',
         tags: ['E-spor', 'Oyun ayarları', 'Takım bulucu'],
+      },
+      verim: {
+        summary:
+          'Tarlaların dijital defteri: tapudaki ada/parselden gelen tarlalar, sezon sezon ürün geçmişi ve dekar başı verim, girdisi ve maliyetiyle her iş; ekibinle ortak.',
+        tags: ['Tarım', 'Ada/parsel', 'Maliyet takibi'],
       },
       zipCleaner: {
         summary:

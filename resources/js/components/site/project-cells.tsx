@@ -14,9 +14,11 @@ import type { ComponentType, ReactNode, SVGProps } from 'react';
  * each one is, a website, an app or a repository, so they do not blur together in one row.
  */
 
+const body = cn(cell, 'group flex h-full w-full flex-col gap-4');
+
 const link = cn(
-  cell,
-  'group hover:bg-card focus-visible:ring-ring flex h-full w-full flex-col gap-4 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset',
+  body,
+  'hover:bg-card focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset',
 );
 
 const row = 'text-muted-foreground flex items-center justify-between gap-4 text-xs font-medium tabular-nums';
@@ -49,15 +51,17 @@ function RepositoryIcon() {
   );
 }
 
-/** The bottom line of a cell: details on the left, the arrow on the right. */
-function Footer({ children }: { children?: ReactNode }) {
+/** The bottom line of a cell: details on the left, the arrow on the right when it is a link. */
+function Footer({ children, arrow = true }: { children?: ReactNode; arrow?: boolean }) {
   return (
     <span className={cn(row, 'mt-auto pt-2')}>
       <span className="flex items-center gap-3">{children}</span>
-      <ArrowUpRight
-        className="text-subtle group-hover:text-foreground size-4 transition-[color,translate] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
-        aria-hidden="true"
-      />
+      {arrow && (
+        <ArrowUpRight
+          className="text-subtle group-hover:text-foreground size-4 transition-[color,translate] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+          aria-hidden="true"
+        />
+      )}
     </span>
   );
 }
@@ -94,33 +98,45 @@ export function ProductStatus({ project }: { project: FeaturedProject }) {
 export function ProductCell({ project }: { project: FeaturedProject }) {
   const t = useMessages();
   const locale = useLocale();
+  // An app links to its repository even before its release; a site that is not open yet has nothing to link to.
+  const linked = project.kind === 'app' || project.status !== 'soon';
+
+  const content = (
+    <>
+      <span className={row}>
+        {project.kind === 'app' ? (
+          <KindBadge icon={AppWindow} label={t.projects.kinds.app} />
+        ) : (
+          <KindBadge icon={Globe} label={t.projects.kinds.website} />
+        )}
+        <span>{project.platform ?? project.host}</span>
+      </span>
+      <span className="mt-6 flex items-baseline gap-2 text-lg/[1.35] font-medium tracking-[-0.02em] text-balance">
+        {project.icon && <img src={project.icon} alt="" width={32} height={32} className={icon} />}
+        {project.name}
+        {project.version && (
+          <span className="text-muted-foreground text-xs tabular-nums">{t.projects.version(project.version)}</span>
+        )}
+      </span>
+      <span className="text-muted-foreground line-clamp-3 text-sm/6 text-pretty">
+        {t.projects.items[project.key].summary}
+      </span>
+      {linked && <span className="sr-only">{t.common.opensInNewTab}</span>}
+      <Footer arrow={linked}>
+        <ProductStatus project={project} />
+      </Footer>
+    </>
+  );
 
   return (
     <li className="bg-background flex">
-      <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer" className={link}>
-        <span className={row}>
-          {project.kind === 'app' ? (
-            <KindBadge icon={AppWindow} label={t.projects.kinds.app} />
-          ) : (
-            <KindBadge icon={Globe} label={t.projects.kinds.website} />
-          )}
-          <span>{project.platform ?? project.host}</span>
-        </span>
-        <span className="mt-6 flex items-baseline gap-2 text-lg/[1.35] font-medium tracking-[-0.02em] text-balance">
-          {project.icon && <img src={project.icon} alt="" width={32} height={32} className={icon} />}
-          {project.name}
-          {project.version && (
-            <span className="text-muted-foreground text-xs tabular-nums">{t.projects.version(project.version)}</span>
-          )}
-        </span>
-        <span className="text-muted-foreground line-clamp-3 text-sm/6 text-pretty">
-          {t.projects.items[project.key].summary}
-        </span>
-        <span className="sr-only">{t.common.opensInNewTab}</span>
-        <Footer>
-          <ProductStatus project={project} />
-        </Footer>
-      </a>
+      {linked ? (
+        <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer" className={link}>
+          {content}
+        </a>
+      ) : (
+        <div className={body}>{content}</div>
+      )}
     </li>
   );
 }
