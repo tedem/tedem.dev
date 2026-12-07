@@ -15,8 +15,11 @@ final class HomeController extends Controller
 {
     private const int LATEST_POSTS = 3;
 
-    /** Repositories beside the featured project in the home page's projects section. */
-    private const int LATEST_REPOSITORIES = 2;
+    /**
+     * Repositories beside the featured projects in the home page's projects section: with
+     * the two products, one fills its row of three.
+     */
+    private const int LATEST_REPOSITORIES = 1;
 
     public function __invoke(GitHubRepositories $repositories): Response
     {

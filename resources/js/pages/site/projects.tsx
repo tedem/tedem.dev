@@ -2,14 +2,15 @@ import { cell, Cells } from '@/components/site/cells';
 import { GUTTER } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
-import { LiveBadge } from '@/components/site/project-cells';
+import { ProductStatus } from '@/components/site/project-cells';
 import { Settiny } from '@/components/site/projects/settiny';
 import { Button } from '@/components/ui/button';
 import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
 import { formatPostDate, useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { GitHubRepository } from '@/types';
-import { ArrowUpRight, Star } from 'lucide-react';
+import { GitHub } from '@/components/shared/icons/brands';
+import { ArrowUpRight, Download, Star } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /*
@@ -36,6 +37,33 @@ function Section({ id, title, text, children }: { id: string; title: string; tex
   );
 }
 
+/**
+ * An app's download button. Until the download is ready it stays on the page, pressable by
+ * no one, so it is clear the app is coming; set `ready` in content/projects.ts to open it.
+ */
+function DownloadButton({ download }: { download: NonNullable<FeaturedProject['download']> }) {
+  const t = useMessages();
+
+  if (!download.ready) {
+    return (
+      <Button disabled>
+        <Download data-icon="inline-start" aria-hidden="true" />
+        {t.projects.download}
+        <span className="text-xs opacity-80">· {t.projects.downloadSoon}</span>
+      </Button>
+    );
+  }
+
+  return (
+    <Button asChild>
+      <a href={download.url}>
+        <Download data-icon="inline-start" aria-hidden="true" />
+        {t.projects.download}
+      </a>
+    </Button>
+  );
+}
+
 /** A product in two cells: what it is on the left, where and what about on the right. */
 function Product({ project }: { project: FeaturedProject }) {
   const t = useMessages();
@@ -46,9 +74,13 @@ function Product({ project }: { project: FeaturedProject }) {
     <Cells columns={2} from="lg">
       <div className={cn(cell, 'flex flex-col gap-4')}>
         <p className="text-xs font-medium">
-          <LiveBadge />
+          <ProductStatus project={project} />
         </p>
-        <h3 className="mt-6 text-2xl/[1.2] font-medium tracking-[-0.03em]">{project.name}</h3>
+        <h3 className="mt-6 flex items-center gap-3 text-2xl/[1.2] font-medium tracking-[-0.03em]">
+          {/* The app's own icon; decorative, as its name follows. macOS icons carry their own margin. */}
+          {project.icon && <img src={project.icon} alt="" width={56} height={56} className="-my-2 -ml-1.5 size-14" />}
+          {project.name}
+        </h3>
         <p className="text-muted-foreground max-w-xl text-base/7 text-pretty">{copy.summary}</p>
       </div>
 
@@ -61,14 +93,27 @@ function Product({ project }: { project: FeaturedProject }) {
           ))}
         </ul>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-4">
-          <span className="text-muted-foreground text-sm">{project.host}</span>
-          <Button variant="outline" asChild>
-            <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer">
-              {t.projects.visit}
-              <span className="sr-only"> {t.common.opensInNewTab}</span>
-              <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
-            </a>
-          </Button>
+          <span className="text-muted-foreground text-sm">{project.platform ?? project.host}</span>
+          <div className="flex flex-wrap gap-3">
+            {project.kind === 'app' ? (
+              <Button variant="outline" asChild>
+                <a href={project.url} target="_blank" rel="noopener noreferrer">
+                  <GitHub data-icon="inline-start" aria-hidden="true" />
+                  {t.projects.onGitHub}
+                  <span className="sr-only"> {t.common.opensInNewTab}</span>
+                </a>
+              </Button>
+            ) : (
+              <Button variant="outline" asChild>
+                <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer">
+                  {t.projects.visit}
+                  <span className="sr-only"> {t.common.opensInNewTab}</span>
+                  <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
+                </a>
+              </Button>
+            )}
+            {project.download && <DownloadButton download={project.download} />}
+          </div>
         </div>
       </div>
     </Cells>
