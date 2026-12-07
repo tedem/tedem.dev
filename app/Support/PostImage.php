@@ -24,7 +24,7 @@ final class PostImage
 
     private const string SCRIPT = 'resources/og/post-image.mjs';
 
-    /** The card the script draws on. */
+    /** The card the script draws on, shared with the site's own share image. */
     private const string CARD = 'resources/og/card.mjs';
 
     /** Seconds the renderer may take; it is about half a second. */

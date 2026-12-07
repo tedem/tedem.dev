@@ -1,4 +1,6 @@
-import { SOCIALS } from '@/content/profile';
+import siteImageEn from '@/../images/og/site-en.png';
+import siteImageTr from '@/../images/og/site-tr.png';
+import { NAME, SOCIALS } from '@/content/profile';
 import { buildSchema, serializeSchema, type ArticleDates, type PageType } from '@/content/schema';
 import { DEFAULT_LOCALE, type Locale, LOCALES, useMessages, useRoutes } from '@/i18n';
 import { Head, usePage } from '@inertiajs/react';
@@ -14,9 +16,19 @@ type MetadataProps = {
   pageType?: PageType;
   /** Publication dates of a post: adds article:* tags and fills the BlogPosting node. */
   article?: ArticleDates;
-  /** A 1200x630 share image: link previews show it large ("summary_large_image"). */
+  /**
+   * A 1200x630 share image: link previews show it large ("summary_large_image"). Pages
+   * without one of their own share the site's (SITE_IMAGES).
+   */
   image?: { url: string; alt: string };
 };
+
+/**
+ * The share image of every page without its own, per language: the home page's heading on
+ * the site's card. Drawn by resources/og/site-image.mjs (`npm run images`); imported, so
+ * Vite gives each a hashed address and a new drawing gets a new URL.
+ */
+const SITE_IMAGES: Record<Locale, string> = { tr: siteImageTr, en: siteImageEn };
 
 /** "@tedemedet", taken from the X entry in content/profile.ts, if there is one. */
 const X_HANDLE = SOCIALS.find((social) => social.label === 'X')?.handle;
@@ -34,12 +46,16 @@ export default function Metadata({
   type = 'website',
   pageType = 'WebPage',
   article,
-  image,
+  image: ownImage,
 }: MetadataProps) {
   const { url, props } = usePage();
   const { name, appUrl, locale, alternates } = props;
   const t = useMessages();
   const routes = useRoutes();
+  const image = ownImage ?? {
+    url: new URL(SITE_IMAGES[locale], appUrl).toString(),
+    alt: `${t.hero.greeting} ${NAME}. ${t.hero.eyebrow}`,
+  };
 
   // The fixed pages exist in every language, so they list their translations. A post is
   // written in one language: its `alternates` are the post lists (for the language
@@ -116,18 +132,18 @@ export default function Metadata({
         />
       )}
 
-      {image && <meta head-key="og:image" property="og:image" content={image.url} />}
-      {image && <meta head-key="og:image:type" property="og:image:type" content="image/png" />}
-      {image && <meta head-key="og:image:width" property="og:image:width" content="1200" />}
-      {image && <meta head-key="og:image:height" property="og:image:height" content="630" />}
-      {image && <meta head-key="og:image:alt" property="og:image:alt" content={image.alt} />}
+      <meta head-key="og:image" property="og:image" content={image.url} />
+      <meta head-key="og:image:type" property="og:image:type" content="image/png" />
+      <meta head-key="og:image:width" property="og:image:width" content="1200" />
+      <meta head-key="og:image:height" property="og:image:height" content="630" />
+      <meta head-key="og:image:alt" property="og:image:alt" content={image.alt} />
 
-      {/* A large card when there is a share image; a plain summary otherwise. */}
-      <meta head-key="twitter:card" name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+      {/* Every page has a share image, so link previews show the large card. */}
+      <meta head-key="twitter:card" name="twitter:card" content="summary_large_image" />
       <meta head-key="twitter:title" name="twitter:title" content={fullTitle} />
       <meta head-key="twitter:description" name="twitter:description" content={description} />
-      {image && <meta head-key="twitter:image" name="twitter:image" content={image.url} />}
-      {image && <meta head-key="twitter:image:alt" name="twitter:image:alt" content={image.alt} />}
+      <meta head-key="twitter:image" name="twitter:image" content={image.url} />
+      <meta head-key="twitter:image:alt" name="twitter:image:alt" content={image.alt} />
       {X_HANDLE && <meta head-key="twitter:creator" name="twitter:creator" content={`@${X_HANDLE}`} />}
 
       {/* Must stay a direct child of <Head>: Inertia serialises only direct children on the server. */}
