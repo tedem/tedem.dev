@@ -8,6 +8,7 @@ use App\Enums\Locale;
 use App\Models\Post;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use IntlDateFormatter;
 use RuntimeException;
 
 /**
@@ -23,10 +24,13 @@ final class PostImage
 
     private const string SCRIPT = 'resources/og/post-image.mjs';
 
+    /** The card the script draws on, shared with the site's own share image. */
+    private const string CARD = 'resources/og/card.mjs';
+
     /** Seconds the renderer may take; it is about half a second. */
     private const int TIMEOUT = 30;
 
-    /** The renderer's own version: a hash of the script, so a new design means new images. */
+    /** The renderer's own version: a hash of the script and its card, so a new design means new images. */
     private ?string $design = null;
 
     /**
@@ -51,7 +55,7 @@ final class PostImage
      */
     public function version(Post $post): string
     {
-        $this->design ??= mb_substr((string) md5_file(base_path(self::SCRIPT)), 0, 8);
+        $this->design ??= mb_substr(hash('xxh128', File::get(base_path(self::SCRIPT)).File::get(base_path(self::CARD))), 0, 8);
 
         return ($post->updated_at?->getTimestamp() ?? 0).'-'.$this->design;
     }
@@ -83,23 +87,31 @@ final class PostImage
     }
 
     /**
-     * What the image says, in the post's language.
+     * What the image says, in the post's language, as the post page's header says it: the
+     * list it belongs to and its code, then its published date, reading time and author.
      *
-     * @return array{title: string, description: string, label: string, meta: string, site: string}
+     * @return array{title: string, description: string, section: string, code: string, details: list<array{label: string, value: string}>, site: string}
      */
     private function text(Post $post): array
     {
         $turkish = $post->locale === Locale::Turkish;
         $minutes = $post->readingMinutes();
+        // "29 Kas 2026" / "29 Nov 2026", as formatPostDate() writes it on the page.
+        $published = $post->published_at === null ? null : (string) new IntlDateFormatter(
+            $turkish ? 'tr_TR' : 'en_GB',
+            timezone: 'UTC',
+            pattern: 'd MMM y',
+        )->format($post->published_at);
 
         return [
             'title' => $post->title,
             'description' => $post->description,
-            'label' => $turkish ? '~/yazılar' : '~/posts',
-            'meta' => implode(' · ', array_filter([
-                (string) config('app.owner'),
-                $post->published_at?->format($turkish ? 'd.m.Y' : 'd/m/Y'),
-                $turkish ? "{$minutes} dk okuma" : "{$minutes} min read",
+            'section' => $turkish ? 'Yazılar' : 'Posts',
+            'code' => '#'.$post->public_id,
+            'details' => array_values(array_filter([
+                $published === null ? null : ['label' => $turkish ? 'Yayın' : 'Published', 'value' => $published],
+                ['label' => $turkish ? 'Okuma süresi' : 'Reading time', 'value' => $turkish ? "{$minutes} dk" : "{$minutes} min"],
+                ['label' => $turkish ? 'Yazar' : 'Author', 'value' => (string) config('app.owner')],
             ])),
             'site' => (string) parse_url((string) config('app.url'), PHP_URL_HOST),
         ];

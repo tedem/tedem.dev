@@ -8,6 +8,7 @@
     "dev": "vp dev",
     "check": "vp check",
     "check:fix": "vp check --fix",
+    "images": "node resources/og/icons.mjs && node resources/og/site-image.mjs",
     "types:check": "tsc --noEmit",
     "prepare": "husky"
   },

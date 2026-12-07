@@ -1,0 +1,374 @@
+/*
+ * The share cards of the site (1200x630 PNG, for Open Graph and Twitter), as the site draws
+ * its pages in the light theme: the framed column and the header with the logo, the dots
+ * fading in from the top right, a title, the summary as a lead and a row of details. Used
+ * by post-image.mjs (one card per post) and site-image.mjs (the card of every other page).
+ *
+ * satori lays the card out (flexbox, like the site) and draws it as SVG; resvg turns the
+ * SVG into a PNG. Fonts are the site's own, from the static @fontsource packages (satori
+ * reads .woff but not the variable .woff2 files the site loads). Latin Extended carries
+ * the Turkish letters. The site turns on Google Sans Flex's stylistic set 1 (its own "a");
+ * satori applies no OpenType features, so withStylisticSet() bakes it into the font.
+ */
+import opentype from '@shuding/opentype.js';
+import { Resvg } from '@resvg/resvg-js';
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { inflateSync } from 'node:zlib';
+import satori from 'satori';
+
+export const WIDTH = 1200;
+export const HEIGHT = 630;
+
+// The site's light theme (resources/css/app.css, :root), in hex for resvg.
+const BACKGROUND = '#ffffff'; // --background
+export const FOREGROUND = '#0a0a0a'; // --foreground, oklch(0.145 0 0)
+export const MUTED = '#737373'; // --muted-foreground, oklch(0.556 0 0)
+export const SUBTLE = '#999999'; // --subtle, oklch(0.65 0 0)
+const BORDER = '#e5e5e5'; // --border, oklch(0.922 0 0)
+const MARK_BACKGROUND = '#171717'; // --accent-foreground, oklch(0.205 0 0)
+const MARK_FOREGROUND = '#f5f5f5'; // --accent, oklch(0.97 0 0)
+
+/** The column's frame: the site draws its pages between two rules, inset from the edge. */
+const FRAME = 48;
+/** The header band above the post, ruled off like the site's header. */
+const HEADER = 96;
+/** Space between the frame and the text inside it. */
+const INSET = 64;
+
+const SANS = 'Sans, Sans-ext';
+
+const require = createRequire(import.meta.url);
+
+/**
+ * One font entry per subset, each under its own family name ("Sans" and "Sans-ext"):
+ * satori only falls back to another font through the CSS font-family list, so the
+ * styles below name both ("Sans, Sans-ext").
+ */
+function fontFiles(pkg, family, weight, stylisticSet = null) {
+  const dir = join(dirname(require.resolve(`${pkg}/package.json`)), 'files');
+  return ['latin', 'latin-ext'].map((subset) => {
+    const woff = readFileSync(join(dir, `${pkg.split('/')[1]}-${subset}-${weight}-normal.woff`));
+    return {
+      name: subset === 'latin' ? family : `${family}-ext`,
+      weight,
+      style: 'normal',
+      data: stylisticSet ? withStylisticSet(woff, stylisticSet) : woff,
+    };
+  });
+}
+
+/** The table data of a WOFF 1.0 file, by tag, decompressed. */
+function woffTables(woff) {
+  const flavor = woff.readUInt32BE(4);
+  const count = woff.readUInt16BE(12);
+  const tables = new Map();
+
+  for (let i = 0; i < count; i++) {
+    const entry = 44 + i * 20;
+    const tag = woff.toString('latin1', entry, entry + 4);
+    const offset = woff.readUInt32BE(entry + 4);
+    const compressed = woff.readUInt32BE(entry + 8);
+    const length = woff.readUInt32BE(entry + 12);
+    const data = woff.subarray(offset, offset + compressed);
+    tables.set(tag, compressed < length ? inflateSync(data) : Buffer.from(data));
+  }
+
+  return { flavor, tables };
+}
+
+/** An sfnt (TTF/OTF) file from its tables. Checksums are left at zero: satori does not read them. */
+function sfnt(flavor, tables) {
+  // Tables are listed in byte order of their tags, as the sfnt spec asks.
+  const tags = [...tables.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const header = Buffer.alloc(12 + tags.length * 16);
+  const power = 2 ** Math.floor(Math.log2(tags.length));
+  header.writeUInt32BE(flavor, 0);
+  header.writeUInt16BE(tags.length, 4);
+  header.writeUInt16BE(power * 16, 6);
+  header.writeUInt16BE(Math.log2(power), 8);
+  header.writeUInt16BE(tags.length * 16 - power * 16, 10);
+
+  const bodies = [];
+  let offset = header.length;
+  tags.forEach((tag, i) => {
+    const data = tables.get(tag);
+    const record = 12 + i * 16;
+    header.write(tag, record, 'latin1');
+    header.writeUInt32BE(offset, record + 8);
+    header.writeUInt32BE(data.length, record + 12);
+    const padded = Buffer.alloc(Math.ceil(data.length / 4) * 4);
+    data.copy(padded);
+    bodies.push(padded);
+    offset += padded.length;
+  });
+
+  return Buffer.concat([header, ...bodies]);
+}
+
+/** A cmap table with a single format 12 subtable (Windows, full Unicode) for the mapping. */
+function cmapTable(mapping) {
+  const codePoints = [...mapping.keys()].sort((a, b) => a - b);
+  const subtable = Buffer.alloc(16 + codePoints.length * 12);
+  subtable.writeUInt16BE(12, 0);
+  subtable.writeUInt32BE(subtable.length, 4);
+  subtable.writeUInt32BE(codePoints.length, 12);
+  codePoints.forEach((codePoint, i) => {
+    subtable.writeUInt32BE(codePoint, 16 + i * 12);
+    subtable.writeUInt32BE(codePoint, 20 + i * 12);
+    subtable.writeUInt32BE(mapping.get(codePoint), 24 + i * 12);
+  });
+
+  const header = Buffer.alloc(12);
+  header.writeUInt16BE(1, 2);
+  header.writeUInt16BE(3, 4);
+  header.writeUInt16BE(10, 6);
+  header.writeUInt32BE(12, 8);
+
+  return Buffer.concat([header, subtable]);
+}
+
+/**
+ * The font as an sfnt whose characters map straight to the glyphs a stylistic set picks
+ * ("a" to Google Sans Flex's ss01 "a"), the way font-feature-settings would draw them.
+ */
+function withStylisticSet(woff, feature) {
+  const font = opentype.parse(woff.buffer.slice(woff.byteOffset, woff.byteOffset + woff.byteLength));
+  const swaps = new Map((font.substitution.getFeature(feature, 'latn', 'dflt') ?? []).map(({ sub, by }) => [sub, by]));
+  const mapping = new Map(
+    Object.entries(font.tables.cmap.glyphIndexMap).map(([codePoint, glyph]) => [
+      Number(codePoint),
+      swaps.get(glyph) ?? glyph,
+    ]),
+  );
+
+  const { flavor, tables } = woffTables(woff);
+  tables.set('cmap', cmapTable(mapping));
+
+  return sfnt(flavor, tables);
+}
+
+const fonts = [
+  ...fontFiles('@fontsource/google-sans-flex', 'Sans', 400, 'ss01'),
+  ...fontFiles('@fontsource/google-sans-flex', 'Sans', 500, 'ss01'),
+  ...fontFiles('@fontsource/google-sans-flex', 'Sans', 600, 'ss01'),
+];
+
+/** A tiny hyperscript for satori's element objects. */
+export function h(type, style, ...children) {
+  return { type, props: { style, children: children.length === 1 ? children[0] : children } };
+}
+
+/** Long titles step down in size so they stay within three lines. */
+export function titleSize(title) {
+  if (title.length <= 28) return 76;
+  if (title.length <= 52) return 66;
+  if (title.length <= 84) return 56;
+  return 48;
+}
+
+/** About two lines of the summary: satori cannot clamp text set in more than one colour. */
+const LEAD_CHARACTERS = 160;
+
+/** The text cut at a word before `limit` characters, with an ellipsis, if it is longer. */
+export function shorten(text, limit) {
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit + 1).replace(/\s+\S*$/u, '');
+
+  return `${cut.replace(/[\s,;:.…-]+$/u, '')}…`;
+}
+
+/**
+ * The summary's first sentence (or the part before a colon) in full colour, the rest
+ * muted, as the post page sets its lead (Lead in post.tsx).
+ */
+export function lead(text) {
+  text = shorten(text, LEAD_CHARACTERS);
+  const match = /^(.+?[.!?:…])\s+(\S.*)$/su.exec(text);
+  if (!match) return [h('span', { color: FOREGROUND }, text)];
+
+  return [h('span', { color: FOREGROUND }, `${match[1]} `), h('span', {}, match[2])];
+}
+
+/** The header's logo square: "//." set in the page's type, as BrandMark draws it. */
+function logo(size) {
+  return h(
+    'div',
+    {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: size,
+      height: size,
+      backgroundColor: MARK_BACKGROUND,
+      color: MARK_FOREGROUND,
+      // The header's 14px in a 32px square.
+      fontSize: size * (14 / 32),
+      fontWeight: 400,
+    },
+    '//.',
+  );
+}
+
+/**
+ * The post page's field of dots (DotField in ornaments.tsx): one every GRID px, at 22% of
+ * the text colour, fading out towards the bottom left like the page's radial mask. Drawn
+ * as an SVG of its own, as satori does not repeat radial gradients.
+ */
+function dots(width, height) {
+  const GRID = 18;
+  const circles = [];
+
+  for (let y = GRID / 2; y < height; y += GRID) {
+    for (let x = GRID / 2; x < width; x += GRID) {
+      // Distance from the top-right corner on the ellipse that spans the box, 0 to 1.
+      const distance = Math.hypot((width - x) / width, y / height);
+      const alpha = 0.22 * Math.max(0, 1 - distance / 0.7);
+      if (alpha > 0.005) circles.push(`<circle cx="${x}" cy="${y}" r="1.25" fill-opacity="${alpha.toFixed(3)}"/>`);
+    }
+  }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><g fill="${FOREGROUND}">${circles.join('')}</g></svg>`;
+
+  return {
+    type: 'img',
+    props: { src: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, width, height },
+  };
+}
+
+/** A labelled detail under the summary: the label above, the value under it. */
+function detail({ label, value }) {
+  return h(
+    'div',
+    { display: 'flex', flexDirection: 'column', gap: 10 },
+    h('div', { fontSize: 18, fontWeight: 500, color: MUTED }, label),
+    h('div', { fontSize: 24, fontWeight: 500, color: FOREGROUND }, value),
+  );
+}
+
+/**
+ * The card: the framed column with its header and dots, a body and a row of details.
+ *
+ *   site     the address on the right of the header
+ *   eyebrow  a line above the title (the path back to the list), or null
+ *   title    the title's text or elements, at `titleSize` px
+ *   lead     the summary's elements (see lead()), two lines at most
+ *   details  { label, value } pairs for the row at the bottom
+ */
+export function card({ site, eyebrow = null, title, titleSize: size, lead: summary, details }) {
+  const inner = WIDTH - 2 * FRAME;
+
+  return h(
+    'div',
+    {
+      width: WIDTH,
+      height: HEIGHT,
+      display: 'flex',
+      backgroundColor: BACKGROUND,
+      color: FOREGROUND,
+      fontFamily: SANS,
+    },
+    // The column between its two rules, as wide as the canvas allows.
+    h(
+      'div',
+      {
+        position: 'absolute',
+        left: FRAME,
+        top: 0,
+        width: inner,
+        height: HEIGHT,
+        display: 'flex',
+        flexDirection: 'column',
+        borderLeft: `1px solid ${BORDER}`,
+        borderRight: `1px solid ${BORDER}`,
+      },
+      // The dots of the site's pages, fading out from the top right.
+      h('div', { position: 'absolute', top: HEADER, right: 0, display: 'flex' }, dots(inner / 2, HEIGHT - HEADER)),
+      // Header: the logo and wordmark, and the address.
+      h(
+        'div',
+        {
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          height: HEADER,
+          padding: `0 ${INSET - 24}px`,
+          borderBottom: `1px solid ${BORDER}`,
+        },
+        h(
+          'div',
+          { display: 'flex', alignItems: 'center', gap: 14 },
+          logo(40),
+          h('div', { fontSize: 26, fontWeight: 600, letterSpacing: '-0.02em' }, 'tedem'),
+        ),
+        h('div', { fontSize: 22, fontWeight: 500, color: MUTED }, site),
+      ),
+      // The eyebrow, the title and the summary.
+      h(
+        'div',
+        {
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1,
+          justifyContent: eyebrow ? 'flex-start' : 'center',
+          padding: eyebrow ? `44px ${INSET}px 0` : `0 ${INSET}px`,
+        },
+        ...(eyebrow ? [eyebrow] : []),
+        h(
+          'div',
+          {
+            marginTop: eyebrow ? 26 : 0,
+            maxWidth: 960,
+            fontSize: size,
+            fontWeight: 500,
+            lineHeight: 1.04,
+            letterSpacing: '-0.045em',
+            display: 'block',
+            lineClamp: 3,
+          },
+          ...[title].flat(),
+        ),
+        h(
+          'div',
+          {
+            marginTop: 24,
+            maxWidth: 940,
+            fontSize: 26,
+            fontWeight: 400,
+            lineHeight: 1.45,
+            letterSpacing: '-0.01em',
+            color: MUTED,
+            display: 'block',
+            // Two lines at most, even if a cut leaves a long word over.
+            maxHeight: 26 * 1.45 * 2,
+            overflow: 'hidden',
+          },
+          ...summary,
+        ),
+      ),
+      // The details in a row, ruled off from the summary.
+      h(
+        'div',
+        {
+          display: 'flex',
+          gap: 72,
+          padding: `26px ${INSET}px 34px`,
+          borderTop: `1px solid ${BORDER}`,
+          backgroundColor: BACKGROUND,
+        },
+        ...details.map(detail),
+      ),
+    ),
+  );
+}
+
+/** The card as a PNG file, written beside the target and renamed, so a request never reads half of it. */
+export async function writeCard(element, output) {
+  const svg = await satori(element, { width: WIDTH, height: HEIGHT, fonts });
+  const png = new Resvg(svg, { fitTo: { mode: 'width', value: WIDTH } }).render().asPng();
+
+  const temporary = `${output}.${process.pid}.tmp`;
+  writeFileSync(temporary, png);
+  renameSync(temporary, output);
+}
