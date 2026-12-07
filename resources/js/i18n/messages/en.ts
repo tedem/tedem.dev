@@ -185,6 +185,7 @@ const en = {
     onGitHub: 'View on GitHub',
     download: 'Download',
     downloadSoon: 'Not out yet',
+    visitSoon: 'Not open yet',
     allProjects: 'All projects',
     allOnGitHub: 'All on GitHub',
     noDescription: 'No description yet.',
@@ -232,6 +233,11 @@ const en = {
         summary:
           'The settings and gear of professional esports players, a profile of your own and a team finder: see what the pros play with, and carry your sensitivity from one game to another.',
         tags: ['Esports', 'Game settings', 'Team finder'],
+      },
+      verim: {
+        summary:
+          'A digital ledger for farm fields: fields taken from the land registry by block and parcel, crop history and yield per season, every job with its inputs and cost, shared with your team.',
+        tags: ['Farming', 'Land registry', 'Cost tracking'],
       },
       zipCleaner: {
         summary:

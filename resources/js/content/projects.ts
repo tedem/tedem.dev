@@ -1,4 +1,5 @@
 import settinyIcon from '@/../images/projects/settiny.svg';
+import verimIcon from '@/../images/projects/verim.svg';
 import zipCleanerIcon from '@/../images/projects/zip-cleaner.png';
 
 /*
@@ -8,14 +9,17 @@ import zipCleanerIcon from '@/../images/projects/zip-cleaner.png';
  * from the server (App\Support\GitHubRepositories).
  */
 
-export type FeaturedProjectKey = 'settiny' | 'zipCleaner';
+export type FeaturedProjectKey = 'settiny' | 'verim' | 'zipCleaner';
 
 export type FeaturedProject = {
   key: FeaturedProjectKey;
   name: string;
   /** "website" (the default): a site that is up. "app": an app to download, its page on GitHub. */
   kind?: 'website' | 'app';
-  /** "live" (the default), or "soon" for one that is not out yet. */
+  /**
+   * "live" (the default), or "soon" for one that is not out yet. A site that is "soon" is
+   * not linked: there is nothing at its address yet.
+   */
   status?: 'live' | 'soon';
   /** The site, or for an app its repository. */
   url: string;
@@ -64,6 +68,14 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     games: ['Counter-Strike 2', 'VALORANT', 'Fortnite'],
     browsePath: '/players',
     localized: true,
+  },
+  {
+    key: 'verim',
+    name: 'Verim',
+    status: 'soon',
+    url: 'https://verim.app',
+    host: 'verim.app',
+    icon: verimIcon,
   },
   {
     key: 'zipCleaner',
