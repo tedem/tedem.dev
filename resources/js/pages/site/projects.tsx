@@ -77,7 +77,7 @@ function Product({ project }: { project: FeaturedProject }) {
           <ProductStatus project={project} />
         </p>
         <h3 className="mt-6 flex items-center gap-3 text-2xl/[1.2] font-medium tracking-[-0.03em]">
-          {/* The app's own icon; decorative, as its name follows. macOS icons carry their own margin. */}
+          {/* The product's own icon; decorative, as its name follows. The icons carry their own margin. */}
           {project.icon && <img src={project.icon} alt="" width={56} height={56} className="-my-2 -ml-1.5 size-14" />}
           {project.name}
         </h3>
@@ -102,6 +102,11 @@ function Product({ project }: { project: FeaturedProject }) {
                   {t.projects.onGitHub}
                   <span className="sr-only"> {t.common.opensInNewTab}</span>
                 </a>
+              </Button>
+            ) : project.status === 'soon' ? (
+              <Button variant="outline" disabled>
+                {t.projects.visit}
+                <span className="text-xs opacity-80">· {t.projects.visitSoon}</span>
               </Button>
             ) : (
               <Button variant="outline" asChild>
