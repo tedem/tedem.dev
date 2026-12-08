@@ -11,9 +11,9 @@ const tr: LegalDocuments = {
     description:
       'tedem.dev’in hangi kişisel verileri, neden ve ne kadar süreyle işlediği ve bu verilerle ilgili hakların.',
     path: 'gizlilik',
-    updated: '2026-12-04',
+    updated: '2026-12-08',
     summary: [
-      'Analitik yok, reklam yok, üçüncü taraf izleyici yok. Yazılar yalnızca toplam okunma sayılarını çerezsiz ve kimliksiz olarak tutar.',
+      'Reklam yok, izleyici yok. Ziyaretler Cloudflare Web Analytics ile çerezsiz ve seni tanımadan sayılır; yazılar da aynı şekilde yalnızca toplam okunma sayılarını tutar.',
       'Sunucu, güvenlik için kısa süreli kayıtlar (IP adresi, sayfa, tarayıcı) tutar; bunlar 14 gün sonra silinir.',
       'Yalnızca sitenin ihtiyaç duyduğu çerezler; izin verirsen tema gibi tercihlerin de hatırlanır.',
       'Bana e-posta yazarsan mesajın yalnızca sana yanıt vermek için kullanılır.',
@@ -72,6 +72,12 @@ const tr: LegalDocuments = {
                   'Özet 2 gün; yazının toplam okunma sayısı kalıcıdır ama kimseyle ilişkilendirilemez',
                 ],
                 [
+                  'Ziyaret istatistikleri: açtığın sayfa (sorgu dizesi olmadan), geldiğin sayfa, tarayıcın, işletim sistemin ve cihaz türün, ülken ve sayfanın ne kadar hızlı yüklendiği. Çerez ya da tanımlayıcı kullanılmaz; ziyaretler seninle ilişkilendirilemez',
+                  'Siteye kaç kişinin geldiğini, hangi sayfaların okunduğunu ve sitenin ne kadar hızlı olduğunu görmek',
+                  'Meşru menfaat (KVKK md. 5/2-f, GDPR md. 6(1)(f))',
+                  'Cloudflare tüm kayıtları 7 gün, sonra yaklaşık %10’luk bir örneklemi tutar; istatistikler en fazla 6 ay geriye gider',
+                ],
+                [
                   'Hesap verileri, yalnızca kayıt olursan: ad, e-posta, parola (özetlenmiş olarak), iki adımlı doğrulama ve passkey verileri',
                   'Yönetim paneline giriş',
                   'Sözleşmenin kurulması ve ifası (KVKK md. 5/2-c, GDPR md. 6(1)(b))',
@@ -90,9 +96,9 @@ const tr: LegalDocuments = {
         blocks: [
           {
             list: [
-              'Analitik aracı yok, ziyaretçi profili yok, reklam yok. Tutulan tek istatistik, yukarıda anlatılan toplam okunma sayısıdır; bunun için çerez kullanılmaz.',
+              'Ziyaretçi profili yok, reklam yok. Tutulan istatistikler yalnızca yukarıda anlatılan ziyaret istatistikleri ve toplam okunma sayısıdır; ikisi için de çerez kullanılmaz.',
               'Başka şirketlere bilgi gönderen sosyal medya eklentisi ya da gömülü içerik yok.',
-              'Fontlar ve diğer tüm dosyalar sitenin kendi adresinden (tedem.dev) sunulur; tarayıcın harici bir font, script ya da içerik servisine istek göndermez.',
+              'Fontlar ve diğer tüm dosyalar sitenin kendi adresinden (tedem.dev) sunulur. Tek istisna aşağıda anlatılan Cloudflare Web Analytics scriptidir; tarayıcın bunun dışında harici bir font, script ya da içerik servisine istek göndermez.',
               'Verilerin hiçbir şekilde satılmaz ya da kiralanmaz.',
             ],
           },
@@ -147,7 +153,7 @@ const tr: LegalDocuments = {
           {
             list: [
               'Barındırma: site, Google Cloud Platform üzerindeki bir sanal sunucuda çalışır; Google yukarıdaki verileri yalnızca bu sunucuyu çalıştırmak için işler.',
-              'Ağ ve güvenlik: siteye gelen her istek, sunucuya ulaşmadan önce Cloudflare’in ağından geçer. Cloudflare; IP adresini ve istek bilgilerini siteyi sana yakın bir noktadan hızlı sunmak, dosyaları önbellekte tutmak ve saldırıları engellemek için işler. Bir sayfa yüklenemezse tarayıcın bu hatayı (Network Error Logging) Cloudflare’e bildirebilir. Cloudflare bu sitede çerez ya da script eklemez ve verileri yalnızca bu hizmet için işler.',
+              'Ağ ve güvenlik: siteye gelen her istek, sunucuya ulaşmadan önce Cloudflare’in ağından geçer. Cloudflare; IP adresini ve istek bilgilerini siteyi sana yakın bir noktadan hızlı sunmak, dosyaları önbellekte tutmak ve saldırıları engellemek için işler. Bir sayfa yüklenemezse tarayıcın bu hatayı (Network Error Logging) Cloudflare’e bildirebilir. Ziyaretleri de Cloudflare Web Analytics ile sayar: Cloudflare her sayfaya static.cloudflareinsights.com’dan yüklenen küçük bir script ekler; tarayıcın yukarıda anlatılan ziyaret istatistiklerini tedem.dev’e gönderir ve Cloudflare bunları orada alır. Cloudflare çerez eklemez ve verileri yalnızca bu hizmetler için işler.',
               'E-posta: gönderdiğin mesajlar e-posta sağlayıcımda saklanır.',
               'Resmi makamlar: yalnızca kanunen zorunlu olduğunda.',
             ],
