@@ -1,3 +1,4 @@
+import alpineIcon from '@/../images/projects/alpine.svg';
 import settinyIcon from '@/../images/projects/settiny.svg';
 import verimIcon from '@/../images/projects/verim.svg';
 import zipCleanerIcon from '@/../images/projects/zip-cleaner.png';
@@ -9,19 +10,22 @@ import zipCleanerIcon from '@/../images/projects/zip-cleaner.png';
  * from the server (App\Support\GitHubRepositories).
  */
 
-export type FeaturedProjectKey = 'settiny' | 'verim' | 'zipCleaner';
+export type FeaturedProjectKey = 'settiny' | 'alpine' | 'verim' | 'zipCleaner';
 
 export type FeaturedProject = {
   key: FeaturedProjectKey;
   name: string;
-  /** "website" (the default): a site that is up. "app": an app to download, its page on GitHub. */
-  kind?: 'website' | 'app';
+  /**
+   * "website" (the default): a site that is up. "app": an app to download, its page on GitHub.
+   * "theme": a theme for someone else's software, its page in that software's directory.
+   */
+  kind?: 'website' | 'app' | 'theme';
   /**
    * "live" (the default), or "soon" for one that is not out yet. A site that is "soon" is
    * not linked: there is nothing at its address yet.
    */
   status?: 'live' | 'soon';
-  /** The site, or for an app its repository. */
+  /** The site, for an app its repository, for a theme its page in the directory. */
   url: string;
   /** The address as shown on the page. */
   host: string;
@@ -40,6 +44,11 @@ export type FeaturedProject = {
    * at the newest release's file of that name, so the link never has to change.
    */
   download?: { url: string; ready: boolean };
+  /**
+   * Paid editions, each with its checkout page (a Polar checkout link, as the product's own
+   * landing page has them), shown on /projects as "Buy <name>" buttons.
+   */
+  editions?: readonly { name: string; url: string }[];
   /** Games it covers, as their own names (not translated). */
   games?: readonly string[];
   /** The version now live, shown beside the address. */
@@ -68,6 +77,19 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     games: ['Counter-Strike 2', 'VALORANT', 'Fortnite'],
     browsePath: '/players',
     localized: true,
+  },
+  {
+    key: 'alpine',
+    name: 'Alpine',
+    kind: 'theme',
+    url: 'https://community.mybb.com/mods.php?action=view&pid=1767',
+    host: 'community.mybb.com',
+    icon: alpineIcon,
+    platform: 'MyBB 1.8',
+    editions: [
+      { name: 'Pro', url: 'https://buy.polar.sh/polar_cl_a4SzpRKO4PomLhXscTYZEKIzSYwEGXL1bUYXR3qmNik' },
+      { name: 'Pro Max', url: 'https://buy.polar.sh/polar_cl_UibZ1T1KA6r3xSaYGVFu0gDdXhMqPlfIGfU8v0qUfH3' },
+    ],
   },
   {
     key: 'verim',

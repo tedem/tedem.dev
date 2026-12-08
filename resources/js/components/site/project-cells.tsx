@@ -4,7 +4,7 @@ import { type FeaturedProject, projectUrl } from '@/content/projects';
 import { formatPostDate, useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { GitHubRepository } from '@/types';
-import { AppWindow, ArrowUpRight, BookMarked, Globe, Star } from 'lucide-react';
+import { AppWindow, ArrowUpRight, BookMarked, Globe, Palette, Star } from 'lucide-react';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 
 /*
@@ -106,6 +106,8 @@ export function ProductCell({ project }: { project: FeaturedProject }) {
       <span className={row}>
         {project.kind === 'app' ? (
           <KindBadge icon={AppWindow} label={t.projects.kinds.app} />
+        ) : project.kind === 'theme' ? (
+          <KindBadge icon={Palette} label={t.projects.kinds.theme} />
         ) : (
           <KindBadge icon={Globe} label={t.projects.kinds.website} />
         )}
