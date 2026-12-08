@@ -113,7 +113,7 @@ test('the page still opens when GitHub has never answered', function (): void {
         ->assertInertia(fn (Assert $page): Assert => $page->where('repositories', []));
 });
 
-test('the home page shows the three newest repositories', function (): void {
+test('the home page shows the two newest repositories', function (): void {
     Http::fake(['api.github.com/*' => Http::response([
         githubRepository('first', ['pushed_at' => '2026-12-03T00:00:00Z']),
         githubRepository('second', ['pushed_at' => '2026-12-02T00:00:00Z']),
@@ -124,7 +124,7 @@ test('the home page shows the three newest repositories', function (): void {
     $this->get(route('home'))
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->has('repositories', 3)
+            ->has('repositories', 2)
             ->where('repositories.0.name', 'first')
-            ->where('repositories.2.name', 'third'));
+            ->where('repositories.1.name', 'second'));
 });

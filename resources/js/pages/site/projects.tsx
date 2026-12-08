@@ -10,7 +10,7 @@ import { formatPostDate, useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { GitHubRepository } from '@/types';
 import { GitHub } from '@/components/shared/icons/brands';
-import { ArrowUpRight, Download, Star } from 'lucide-react';
+import { ArrowUpRight, Download, ShoppingBag, Star } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /*
@@ -103,6 +103,14 @@ function Product({ project }: { project: FeaturedProject }) {
                   <span className="sr-only"> {t.common.opensInNewTab}</span>
                 </a>
               </Button>
+            ) : project.kind === 'theme' ? (
+              <Button variant="outline" asChild>
+                <a href={project.url} target="_blank" rel="noopener noreferrer">
+                  {t.projects.onMyBBMods}
+                  <span className="sr-only"> {t.common.opensInNewTab}</span>
+                  <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
+                </a>
+              </Button>
             ) : project.status === 'soon' ? (
               <Button variant="outline" disabled>
                 {t.projects.visit}
@@ -118,6 +126,15 @@ function Product({ project }: { project: FeaturedProject }) {
               </Button>
             )}
             {project.download && <DownloadButton download={project.download} />}
+            {project.editions?.map((edition) => (
+              <Button key={edition.name} asChild>
+                <a href={edition.url} target="_blank" rel="noopener noreferrer">
+                  <ShoppingBag data-icon="inline-start" aria-hidden="true" />
+                  {t.projects.buy(edition.name)}
+                  <span className="sr-only"> {t.common.opensInNewTab}</span>
+                </a>
+              </Button>
+            ))}
           </div>
         </div>
       </div>

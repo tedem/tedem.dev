@@ -180,9 +180,11 @@ const en = {
     openSourceText: 'My public repositories on GitHub, most recently updated first.',
     live: 'Live',
     soon: 'Coming soon',
-    kinds: { website: 'Website', app: 'App', repository: 'Repository' },
+    kinds: { website: 'Website', app: 'App', theme: 'Theme', repository: 'Repository' },
     visit: 'Visit site',
     onGitHub: 'View on GitHub',
+    onMyBBMods: 'View on MyBB Mods',
+    buy: (edition: string) => `Buy ${edition}`,
     download: 'Download',
     downloadSoon: 'Not out yet',
     visitSoon: 'Not open yet',
@@ -233,6 +235,11 @@ const en = {
         summary:
           'The settings and gear of professional esports players, a profile of your own and a team finder: see what the pros play with, and carry your sensitivity from one game to another.',
         tags: ['Esports', 'Game settings', 'Team finder'],
+      },
+      alpine: {
+        summary:
+          'A modern, all-in-one theme for MyBB 1.8: every page redesigned, light and dark mode, a phone-friendly layout, with notifications, reactions and mentions built in. Free, with more in Pro and Pro Max.',
+        tags: ['MyBB', 'Theme', 'Dark mode'],
       },
       verim: {
         summary:

@@ -172,9 +172,11 @@ const tr: Messages = {
     openSourceText: 'GitHub’daki açık depolarım, en son güncellenen önce.',
     live: 'Yayında',
     soon: 'Yakında',
-    kinds: { website: 'Web sitesi', app: 'Uygulama', repository: 'Depo' },
+    kinds: { website: 'Web sitesi', app: 'Uygulama', theme: 'Tema', repository: 'Depo' },
     visit: 'Siteye git',
     onGitHub: 'GitHub’da gör',
+    onMyBBMods: 'MyBB Mods’ta gör',
+    buy: (edition: string) => `${edition} satın al`,
     download: 'İndir',
     downloadSoon: 'Henüz çıkmadı',
     visitSoon: 'Henüz açılmadı',
@@ -225,6 +227,11 @@ const tr: Messages = {
         summary:
           'Profesyonel e-spor oyuncularının ayarları ve ekipmanları, kendi profilin ve takım bulucu: profesyonellerin neyle oynadığını gör, hassasiyetini bir oyundan diğerine taşı.',
         tags: ['E-spor', 'Oyun ayarları', 'Takım bulucu'],
+      },
+      alpine: {
+        summary:
+          'MyBB 1.8 için modern, hepsi bir arada bir tema: baştan tasarlanan sayfalar, açık ve koyu mod, telefona uygun düzen; bildirimler, tepkiler ve bahsetmeler. Ücretsiz; Pro ve Pro Max sürümleriyle daha fazlası.',
+        tags: ['MyBB', 'Tema', 'Koyu mod'],
       },
       verim: {
         summary:
