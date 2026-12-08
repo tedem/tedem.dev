@@ -505,6 +505,7 @@ has moved, Cloudflare's docs name the current place.
 | Security → Settings (filter: Bot traffic)       | Bot Fight Mode            | **Off**           | Challenges link-preview bots (X, LinkedIn, WhatsApp), so shared posts lose their image.                                      |
 | Speed → Settings → Content Optimization         | Rocket Loader             | **Off**           | Reorders scripts and breaks React/Inertia.                                                                                   |
 | Speed → Settings → Protocol Optimization        | HTTP/3                    | **On**            | Visitors speak HTTP/3 to Cloudflare; nginx's own is for plan B.                                                              |
+| Analytics & Logs → Web Analytics                | Automatic setup           | **On**            | Cookieless visit counts; Cloudflare adds the beacon to every page, so the app carries no token or script.                    |
 | DNS → Records                                   | `tedem.dev` and `www` (A) | **Proxied**       | The orange cloud.                                                                                                            |
 
 Leave these off:
@@ -512,8 +513,6 @@ Leave these off:
 - **Cache Everything** (a cache rule for HTML): pages carry the session and CSRF cookies, so
   one visitor's page and token would be handed to others. Cloudflare already caches `/build/`
   and the share images; pages stay `DYNAMIC`.
-- **Web Analytics** (Browser Insights): it adds a script and a cookie, and the privacy policy
-  says there are no analytics and lists every cookie.
 - **HSTS**: the app sends the header (`AddSecurityHeaders`); both would send it twice.
 
 The privacy policy (`resources/js/i18n/legal/`, Turkish and English) names Cloudflare and

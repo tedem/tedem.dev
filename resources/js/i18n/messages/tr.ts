@@ -60,7 +60,7 @@ const tr: Messages = {
   cookies: {
     region: 'Çerez izni',
     title: 'Birkaç çerez, izleme yok',
-    text: 'Bu site çalışmak için ve izin verirsen temanı hatırlamak için çerez kullanır. Analitik yok, reklam yok, üçüncü taraflarla paylaşılan bir şey yok.',
+    text: 'Bu site çalışmak için ve izin verirsen temanı hatırlamak için çerez kullanır. Ziyaretler çerezsiz sayılır; reklam yok, üçüncü taraflarla paylaşılan bir şey yok.',
     noTracking: 'İzleme yok · Reklam yok',
     acceptAll: 'Tümünü kabul et',
     rejectAll: 'Tümünü reddet',

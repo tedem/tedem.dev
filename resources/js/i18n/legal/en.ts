@@ -12,9 +12,9 @@ const en = {
     title: LEGAL_TITLES.en.privacy,
     description: 'What personal data tedem.dev handles, why, for how long, and your rights over it.',
     path: 'privacy',
-    updated: '2026-12-04',
+    updated: '2026-12-08',
     summary: [
-      'No analytics, no advertising and no third-party trackers. Posts keep only a total read count, without cookies and without knowing who read them.',
+      'No advertising and no trackers. Visits are counted with Cloudflare Web Analytics, which uses no cookies and does not identify you; posts keep only a total read count, the same way.',
       'The server keeps short-lived logs (IP address, page, browser) for security; they are deleted after 14 days.',
       'Only the cookies the site needs; if you allow it, your preferences such as the theme are remembered too.',
       'If you email me, your message is used only to reply to you.',
@@ -73,6 +73,12 @@ const en = {
                   'The hash for 2 days; the post’s total read count stays, but cannot be tied to anyone',
                 ],
                 [
+                  'Visit statistics: the page you open (without its query string), the page you came from, your browser, operating system and device type, your country, and how fast the page loaded. No cookie or identifier is used, so visits cannot be tied to you',
+                  'Seeing how many people visit, which pages they read and how fast the site is',
+                  'Legitimate interest (KVKK art. 5/2-f, GDPR art. 6(1)(f))',
+                  'Cloudflare keeps full records for 7 days, then a sample of about 10%; statistics go back at most 6 months',
+                ],
+                [
                   'Account data, only if you register: name, email, password (stored hashed), two-factor and passkey data',
                   'Signing in to the admin area',
                   'Performance of a contract (KVKK art. 5/2-c, GDPR art. 6(1)(b))',
@@ -91,9 +97,9 @@ const en = {
         blocks: [
           {
             list: [
-              'No analytics tools, no visitor profiles and no advertising. The only statistic kept is the total read count described above, and no cookie is used for it.',
+              'No visitor profiles and no advertising. The only statistics are the visit statistics and the total read count described above, and no cookie is used for either.',
               'No social media widgets or embedded content that reports back to other companies.',
-              'Fonts and all other files are served from the site’s own address (tedem.dev); your browser makes no requests to outside font, script or content services.',
+              'Fonts and all other files are served from the site’s own address (tedem.dev). The one exception is Cloudflare’s Web Analytics script, described below; your browser makes no requests to any other outside font, script or content service.',
               'Your data is never sold or rented to anyone.',
             ],
           },
@@ -158,7 +164,7 @@ const en = {
           {
             list: [
               'Hosting: the site runs on a virtual server at Google Cloud Platform, which processes the data above only to run that server.',
-              'Network and security: every request to the site passes through Cloudflare’s network before it reaches the server. Cloudflare processes your IP address and request details to serve the site quickly from a location near you, cache its files and block attacks. If a page fails to load, your browser may report the error to Cloudflare (Network Error Logging). Cloudflare adds no cookies or scripts to this site and processes the data only to provide this service.',
+              'Network and security: every request to the site passes through Cloudflare’s network before it reaches the server. Cloudflare processes your IP address and request details to serve the site quickly from a location near you, cache its files and block attacks. If a page fails to load, your browser may report the error to Cloudflare (Network Error Logging). It also counts visits with Cloudflare Web Analytics: Cloudflare adds a small script, loaded from static.cloudflareinsights.com, to every page, and your browser sends the visit statistics described above to tedem.dev, where Cloudflare receives them. Cloudflare adds no cookies and processes the data only to provide these services.',
               'Email: messages you send are stored by my email provider.',
               'Authorities: only when the law requires it.',
             ],
