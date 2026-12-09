@@ -22,6 +22,11 @@ export default {
     // No scopes: the type and subject say enough for a project this size.
     'scope-empty': [2, 'always'],
     'header-max-length': [2, 'always', 50],
+    // Body and footer are optional; when there, each follows a blank line and the body
+    // wraps like Git's own messages.
+    'body-leading-blank': [2, 'always'],
+    'footer-leading-blank': [2, 'always'],
+    'body-max-line-length': [2, 'always', 72],
     'subject-no-articles': [2, 'always'],
   },
 };
