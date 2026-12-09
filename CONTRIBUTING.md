@@ -35,8 +35,8 @@ Only when they add something the header and the diff cannot say; never to repeat
 
 | Type       | Use for                                                                   |
 | ---------- | ------------------------------------------------------------------------- |
-| `feat`     | New functionality                                                         |
-| `fix`      | Bug fixes                                                                 |
+| `feat`     | New functionality, or a deliberate change to how the app behaves          |
+| `fix`      | Bug fixes, a wrong value included                                         |
 | `refactor` | Code restructuring without behaviour changes                              |
 | `perf`     | Performance improvements                                                  |
 | `docs`     | Documentation                                                             |
@@ -44,7 +44,15 @@ Only when they add something the header and the diff cannot say; never to repeat
 | `style`    | Formatting and style without logic changes                                |
 | `build`    | Build system, compiler, bundler, asset pipeline and external dependencies |
 | `ci`       | CI/CD configuration and scripts (deploy commands, server configs)         |
-| `chore`    | General project maintenance, tooling and configuration                    |
+| `chore`    | Maintenance, tooling and their configuration, never what the app does     |
+
+The type follows what the change does, not which file it touches. A value in `config/` or `.env.example` changes the app, so it takes the type of its effect:
+
+- a new option or capability, or a deliberate change in behaviour (another time zone, a shorter session): `feat`
+- a value that was wrong (a cache lifetime, a redirect target): `fix`
+- a value changed for speed: `perf`
+
+`chore` is for settings that change how the project is worked on and that visitors never feel: `phpstan.neon`, `rector.php`, `pint.json`, `commitlint.config.js`, `.editorconfig`.
 
 ### Examples
 
