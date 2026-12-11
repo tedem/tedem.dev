@@ -12,12 +12,12 @@ const en = {
     title: LEGAL_TITLES.en.privacy,
     description: 'What personal data tedem.dev handles, why, for how long, and your rights over it.',
     path: 'privacy',
-    updated: '2026-12-08',
+    updated: '2026-12-11',
     summary: [
       'No advertising and no trackers. Visits are counted with Cloudflare Web Analytics, which uses no cookies and does not identify you; posts keep only a total read count, the same way.',
       'The server keeps short-lived logs (IP address, page, browser) for security; they are deleted after 14 days.',
       'Only the cookies the site needs; if you allow it, your preferences such as the theme are remembered too.',
-      'If you email me, your message is used only to reply to you.',
+      'If you write to me by email, through the contact form or on WhatsApp, your message is used only to reply to you; form messages are not kept on the site.',
     ],
     sections: [
       {
@@ -55,7 +55,7 @@ const en = {
                   '1 year, or until you withdraw consent',
                 ],
                 [
-                  'Emails you send: your address, name and message',
+                  'Emails and contact form messages you send: your name, email address, the topic you pick and your message. Form messages are not kept on the site; they are forwarded to me as an email',
                   'Reading and replying to your message',
                   'Legitimate interest; steps you asked for (KVKK art. 5/2-c, GDPR art. 6(1)(b))',
                   'Until the conversation is over, at most 2 years',
@@ -165,7 +165,8 @@ const en = {
             list: [
               'Hosting: the site runs on a virtual server at Google Cloud Platform, which processes the data above only to run that server.',
               'Network and security: every request to the site passes through Cloudflare’s network before it reaches the server. Cloudflare processes your IP address and request details to serve the site quickly from a location near you, cache its files and block attacks. If a page fails to load, your browser may report the error to Cloudflare (Network Error Logging). It also counts visits with Cloudflare Web Analytics: Cloudflare adds a small script, loaded from static.cloudflareinsights.com, to every page, and your browser sends the visit statistics described above to tedem.dev, where Cloudflare receives them. Cloudflare adds no cookies and processes the data only to provide these services.',
-              'Email: messages you send are stored by my email provider.',
+              'Email: messages you send are stored by my email provider. Messages from the contact form reach me as an email sent through Resend, which processes them only to deliver them.',
+              'WhatsApp: if you press the WhatsApp button, you move to WhatsApp (Meta), whose own privacy policy covers what you write there. Your phone number and messages are used only to reply to you.',
               'Authorities: only when the law requires it.',
             ],
           },
