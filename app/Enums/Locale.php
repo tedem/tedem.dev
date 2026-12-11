@@ -20,7 +20,7 @@ enum Locale: string
      *
      * @var list<string>
      */
-    public const array PAGES = ['home', 'about', 'projects', 'projects.settiny', 'posts', 'contact', 'terms', 'privacy'];
+    public const array PAGES = ['home', 'about', 'projects', 'projects.settiny', 'projects.alpine', 'posts', 'contact', 'terms', 'privacy'];
 
     public static function default(): self
     {
