@@ -7,10 +7,10 @@ import { DotField } from '@/components/site/ornaments';
 import { Button } from '@/components/ui/button';
 import { formatUtcOffset, useOwnerTime } from '@/hooks/use-owner-time';
 import { useState } from 'react';
-import { useMessages } from '@/i18n';
+import { useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { formatHour, NAME, WORKING_HOURS } from '@/content/profile';
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 
 /* -------------------------------------------------------------------------- */
@@ -50,19 +50,22 @@ function Availability() {
 function Actions() {
   const t = useMessages();
 
-  // Plain anchors: in-page hash links need no Inertia visit.
+  const routes = useRoutes();
+
+  // The first step a visitor with a project should take comes first; the products, the
+  // proof, second. The products are on this page: a plain anchor needs no Inertia visit.
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:gap-2">
       <Button asChild size="lg" className="max-sm:h-12">
-        <a href="#posts">
-          {t.hero.exploreWork}
-          <ArrowDown aria-hidden="true" />
-        </a>
+        <Link href={routes.contact().url}>
+          {t.hero.talkProject}
+          <ArrowRight aria-hidden="true" />
+        </Link>
       </Button>
       <Button asChild size="lg" variant="outline" className="max-sm:h-12">
-        <a href="#about">
-          {t.hero.aboutMe}
-          <ArrowRight aria-hidden="true" />
+        <a href="#projects">
+          {t.hero.seeProducts}
+          <ArrowDown aria-hidden="true" />
         </a>
       </Button>
     </div>
