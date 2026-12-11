@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Support\GitHubContributions;
 use App\Support\GitHubRepositories;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
@@ -127,4 +128,90 @@ test('the home page shows the two newest repositories', function (): void {
             ->has('repositories', 2)
             ->where('repositories.0.name', 'first')
             ->where('repositories.1.name', 'second'));
+});
+
+/**
+ * A contribution calendar as GitHub's GraphQL API returns it: two weeks, the first starting
+ * on a Wednesday.
+ *
+ * @return array<string, mixed>
+ */
+function githubCalendar(): array
+{
+    $day = fn (string $date, int $count, string $level): array => ['date' => $date, 'contributionCount' => $count, 'contributionLevel' => $level];
+
+    return ['data' => ['user' => ['contributionsCollection' => ['contributionCalendar' => [
+        'totalContributions' => 12,
+        'weeks' => [
+            ['contributionDays' => [
+                $day('2025-12-10', 0, 'NONE'),
+                $day('2025-12-11', 1, 'FIRST_QUARTILE'),
+                $day('2025-12-12', 2, 'SECOND_QUARTILE'),
+                $day('2025-12-13', 0, 'NONE'),
+            ]],
+            ['contributionDays' => [
+                $day('2025-12-14', 9, 'FOURTH_QUARTILE'),
+                $day('2025-12-15', 0, 'NONE'),
+            ]],
+        ],
+    ]]]]];
+}
+
+test('without a GitHub token there is no contribution calendar', function (): void {
+    Http::fake(['api.github.com/*' => Http::response([])]);
+
+    $this->get(route('projects'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('contributions', null));
+
+    Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), 'graphql'));
+});
+
+test('with a token the contribution calendar is fetched once and sent as counts and levels', function (): void {
+    config(['services.github.token' => 'test-token']);
+    Http::fake([
+        'api.github.com/graphql' => Http::response(githubCalendar()),
+        'api.github.com/*' => Http::response([]),
+    ]);
+
+    $this->get(route('projects'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('contributions', [
+            'total' => 12,
+            'start' => '2025-12-10',
+            'counts' => [0, 1, 2, 0, 9, 0],
+            'levels' => [0, 1, 2, 0, 4, 0],
+        ]));
+    $this->get(route('en.projects'))->assertOk();
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.github.com/graphql'
+        && $request->hasHeader('Authorization', 'Bearer test-token')
+        && $request['variables'] === ['login' => 'tedem']);
+    Http::assertSentCount(2);
+});
+
+test('when GitHub cannot give the calendar the last one fetched is shown', function (): void {
+    config(['services.github.token' => 'test-token']);
+    $last = ['total' => 3, 'start' => '2025-12-07', 'counts' => [3], 'levels' => [4]];
+    Cache::forever(GitHubContributions::LAST_KNOWN_KEY, $last);
+    Http::fake([
+        'api.github.com/graphql' => Http::response(['errors' => [['message' => 'Bad credentials']]]),
+        'api.github.com/*' => Http::response([]),
+    ]);
+
+    $this->get(route('projects'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('contributions', $last));
+});
+
+test('when GitHub has never given a calendar there is none', function (): void {
+    config(['services.github.token' => 'test-token']);
+    Http::fake([
+        'api.github.com/graphql' => Http::response('Server error', 502),
+        'api.github.com/*' => Http::response([]),
+    ]);
+
+    $this->get(route('projects'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('contributions', null));
 });

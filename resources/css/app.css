@@ -48,6 +48,12 @@
   /* Alpine's indigo, from its icon, for its story page (pages/site/products/alpine.tsx). */
   --alpine: oklch(0.51 0.2 277);
   --alpine-foreground: oklch(1 0 0);
+  /* GitHub's contribution greens, for the calendar on /projects (components/site/github-activity.tsx). */
+  --contribution-0: oklch(0.94 0 0);
+  --contribution-1: #9be9a8;
+  --contribution-2: #40c463;
+  --contribution-3: #30a14e;
+  --contribution-4: #216e39;
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -94,6 +100,11 @@
   --settiny-fortnite: oklch(0.8 0.11 295);
   --alpine: oklch(0.78 0.12 277);
   --alpine-foreground: oklch(0.2 0.05 277);
+  --contribution-0: oklch(1 0 0 / 8%);
+  --contribution-1: #0e4429;
+  --contribution-2: #006d32;
+  --contribution-3: #26a641;
+  --contribution-4: #39d353;
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);

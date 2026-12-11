@@ -113,7 +113,7 @@ Have these at hand:
   firewall rules. Next to another site: SSH access to that VM with a sudo account.
 - **Cloudflare**: access to the `tedem.dev` zone (DNS and settings).
 - **GitHub**: admin rights on `tedem/tedem.dev`, to add a deploy key.
-- **Optional**: a GitHub token for the projects page ([Token](#token)); the site works without one.
+- **Optional**: a GitHub token for the projects page ([Token](#token)); without one the site works, but without the contribution calendar.
 - **Your machine**: an SSH key and `scp`.
 
 Conventions in this guide:
@@ -366,14 +366,14 @@ nano .env
 
 Fill in:
 
-| Variable               | Value                                                                                                 |
-| ---------------------- | ----------------------------------------------------------------------------------------------------- |
-| `APP_URL`              | `https://tedem.dev` (already in the file)                                                             |
-| `DB_PASSWORD`          | from [2.1](#21-database)                                                                              |
-| `GITHUB_TOKEN`         | optional: raises GitHub's rate limit for the projects page ([Token](#token))                          |
-| `REGISTRATION_ENABLED` | leave `false`: accounts come from `admin:create` ([2.4](#24-install))                                 |
-| `MAIL_PASSWORD`        | a Resend API key; the contact form needs it ([Contact form and WhatsApp](#contact-form-and-whatsapp)) |
-| `CONTACT_WHATSAPP`     | optional: the WhatsApp number, digits only (`905xxxxxxxxx`); empty hides the button                   |
+| Variable               | Value                                                                                                          |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `APP_URL`              | `https://tedem.dev` (already in the file)                                                                      |
+| `DB_PASSWORD`          | from [2.1](#21-database)                                                                                       |
+| `GITHUB_TOKEN`         | optional: adds the contribution calendar to the projects page and raises GitHub's rate limit ([Token](#token)) |
+| `REGISTRATION_ENABLED` | leave `false`: accounts come from `admin:create` ([2.4](#24-install))                                          |
+| `MAIL_PASSWORD`        | a Resend API key; the contact form needs it ([Contact form and WhatsApp](#contact-form-and-whatsapp))          |
+| `CONTACT_WHATSAPP`     | optional: the WhatsApp number, digits only (`905xxxxxxxxx`); empty hides the button                            |
 
 Leave `APP_KEY` empty: `deploy:install` generates it. Then install the PHP dependencies once,
 since Artisan needs `vendor/` to start:
@@ -734,11 +734,16 @@ To list another account's repositories, set `GITHUB_USERNAME`, then run
 `php artisan optimize` and `php artisan cache:forget github.repositories`. Forks, archived
 repositories and the profile repository (the one named after the account) are never listed.
 
+Above the list, the page draws the account's contribution calendar for the last year, the
+green squares of a GitHub profile (`app/Support/GitHubContributions.php`). It comes from
+GitHub's GraphQL API, which answers only with a token, so without `GITHUB_TOKEN` the page
+leaves it out. It is cached the same way, under `github.contributions`.
+
 #### Token
 
-A token is optional. Without one GitHub allows 60 requests an hour from the server's IP
-address, which the cache keeps well clear of. Add one if the log shows
-`GitHub repositories could not be fetched.` with a rate limit error, or to be safe:
+A token is optional, but the contribution calendar needs one. Without it GitHub also allows
+only 60 requests an hour from the server's IP address, which the cache keeps well clear of.
+To add one:
 
 1. On GitHub, open **Settings → Developer settings → Personal access tokens →
    Fine-grained tokens** and choose **Generate new token**.
@@ -750,16 +755,20 @@ address, which the cache keeps well clear of. Add one if the log shows
 
 As `deploy`, in `/var/www/tedem.dev`, put it in `.env` (`GITHUB_TOKEN=github_pat_...`), then
 cache the config again (the site reads the cached copy, not `.env`) and drop the cached
-list, so the next visit fetches it with the token:
+list and calendar, so the next visit fetches them with the token:
 
 ```bash
 php artisan optimize
 php artisan cache:forget github.repositories
+php artisan cache:forget github.contributions
 ```
 
+Then open `/projects`: the calendar shows above the repositories, with the year's total.
+
 When the token expires or is revoked, GitHub turns down every request made with it, even
-for public data: the page keeps showing the last list it fetched and the log gets the
-warning above on every refresh. Generate a new token and repeat the steps, or empty
+for public data: the page keeps showing the last list and calendar it fetched, and the log
+gets `GitHub repositories could not be fetched.` and `GitHub contributions could not be
+fetched.` on every refresh. Generate a new token and repeat the steps, or empty
 `GITHUB_TOKEN=` to go back to requests without one.
 
 ### Contact form and WhatsApp
@@ -842,21 +851,22 @@ database now and then: a backup that was never restored is not known to work.
 
 ## Troubleshooting
 
-| Symptom                                  | Likely cause                                         | What to do                                                                                           |
-| ---------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Cloudflare error 521 or 522              | nginx down, or the firewall closes 443               | `systemctl status nginx`; the VM's HTTPS firewall box                                                |
-| Cloudflare error 526                     | the certificate expired or does not cover the name   | `sudo certbot certificates`; renew ([3.4](#34-after-the-switch))                                     |
-| 502 Bad Gateway                          | PHP-FPM pool down, or headers too large              | `systemctl status php8.6-fpm`; `/var/log/nginx/error.log` names the cause                            |
-| The maintenance page stays               | a `deploy:update` step failed                        | read its output, fix, run it again; `php artisan up` brings the site back as it is                   |
-| Pages arrive empty until JavaScript runs | the SSR server is down                               | `php artisan inertia:check-ssr`, `journalctl -u tedem-ssr`                                           |
-| No password-reset or contact form email  | mail is not set up, or Resend refused it             | check `storage/logs/laravel.log`; [Contact form and WhatsApp](#contact-form-and-whatsapp)            |
-| A `.env` change does nothing             | the config is cached                                 | `php artisan optimize`                                                                               |
-| "Permission denied" in `storage/`        | a command ran as root or your user                   | run Artisan as `deploy`; `sudo chown -R deploy:www-data /var/www/tedem.dev/storage`                  |
-| Share images fail (500 on `/og/posts/…`) | `node` missing, or `storage/app/og` not writable     | `node -v` as `deploy`; the permissions line above                                                    |
-| The projects page shows an old list      | GitHub unreachable, rate limited or token expired    | the log's `GitHub repositories could not be fetched.` line ([Token](#token))                         |
-| Browser stays on `h2` with the proxy off | UDP 443 closed, or no `quic reuseport` on the server | the firewall rule of [1.1](#11-create-the-vm); `grep -Rl 'quic reuseport' /etc/nginx/sites-enabled/` |
-| A deploy is killed (exit code 137)       | out of memory during the build                       | `free -h`: add swap ([1.4](#14-swap)) or a larger machine; deploy one site at a time                 |
-| `git fetch` asks for a password or fails | the deploy key or `~/.ssh/config` entry is missing   | `ssh -T git@github-tedem` as `deploy` should greet you by repository                                 |
+| Symptom                                       | Likely cause                                         | What to do                                                                                            |
+| --------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Cloudflare error 521 or 522                   | nginx down, or the firewall closes 443               | `systemctl status nginx`; the VM's HTTPS firewall box                                                 |
+| Cloudflare error 526                          | the certificate expired or does not cover the name   | `sudo certbot certificates`; renew ([3.4](#34-after-the-switch))                                      |
+| 502 Bad Gateway                               | PHP-FPM pool down, or headers too large              | `systemctl status php8.6-fpm`; `/var/log/nginx/error.log` names the cause                             |
+| The maintenance page stays                    | a `deploy:update` step failed                        | read its output, fix, run it again; `php artisan up` brings the site back as it is                    |
+| Pages arrive empty until JavaScript runs      | the SSR server is down                               | `php artisan inertia:check-ssr`, `journalctl -u tedem-ssr`                                            |
+| No password-reset or contact form email       | mail is not set up, or Resend refused it             | check `storage/logs/laravel.log`; [Contact form and WhatsApp](#contact-form-and-whatsapp)             |
+| A `.env` change does nothing                  | the config is cached                                 | `php artisan optimize`                                                                                |
+| "Permission denied" in `storage/`             | a command ran as root or your user                   | run Artisan as `deploy`; `sudo chown -R deploy:www-data /var/www/tedem.dev/storage`                   |
+| Share images fail (500 on `/og/posts/…`)      | `node` missing, or `storage/app/og` not writable     | `node -v` as `deploy`; the permissions line above                                                     |
+| The projects page shows an old list           | GitHub unreachable, rate limited or token expired    | the log's `GitHub repositories could not be fetched.` line ([Token](#token))                          |
+| No contribution calendar on the projects page | no `GITHUB_TOKEN`, or GitHub never answered with it  | set the token ([Token](#token)); the log's `GitHub contributions could not be fetched.` line says why |
+| Browser stays on `h2` with the proxy off      | UDP 443 closed, or no `quic reuseport` on the server | the firewall rule of [1.1](#11-create-the-vm); `grep -Rl 'quic reuseport' /etc/nginx/sites-enabled/`  |
+| A deploy is killed (exit code 137)            | out of memory during the build                       | `free -h`: add swap ([1.4](#14-swap)) or a larger machine; deploy one site at a time                  |
+| `git fetch` asks for a password or fails      | the deploy key or `~/.ssh/config` entry is missing   | `ssh -T git@github-tedem` as `deploy` should greet you by repository                                  |
 
 ## Removing the site
 
