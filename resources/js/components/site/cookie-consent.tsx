@@ -182,7 +182,8 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
 /**
  * First-visit banner. Not modal: the page stays usable behind it, and it is a
  * labelled region so screen reader users can find it. Accept and reject sit side by side
- * at the same size; neither choice is hidden behind another step.
+ * at the same size; neither choice is hidden behind another step. On a phone it is tighter
+ * (no label row, smaller padding) so it leaves most of the first screen to the page.
  */
 function Banner() {
   const t = useMessages();
@@ -197,20 +198,23 @@ function Banner() {
         'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300',
       )}
     >
-      <div className="p-6">
-        <div className="flex items-center justify-between gap-4">
+      <div className="p-4 sm:p-6">
+        <div className="mb-4 flex items-center justify-between gap-4 max-sm:hidden">
           <Eyebrow />
           <TrackingStatus />
         </div>
 
-        <h2 id={titleId} className="mt-4 text-[1.0625rem]/[1.3] font-medium tracking-[-0.02em] text-balance">
+        <h2
+          id={titleId}
+          className="text-base/[1.3] font-medium tracking-[-0.02em] text-balance sm:text-[1.0625rem]/[1.3]"
+        >
           {t.cookies.title}
         </h2>
-        <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">{t.cookies.text}</p>
+        <p className="text-muted-foreground mt-1.5 text-sm/5 text-pretty sm:mt-2 sm:text-sm/6">{t.cookies.text}</p>
       </div>
 
       {/* Accept and reject at the same size: neither answer is nudged. */}
-      <div className="border-border flex flex-col gap-2 border-t p-6 pt-5">
+      <div className="border-border flex flex-col gap-1 border-t p-4 pt-3 sm:gap-2 sm:p-6 sm:pt-5">
         <div className="grid grid-cols-2 gap-2">
           <Button type="button" variant="outline" onClick={rejectAll}>
             {t.cookies.rejectAll}
@@ -222,7 +226,7 @@ function Banner() {
         <Button
           type="button"
           variant="ghost"
-          className="text-muted-foreground w-full"
+          className="text-muted-foreground w-full max-sm:h-8"
           onClick={() => setCookieSettingsOpen(true)}
         >
           {t.cookies.customize}
