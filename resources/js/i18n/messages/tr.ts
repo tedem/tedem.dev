@@ -132,9 +132,10 @@ const tr: Messages = {
     timeIn: (city) => `${city} saati`,
     localTimeIn: (city) => `${city} yerel saati`,
     atDesk: 'Büyük ihtimalle masamdayım',
-    asleep: 'Şu an uyuyorum',
-    weekend: 'Hafta sonu, masadan uzaktayım',
-    awayFromDesk: 'Büyük ihtimalle masamda değilim',
+    // Off the desk, each status says when a message gets an answer.
+    asleep: 'Uyuyorum; uyanınca ilk mesajını okurum',
+    weekend: 'Hafta sonu; yazarsan pazartesi dönerim',
+    awayFromDesk: 'Mesai dışındayım; yazarsan ilk iş dönerim',
     workingHours: (start, end, city) => `Hafta içi genellikle ${city} saatiyle ${start}–${end} arası çalışıyorum.`,
     weekdays: (city) => `Hafta içi, ${city} saatiyle`,
   },
