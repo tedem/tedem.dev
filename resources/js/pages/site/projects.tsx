@@ -9,7 +9,8 @@ import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/p
 import { formatPostDate, useLocale, useMessages, useStoryUrl } from '@/i18n';
 import { Link } from '@inertiajs/react';
 import { cn } from '@/lib/utils';
-import type { GitHubRepository } from '@/types';
+import { GitHubActivity } from '@/components/site/github-activity';
+import type { GitHubContributions, GitHubRepository } from '@/types';
 import { GitHub } from '@/components/shared/icons/brands';
 import { ArrowRight, ArrowUpRight, Download, ShoppingBag, Star } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -228,9 +229,12 @@ function GitHubButton({ href }: { href: string }) {
 export default function ProjectsPage({
   repositories,
   githubUrl,
+  contributions,
 }: {
   repositories: GitHubRepository[];
   githubUrl: string;
+  /** Null when the server has no GitHub token or GitHub has never answered. */
+  contributions: GitHubContributions | null;
 }) {
   const t = useMessages();
 
@@ -258,6 +262,7 @@ export default function ProjectsPage({
 
       <Section id="open-source" title={t.projects.openSource} text={t.projects.openSourceText}>
         <div className={cn('border-border border-t pb-16 lg:pb-24', GUTTER)}>
+          {contributions && <GitHubActivity calendar={contributions} className="border-border border-b py-8" />}
           {repositories.length > 0 ? (
             <>
               <ul>
