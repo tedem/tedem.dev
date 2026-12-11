@@ -143,7 +143,7 @@ const tr: Messages = {
     status: 'Durum',
     hours: 'Çalışma saatleri',
     sections: 'Bu sayfada',
-    eyebrow: 'Ayrıntıya düşkün, merakı bitmeyen.',
+    eyebrow: 'Fikirden ürüne, her ekranda.',
     // Short on purpose: "Merhaba, ben" wraps the hero heading onto three lines.
     greeting: 'Ben',
     intro:
