@@ -3,7 +3,7 @@ import { LanguageMenu } from '@/components/site/language-picker';
 import { DraggableMark } from '@/components/site/draggable-mark';
 import { StatusStory } from '@/components/site/status-story';
 import { Button } from '@/components/ui/button';
-import { MAILTO, WORDMARK } from '@/content/profile';
+import { WORDMARK } from '@/content/profile';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
 import DashboardController from '@/actions/App/Http/Controllers/Admin/DashboardController';
 import { Link, usePage } from '@inertiajs/react';
@@ -138,6 +138,7 @@ function NavigationLinks({
 
 function Actions() {
   const t = useMessages();
+  const routes = useRoutes();
   const { auth } = usePage().props;
 
   return (
@@ -152,13 +153,14 @@ function Actions() {
         </Button>
       )}
 
-      {/* Plain anchor: Inertia's Link would try to fetch a mailto: URL as a page visit.
-          Below md the tab bar's Contact tab does this job. */}
+      {/* The contact page, not a mailto: link, which does nothing without a mail app; the
+          page has the address to copy and the other ways to reach me. Below md the tab
+          bar's Contact tab does this job. */}
       <Button asChild size="sm" className="max-md:hidden">
-        <a href={MAILTO}>
+        <Link href={routes.contact().url}>
           {t.nav.getInTouch}
           <ArrowRight aria-hidden="true" />
-        </a>
+        </Link>
       </Button>
     </>
   );
