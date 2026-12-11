@@ -421,6 +421,9 @@ const tr: Messages = {
       sentTitle: 'Mesajın ulaştı.',
       sentText: 'Genellikle 24 saat içinde e-postana yanıt veririm.',
       again: 'Yeni bir mesaj yaz',
+      whatsappLabel: 'Daha kısası',
+      whatsappText: 'Kısa bir sorun varsa WhatsApp’tan da yazabilirsin.',
+      whatsapp: 'WhatsApp’tan yaz',
       errors: {
         name: 'Adını yaz.',
         email: 'Geçerli bir e-posta adresi yaz.',

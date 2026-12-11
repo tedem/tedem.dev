@@ -5,9 +5,11 @@ declare(strict_types=1);
 use App\Mail\ContactMessage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Inertia\Testing\AssertableInertia as Assert;
 
 /*
- * The form on /contact mails its message to the owner and keeps nothing.
+ * The form on /contact mails its message to the owner and keeps nothing; the WhatsApp
+ * button posts for its link, so the number never appears in a page.
  */
 
 function validMessage(array $overrides = []): array
@@ -22,7 +24,7 @@ function validMessage(array $overrides = []): array
 }
 
 beforeEach(function (): void {
-    config(['contact.recipient' => 'owner@example.test']);
+    config(['contact.recipient' => 'owner@example.test', 'contact.whatsapp' => null]);
 });
 
 test('a message is mailed to the owner with the sender as reply-to', function (): void {
@@ -102,4 +104,34 @@ test('a message that cannot be sent is reported as failed', function (): void {
     ]);
 
     $this->post(route('contact.store'), validMessage())->assertSessionHasErrors(['form' => 'failed']);
+});
+
+test('the page offers WhatsApp only when a number is set, and never shows it', function (): void {
+    $this->get(route('contact'))
+        ->assertInertia(fn (Assert $page): Assert => $page->component('site/contact')->where('whatsapp', false));
+
+    config(['contact.whatsapp' => '+90 555 123 45 67']);
+
+    $this->get(route('contact'))
+        ->assertDontSee('5551234567')
+        ->assertDontSee('555 123')
+        ->assertInertia(fn (Assert $page): Assert => $page->where('whatsapp', true));
+});
+
+test('the WhatsApp button is answered with the wa.me link', function (): void {
+    config(['contact.whatsapp' => '+90 555 123 45 67']);
+
+    $this->post(route('contact.whatsapp'), [], ['X-Inertia' => 'true'])
+        ->assertStatus(409)
+        ->assertHeader('X-Inertia-Location', 'https://wa.me/905551234567?text='.rawurlencode('Merhaba Medet, bir proje hakkında yazıyorum.'));
+});
+
+test('the WhatsApp link cannot be fetched with a plain visit', function (): void {
+    config(['contact.whatsapp' => '905551234567']);
+
+    $this->get('/contact/whatsapp')->assertStatus(405);
+});
+
+test('without a number there is no WhatsApp link', function (): void {
+    $this->post(route('contact.whatsapp'), [], ['X-Inertia' => 'true'])->assertNotFound();
 });

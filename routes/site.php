@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\Locale;
 use App\Http\Controllers\Site\CommentController;
 use App\Http\Controllers\Site\ContactController;
+use App\Http\Controllers\Site\ContactWhatsAppController;
 use App\Http\Controllers\Site\FeedController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\PostController;
@@ -41,6 +42,10 @@ foreach (Locale::cases() as $locale) {
                 ->name('posts.comments.store');
             Route::get('contact', [ContactController::class, 'show'])->name('contact');
             Route::post('contact', [ContactController::class, 'store'])->name('contact.store');
+            // Posted, not linked: the number is only ever in this answer (see the controller).
+            Route::post('contact/whatsapp', ContactWhatsAppController::class)
+                ->middleware('throttle:10,1')
+                ->name('contact.whatsapp');
             // Both legal pages share one component; the copy lives in resources/js/i18n/legal.
             Route::inertia('terms-of-service', 'site/legal', ['document' => 'terms'])->name('terms');
             Route::inertia('privacy-policy', 'site/legal', ['document' => 'privacy'])->name('privacy');

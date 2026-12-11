@@ -19,7 +19,7 @@ use Inertia\Response;
 use Throwable;
 
 /**
- * /contact: the page and the form on it.
+ * /contact: the page and the form on it (its WhatsApp button is ContactWhatsAppController).
  *
  * The form is mailed to the owner and not stored. Spam is kept out the way comments keep it
  * out (Site\CommentController): a honeypot field, and a few messages per IP a minute and a
@@ -43,7 +43,9 @@ final class ContactController extends Controller
 
     public function show(): Response
     {
-        return Inertia::render('site/contact');
+        return Inertia::render('site/contact', [
+            'whatsapp' => filled(config('contact.whatsapp')),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse

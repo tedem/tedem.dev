@@ -16,7 +16,7 @@ const tr: LegalDocuments = {
       'Reklam yok, izleyici yok. Ziyaretler Cloudflare Web Analytics ile çerezsiz ve seni tanımadan sayılır; yazılar da aynı şekilde yalnızca toplam okunma sayılarını tutar.',
       'Sunucu, güvenlik için kısa süreli kayıtlar (IP adresi, sayfa, tarayıcı) tutar; bunlar 14 gün sonra silinir.',
       'Yalnızca sitenin ihtiyaç duyduğu çerezler; izin verirsen tema gibi tercihlerin de hatırlanır.',
-      'Bana e-postayla ya da iletişim formuyla yazarsan mesajın yalnızca sana yanıt vermek için kullanılır; form mesajları sitede saklanmaz.',
+      'Bana e-postayla, iletişim formuyla ya da WhatsApp’tan yazarsan mesajın yalnızca sana yanıt vermek için kullanılır; form mesajları sitede saklanmaz.',
     ],
     sections: [
       {
@@ -155,6 +155,7 @@ const tr: LegalDocuments = {
               'Barındırma: site, Google Cloud Platform üzerindeki bir sanal sunucuda çalışır; Google yukarıdaki verileri yalnızca bu sunucuyu çalıştırmak için işler.',
               'Ağ ve güvenlik: siteye gelen her istek, sunucuya ulaşmadan önce Cloudflare’in ağından geçer. Cloudflare; IP adresini ve istek bilgilerini siteyi sana yakın bir noktadan hızlı sunmak, dosyaları önbellekte tutmak ve saldırıları engellemek için işler. Bir sayfa yüklenemezse tarayıcın bu hatayı (Network Error Logging) Cloudflare’e bildirebilir. Ziyaretleri de Cloudflare Web Analytics ile sayar: Cloudflare her sayfaya static.cloudflareinsights.com’dan yüklenen küçük bir script ekler; tarayıcın yukarıda anlatılan ziyaret istatistiklerini tedem.dev’e gönderir ve Cloudflare bunları orada alır. Cloudflare çerez eklemez ve verileri yalnızca bu hizmetler için işler.',
               'E-posta: gönderdiğin mesajlar e-posta sağlayıcımda saklanır. İletişim formundan gelen mesajlar bana Resend üzerinden e-posta olarak iletilir; Resend onları yalnızca bu gönderim için işler.',
+              'WhatsApp: WhatsApp düğmesine basarsan WhatsApp’a (Meta) geçersin; orada yazdıkların için WhatsApp’ın kendi gizlilik politikası geçerlidir. Telefon numaran ve mesajların yalnızca sana yanıt vermek için kullanılır.',
               'Resmi makamlar: yalnızca kanunen zorunlu olduğunda.',
             ],
           },
