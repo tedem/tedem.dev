@@ -151,8 +151,8 @@ const tr: Messages = {
     greeting: 'Ben',
     intro:
       'Web, mobil, oyun ve masaüstü için yazılım tasarlayıp geliştiriyorum. İlk taslaktan mağazadaki sürüme kadar, tek elden.',
-    exploreWork: 'İşlerime göz at',
-    aboutMe: 'Biraz benden',
+    talkProject: 'Projeni konuşalım',
+    seeProducts: 'Ürünlerime göz at',
   },
 
   aboutSection: {
