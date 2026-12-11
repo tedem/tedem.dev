@@ -153,7 +153,7 @@ const en = {
     status: 'Status',
     hours: 'Working hours',
     sections: 'On this page',
-    eyebrow: 'Thoughtful by design. Curious by default.',
+    eyebrow: 'From idea to product, on every screen.',
     greeting: "Hi, I'm",
     intro: 'I turn thoughtful ideas into meaningful digital experiences, crafted with care from concept to completion.',
     exploreWork: 'Explore my work',
