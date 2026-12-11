@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { type FeaturedProject, projectUrl } from '@/content/projects';
-import { LOCALES, useLocale, useMessages } from '@/i18n';
+import { LOCALES, useLocale, useMessages, useRoutes } from '@/i18n';
+import { Link } from '@inertiajs/react';
 import { cn } from '@/lib/utils';
-import { ArrowUpRight, Crosshair, Mouse, type LucideIcon, UserPlus, Wrench } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Crosshair, Mouse, type LucideIcon, UserPlus, Wrench } from 'lucide-react';
 import { useId, useState } from 'react';
 
 /*
@@ -35,7 +36,7 @@ function parse(value: string) {
 }
 
 /** DPI and sensitivity in, eDPI and the CS2 cm/360 out, as the visitor types. */
-function Calculator({ project }: { project: FeaturedProject }) {
+export function Calculator({ project }: { project: FeaturedProject }) {
   const t = useMessages();
   const copy = t.projects.settiny.calculator;
   const locale = useLocale();
@@ -115,6 +116,7 @@ function Calculator({ project }: { project: FeaturedProject }) {
 export function Settiny({ project }: { project: FeaturedProject }) {
   const t = useMessages();
   const locale = useLocale();
+  const routes = useRoutes();
   const copy = t.projects.settiny;
 
   return (
@@ -174,6 +176,12 @@ export function Settiny({ project }: { project: FeaturedProject }) {
                 <span className="sr-only"> {t.common.opensInNewTab}</span>
                 <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
               </a>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link prefetch href={routes.projectsSettiny().url}>
+                {t.projects.readStory}
+                <ArrowRight data-icon="inline-end" aria-hidden="true" />
+              </Link>
             </Button>
             {project.browsePath && (
               <Button variant="outline" asChild>

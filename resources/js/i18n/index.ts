@@ -7,6 +7,8 @@ import { store as storeCommentEn } from '@/routes/en/posts/comments';
 import { store as storeContactEn, whatsapp as whatsappEn } from '@/routes/en/contact';
 import { store as storeContactTr, whatsapp as whatsappTr } from '@/routes/contact';
 import { show as showTr } from '@/routes/posts';
+import { settiny as settinyTr } from '@/routes/projects';
+import { settiny as settinyEn } from '@/routes/en/projects';
 import { store as storeCommentTr } from '@/routes/posts/comments';
 import { usePage } from '@inertiajs/react';
 
@@ -36,6 +38,7 @@ type SiteRoutes = {
   home: () => { url: string };
   about: () => { url: string };
   projects: () => { url: string };
+  projectsSettiny: () => { url: string };
   posts: () => { url: string };
   contact: () => { url: string };
   terms: () => { url: string };
@@ -52,6 +55,7 @@ const ROUTES: Record<Locale, SiteRoutes> = {
     home: routesTr.home,
     about: routesTr.about,
     projects: routesTr.projects,
+    projectsSettiny: settinyTr,
     posts: routesTr.posts,
     contact: routesTr.contact,
     terms: routesTr.terms,
@@ -66,6 +70,7 @@ const ROUTES: Record<Locale, SiteRoutes> = {
     home: routesEn.home,
     about: routesEn.about,
     projects: routesEn.projects,
+    projectsSettiny: settinyEn,
     posts: routesEn.posts,
     contact: routesEn.contact,
     terms: routesEn.terms,
