@@ -28,12 +28,13 @@ function Filler({ count }: { count: number }) {
 
 /**
  * Settiny, the product with the most people on it, as the section's lead: what it is and
- * how far it has come in figures, in its own sage, with the way in. The full showcase,
- * with its calculator, is on /projects.
+ * how far it has come in figures, in its own sage, with the way in and to its story
+ * (/projects/settiny). The full showcase, with its calculator, is on /projects.
  */
 function Lead({ project }: { project: FeaturedProject }) {
   const t = useMessages();
   const locale = useLocale();
+  const routes = useRoutes();
   const copy = t.projects.settiny;
 
   return (
@@ -73,15 +74,12 @@ function Lead({ project }: { project: FeaturedProject }) {
               <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
             </a>
           </Button>
-          {project.browsePath && (
-            <Button variant="outline" asChild>
-              <a href={projectUrl(project, locale, project.browsePath)} target="_blank" rel="noopener noreferrer">
-                {copy.browsePlayers}
-                <span className="sr-only"> {t.common.opensInNewTab}</span>
-                <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
-              </a>
-            </Button>
-          )}
+          <Button variant="outline" asChild>
+            <Link prefetch href={routes.projectsSettiny().url}>
+              {t.projects.readStory}
+              <ArrowRight data-icon="inline-end" aria-hidden="true" />
+            </Link>
+          </Button>
         </div>
       </div>
 

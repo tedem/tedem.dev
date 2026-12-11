@@ -185,6 +185,7 @@ const tr: Messages = {
     downloadSoon: 'Henüz çıkmadı',
     visitSoon: 'Henüz açılmadı',
     allProjects: 'Tüm projeler',
+    readStory: 'Hikâyesini oku',
     allOnGitHub: 'GitHub’da tümü',
     noDescription: 'Henüz açıklama yok.',
     updated: 'Güncelleme',
@@ -255,6 +256,66 @@ const tr: Messages = {
         summary:
           'ZIP arşivlerindeki __MACOSX, .DS_Store, Thumbs.db gibi macOS ve Windows artıklarını hiçbir şeyi yeniden sıkıştırmadan temizleyen bir macOS uygulaması.',
         tags: ['macOS', 'Swift', 'SwiftUI'],
+      },
+    },
+  },
+
+  /** Product story pages (resources/js/pages/site/products). */
+  productPages: {
+    back: 'Tüm projeler',
+    settiny: {
+      eyebrow: 'Ürün hikâyesi',
+      title: 'Profesyonellerin ayarları, tek yerde.',
+      lead: 'Settiny, e-spor oyuncularının ayarlarını ve ekipmanlarını bir arada tutan bir site. 2.0 ile herkese açıldı: kendi profilini kurabilir, takım bulabilir, ayarlarını bir oyundan diğerine taşıyabilirsin. Fikrinden tasarımına, kodundan sunucusuna tek başıma yapıyorum.',
+      description:
+        'Settiny’nin hikâyesi: profesyonel oyuncuların ayarları ve ekipmanları, 2.0 ile gelen oyuncu profilleri ve takım bulucu, ve hiçbir adresi kaybetmeden yapılan geçiş.',
+      figuresLabel: 'Rakamlarla',
+      problem: {
+        label: 'Sorun',
+        title: 'Ayarlar her yere dağılmıştı.',
+        text: 'Bir profesyonelin hassasiyetini ya da nişangahını öğrenmek için videoları, yayın kayıtlarını ve forum başlıklarını tek tek gezmek gerekiyordu. Bulduğun değerin güncel olup olmadığını da bilemiyordun.',
+      },
+      solution: {
+        label: 'Çözüm',
+        title: 'Her oyuncu için tek bir sayfa.',
+        text: 'Settiny her oyuncunun hassasiyetini, nişangah kodunu, görüntü ayarlarını ve ekipmanını tek sayfada, son güncelleme tarihiyle gösteriyor. İki oyuncuyu yan yana koyabilir, nişangah kodunu tek tıkla kopyalayabilirsin.',
+      },
+      release: {
+        eyebrow: 'Sürüm 2.0',
+        title: 'İzleyiciden oyuncuya.',
+        description: '1.x profesyonelleri gösteriyordu. 2.0 ile siteye gelen herkes kendi yerini açabiliyor.',
+        items: [
+          {
+            title: 'Oyuncu profilin',
+            text: 'Counter-Strike ve VALORANT ayarların ve ekipmanın, profesyonellerinkiyle aynı sayfa düzeninde.',
+          },
+          {
+            title: 'Takım bulucu',
+            text: 'Oyuncu arayan takımların ve takım arayan oyuncuların ilanları; üç takıma kadar kendi takımını kur.',
+          },
+          {
+            title: 'On dil',
+            text: 'Türkçe ve İngilizcenin yanında Almanca, Fransızca, İspanyolca, Portekizce, Lehçe, Rusça, Ukraynaca ve Azerbaycanca.',
+          },
+          { title: 'Hesabın güvende', text: 'Passkey ile giriş ve iki adımlı doğrulama.' },
+        ],
+      },
+      craft: {
+        eyebrow: 'Nasıl yaptım',
+        title: 'Hiçbir adres kaybolmadan.',
+        description:
+          '2.0 yeni bir sunucuda, yeni bir veritabanında çalışıyor. Google’ın bildiği her sayfa ve paylaşılmış her bağlantı geçişten sonra da çalışmalıydı.',
+        items: [
+          '1.x’in her adresi ya açılıyor ya da kalıcı olarak (301) yeni karşılığına gidiyor. Bunu her sayfayı tek tek açan bir komutla doğruladım.',
+          'Veriler MySQL’den PostgreSQL’e, iki taraftaki satırları sayıp karşılaştıran bir komutla taşındı.',
+          'Geçiş önce canlı verinin bir kopyasında prova edildi. Eski sunucuya dokunulmadı; geri dönüş yolu olarak hazırda tutuldu.',
+          'Aynı kod MySQL’de de PostgreSQL’de de çalışıyor; testler ikisinde de geçiyor.',
+        ],
+        stackLabel: 'Yapıldığı araçlar',
+      },
+      cta: {
+        title: 'Benzer bir ürün mü düşünüyorsun?',
+        text: 'Fikrini anlat, birlikte nasıl yapılacağına bakalım.',
       },
     },
   },

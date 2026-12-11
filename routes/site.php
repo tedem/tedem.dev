@@ -32,6 +32,8 @@ foreach (Locale::cases() as $locale) {
             Route::get('/', HomeController::class)->name('home');
             Route::inertia('about', 'site/about')->name('about');
             Route::get('projects', ProjectController::class)->name('projects');
+            // A product's story; the copy lives in resources/js/i18n/messages (productPages).
+            Route::inertia('projects/settiny', 'site/products/settiny')->name('projects.settiny');
             Route::get('posts', [PostController::class, 'index'])->name('posts');
             // The public id finds the post; the slug is for people and is corrected if it is out of date.
             Route::get('posts/{slug}/{publicId}', [PostController::class, 'show'])
