@@ -10,7 +10,8 @@ import { useMessages, useRoutes } from '@/i18n';
 import { useLegalTitles } from '@/i18n/legal/titles';
 import { cn } from '@/lib/utils';
 import { Link, router, useForm } from '@inertiajs/react';
-import { ArrowRight, MessageCircle, Send } from 'lucide-react';
+import { WhatsApp as WhatsAppIcon } from '@/components/shared/icons/brands';
+import { ArrowRight, Send } from 'lucide-react';
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
 
 /*
@@ -293,10 +294,10 @@ function WhatsApp() {
       <p className="text-muted-foreground text-sm/6 text-pretty">{copy.whatsappText}</p>
       <Button
         type="button"
-        variant="outline"
         size="lg"
         disabled={opening}
-        className="mt-auto self-start disabled:cursor-wait"
+        // WhatsApp's own green, with dark text: white on it is too faint to read.
+        className="mt-auto self-start bg-[#25D366] text-[#0b141a] hover:bg-[#25D366]/85 disabled:cursor-wait"
         onClick={() =>
           router.post(
             routes.contactWhatsapp().url,
@@ -305,7 +306,7 @@ function WhatsApp() {
           )
         }
       >
-        <MessageCircle aria-hidden="true" />
+        <WhatsAppIcon data-icon="inline-start" className="size-4" />
         {copy.whatsapp}
       </Button>
     </div>
