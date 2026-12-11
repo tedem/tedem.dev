@@ -33,10 +33,13 @@ export type SocialLink = {
 /** The name next to the logo mark: site header, footer, admin sidebar. */
 export const WORDMARK = 'tedem';
 
-/** First name, as the hero greets visitors ("Hi, I'm Medet.") and as search engines see the site's author. */
+/** First name, as the hero greets visitors ("Hi, I'm Medet."); the author's given name in the JSON-LD. */
 export const NAME = 'Medet';
 
-/** Full legal name: the data controller in the Privacy Policy and the party in the Terms of Service. */
+/**
+ * Full name: the data controller in the Privacy Policy, the party in the Terms of Service,
+ * the home page's title and the author as search engines see them (JSON-LD Person).
+ */
 export const LEGAL_NAME = 'Medet Erdal';
 
 // Experience grows by itself: enter the year you started (month is 0-based, so 0 = January).
