@@ -95,18 +95,21 @@ const en = {
 
   // TODO: replace the placeholder bio with your own, here and in tr.ts.
   profile: {
-    lead: 'I build web products end to end, from the database and API to the interface people actually use.',
+    lead: 'I build software for the web, mobile, games and the desktop, from the database and API to the screen people use every day.',
     body: 'I care about accessibility, performance and maintainable code, and I like owning a feature from the first idea to production.',
-    role: 'Full stack developer',
+    role: 'Software developer',
+    /** The home page's title after the name: what the owner builds, for search results. */
+    headline: 'Web, mobile, game and desktop developer',
     location: 'İstanbul, Turkey',
     focus: 'Rust and Go',
     /** The owner's city, as shown next to the clock. */
     city: 'Istanbul',
     aboutDescription: 'Who I am, what I do and the tools I reach for.',
     focusAreas: [
-      { label: 'Frontend', value: 'Accessible, fast interfaces with React and Next.js.' },
-      { label: 'Backend', value: 'APIs and data models with Node.js, PHP and Laravel.' },
-      { label: 'Mobile', value: 'Native iOS apps with Swift and SwiftUI.' },
+      { label: 'Web', value: 'Sites and web apps that load fast and that anyone can use with ease.' },
+      { label: 'Mobile', value: 'Apps for iOS and Android, published on the stores.' },
+      { label: 'Games', value: 'Games that are fun to play, from the first idea to a playable build.' },
+      { label: 'Desktop and tools', value: 'Desktop apps and small tools that take the drudge out of daily work.' },
     ],
     principles: [
       {
@@ -156,7 +159,8 @@ const en = {
     sections: 'On this page',
     eyebrow: 'From idea to product, on every screen.',
     greeting: "Hi, I'm",
-    intro: 'I turn thoughtful ideas into meaningful digital experiences, crafted with care from concept to completion.',
+    intro:
+      'I design and build software for the web, mobile, games and the desktop. From the first sketch to the version in the store, all in one pair of hands.',
     exploreWork: 'Explore my work',
     aboutMe: 'A little about me',
   },
@@ -165,7 +169,8 @@ const en = {
     title: 'Building the web, end to end.',
     years: (count: number) => `${count}+ years`,
     description: (years: number) =>
-      `I have been building web products for over ${years} years. I like carrying an idea from the database to the interface myself, and making things that stay simple and last. These days I am focused on Rust and Go, building faster and sturdier systems.`,
+      `I have been building software for over ${years} years. I carry an idea's design, back end and release myself, and whatever the screen, I like making things that stay simple and last.`,
+    foundation: 'Behind all of them: the API, the database, the servers and the release pipeline.',
     whatIDo: 'What I do',
   },
 

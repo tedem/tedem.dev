@@ -154,7 +154,7 @@ function WhatIDo() {
 
   return (
     <ChapterSection index={0}>
-      <Cells columns={3} from="lg" as="dl">
+      <Cells columns={t.profile.focusAreas.length} from="lg" as="dl">
         {t.profile.focusAreas.map(({ label, value }) => (
           <div key={label} className={cn(cell, 'flex flex-col gap-3')}>
             <dt className="text-sm font-medium">{label}</dt>
