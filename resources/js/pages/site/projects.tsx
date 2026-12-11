@@ -226,7 +226,12 @@ export default function ProjectsPage({
 
   return (
     <>
-      <Metadata title={t.nav.projects} description={t.projects.description} pageType="CollectionPage" />
+      <Metadata
+        title={t.nav.projects}
+        description={t.projects.description}
+        pageType="CollectionPage"
+        products={FEATURED_PROJECTS}
+      />
 
       <PageIntro title={t.projects.title} lead={t.projects.description} />
 
