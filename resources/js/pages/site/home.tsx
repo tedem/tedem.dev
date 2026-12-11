@@ -42,7 +42,7 @@ export default function HomePage({
   return (
     <>
       {/* Name and role before the site name, so search results and link previews say who this is. */}
-      <Metadata title={`${LEGAL_NAME} · ${t.profile.role}`} description={t.profile.lead} />
+      <Metadata title={`${LEGAL_NAME} · ${t.profile.headline}`} description={t.profile.lead} />
 
       <Hero />
 
