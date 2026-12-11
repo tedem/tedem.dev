@@ -140,10 +140,11 @@ const en = {
       `${[hours && `${hours}h`, minutes && `${minutes}m`].filter(Boolean).join(' ')} ${ahead ? 'ahead of' : 'behind'} you`,
     timeIn: (city: string) => `Time in ${city}`,
     localTimeIn: (city: string) => `Local time in ${city}`,
-    asleep: 'Asleep right now',
-    weekend: 'Weekend, away from my desk',
+    // Off the desk, each status says when a message gets an answer.
+    asleep: 'Asleep; your message is the first thing I read',
+    weekend: 'Weekend; write and I reply on Monday',
     atDesk: 'Probably at my desk',
-    awayFromDesk: 'Probably away from my desk',
+    awayFromDesk: 'Off the clock; write and I reply first thing',
     workingHours: (start: string, end: string, city: string) =>
       `I usually work ${start}–${end} ${city} time, on weekdays.`,
     weekdays: (city: string) => `Weekdays, ${city} time`,
