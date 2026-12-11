@@ -14,6 +14,7 @@ dataset('pages', [
     'home' => ['/', '/en', 'site/home'],
     'about' => ['/about', '/en/about', 'site/about'],
     'projects' => ['/projects', '/en/projects', 'site/projects'],
+    'settiny' => ['/projects/settiny', '/en/projects/settiny', 'site/products/settiny'],
     'posts' => ['/posts', '/en/posts', 'site/posts'],
     'contact' => ['/contact', '/en/contact', 'site/contact'],
     'terms' => ['/terms-of-service', '/en/terms-of-service', 'site/legal'],
