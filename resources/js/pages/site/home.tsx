@@ -1,6 +1,7 @@
 import Metadata from '@/components/site/metadata';
 import { SIDEBAR_GRID } from '@/components/site/container';
 import SideNav from '@/components/site/side-nav';
+import { LEGAL_NAME } from '@/content/profile';
 import { cn } from '@/lib/utils';
 import { useMessages } from '@/i18n';
 import Hero from '@/components/site/home/hero';
@@ -40,7 +41,8 @@ export default function HomePage({
 
   return (
     <>
-      <Metadata description={t.profile.lead} />
+      {/* Name and role before the site name, so search results and link previews say who this is. */}
+      <Metadata title={`${LEGAL_NAME} · ${t.profile.role}`} description={t.profile.lead} />
 
       <Hero />
 

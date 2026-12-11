@@ -6,7 +6,7 @@ import { DEFAULT_LOCALE, type Locale, LOCALES, useMessages, useRoutes } from '@/
 import { Head, usePage } from '@inertiajs/react';
 
 type MetadataProps = {
-  /** Page title without the site name; the title callback in app.tsx appends it. Omit on the home page. */
+  /** Page title without the site name; the title callback in app.tsx appends it. */
   title?: string;
   /** One or two sentences for search results and link previews. */
   description: string;
