@@ -3,15 +3,17 @@ import { Button } from '@/components/ui/button';
 import { CAREER_START, yearsSince } from '@/content/profile';
 import { useOwnerTime } from '@/hooks/use-owner-time';
 import { useMessages, useRoutes } from '@/i18n';
+import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
-import { AppWindow, ArrowRight, Server, Smartphone, type LucideIcon } from 'lucide-react';
+import { AppWindow, ArrowRight, Gamepad2, Globe, Monitor, Smartphone, type LucideIcon } from 'lucide-react';
 
-/** One icon per focus area, in the order of profile.focusAreas: frontend, backend, mobile. */
-const ICONS: readonly LucideIcon[] = [AppWindow, Server, Smartphone];
+/** One icon per platform, in the order of profile.focusAreas: web, mobile, games, desktop. */
+const ICONS: readonly LucideIcon[] = [Globe, Smartphone, Gamepad2, Monitor];
 
 /**
- * What the owner builds, one cell per area, set like the approach steps further down.
- * The rest (bio, details, stack) lives on /about, which the section links to.
+ * What the owner builds, one cell per platform, set like the approach steps further down,
+ * with what stands behind every one of them on a line under the cells. The rest (bio,
+ * details, stack) lives on /about, which the section links to.
  */
 export default function About() {
   const t = useMessages();
@@ -48,6 +50,9 @@ export default function About() {
             </li>
           );
         })}
+      </Cells>
+      <Cells columns={1}>
+        <p className={cn(cell, 'text-muted-foreground py-5 text-sm/6 text-pretty')}>{t.aboutSection.foundation}</p>
       </Cells>
     </HomeSection>
   );
