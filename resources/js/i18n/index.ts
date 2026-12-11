@@ -4,6 +4,8 @@ import * as routesTr from '@/routes';
 import * as routesEn from '@/routes/en';
 import { show as showEn } from '@/routes/en/posts';
 import { store as storeCommentEn } from '@/routes/en/posts/comments';
+import { store as storeContactEn, whatsapp as whatsappEn } from '@/routes/en/contact';
+import { store as storeContactTr, whatsapp as whatsappTr } from '@/routes/contact';
 import { show as showTr } from '@/routes/posts';
 import { store as storeCommentTr } from '@/routes/posts/comments';
 import { usePage } from '@inertiajs/react';
@@ -41,6 +43,8 @@ type SiteRoutes = {
   feed: () => { url: string };
   post: (args: { slug: string; publicId: string }) => { url: string };
   comment: (args: { slug: string; publicId: string }) => { url: string };
+  contactStore: () => { url: string };
+  contactWhatsapp: () => { url: string };
 };
 
 const ROUTES: Record<Locale, SiteRoutes> = {
@@ -55,6 +59,8 @@ const ROUTES: Record<Locale, SiteRoutes> = {
     feed: routesTr.feed,
     post: showTr,
     comment: storeCommentTr,
+    contactStore: storeContactTr,
+    contactWhatsapp: whatsappTr,
   },
   en: {
     home: routesEn.home,
@@ -67,6 +73,8 @@ const ROUTES: Record<Locale, SiteRoutes> = {
     feed: routesEn.feed,
     post: showEn,
     comment: storeCommentEn,
+    contactStore: storeContactEn,
+    contactWhatsapp: whatsappEn,
   },
 };
 

@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Mail\ContactMessage;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Inertia\Testing\AssertableInertia as Assert;
+
+/*
+ * The form on /contact mails its message to the owner and keeps nothing; the WhatsApp
+ * button posts for its link, so the number never appears in a page.
+ */
+
+function validMessage(array $overrides = []): array
+{
+    return [
+        'name' => 'Ada Lovelace',
+        'email' => 'ada@example.com',
+        'topic' => 'mobile',
+        'message' => 'I would like an app for my bakery.',
+        ...$overrides,
+    ];
+}
+
+beforeEach(function (): void {
+    config(['contact.recipient' => 'owner@example.test', 'contact.whatsapp' => null]);
+});
+
+test('a message is mailed to the owner with the sender as reply-to', function (): void {
+    Mail::fake();
+
+    $this->from(route('contact'))
+        ->post(route('contact.store'), validMessage())
+        ->assertRedirect(route('contact'))
+        ->assertSessionHasNoErrors();
+
+    Mail::assertQueued(ContactMessage::class, fn (ContactMessage $mail): bool => $mail->hasTo('owner@example.test')
+        && $mail->hasReplyTo('ada@example.com', 'Ada Lovelace')
+        && $mail->topic === 'mobile'
+        && $mail->language === 'tr');
+});
+
+test('the message mail renders the sender and the text', function (): void {
+    $mail = new ContactMessage('Ada Lovelace', 'ada@example.com', 'web', 'A site, please.', 'en');
+
+    $mail->assertSeeInText('Ada Lovelace <ada@example.com>');
+    $mail->assertSeeInText('Topic: web');
+    $mail->assertSeeInText('A site, please.');
+});
+
+test('the English form says which language the message came in', function (): void {
+    Mail::fake();
+
+    $this->post(route('en.contact.store'), validMessage())->assertSessionHasNoErrors();
+
+    Mail::assertQueued(ContactMessage::class, fn (ContactMessage $mail): bool => $mail->language === 'en');
+});
+
+test('a message needs a name, an email address, a known topic and a few words', function (array $overrides, string $field): void {
+    Mail::fake();
+
+    $this->post(route('contact.store'), validMessage($overrides))->assertSessionHasErrors($field);
+
+    Mail::assertNothingSent();
+})->with([
+    'no name' => [['name' => ''], 'name'],
+    'bad email' => [['email' => 'not-an-email'], 'email'],
+    'unknown topic' => [['topic' => 'crypto'], 'topic'],
+    'too short' => [['message' => 'Hi'], 'message'],
+    'too long' => [['message' => str_repeat('a', 5001)], 'message'],
+]);
+
+test('a filled honeypot looks sent but mails nothing', function (): void {
+    Mail::fake();
+    Log::spy();
+
+    $this->post(route('contact.store'), validMessage(['hp_field' => 'spam']))
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    Mail::assertNothingSent();
+    Log::shouldHaveReceived('warning')->once();
+});
+
+test('a sender is held to a few messages a minute', function (): void {
+    Mail::fake();
+
+    $this->post(route('contact.store'), validMessage())->assertSessionHasNoErrors();
+    $this->post(route('contact.store'), validMessage())->assertSessionHasNoErrors();
+    $this->post(route('contact.store'), validMessage())->assertSessionHasErrors(['form' => 'throttled']);
+
+    Mail::assertQueuedCount(2);
+});
+
+test('a message that cannot be sent is reported as failed', function (): void {
+    // A mail server that refuses the connection; the sync queue sends during the request.
+    config([
+        'queue.default' => 'sync',
+        'mail.default' => 'smtp',
+        'mail.mailers.smtp.host' => '127.0.0.1',
+        'mail.mailers.smtp.port' => 1,
+        'mail.mailers.smtp.timeout' => 1,
+    ]);
+
+    $this->post(route('contact.store'), validMessage())->assertSessionHasErrors(['form' => 'failed']);
+});
+
+test('the page offers WhatsApp only when a number is set, and never shows it', function (): void {
+    $this->get(route('contact'))
+        ->assertInertia(fn (Assert $page): Assert => $page->component('site/contact')->where('whatsapp', false));
+
+    config(['contact.whatsapp' => '+90 555 123 45 67']);
+
+    $this->get(route('contact'))
+        ->assertDontSee('5551234567')
+        ->assertDontSee('555 123')
+        ->assertInertia(fn (Assert $page): Assert => $page->where('whatsapp', true));
+});
+
+test('the WhatsApp button is answered with the wa.me link', function (): void {
+    config(['contact.whatsapp' => '+90 555 123 45 67']);
+
+    $this->post(route('contact.whatsapp'), [], ['X-Inertia' => 'true'])
+        ->assertStatus(409)
+        ->assertHeader('X-Inertia-Location', 'https://wa.me/905551234567?text='.rawurlencode('Merhaba Medet, bir proje hakkında yazıyorum.'));
+});
+
+test('the WhatsApp link cannot be fetched with a plain visit', function (): void {
+    config(['contact.whatsapp' => '905551234567']);
+
+    $this->get('/contact/whatsapp')->assertStatus(405);
+});
+
+test('without a number there is no WhatsApp link', function (): void {
+    $this->post(route('contact.whatsapp'), [], ['X-Inertia' => 'true'])->assertNotFound();
+});
