@@ -1,3 +1,4 @@
+import ContactForm from '@/components/site/contact-form';
 import { StatusDot } from '@/components/site/status-dot';
 import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { HomeSection } from '@/components/site/home/section';
@@ -13,10 +14,10 @@ import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /*
- * /contact is built around one action: writing an email. The intro carries the two
- * buttons; under it, three sections laid out like the home page's: the address with what
- * helps in a first message and the owner's status right now, how a project goes from that
- * email, and the other channels. All copy comes from i18n/messages.
+ * /contact is built around one action: writing to the owner. The intro carries the email
+ * buttons; under it, sections laid out like the home page's: the form, the address with what
+ * helps in a first message and the owner's status right now, how a project goes from there,
+ * and the other channels. All copy comes from i18n/messages.
  */
 
 const focusRing =
@@ -237,6 +238,7 @@ export default function ContactPage() {
       <Metadata title={t.nav.contact} description={t.contact.description} pageType="ContactPage" />
 
       <Intro />
+      <ContactForm />
       <Email />
       <Process />
       <Elsewhere />
