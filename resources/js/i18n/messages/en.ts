@@ -201,6 +201,17 @@ const en = {
     updated: 'Updated',
     language: 'Language',
     stars: (count: number) => (count === 1 ? '1 star' : `${count} stars`),
+    activity: {
+      total: (count: string) => `${count} contributions in the last year`,
+      day: (count: number, date: string) =>
+        count === 0
+          ? `No contributions on ${date}`
+          : `${count} ${count === 1 ? 'contribution' : 'contributions'} on ${date}`,
+      label: (count: string) => `GitHub contribution calendar: ${count} contributions in the last year`,
+      weekdays: ['Mon', 'Wed', 'Fri'],
+      less: 'Less',
+      more: 'More',
+    },
     emptyTitle: 'GitHub could not be reached just now.',
     emptyDetail: 'The repositories are all on GitHub in the meantime.',
     version: (version: string) => `Version ${version}`,
