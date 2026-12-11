@@ -179,7 +179,7 @@ const en = {
     title: 'Things I have made.',
     description: 'Products I run, and the code I keep in the open.',
     homeTitle: 'My own products. My best reference.',
-    homeDescription: 'Products of my own, and the code I share on GitHub.',
+    homeDescription: 'The products I run, and the code I share on GitHub.',
     products: 'Products',
     productsText: 'Built and run by me.',
     openSource: 'Open source',
@@ -209,6 +209,15 @@ const en = {
       intro:
         'What do the pros play with? Settiny keeps the settings and gear of professional players together. Version 2.0 opens it to everyone: make a player profile of your own, find a team, and carry your aim from one game to another, in ten languages.',
       browsePlayers: 'Browse players',
+      /**
+       * Figures for the home page's Settiny block, from settiny.com's own pages (December 2026).
+       * Rounded down, so they stay true as the site grows; update them now and then.
+       */
+      stats: [
+        { value: '1,100+', label: 'player profiles' },
+        { value: '15+', label: 'games in the sensitivity converter' },
+        { value: '10', label: 'languages' },
+      ],
       games: 'Player settings for',
       features: [
         {

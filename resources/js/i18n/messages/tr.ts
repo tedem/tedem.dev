@@ -169,7 +169,7 @@ const tr: Messages = {
     title: 'Yaptığım şeyler.',
     description: 'Yayında olan ürünlerim ve açıkta tuttuğum kodlar.',
     homeTitle: 'Kendi ürünlerim. En iyi referansım.',
-    homeDescription: 'Kendi ürünlerim ve GitHub’da paylaştığım kodlar.',
+    homeDescription: 'Yayındaki ürünlerim ve GitHub’da paylaştığım kodlar.',
     products: 'Ürünler',
     productsText: 'Kendim kurup yürüttüğüm ürünler.',
     openSource: 'Açık kaynak',
@@ -199,6 +199,15 @@ const tr: Messages = {
       intro:
         'Profesyoneller neyle oynuyor? Settiny profesyonel oyuncuların ayarlarını ve ekipmanlarını bir arada tutuyor. 2.0 sürümüyle herkese açıldı: kendi oyuncu profilini oluştur, takım bul, nişan alışkanlığını bir oyundan diğerine taşı; on dilde.',
       browsePlayers: 'Oyunculara göz at',
+      /**
+       * Figures for the home page's Settiny block, from settiny.com's own pages (December 2026).
+       * Rounded down, so they stay true as the site grows; update them now and then.
+       */
+      stats: [
+        { value: '1.100+', label: 'oyuncu profili' },
+        { value: '15+', label: 'oyun için hassasiyet dönüştürücü' },
+        { value: '10', label: 'dil' },
+      ],
       games: 'Oyuncu ayarları',
       features: [
         {
