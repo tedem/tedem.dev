@@ -318,6 +318,91 @@ const tr: Messages = {
         text: 'Fikrini anlat, birlikte nasıl yapılacağına bakalım.',
       },
     },
+    alpine: {
+      eyebrow: 'Ürün hikâyesi',
+      title: 'MyBB forumlarına bugünün görünümü.',
+      lead: 'Alpine, MyBB 1.8 için hepsi bir arada bir tema. Forumun her sayfasını yeniden tasarlıyor; açık ve koyu modda, telefonda da rahat çalışıyor. Üyelerin bugün beklediği topluluk özellikleri temanın içinde geliyor. Ücretsiz; Pro ve Pro Max sürümleriyle daha fazlası.',
+      description:
+        'Alpine’in hikâyesi: MyBB 1.8 için her sayfası yeniden tasarlanan, açık ve koyu modlu, telefona uygun bir tema; Ücretsiz, Pro ve Pro Max sürümleri.',
+      figuresLabel: 'Rakamlarla',
+      figures: [
+        { value: '3.0', label: 'sürüm, Aralık 2026' },
+        { value: '4', label: 'dil: İngilizce, Türkçe, Lehçe, İspanyolca' },
+        { value: '14 gün', label: 'ücretsiz Pro Max denemesi' },
+      ],
+      problem: {
+        label: 'Sorun',
+        title: 'MyBB’nin görünümü yerinde saydı.',
+        text: 'MyBB sağlam ve ücretsiz bir forum yazılımı, ama 1.8’in varsayılan teması telefonda zor kullanılıyor. Bildirim, tepki ya da koyu mod gibi özellikler için forum sahipleri ayrı ayrı eklenti arayıp onları birbirine uydurmaya çalışıyordu.',
+      },
+      solution: {
+        label: 'Çözüm',
+        title: 'Tek kurulum, tutarlı bir forum.',
+        text: 'Alpine bir tema ve onunla birlikte çalışan bir eklenti olarak geliyor. Forum listelerinden özel mesajlara, profillerden moderasyon araçlarına kadar her sayfa aynı tasarım dilinde; üyelerin beklediği özellikler de içinde.',
+      },
+      gallery: {
+        eyebrow: 'Ekranlar',
+        title: 'Açık, koyu, her ekranda.',
+        description: 'Örnek üyeler ve konularla kurulmuş bir deneme forumundan, temanın kendisi.',
+        light: 'Alpine ile forum ana sayfası, açık modda: son konular listesi ve kategoriler',
+        dark: 'Aynı sayfa koyu modda',
+        phone: 'Telefonda koyu mod, alttaki gezinme çubuğuyla',
+      },
+      editions: {
+        eyebrow: 'Sürümler',
+        title: 'Ücretsiz başla, gerektikçe büyüt.',
+        description:
+          'Tema ücretsiz. Pro ve Pro Max, yönetim panelinden bir lisans anahtarıyla açılıyor; forum başına bir kez 14 günlük Pro Max denemesi de var.',
+        free: 'Ücretsiz',
+        tiers: [
+          {
+            name: 'Ücretsiz',
+            items: [
+              'Tüm tema, açık ve koyu mod',
+              'Telefon için alt gezinme çubuğu',
+              'Son konular listesi',
+              'Çerez onayı',
+            ],
+          },
+          {
+            name: 'Pro',
+            items: ['Bildirimler', 'Emoji tepkileri', 'Çözülen konular', '@bahsetmeler', 'Etkinlik akışı'],
+          },
+          {
+            name: 'Pro Max',
+            items: [
+              'Marka renkleri',
+              'Profil kartları',
+              'Yüklenebilir web uygulaması',
+              'Rozetler ve en iyi üyeler',
+              'Blog',
+              'Arama ve paylaşım etiketleri',
+            ],
+          },
+        ],
+      },
+      craft: {
+        eyebrow: 'Nasıl yaptım',
+        title: 'Yüzlerce şablon, tek bir tasarım dili.',
+        description:
+          'MyBB sayfalarını yüzlerce şablondan kuruyor, eklentiler de kendi şablonlarını getiriyor. Alpine’in hepsini aynı görünüme bağlaması gerekiyordu.',
+        items: [
+          'Her renk bir CSS değişkeni: forum sahibi temayı yeniden derlemeden, tek bir stil dosyasından baştan renklendirebiliyor.',
+          'MyBB’nin kendi işaretlemesini karşılayan bir uyumluluk katmanı, eklentilerin sayfalarını da açık ve koyu modda temaya uyduruyor.',
+          'Erişilebilirlik baştan düşünüldü: her sayfada tek ana başlık, etiketli alanlar, her zaman görünen klavye odağı ve “hareketi azalt” ayarına uyum.',
+          'Lisans anahtarları forumun kendi sunucusunda doğrulanıyor; hiçbir yere veri gönderilmiyor.',
+        ],
+        stackLabel: 'Yapıldığı araçlar',
+      },
+      customize: {
+        title: 'Rengini tek dosyadan değiştir.',
+        text: 'Yönetim panelindeki alpine-custom.css, temanın stillerinden sonra yüklenir. Birkaç satır yeter, yeniden derleme gerekmez.',
+      },
+      cta: {
+        title: 'Topluluğun için bir şey mi düşünüyorsun?',
+        text: 'Bir forum, bir tema ya da bambaşka bir şey: fikrini anlat, birlikte bakalım.',
+      },
+    },
   },
 
   posts: {

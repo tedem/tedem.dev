@@ -85,6 +85,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     url: 'https://community.mybb.com/mods.php?action=view&pid=1767',
     host: 'community.mybb.com',
     icon: alpineIcon,
+    version: '3.0',
     platform: 'MyBB 1.8',
     editions: [
       { name: 'Pro', url: 'https://buy.polar.sh/polar_cl_a4SzpRKO4PomLhXscTYZEKIzSYwEGXL1bUYXR3qmNik' },

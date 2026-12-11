@@ -7,8 +7,8 @@ import { store as storeCommentEn } from '@/routes/en/posts/comments';
 import { store as storeContactEn, whatsapp as whatsappEn } from '@/routes/en/contact';
 import { store as storeContactTr, whatsapp as whatsappTr } from '@/routes/contact';
 import { show as showTr } from '@/routes/posts';
-import { settiny as settinyTr } from '@/routes/projects';
-import { settiny as settinyEn } from '@/routes/en/projects';
+import { alpine as alpineTr, settiny as settinyTr } from '@/routes/projects';
+import { alpine as alpineEn, settiny as settinyEn } from '@/routes/en/projects';
 import { store as storeCommentTr } from '@/routes/posts/comments';
 import { usePage } from '@inertiajs/react';
 
@@ -39,6 +39,7 @@ type SiteRoutes = {
   about: () => { url: string };
   projects: () => { url: string };
   projectsSettiny: () => { url: string };
+  projectsAlpine: () => { url: string };
   posts: () => { url: string };
   contact: () => { url: string };
   terms: () => { url: string };
@@ -56,6 +57,7 @@ const ROUTES: Record<Locale, SiteRoutes> = {
     about: routesTr.about,
     projects: routesTr.projects,
     projectsSettiny: settinyTr,
+    projectsAlpine: alpineTr,
     posts: routesTr.posts,
     contact: routesTr.contact,
     terms: routesTr.terms,
@@ -71,6 +73,7 @@ const ROUTES: Record<Locale, SiteRoutes> = {
     about: routesEn.about,
     projects: routesEn.projects,
     projectsSettiny: settinyEn,
+    projectsAlpine: alpineEn,
     posts: routesEn.posts,
     contact: routesEn.contact,
     terms: routesEn.terms,
@@ -96,6 +99,17 @@ export function useMessages(): Messages {
 /** Route helpers for the public pages, in the current page's language. */
 export function useRoutes(): SiteRoutes {
   return ROUTES[useLocale()];
+}
+
+/** The story page of a product (pages/site/products), in the current language; null for one without. */
+export function useStoryUrl(key: string): string | null {
+  const routes = useRoutes();
+  const stories: Record<string, () => { url: string }> = {
+    settiny: routes.projectsSettiny,
+    alpine: routes.projectsAlpine,
+  };
+
+  return stories[key]?.().url ?? null;
 }
 
 export type SitePage = {
