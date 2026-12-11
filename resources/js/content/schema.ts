@@ -9,6 +9,21 @@ import { LOCALES, type Locale } from '@/i18n';
 
 export type PageType = 'WebPage' | 'ProfilePage' | 'CollectionPage' | 'ContactPage' | 'BlogPosting';
 
+/**
+ * A product of the owner's, for the JSON-LD: a site is a WebApplication, an app or a theme
+ * a SoftwareApplication. Absolute URLs; `url` is null while there is nothing to visit yet.
+ */
+export type ProductSchema = {
+  key: string;
+  name: string;
+  kind: 'website' | 'app' | 'theme';
+  url: string | null;
+  description: string;
+  image?: string;
+  /** What it runs on: an operating system for an app, the software a theme is for. */
+  platform?: string;
+};
+
 /** Dates of a post, as "YYYY-MM-DD", and its share image. */
 export type ArticleDates = {
   publishedAt: string;
@@ -31,6 +46,8 @@ type SchemaInput = {
   pageType: PageType;
   /** Required for a BlogPosting. */
   article?: ArticleDates;
+  /** The products a page lists (/projects): each becomes a node, the page an ItemList of them. */
+  products?: readonly ProductSchema[];
 };
 
 export function buildSchema({
@@ -44,6 +61,7 @@ export function buildSchema({
   description,
   pageType,
   article,
+  products = [],
 }: SchemaInput) {
   const root = new URL('/', appUrl).toString();
   const personId = `${root}#person`;
@@ -96,7 +114,34 @@ export function buildSchema({
       : {}),
   };
 
-  return { '@context': 'https://schema.org', '@graph': [website, person, page] };
+  const productNodes = products.map((product) => ({
+    '@type': product.kind === 'website' ? 'WebApplication' : 'SoftwareApplication',
+    '@id': `${root}#product-${product.key}`,
+    name: product.name,
+    description: product.description,
+    ...(product.url ? { url: product.url } : {}),
+    ...(product.image ? { image: product.image } : {}),
+    ...(product.kind === 'app' && product.platform ? { operatingSystem: product.platform } : {}),
+    ...(product.kind === 'theme' && product.platform ? { softwareRequirements: product.platform } : {}),
+    author: { '@id': personId },
+  }));
+
+  const listedPage =
+    productNodes.length > 0
+      ? {
+          ...page,
+          mainEntity: {
+            '@type': 'ItemList',
+            itemListElement: productNodes.map((node, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              item: { '@id': node['@id'] },
+            })),
+          },
+        }
+      : page;
+
+  return { '@context': 'https://schema.org', '@graph': [website, person, listedPage, ...productNodes] };
 }
 
 /**
