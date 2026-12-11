@@ -122,7 +122,7 @@ const en = {
       },
       {
         title: 'Refine until it feels right.',
-        detail: 'Fine-tune interactions, remove friction, and give the final details the attention they deserve.',
+        detail: 'Fine-tune interactions, remove friction, and care for the smallest details. Stay around after launch.',
       },
     ],
     stackGroups: {
@@ -178,7 +178,7 @@ const en = {
   projects: {
     title: 'Things I have made.',
     description: 'Products I run, and the code I keep in the open.',
-    homeTitle: 'What I am building.',
+    homeTitle: 'My own products. My best reference.',
     homeDescription: 'Products of my own, and the code I share on GitHub.',
     products: 'Products',
     productsText: 'Built and run by me.',
@@ -388,7 +388,7 @@ const en = {
 
   contact: {
     title: 'Have a good one in mind?',
-    description: "Let's talk about your project and see if we're a good fit for each other.",
+    description: "Web, mobile, a game or something else. Let's talk about your project and see if we're a good fit.",
     availabilityAsleep: 'Asleep right now, your message is the first thing I read in the morning',
     availabilityWeekend: 'It is the weekend; your message is the first thing I read on Monday',
     availability: 'Available for new projects',

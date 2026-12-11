@@ -113,7 +113,7 @@ const tr: Messages = {
       {
         title: 'İçine sinene kadar uğraş.',
         detail:
-          'Etkileşimleri ince ayarla, insanı yoran her şeyi ayıkla ve en küçük ayrıntıya da hak ettiği özeni göster.',
+          'Etkileşimleri ince ayarla, insanı yoran her şeyi ayıkla, en küçük ayrıntıya da özen göster. Yayından sonra da yanında ol.',
       },
     ],
     stackGroups: {
@@ -168,7 +168,7 @@ const tr: Messages = {
   projects: {
     title: 'Yaptığım şeyler.',
     description: 'Yayında olan ürünlerim ve açıkta tuttuğum kodlar.',
-    homeTitle: 'Üzerinde çalıştıklarım.',
+    homeTitle: 'Kendi ürünlerim. En iyi referansım.',
     homeDescription: 'Kendi ürünlerim ve GitHub’da paylaştığım kodlar.',
     products: 'Ürünler',
     productsText: 'Kendim kurup yürüttüğüm ürünler.',
@@ -377,7 +377,7 @@ const tr: Messages = {
 
   contact: {
     title: 'Aklında güzel bir fikir mi var?',
-    description: 'Gel projeni konuşalım, birlikte iyi iş çıkarır mıyız görelim.',
+    description: 'Web, mobil, oyun ya da başka bir şey. Gel projeni konuşalım, birlikte iyi iş çıkarır mıyız görelim.',
     availability: 'Yeni projelere açığım',
     availabilityAsleep: 'Şu an uyuyorum, mesajın sabah ilk iş okunur',
     availabilityWeekend: 'Hafta sonu; mesajın pazartesi ilk iş okunur',

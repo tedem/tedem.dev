@@ -209,7 +209,8 @@ function Day() {
         <div className="mt-auto">
           <DayStrip currentHour={hour} />
           <p className="text-muted-foreground mt-4 text-sm text-pretty">
-            {t.time.workingHours(formatHour(WORKING_HOURS.start), formatHour(WORKING_HOURS.end), city)}
+            {t.time.workingHours(formatHour(WORKING_HOURS.start), formatHour(WORKING_HOURS.end), city)}{' '}
+            {t.contact.replyTime}
           </p>
         </div>
       </section>
