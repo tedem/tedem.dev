@@ -1,4 +1,4 @@
-import { EMAIL, NAME, SOCIALS, STACK } from '@/content/profile';
+import { EMAIL, LEGAL_NAME, NAME, SOCIALS, STACK } from '@/content/profile';
 import { LOCALES, type Locale } from '@/i18n';
 
 /*
@@ -53,7 +53,8 @@ export function buildSchema({
   const person = {
     '@type': 'Person',
     '@id': personId,
-    name: NAME,
+    name: LEGAL_NAME,
+    givenName: NAME,
     alternateName: siteName,
     jobTitle: role,
     url: root,
