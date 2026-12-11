@@ -1,6 +1,7 @@
 import siteImageEn from '@/../images/og/site-en.png';
 import siteImageTr from '@/../images/og/site-tr.png';
 import { NAME, SOCIALS } from '@/content/profile';
+import { type FeaturedProject, projectUrl } from '@/content/projects';
 import { buildSchema, serializeSchema, type ArticleDates, type PageType } from '@/content/schema';
 import { DEFAULT_LOCALE, type Locale, LOCALES, useMessages, useRoutes } from '@/i18n';
 import { Head, usePage } from '@inertiajs/react';
@@ -21,6 +22,8 @@ type MetadataProps = {
    * without one of their own share the site's (SITE_IMAGES).
    */
   image?: { url: string; alt: string };
+  /** Products the page lists, added to the JSON-LD as applications (see content/schema.ts). */
+  products?: readonly FeaturedProject[];
 };
 
 /**
@@ -47,6 +50,7 @@ export default function Metadata({
   pageType = 'WebPage',
   article,
   image: ownImage,
+  products = [],
 }: MetadataProps) {
   const { url, props } = usePage();
   const { name, appUrl, locale, alternates } = props;
@@ -78,6 +82,16 @@ export default function Metadata({
     description,
     pageType,
     article,
+    products: products.map((product) => ({
+      key: product.key,
+      name: product.name,
+      kind: product.kind ?? 'website',
+      // A site that is not open yet has no address to give.
+      url: product.kind !== 'app' && product.status === 'soon' ? null : projectUrl(product, locale),
+      description: t.projects.items[product.key].summary,
+      image: product.icon && new URL(product.icon, appUrl).toString(),
+      platform: product.platform,
+    })),
   });
 
   return (
