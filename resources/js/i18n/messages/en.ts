@@ -328,6 +328,88 @@ const en = {
         text: 'Tell me your idea, and let’s see how to build it together.',
       },
     },
+    alpine: {
+      eyebrow: 'Product story',
+      title: 'Today’s look for MyBB forums.',
+      lead: 'Alpine is an all-in-one theme for MyBB 1.8. It redesigns every page of the forum, works in light and dark mode and feels at home on a phone. The community features members expect today come built in. Free, with more in Pro and Pro Max.',
+      description:
+        'The story of Alpine: a MyBB 1.8 theme with every page redesigned, light and dark mode and a phone-friendly layout, in Free, Pro and Pro Max editions.',
+      figuresLabel: 'In figures',
+      figures: [
+        { value: '3.0', label: 'version, December 2026' },
+        { value: '4', label: 'languages: English, Turkish, Polish, Spanish' },
+        { value: '14 days', label: 'free Pro Max trial' },
+      ],
+      problem: {
+        label: 'The problem',
+        title: 'MyBB’s look stood still.',
+        text: 'MyBB is solid, free forum software, but the default theme of 1.8 is hard to use on a phone. For notifications, reactions or dark mode, forum owners hunted for separate plugins and tried to make them fit together.',
+      },
+      solution: {
+        label: 'The answer',
+        title: 'One install, one consistent forum.',
+        text: 'Alpine comes as a theme and a plugin that work together. From forum lists to private messages, from profiles to moderation tools, every page speaks the same design language, with the features members expect inside.',
+      },
+      gallery: {
+        eyebrow: 'Screens',
+        title: 'Light, dark, on every screen.',
+        description: 'The theme itself, on a test forum set up with sample members and threads.',
+        light: 'The forum index with Alpine in light mode: the latest threads and the categories',
+        dark: 'The same page in dark mode',
+        phone: 'Dark mode on a phone, with the navigation bar at the bottom',
+      },
+      editions: {
+        eyebrow: 'Editions',
+        title: 'Start free, grow when you need to.',
+        description:
+          'The theme is free. Pro and Pro Max are unlocked with a license key from the Admin CP, and a 14-day Pro Max trial can be started once per board.',
+        free: 'Free',
+        tiers: [
+          {
+            name: 'Free',
+            items: [
+              'The whole theme, light and dark mode',
+              'A navigation bar for phones',
+              'Latest threads',
+              'Cookie consent',
+            ],
+          },
+          { name: 'Pro', items: ['Notifications', 'Emoji reactions', 'Solved threads', '@mentions', 'Activity feed'] },
+          {
+            name: 'Pro Max',
+            items: [
+              'Brand colors',
+              'Profile hover cards',
+              'Installable web app',
+              'Badges and top members',
+              'Blog',
+              'Search and sharing tags',
+            ],
+          },
+        ],
+      },
+      craft: {
+        eyebrow: 'How I built it',
+        title: 'Hundreds of templates, one design language.',
+        description:
+          'MyBB builds its pages from hundreds of templates, and plugins bring their own. Alpine had to tie them all to one look.',
+        items: [
+          'Every color is a CSS variable: a forum owner can re-color the whole theme from one stylesheet, without rebuilding it.',
+          'A compatibility layer that answers MyBB’s own markup makes plugins’ pages match the theme too, in light and dark mode.',
+          'Accessibility was planned from the start: one main heading per page, labelled fields, keyboard focus always visible, and respect for “reduce motion”.',
+          'License keys are checked on the forum’s own server; nothing is sent anywhere.',
+        ],
+        stackLabel: 'Built with',
+      },
+      customize: {
+        title: 'Change its colors from one file.',
+        text: 'alpine-custom.css, in the Admin CP, loads after the theme’s styles. A few lines are enough, with no rebuild.',
+      },
+      cta: {
+        title: 'Planning something for your community?',
+        text: 'A forum, a theme or something else entirely: tell me your idea, and let’s look at it together.',
+      },
+    },
   },
 
   posts: {

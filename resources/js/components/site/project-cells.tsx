@@ -1,15 +1,17 @@
 import { cell } from '@/components/site/cells';
 import { GitHub } from '@/components/shared/icons/brands';
 import { type FeaturedProject, projectUrl } from '@/content/projects';
-import { formatPostDate, useLocale, useMessages } from '@/i18n';
+import { formatPostDate, useLocale, useMessages, useStoryUrl } from '@/i18n';
+import { Link } from '@inertiajs/react';
 import { cn } from '@/lib/utils';
 import type { GitHubRepository } from '@/types';
-import { AppWindow, ArrowUpRight, BookMarked, Globe, Palette, Star } from 'lucide-react';
+import { AppWindow, ArrowRight, ArrowUpRight, BookMarked, Globe, Palette, Star } from 'lucide-react';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 
 /*
  * The cells of the home page's projects section: a product of the owner's and their
- * GitHub repositories, each one link to the project's own site. Laid out like the post
+ * GitHub repositories, each one link: to a product's story when it has one, otherwise to the
+ * project's own site. Laid out like the post
  * cells beside them (components/site/home/posts.tsx). A badge at the top says which kind
  * each one is, a website, an app or a repository, so they do not blur together in one row.
  */
@@ -51,13 +53,26 @@ function RepositoryIcon() {
   );
 }
 
-/** The bottom line of a cell: details on the left, the arrow on the right when it is a link. */
-function Footer({ children, arrow = true }: { children?: ReactNode; arrow?: boolean }) {
+/**
+ * The bottom line of a cell: details on the left, the arrow on the right when it is a link;
+ * pointing right for a page of this site, up and out for another site.
+ */
+function Footer({
+  children,
+  arrow = true,
+  internal = false,
+}: {
+  children?: ReactNode;
+  arrow?: boolean;
+  internal?: boolean;
+}) {
+  const Arrow = internal ? ArrowRight : ArrowUpRight;
+
   return (
     <span className={cn(row, 'mt-auto pt-2')}>
       <span className="flex items-center gap-3">{children}</span>
       {arrow && (
-        <ArrowUpRight
+        <Arrow
           className="text-subtle group-hover:text-foreground size-4 transition-[color,translate] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
           aria-hidden="true"
         />
@@ -98,8 +113,10 @@ export function ProductStatus({ project }: { project: FeaturedProject }) {
 export function ProductCell({ project }: { project: FeaturedProject }) {
   const t = useMessages();
   const locale = useLocale();
-  // An app links to its repository even before its release; a site that is not open yet has nothing to link to.
-  const linked = project.kind === 'app' || project.status !== 'soon';
+  // A product with a story links to it, on this site. Otherwise an app links to its
+  // repository even before its release; a site that is not open yet has nothing to link to.
+  const story = useStoryUrl(project.key);
+  const linked = story !== null || project.kind === 'app' || project.status !== 'soon';
 
   const content = (
     <>
@@ -123,8 +140,8 @@ export function ProductCell({ project }: { project: FeaturedProject }) {
       <span className="text-muted-foreground line-clamp-3 text-sm/6 text-pretty">
         {t.projects.items[project.key].summary}
       </span>
-      {linked && <span className="sr-only">{t.common.opensInNewTab}</span>}
-      <Footer arrow={linked}>
+      {linked && !story && <span className="sr-only">{t.common.opensInNewTab}</span>}
+      <Footer arrow={linked} internal={story !== null}>
         <ProductStatus project={project} />
       </Footer>
     </>
@@ -132,7 +149,11 @@ export function ProductCell({ project }: { project: FeaturedProject }) {
 
   return (
     <li className="bg-background flex">
-      {linked ? (
+      {story ? (
+        <Link prefetch href={story} className={link}>
+          {content}
+        </Link>
+      ) : linked ? (
         <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer" className={link}>
           {content}
         </a>

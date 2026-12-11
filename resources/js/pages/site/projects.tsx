@@ -6,11 +6,12 @@ import { ProductStatus } from '@/components/site/project-cells';
 import { Settiny } from '@/components/site/projects/settiny';
 import { Button } from '@/components/ui/button';
 import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
-import { formatPostDate, useLocale, useMessages } from '@/i18n';
+import { formatPostDate, useLocale, useMessages, useStoryUrl } from '@/i18n';
+import { Link } from '@inertiajs/react';
 import { cn } from '@/lib/utils';
 import type { GitHubRepository } from '@/types';
 import { GitHub } from '@/components/shared/icons/brands';
-import { ArrowUpRight, Download, ShoppingBag, Star } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Download, ShoppingBag, Star } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /*
@@ -69,6 +70,7 @@ function Product({ project }: { project: FeaturedProject }) {
   const t = useMessages();
   const locale = useLocale();
   const copy = t.projects.items[project.key];
+  const story = useStoryUrl(project.key);
 
   return (
     <Cells columns={2} from="lg">
@@ -95,6 +97,14 @@ function Product({ project }: { project: FeaturedProject }) {
         <div className="mt-auto flex flex-wrap items-center justify-between gap-4">
           <span className="text-muted-foreground text-sm">{project.platform ?? project.host}</span>
           <div className="flex flex-wrap gap-3">
+            {story && (
+              <Button variant="outline" asChild>
+                <Link prefetch href={story}>
+                  {t.projects.readStory}
+                  <ArrowRight data-icon="inline-end" aria-hidden="true" />
+                </Link>
+              </Button>
+            )}
             {project.kind === 'app' ? (
               <Button variant="outline" asChild>
                 <a href={project.url} target="_blank" rel="noopener noreferrer">

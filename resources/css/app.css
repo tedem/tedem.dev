@@ -45,6 +45,9 @@
   --settiny-cs: oklch(0.5 0.12 60);
   --settiny-valorant: oklch(0.52 0.18 22);
   --settiny-fortnite: oklch(0.5 0.16 295);
+  /* Alpine's indigo, from its icon, for its story page (pages/site/products/alpine.tsx). */
+  --alpine: oklch(0.51 0.2 277);
+  --alpine-foreground: oklch(1 0 0);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -89,6 +92,8 @@
   --settiny-cs: oklch(0.82 0.13 75);
   --settiny-valorant: oklch(0.8 0.13 20);
   --settiny-fortnite: oklch(0.8 0.11 295);
+  --alpine: oklch(0.78 0.12 277);
+  --alpine-foreground: oklch(0.2 0.05 277);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -147,6 +152,8 @@
   --color-settiny-cs: var(--settiny-cs);
   --color-settiny-valorant: var(--settiny-valorant);
   --color-settiny-fortnite: var(--settiny-fortnite);
+  --color-alpine: var(--alpine);
+  --color-alpine-foreground: var(--alpine-foreground);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
