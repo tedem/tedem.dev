@@ -5,7 +5,7 @@ import { OPEN_TERMINAL_EVENT } from '@/components/site/terminal';
 import { Kbd } from '@/components/ui/kbd';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { mailtoWithSubject, SOCIALS, WORDMARK } from '@/content/profile';
+import { LEGAL_NAME, mailtoWithSubject, SOCIALS, WORDMARK } from '@/content/profile';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
 import { useLegalTitles } from '@/i18n/legal/titles';
@@ -277,9 +277,10 @@ export default function Footer() {
           GUTTER,
         )}
       >
-        {/* The year is computed in the browser, so a prerendered page never shows a stale one. */}
+        {/* The year is computed in the browser, so a prerendered page never shows a stale one;
+            the full name, as the site's owner and the one the rights belong to. */}
         <p className="max-sm:order-last">
-          © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {WORDMARK}. {t.footer.rights}
+          © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {LEGAL_NAME}. {t.footer.rights}
         </p>
 
         <ul className="flex items-center gap-4" aria-label={t.footer.columns.elsewhere}>
