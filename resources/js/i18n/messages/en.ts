@@ -161,8 +161,8 @@ const en = {
     greeting: "Hi, I'm",
     intro:
       'I design and build software for the web, mobile, games and the desktop. From the first sketch to the version in the store, all in one pair of hands.',
-    exploreWork: 'Explore my work',
-    aboutMe: 'A little about me',
+    talkProject: 'Let’s talk about your project',
+    seeProducts: 'See my products',
   },
 
   aboutSection: {
