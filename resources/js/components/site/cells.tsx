@@ -44,9 +44,9 @@ export function Cells({
 export const cell = 'bg-background min-w-0 px-6 py-6 md:px-12 md:py-8 lg:px-8 xl:py-10';
 
 /** The small mono label at the top of a cell, with an optional two-digit index. */
-export function CellLabel({ index, children }: { index?: number; children: ReactNode }) {
+export function CellLabel({ index, id, children }: { index?: number; id?: string; children: ReactNode }) {
   return (
-    <p className="text-muted-foreground flex items-center gap-3 text-xs font-medium">
+    <p id={id} className="text-muted-foreground flex items-center gap-3 text-xs font-medium">
       {index !== undefined && (
         <span className="text-foreground tabular-nums" aria-hidden="true">
           {String(index).padStart(2, '0')}
