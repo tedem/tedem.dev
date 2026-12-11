@@ -432,6 +432,9 @@ const en = {
       sentTitle: 'Your message is in.',
       sentText: 'I usually reply to your email within 24 hours.',
       again: 'Write another message',
+      whatsappLabel: 'Quicker',
+      whatsappText: 'For a short question, you can also write on WhatsApp.',
+      whatsapp: 'Write on WhatsApp',
       errors: {
         name: 'Enter your name.',
         email: 'Enter a valid email address.',

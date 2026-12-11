@@ -56,7 +56,7 @@ but Cloudflare's cache ([Turning the proxy off](#turning-the-proxy-off)).
 
 There is no queue worker and no scheduler: the site has no job that needs one. Mail goes out
 through Resend over SMTP, sent while the request runs: the contact form's messages and
-password resets ([Contact form](#contact-form)).
+password resets ([Contact form and WhatsApp](#contact-form-and-whatsapp)).
 
 ### What the site owns on the server
 
@@ -366,13 +366,14 @@ nano .env
 
 Fill in:
 
-| Variable               | Value                                                                        |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `APP_URL`              | `https://tedem.dev` (already in the file)                                    |
-| `DB_PASSWORD`          | from [2.1](#21-database)                                                     |
-| `GITHUB_TOKEN`         | optional: raises GitHub's rate limit for the projects page ([Token](#token)) |
-| `REGISTRATION_ENABLED` | leave `false`: accounts come from `admin:create` ([2.4](#24-install))        |
-| `MAIL_PASSWORD`        | a Resend API key; the contact form needs it ([Contact form](#contact-form))  |
+| Variable               | Value                                                                                                 |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| `APP_URL`              | `https://tedem.dev` (already in the file)                                                             |
+| `DB_PASSWORD`          | from [2.1](#21-database)                                                                              |
+| `GITHUB_TOKEN`         | optional: raises GitHub's rate limit for the projects page ([Token](#token))                          |
+| `REGISTRATION_ENABLED` | leave `false`: accounts come from `admin:create` ([2.4](#24-install))                                 |
+| `MAIL_PASSWORD`        | a Resend API key; the contact form needs it ([Contact form and WhatsApp](#contact-form-and-whatsapp)) |
+| `CONTACT_WHATSAPP`     | optional: the WhatsApp number, digits only (`905xxxxxxxxx`); empty hides the button                   |
 
 Leave `APP_KEY` empty: `deploy:install` generates it. Then install the PHP dependencies once,
 since Artisan needs `vendor/` to start:
@@ -761,7 +762,7 @@ for public data: the page keeps showing the last list it fetched and the log get
 warning above on every refresh. Generate a new token and repeat the steps, or empty
 `GITHUB_TOKEN=` to go back to requests without one.
 
-### Contact form
+### Contact form and WhatsApp
 
 The form on `/contact` mails each message to `CONTACT_RECIPIENT` (`MAIL_FROM_ADDRESS` when
 empty), with the sender as Reply-To, so replying answers them. Nothing is stored: a message
@@ -776,6 +777,10 @@ To set up mail:
 3. As `deploy`, put it in `.env` as `MAIL_PASSWORD`, then run `php artisan optimize`.
 4. Send yourself a message through the form and check that it arrives and that replying
    goes to the address you typed.
+
+The WhatsApp button appears only when `CONTACT_WHATSAPP` is set. The number is never in a
+page: the button posts to `/contact/whatsapp` (CSRF-protected, 10 a minute per IP), and only
+that answer carries the `wa.me` link. After changing it, run `php artisan optimize`.
 
 ### Backups
 
@@ -844,7 +849,7 @@ database now and then: a backup that was never restored is not known to work.
 | 502 Bad Gateway                          | PHP-FPM pool down, or headers too large              | `systemctl status php8.6-fpm`; `/var/log/nginx/error.log` names the cause                            |
 | The maintenance page stays               | a `deploy:update` step failed                        | read its output, fix, run it again; `php artisan up` brings the site back as it is                   |
 | Pages arrive empty until JavaScript runs | the SSR server is down                               | `php artisan inertia:check-ssr`, `journalctl -u tedem-ssr`                                           |
-| No password-reset or contact form email  | mail is not set up, or Resend refused it             | check `storage/logs/laravel.log`; [Contact form](#contact-form)                                      |
+| No password-reset or contact form email  | mail is not set up, or Resend refused it             | check `storage/logs/laravel.log`; [Contact form and WhatsApp](#contact-form-and-whatsapp)            |
 | A `.env` change does nothing             | the config is cached                                 | `php artisan optimize`                                                                               |
 | "Permission denied" in `storage/`        | a command ran as root or your user                   | run Artisan as `deploy`; `sudo chown -R deploy:www-data /var/www/tedem.dev/storage`                  |
 | Share images fail (500 on `/og/posts/…`) | `node` missing, or `storage/app/og` not writable     | `node -v` as `deploy`; the permissions line above                                                    |

@@ -9,14 +9,14 @@ import { EMAIL } from '@/content/profile';
 import { useMessages, useRoutes } from '@/i18n';
 import { useLegalTitles } from '@/i18n/legal/titles';
 import { cn } from '@/lib/utils';
-import { Link, useForm } from '@inertiajs/react';
-import { ArrowRight, Send } from 'lucide-react';
+import { Link, router, useForm } from '@inertiajs/react';
+import { ArrowRight, MessageCircle, Send } from 'lucide-react';
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
 
 /*
  * The contact form on /contact: a topic, a name, an address to answer and the message. It is
  * mailed to the owner and not stored (App\Http\Controllers\Site\ContactController), so a sent
- * form turns into a note.
+ * form turns into a note. Beside it, when a number is set on the server, a WhatsApp button.
  */
 
 /** Keep in step with ContactController::TOPICS. */
@@ -278,15 +278,50 @@ function Form() {
   );
 }
 
-export default function ContactForm() {
+/**
+ * The button posts to the server, which answers with the wa.me link (an Inertia location
+ * visit): the number never appears in the page for a scraper to collect.
+ */
+function WhatsApp() {
+  const copy = useMessages().contact.form;
+  const routes = useRoutes();
+  const [opening, setOpening] = useState(false);
+
+  return (
+    <div className={cn(cell, 'flex flex-col gap-6')}>
+      <CellLabel>{copy.whatsappLabel}</CellLabel>
+      <p className="text-muted-foreground text-sm/6 text-pretty">{copy.whatsappText}</p>
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        disabled={opening}
+        className="mt-auto self-start disabled:cursor-wait"
+        onClick={() =>
+          router.post(
+            routes.contactWhatsapp().url,
+            {},
+            { onStart: () => setOpening(true), onFinish: () => setOpening(false) },
+          )
+        }
+      >
+        <MessageCircle aria-hidden="true" />
+        {copy.whatsapp}
+      </Button>
+    </div>
+  );
+}
+
+export default function ContactForm({ whatsapp }: { whatsapp: boolean }) {
   const copy = useMessages().contact.form;
 
   return (
     <HomeSection id="message" eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
-      <Cells columns={1} from="lg">
-        <div className={cell}>
+      <Cells columns={whatsapp ? 3 : 1} from="lg">
+        <div className={cn(cell, whatsapp && 'lg:col-span-2')}>
           <Form />
         </div>
+        {whatsapp && <WhatsApp />}
       </Cells>
     </HomeSection>
   );
