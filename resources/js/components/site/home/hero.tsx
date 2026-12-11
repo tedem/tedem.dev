@@ -110,7 +110,9 @@ function DayStrip({ currentHour }: { currentHour: number | null }) {
 
 /**
  * Three cells under the intro, like the numbered strip on laravel.com/cloud: the time in
- * the owner's city, whether they are probably at their desk, and their working day.
+ * the owner's city, whether they are probably at their desk, and their working day. Their
+ * labels are small text, not headings: each cell is a region named by its label, so the
+ * page's headings stay its sections.
  */
 function Day() {
   const { city, offsetLabel, clock, hour, phase, differenceLabel } = useOwnerTime();
@@ -138,9 +140,7 @@ function Day() {
     <Cells columns={3} from="lg">
       <section aria-labelledby="hero-time-title" className={cn(cell, 'flex flex-col gap-8')}>
         <div className="flex items-center justify-between gap-4">
-          <h2 id="hero-time-title">
-            <CellLabel>{mine ? t.time.yourTime : t.time.timeIn(city)}</CellLabel>
-          </h2>
+          <CellLabel id="hero-time-title">{mine ? t.time.yourTime : t.time.timeIn(city)}</CellLabel>
           <span className="text-muted-foreground text-xs font-medium">
             {mine ? formatUtcOffset(visitorOffset) : offsetLabel}
           </span>
@@ -178,9 +178,7 @@ function Day() {
       </section>
 
       <section aria-labelledby="hero-status-title" className={cn(cell, 'flex flex-col gap-8')}>
-        <h2 id="hero-status-title">
-          <CellLabel>{t.hero.status}</CellLabel>
-        </h2>
+        <CellLabel id="hero-status-title">{t.hero.status}</CellLabel>
 
         {/* min-h reserves each line so nothing shifts when the clock mounts. */}
         <div className="mt-auto">
@@ -203,9 +201,7 @@ function Day() {
       </section>
 
       <section aria-labelledby="hero-hours-title" className={cn(cell, 'flex flex-col gap-8')}>
-        <h2 id="hero-hours-title">
-          <CellLabel>{t.hero.hours}</CellLabel>
-        </h2>
+        <CellLabel id="hero-hours-title">{t.hero.hours}</CellLabel>
 
         <div className="mt-auto">
           <DayStrip currentHour={hour} />
