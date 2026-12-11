@@ -97,55 +97,62 @@ function Product({ project }: { project: FeaturedProject }) {
         </ul>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-4">
           <span className="text-muted-foreground text-sm">{project.platform ?? project.host}</span>
+          {/* Two groups that wrap as wholes: where to read and go, then what to buy. */}
           <div className="flex flex-wrap gap-3">
-            {story && (
-              <Button variant="outline" asChild>
-                <Link prefetch href={story}>
-                  {t.projects.readStory}
-                  <ArrowRight data-icon="inline-end" aria-hidden="true" />
-                </Link>
-              </Button>
-            )}
-            {project.kind === 'app' ? (
-              <Button variant="outline" asChild>
-                <a href={project.url} target="_blank" rel="noopener noreferrer">
-                  <GitHub data-icon="inline-start" aria-hidden="true" />
-                  {t.projects.onGitHub}
-                  <span className="sr-only"> {t.common.opensInNewTab}</span>
-                </a>
-              </Button>
-            ) : project.kind === 'theme' ? (
-              <Button variant="outline" asChild>
-                <a href={project.url} target="_blank" rel="noopener noreferrer">
-                  {t.projects.onMyBBMods}
-                  <span className="sr-only"> {t.common.opensInNewTab}</span>
-                  <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
-                </a>
-              </Button>
-            ) : project.status === 'soon' ? (
-              <Button variant="outline" disabled>
-                {t.projects.visit}
-                <span className="text-xs opacity-80">· {t.projects.visitSoon}</span>
-              </Button>
-            ) : (
-              <Button variant="outline" asChild>
-                <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer">
+            <div className="flex flex-wrap gap-3">
+              {story && (
+                <Button variant="outline" asChild>
+                  <Link prefetch href={story}>
+                    {t.projects.readStory}
+                    <ArrowRight data-icon="inline-end" aria-hidden="true" />
+                  </Link>
+                </Button>
+              )}
+              {project.kind === 'app' ? (
+                <Button variant="outline" asChild>
+                  <a href={project.url} target="_blank" rel="noopener noreferrer">
+                    <GitHub data-icon="inline-start" aria-hidden="true" />
+                    {t.projects.onGitHub}
+                    <span className="sr-only"> {t.common.opensInNewTab}</span>
+                  </a>
+                </Button>
+              ) : project.kind === 'theme' ? (
+                <Button variant="outline" asChild>
+                  <a href={project.url} target="_blank" rel="noopener noreferrer">
+                    {t.projects.onMyBBMods}
+                    <span className="sr-only"> {t.common.opensInNewTab}</span>
+                    <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
+                  </a>
+                </Button>
+              ) : project.status === 'soon' ? (
+                <Button variant="outline" disabled>
                   {t.projects.visit}
-                  <span className="sr-only"> {t.common.opensInNewTab}</span>
-                  <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
-                </a>
-              </Button>
+                  <span className="text-xs opacity-80">· {t.projects.visitSoon}</span>
+                </Button>
+              ) : (
+                <Button variant="outline" asChild>
+                  <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer">
+                    {t.projects.visit}
+                    <span className="sr-only"> {t.common.opensInNewTab}</span>
+                    <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
+                  </a>
+                </Button>
+              )}
+              {project.download && <DownloadButton download={project.download} />}
+            </div>
+            {project.editions && (
+              <div className="flex flex-wrap gap-3">
+                {project.editions.map((edition) => (
+                  <Button key={edition.name} asChild>
+                    <a href={edition.url} target="_blank" rel="noopener noreferrer">
+                      <ShoppingBag data-icon="inline-start" aria-hidden="true" />
+                      {t.projects.buy(edition.name)}
+                      <span className="sr-only"> {t.common.opensInNewTab}</span>
+                    </a>
+                  </Button>
+                ))}
+              </div>
             )}
-            {project.download && <DownloadButton download={project.download} />}
-            {project.editions?.map((edition) => (
-              <Button key={edition.name} asChild>
-                <a href={edition.url} target="_blank" rel="noopener noreferrer">
-                  <ShoppingBag data-icon="inline-start" aria-hidden="true" />
-                  {t.projects.buy(edition.name)}
-                  <span className="sr-only"> {t.common.opensInNewTab}</span>
-                </a>
-              </Button>
-            ))}
           </div>
         </div>
       </div>
