@@ -10,3 +10,15 @@ export type GitHubRepository = {
   /** Calendar day of the last push, "YYYY-MM-DD". */
   pushedAt: string | null;
 };
+
+/**
+ * The GitHub contribution calendar for the last year (App\Support\GitHubContributions):
+ * consecutive days from `start`, each with its count and a level from 0 (none) to 4.
+ */
+export type GitHubContributions = {
+  total: number;
+  /** The first day, "YYYY-MM-DD"; GitHub starts the calendar on a Sunday. */
+  start: string;
+  counts: number[];
+  levels: number[];
+};
