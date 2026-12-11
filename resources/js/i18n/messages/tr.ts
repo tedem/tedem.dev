@@ -86,17 +86,19 @@ const tr: Messages = {
   },
 
   profile: {
-    lead: 'Web ürünlerini baştan sona geliştiriyorum: veritabanından ve API’den, insanların her gün dokunduğu arayüze kadar.',
+    lead: 'Web, mobil, oyun ve masaüstü için yazılım geliştiriyorum: veritabanından ve API’den, insanların her gün dokunduğu ekrana kadar.',
     body: 'Herkesin rahatça kullanabildiği, hızlı açılan ve yıllar sonra da okunabilen işler çıkarmaya önem veriyorum; bir özelliği ilk fikirden yayına kadar sahiplenmeyi seviyorum.',
-    role: 'Full stack geliştirici',
+    role: 'Yazılım geliştirici',
+    headline: 'Web, mobil, oyun ve masaüstü geliştirici',
     location: 'İstanbul, Türkiye',
     focus: 'Rust ve Go',
     city: 'İstanbul',
     aboutDescription: 'Kimim, ne yapıyorum, hangi araçlarla çalışıyorum.',
     focusAreas: [
-      { label: 'Frontend', value: 'React ve Next.js ile erişilebilir, hızlı arayüzler.' },
-      { label: 'Backend', value: 'Node.js, PHP ve Laravel ile API’ler ve veri modelleri.' },
-      { label: 'Mobil', value: 'Swift ve SwiftUI ile native iOS uygulamaları.' },
+      { label: 'Web', value: 'Hızlı açılan, herkesin rahatça kullandığı siteler ve web uygulamaları.' },
+      { label: 'Mobil', value: 'iOS ve Android için, mağazada yayınlanan uygulamalar.' },
+      { label: 'Oyun', value: 'İlk fikirden oynanabilir sürüme, oynaması keyifli oyunlar.' },
+      { label: 'Masaüstü ve araçlar', value: 'Masaüstü uygulamaları ve günlük işi kısaltan küçük araçlar.' },
     ],
     principles: [
       {
@@ -148,7 +150,7 @@ const tr: Messages = {
     // Short on purpose: "Merhaba, ben" wraps the hero heading onto three lines.
     greeting: 'Ben',
     intro:
-      'Fikirleri ilk taslaktan son dokunuşa kadar özenle işleyip insanların severek kullandığı ürünlere dönüştürüyorum.',
+      'Web, mobil, oyun ve masaüstü için yazılım tasarlayıp geliştiriyorum. İlk taslaktan mağazadaki sürüme kadar, tek elden.',
     exploreWork: 'İşlerime göz at',
     aboutMe: 'Biraz benden',
   },
@@ -157,7 +159,8 @@ const tr: Messages = {
     title: 'Veritabanından ekrana, baştan sona.',
     years: (count) => `${count}+ yıl`,
     description: (years: number) =>
-      `${years} yılı aşkın süredir web ürünleri geliştiriyorum. Bir fikri veritabanından arayüze kadar tek elden taşımayı, sade ve uzun ömürlü işler çıkarmayı seviyorum. Bugünlerde Rust ve Go ile daha hızlı, daha sağlam sistemler kurmaya odaklanıyorum.`,
+      `${years} yılı aşkın süredir yazılım geliştiriyorum. Bir fikrin tasarımını, arka ucunu ve yayınını tek elden taşıyorum; ekran ne olursa olsun sade ve uzun ömürlü işler çıkarmayı seviyorum.`,
+    foundation: 'Hepsinin arkasında: API, veritabanı, sunucu ve yayın altyapısı.',
     whatIDo: 'Neler yapıyorum',
   },
 
