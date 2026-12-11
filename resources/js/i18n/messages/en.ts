@@ -195,6 +195,7 @@ const en = {
     downloadSoon: 'Not out yet',
     visitSoon: 'Not open yet',
     allProjects: 'All projects',
+    readStory: 'Read the story',
     allOnGitHub: 'All on GitHub',
     noDescription: 'No description yet.',
     updated: 'Updated',
@@ -265,6 +266,66 @@ const en = {
         summary:
           'A macOS app that clears __MACOSX, .DS_Store, Thumbs.db and other macOS and Windows clutter out of ZIP archives, without recompressing anything.',
         tags: ['macOS', 'Swift', 'SwiftUI'],
+      },
+    },
+  },
+
+  /** Product story pages (resources/js/pages/site/products). */
+  productPages: {
+    back: 'All projects',
+    settiny: {
+      eyebrow: 'Product story',
+      title: 'The pros’ settings, in one place.',
+      lead: 'Settiny keeps the settings and gear of esports players together. With 2.0 it opened up to everyone: set up a profile of your own, find a team, carry your settings from one game to another. I make it on my own, from the idea and the design to the code and the server.',
+      description:
+        'The story of Settiny: pro players’ settings and gear, the player profiles and team finder of 2.0, and a move that lost no address on the way.',
+      figuresLabel: 'In figures',
+      problem: {
+        label: 'The problem',
+        title: 'Settings were scattered everywhere.',
+        text: 'To learn a pro’s sensitivity or crosshair, you went through videos, stream recordings and forum threads one by one, and still could not tell whether the value you found was current.',
+      },
+      solution: {
+        label: 'The answer',
+        title: 'One page for every player.',
+        text: 'Settiny shows each player’s sensitivity, crosshair code, video settings and gear on one page, with the date of the last update. Put two players side by side, or copy a crosshair code in one click.',
+      },
+      release: {
+        eyebrow: 'Version 2.0',
+        title: 'From watching to playing.',
+        description: '1.x showed the pros. With 2.0, everyone who comes to the site can have a place of their own.',
+        items: [
+          {
+            title: 'Your player profile',
+            text: 'Your Counter-Strike and VALORANT settings and gear, laid out like the pros’ pages.',
+          },
+          {
+            title: 'Team finder',
+            text: 'Ads of teams looking for players and players looking for a team; set up as many as three teams of your own.',
+          },
+          {
+            title: 'Ten languages',
+            text: 'English and Turkish, plus German, French, Spanish, Portuguese, Polish, Russian, Ukrainian and Azerbaijani.',
+          },
+          { title: 'A safe account', text: 'Sign-in with a passkey, and two-factor authentication.' },
+        ],
+      },
+      craft: {
+        eyebrow: 'How I built it',
+        title: 'Without losing an address.',
+        description:
+          '2.0 runs on a new server, on a new database. Every page Google knew and every link people had shared had to keep working after the move.',
+        items: [
+          'Every address of 1.x either opens or moves for good (301) to its new counterpart. I checked that with a command that opens every page in turn.',
+          'The data moved from MySQL to PostgreSQL with a command that counts the rows on both sides and compares them.',
+          'The move was rehearsed first on a copy of the live data. The old server was left untouched, ready as the way back.',
+          'The same code runs on MySQL and on PostgreSQL; the tests pass on both.',
+        ],
+        stackLabel: 'Built with',
+      },
+      cta: {
+        title: 'Thinking of a product like this?',
+        text: 'Tell me your idea, and let’s see how to build it together.',
       },
     },
   },
