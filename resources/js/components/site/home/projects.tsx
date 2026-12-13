@@ -67,7 +67,7 @@ function Lead({ project }: { project: FeaturedProject }) {
         </p>
 
         <div className="mt-auto flex flex-wrap gap-3 pt-2">
-          <Button asChild className="bg-settiny text-settiny-foreground hover:bg-settiny/90">
+          <Button asChild className="bg-settiny-primary text-settiny-primary-foreground hover:bg-settiny-primary/85">
             <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer">
               {t.projects.visit}
               <span className="sr-only"> {t.common.opensInNewTab}</span>
