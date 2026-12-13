@@ -11,7 +11,7 @@ import { ArrowRight, ArrowUpRight, Crosshair, Mouse, type LucideIcon, UserPlus, 
 import { useId, useState } from 'react';
 
 /*
- * Settiny on /projects, dressed in its own sage (the --settiny tokens in app.css): what 2.0 is, a small working piece of it
+ * Settiny on /projects, dressed in its own colours (the --settiny tokens in app.css): what 2.0 is, a small working piece of it
  * (the eDPI the site compares players by), and what is on it. Nothing is loaded from
  * settiny.com; the page only links there, in the visitor's language.
  */
@@ -170,7 +170,7 @@ export function Settiny({ project }: { project: FeaturedProject }) {
           )}
 
           <div className="mt-auto flex flex-wrap gap-3 pt-2">
-            <Button asChild className="bg-settiny text-settiny-foreground hover:bg-settiny/90">
+            <Button asChild className="bg-settiny-primary text-settiny-primary-foreground hover:bg-settiny-primary/85">
               <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer">
                 {t.projects.visit}
                 <span className="sr-only"> {t.common.opensInNewTab}</span>

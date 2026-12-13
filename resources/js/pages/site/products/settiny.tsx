@@ -25,7 +25,7 @@ const PROJECT = FEATURED_PROJECTS.find((project) => project.key === 'settiny')!;
 
 const TONE: Tone = {
   text: 'text-settiny',
-  button: 'bg-settiny text-settiny-foreground hover:bg-settiny/90',
+  button: 'bg-settiny-primary text-settiny-primary-foreground hover:bg-settiny-primary/85',
   border: 'border-settiny/30',
   wash: 'var(--settiny)',
 };

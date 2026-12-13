@@ -20,7 +20,7 @@ import type { ReactNode } from 'react';
 export type Tone = {
   /** Text in the product's colour: figures, icons. */
   text: string;
-  /** The main button, filled with the product's colour. */
+  /** The main button, in the product's colour or its own main button's. */
   button: string;
   /** A thin frame in the product's colour: the version tag. */
   border: string;

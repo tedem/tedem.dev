@@ -38,13 +38,15 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --field: oklch(0.66 0 0);
-  /* Settiny's own colours, for its showcase on /projects (components/site/projects/settiny.tsx),
-     as settiny.com's app.css sets them: sage for its actions, a tone per game for the tags. */
-  --settiny: oklch(0.5 0.06 140);
-  --settiny-foreground: oklch(1 0 0);
-  --settiny-cs: oklch(0.5 0.12 60);
-  --settiny-valorant: oklch(0.52 0.18 22);
-  --settiny-fortnite: oklch(0.5 0.16 295);
+  /* Settiny's own colours, for its showcase on /projects (components/site/projects/settiny.tsx)
+     and its story page, as settiny.com's app.css sets them: sage for figures and marks, its
+     graphite main button, and a tone per game for the tags. */
+  --settiny: oklch(0.496 0.061 140.77);
+  --settiny-primary: oklch(0.192 0.006 156.6);
+  --settiny-primary-foreground: oklch(0.974 0.005 117.92);
+  --settiny-cs: oklch(0.499 0.1 74.33);
+  --settiny-valorant: oklch(0.511 0.167 21.89);
+  --settiny-fortnite: oklch(0.503 0.199 288.24);
   /* Alpine's indigo, from its icon, for its story page (pages/site/products/alpine.tsx). */
   --alpine: oklch(0.51 0.2 277);
   --alpine-foreground: oklch(1 0 0);
@@ -93,11 +95,12 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --field: oklch(1 0 0 / 35%);
-  --settiny: oklch(0.8 0.06 140);
-  --settiny-foreground: oklch(0.2 0.02 140);
-  --settiny-cs: oklch(0.82 0.13 75);
-  --settiny-valorant: oklch(0.8 0.13 20);
-  --settiny-fortnite: oklch(0.8 0.11 295);
+  --settiny: oklch(0.82 0.048 138.4);
+  --settiny-primary: oklch(0.954 0.01 125.68);
+  --settiny-primary-foreground: oklch(0.192 0.006 156.6);
+  --settiny-cs: oklch(0.806 0.147 80.6);
+  --settiny-valorant: oklch(0.741 0.158 17.92);
+  --settiny-fortnite: oklch(0.771 0.131 295.15);
   --alpine: oklch(0.78 0.12 277);
   --alpine-foreground: oklch(0.2 0.05 277);
   --contribution-0: oklch(1 0 0 / 8%);
@@ -159,7 +162,8 @@
   --color-input: var(--input);
   --color-field: var(--field);
   --color-settiny: var(--settiny);
-  --color-settiny-foreground: var(--settiny-foreground);
+  --color-settiny-primary: var(--settiny-primary);
+  --color-settiny-primary-foreground: var(--settiny-primary-foreground);
   --color-settiny-cs: var(--settiny-cs);
   --color-settiny-valorant: var(--settiny-valorant);
   --color-settiny-fortnite: var(--settiny-fortnite);
