@@ -6,7 +6,7 @@ import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { DotField } from '@/components/site/ornaments';
 import { Button } from '@/ui/button';
 import { formatUtcOffset, useOwnerTime } from '@/hooks/use-owner-time';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { formatHour, NAME, WORKING_HOURS } from '@/content/profile';
@@ -44,6 +44,88 @@ export function Availability() {
       <StatusDot phase={phase === 'asleep' || phase === 'weekend' ? phase : 'atDesk'} />
       {line}
     </p>
+  );
+}
+
+/**
+ * The heading's second line: a line is drawn under the product as the page opens, then the
+ * last words run once through the screens (the web, mobile, games, the desktop) and come to
+ * rest on the written one. The words share one grid cell, so the line keeps the width of the
+ * longest and nothing around it moves. Screen readers get the sentence as written; those
+ * who prefer less motion see it as written, with the line already drawn.
+ */
+function Eyebrow() {
+  const t = useMessages();
+  const { eyebrow, mark, places } = t.hero;
+  const [before, rest = ''] = eyebrow.split(mark);
+  const [between, end = ''] = rest.split(places[0]);
+  // The comma right after the product stays on its line.
+  const [, stuck = '', gap = ''] = /^(\S*)([\s\S]*)$/.exec(between) ?? [];
+  const [shown, setShown] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let index = 0;
+    let timer = 0;
+    const next = () => {
+      index += 1;
+      setShown(index % places.length);
+      if (index < places.length) timer = window.setTimeout(next, 1600);
+    };
+    // After the line is drawn.
+    timer = window.setTimeout(next, 2200);
+
+    return () => window.clearTimeout(timer);
+  }, [places.length]);
+
+  // A translation whose sentence lacks its mark or first place is shown as written.
+  if (before === eyebrow || between === rest) return <span className="text-subtle block">{eyebrow}</span>;
+
+  return (
+    <span className="text-subtle block">
+      <span className="sr-only">{eyebrow}</span>
+      <span aria-hidden="true">
+        {before}
+        <span className="whitespace-nowrap">
+          <span className="text-foreground relative inline-block">
+            {mark}
+            <svg
+              viewBox="0 0 200 12"
+              preserveAspectRatio="none"
+              className="absolute -bottom-[0.1em] left-0 h-[0.14em] w-full overflow-visible"
+            >
+              <path
+                d="M2 9 C 50 3, 120 2, 198 6"
+                pathLength={1}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="4"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                strokeDasharray="1"
+                className="motion-safe:animate-[draw-underline_900ms_ease-out_600ms_both]"
+              />
+            </svg>
+          </span>
+          {stuck}
+        </span>
+        {gap}
+        <span className="inline-grid justify-items-start align-bottom">
+          {places.map((place, index) => (
+            <span
+              key={place}
+              className={cn(
+                'col-start-1 row-start-1 whitespace-nowrap transition-[opacity,translate,filter] duration-500 ease-out',
+                index === shown ? 'translate-y-0 opacity-100' : 'translate-y-[0.25em] opacity-0 blur-[2px]',
+              )}
+            >
+              {place}
+              {end}
+            </span>
+          ))}
+        </span>
+      </span>
+    </span>
   );
 }
 
@@ -244,7 +326,7 @@ export default function Hero() {
           <span className="block">
             {t.hero.greeting} {NAME}.
           </span>
-          <span className="text-subtle block">{t.hero.eyebrow}</span>
+          <Eyebrow />
         </h1>
 
         <p className="text-muted-foreground max-w-[37.25rem] text-[1.0625rem]/[1.5] font-medium tracking-[-0.01em] text-pretty">

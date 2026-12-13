@@ -147,6 +147,10 @@ const tr: Messages = {
     hours: 'Çalışma saatleri',
     sections: 'Bu sayfada',
     eyebrow: 'Fikirden ürüne, her ekranda.',
+    // The heading draws a line under `mark` and runs through `places` once, then rests on the
+    // first: the one written in `eyebrow` (components/site/home/hero.tsx).
+    mark: 'ürüne',
+    places: ['her ekranda', 'webde', 'telefonda', 'oyunda', 'masaüstünde'],
     // Short on purpose: "Merhaba, ben" wraps the hero heading onto three lines.
     greeting: 'Ben',
     intro:
