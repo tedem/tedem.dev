@@ -1,5 +1,7 @@
 # tedem.dev
 
+![tedem.dev: the code behind my website. Turkish and English pages, a Markdown blog, my products and an admin area, built with Laravel 13, Inertia 3, React 19 and Tailwind CSS 4](.github/assets/social-preview.png)
+
 The personal website of [tedem](https://tedem.dev/), built with [Laravel](https://laravel.com/).
 
 [![PHP](https://img.shields.io/badge/PHP-8.5+-777bb4?logo=php)](https://www.php.net/)
