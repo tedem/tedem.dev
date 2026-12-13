@@ -40,7 +40,6 @@ export default defineConfig({
       'public/**',
       'bootstrap/ssr/**',
       'resources/js/actions/**',
-      'resources/js/components/ui/*',
       'resources/js/routes/**',
       'resources/js/wayfinder/**',
     ],
@@ -61,7 +60,7 @@ export default defineConfig({
     printWidth: 120,
     tabWidth: 2,
     endOfLine: 'lf',
-    ignorePatterns: ['composer.json', 'resources/js/components/ui/*'],
+    ignorePatterns: ['composer.json'],
     sortTailwindcss: {
       functions: ['clsx', 'cn', 'cva'],
       entryPoint: 'resources/css/app.css',

@@ -4,9 +4,9 @@ import ProfileController from '@/actions/App/Http/Controllers/Admin/Settings/Pro
 import DeleteUser from '@/components/admin/delete-user';
 import SettingsSection from '@/components/admin/settings-section';
 import InputError from '@/components/shared/form/input-error';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Button } from '@/ui/button';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
 import { edit } from '@/routes/admin/profile';
 import type { Auth } from '@/types';
 import { send } from '@/routes/verification';

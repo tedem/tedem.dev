@@ -1,14 +1,13 @@
 import { Form } from '@inertiajs/react';
-import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { Check, Copy, ScanLine } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AlertError from '@/components/admin/alert-error';
 import InputError from '@/components/shared/form/input-error';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
-import { Spinner } from '@/components/ui/spinner';
+import { Button } from '@/ui/button';
+import { Input } from '@/ui/input';
+import { OtpField } from '@/ui/otp-field';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/ui/dialog';
+import { Spinner } from '@/ui/spinner';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
@@ -142,21 +141,14 @@ function TwoFactorVerificationStep({ onClose, onBack }: { onClose: () => void; o
         <>
           <div ref={pinInputContainerRef} className="relative w-full space-y-3">
             <div className="flex w-full flex-col items-center space-y-3 py-2">
-              <InputOTP
+              <OtpField
                 id="otp"
                 name="code"
-                maxLength={OTP_MAX_LENGTH}
+                length={OTP_MAX_LENGTH}
                 onChange={setCode}
                 disabled={processing}
-                pattern={REGEXP_ONLY_DIGITS}
                 autoFocus
-              >
-                <InputOTPGroup>
-                  {Array.from({ length: OTP_MAX_LENGTH }, (_, index) => (
-                    <InputOTPSlot key={index} index={index} />
-                  ))}
-                </InputOTPGroup>
-              </InputOTP>
+              />
               <InputError message={errors?.confirmTwoFactorAuthentication?.code} />
             </div>
 

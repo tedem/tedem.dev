@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { SidebarInset } from '@/components/ui/sidebar';
+import { SidebarInset } from '@/ui/sidebar';
 import type { AdminVariant } from '@/types';
 
 type Props = React.ComponentProps<'main'> & {

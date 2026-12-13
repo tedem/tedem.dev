@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import SettingsSection from '@/components/admin/settings-section';
 import TwoFactorRecoveryCodes from '@/components/admin/two-factor-recovery-codes';
 import TwoFactorSetupModal from '@/components/admin/two-factor-setup-modal';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { useTwoFactorAuth } from '@/hooks/use-two-factor-auth';
 import { disable, enable } from '@/routes/two-factor';
 

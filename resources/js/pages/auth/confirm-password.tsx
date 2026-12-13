@@ -1,9 +1,9 @@
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/shared/form/input-error';
 import PasswordInput from '@/components/shared/form/password-input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
+import { Button } from '@/ui/button';
+import { Label } from '@/ui/label';
+import { Spinner } from '@/ui/spinner';
 import { store } from '@/routes/password/confirm';
 import {
   index as confirmOptions,

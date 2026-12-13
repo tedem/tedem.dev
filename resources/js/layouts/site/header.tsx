@@ -2,7 +2,7 @@ import Container from '@/components/site/container';
 import { LanguageMenu } from '@/components/site/language-picker';
 import { DraggableMark } from '@/components/site/draggable-mark';
 import { StatusStory } from '@/components/site/status-story';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { WORDMARK } from '@/content/profile';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
 import DashboardController from '@/actions/App/Http/Controllers/Admin/DashboardController';

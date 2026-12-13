@@ -1,6 +1,6 @@
 import { cell, CellLabel, Cells, HomeSection } from '@/components/site/home/section';
 import { LiveBadge, ProductCell, RepositoryCell } from '@/components/site/project-cells';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { SOCIALS } from '@/content/profile';
 import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
 import { useLocale, useMessages, useRoutes } from '@/i18n';

@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { Monitor, Moon, Sun } from 'lucide-react';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import type { Appearance } from '@/hooks/use-appearance';
 import { useAppearance } from '@/hooks/use-appearance';
 
@@ -10,7 +10,7 @@ const OPTIONS: { value: Appearance; icon: LucideIcon; label: string }[] = [
   { value: 'system', icon: Monitor, label: 'System' },
 ];
 
-/** Light / dark / system, as a shadcn/ui toggle group; one is always selected. */
+/** Light / dark / system, as a toggle group; one is always selected. */
 export default function AppearanceToggleTab({ className }: { className?: string }) {
   const { appearance, updateAppearance } = useAppearance();
 

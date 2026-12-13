@@ -1,5 +1,5 @@
 import BrandMark from '@/components/shared/brand-mark';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/dialog';
 import { mailtoWithSubject, WORDMARK } from '@/content/profile';
 import { type Locale, useLocale, useMessages } from '@/i18n';
 import { readPreference, writePreference } from '@/lib/preference-storage';

@@ -1,6 +1,6 @@
 import { StatusDot } from '@/components/site/status-dot';
 import { cell, CellLabel, Cells, HomeSection } from '@/components/site/home/section';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { cn } from '@/lib/utils';
 import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 import { EMAIL, MAILTO, mailtoWithSubject, SOCIALS, type SocialLink } from '@/content/profile';

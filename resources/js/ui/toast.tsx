@@ -1,0 +1,79 @@
+import { CircleCheckIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon } from 'lucide-react';
+import { Toast as ToastPrimitive } from 'radix-ui';
+import { useSyncExternalStore } from 'react';
+import type { FlashToast } from '@/types/ui';
+
+type Tone = FlashToast['type'];
+
+type Note = { id: number; message: string; tone: Tone };
+
+let notes: Note[] = [];
+let next = 1;
+const listeners = new Set<() => void>();
+
+function push(message: string, tone: Tone): void {
+  notes = [...notes, { id: next++, message, tone }];
+  listeners.forEach((listener) => listener());
+}
+
+function dismiss(id: number): void {
+  notes = notes.filter((note) => note.id !== id);
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+
+  return () => listeners.delete(listener);
+}
+
+/** A short note in the corner that leaves by itself: "Profile updated.", "Could not save." */
+export const toast = {
+  success: (message: string) => push(message, 'success'),
+  info: (message: string) => push(message, 'info'),
+  warning: (message: string) => push(message, 'warning'),
+  error: (message: string) => push(message, 'error'),
+};
+
+const ICONS = {
+  success: CircleCheckIcon,
+  info: InfoIcon,
+  warning: TriangleAlertIcon,
+  error: OctagonXIcon,
+} satisfies Record<Tone, unknown>;
+
+/**
+ * Where the notes appear, bottom right: render it once in a layout. Each note stays four
+ * seconds, longer while the pointer is on it, and can be swiped away to the right.
+ */
+export function Toaster() {
+  const list = useSyncExternalStore(
+    subscribe,
+    () => notes,
+    () => notes,
+  );
+
+  return (
+    <ToastPrimitive.Provider duration={4000} swipeDirection="right">
+      {list.map((note) => {
+        const Icon = ICONS[note.tone];
+
+        return (
+          <ToastPrimitive.Root
+            key={note.id}
+            data-slot="toast"
+            data-type={note.tone}
+            onOpenChange={(open) => !open && dismiss(note.id)}
+            className="border-border bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-full data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-full data-[swipe=end]:animate-out data-[swipe=end]:fade-out-0 flex w-full items-center gap-1.5 rounded-(--radius) border p-4 [font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,'Noto_Sans',sans-serif,'Apple_Color_Emoji','Segoe_UI_Emoji','Segoe_UI_Symbol','Noto_Color_Emoji'] text-[13px] wrap-anywhere shadow-[0px_4px_12px_rgba(0,0,0,0.1)] outline-none focus-visible:shadow-[0px_4px_12px_rgba(0,0,0,0.1),0_0_0_2px_rgba(0,0,0,0.2)] data-[state=closed]:duration-400 data-[state=open]:duration-400 data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)"
+          >
+            <span data-slot="toast-icon" className="mr-1 -ml-[3px] flex size-4 shrink-0 items-center">
+              <Icon className="size-4" />
+            </span>
+            <ToastPrimitive.Title className="leading-normal font-medium">{note.message}</ToastPrimitive.Title>
+          </ToastPrimitive.Root>
+        );
+      })}
+      <ToastPrimitive.Viewport className="fixed right-6 bottom-6 z-[999999999] flex w-[356px] flex-col gap-3.5 outline-none max-[600px]:right-4 max-[600px]:bottom-4 max-[600px]:left-4 max-[600px]:w-auto" />
+    </ToastPrimitive.Provider>
+  );
+}

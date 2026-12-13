@@ -2,14 +2,14 @@ import PostController from '@/actions/App/Http/Controllers/Admin/PostController'
 import { isApple, MarkdownToolbar, useMarkdownKeys } from '@/components/admin/markdown-toolbar';
 import PostStatusBadge from '@/components/admin/post-status-badge';
 import InputError from '@/components/shared/form/input-error';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Kbd } from '@/components/ui/kbd';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Textarea } from '@/components/ui/textarea';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Button } from '@/ui/button';
+import { Input } from '@/ui/input';
+import { Kbd } from '@/ui/kbd';
+import { Label } from '@/ui/label';
+import { Spinner } from '@/ui/spinner';
+import { Tabs, TabsList, TabsTrigger } from '@/ui/tabs';
+import { Textarea } from '@/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { preview as previewRoute } from '@/routes/admin/posts';
 import { type Locale, LOCALES } from '@/i18n';
 import type { EditablePost } from '@/types';
@@ -202,7 +202,7 @@ function BodyEditor({
     requestAnimationFrame(() => textarea.current?.focus());
   }
 
-  // The line tabs of shadcn/ui, squared off to the editor's frame with the rule on its edge.
+  // The line tabs, squared off to the editor's frame with the rule on its edge.
   const tabClass =
     'h-10 flex-none rounded-none border-0 px-3 group-data-horizontal/tabs:after:-bottom-px focus-visible:ring-inset';
 

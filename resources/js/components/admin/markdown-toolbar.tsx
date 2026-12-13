@@ -1,6 +1,6 @@
-import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/ui/kbd';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from '@/ui/button';
+import { Kbd } from '@/ui/kbd';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/ui/tooltip';
 import {
   codeBlock,
   continueList,

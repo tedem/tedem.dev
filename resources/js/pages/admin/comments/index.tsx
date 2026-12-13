@@ -1,9 +1,9 @@
 import InputError from '@/components/shared/form/input-error';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/ui/badge';
+import { Button } from '@/ui/button';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
+import { Textarea } from '@/ui/textarea';
 import { cn } from '@/lib/utils';
 import { approve, destroy, index, reply, update } from '@/routes/admin/comments';
 import type { AdminComment, AdminPagination, CommentFilter } from '@/types';

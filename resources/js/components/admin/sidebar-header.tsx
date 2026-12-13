@@ -1,6 +1,6 @@
 import { Breadcrumbs } from '@/components/admin/breadcrumbs';
-import { Button } from '@/components/ui/button';
-import { SidebarTrigger } from '@/components/ui/sidebar';
+import { Button } from '@/ui/button';
+import { SidebarTrigger } from '@/ui/sidebar';
 import { home } from '@/routes';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 import { ArrowUpRight } from 'lucide-react';

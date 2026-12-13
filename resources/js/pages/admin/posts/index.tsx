@@ -1,8 +1,8 @@
 import FilterTabs from '@/components/admin/filter-tabs';
 import AdminPage from '@/components/admin/page';
 import PostStatusBadge from '@/components/admin/post-status-badge';
-import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Button } from '@/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/table';
 import { type Locale, LOCALES } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { create, edit, index } from '@/routes/admin/posts';

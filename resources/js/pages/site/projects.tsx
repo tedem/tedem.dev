@@ -4,7 +4,7 @@ import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
 import { ProductStatus } from '@/components/site/project-cells';
 import { Settiny } from '@/components/site/projects/settiny';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
 import { formatPostDate, useLocale, useMessages, useStoryUrl } from '@/i18n';
 import { Link } from '@inertiajs/react';

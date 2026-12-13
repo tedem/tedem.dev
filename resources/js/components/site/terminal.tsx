@@ -1,5 +1,5 @@
 import { THROW_LOGO_EVENT } from '@/components/site/draggable-mark';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/dialog';
 import { EMAIL, mailtoWithSubject } from '@/content/profile';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { useOwnerTime } from '@/hooks/use-owner-time';

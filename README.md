@@ -9,7 +9,7 @@ The personal website of [tedem](https://tedem.dev/), built with [Laravel](https:
 [![Inertia.js](https://img.shields.io/badge/Inertia.js-3.x-155dfc?logo=inertia)](https://inertiajs.com/)
 [![React Starter Kit](https://img.shields.io/badge/React_Starter_Kit-528c23b-61dafb?logo=react)](https://github.com/laravel/react-starter-kit)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.x-38bdf8?logo=tailwindcss)](https://tailwindcss.com/)
-[![shadcn/ui](https://img.shields.io/badge/shadcn/ui-4.x-000000?logo=shadcnui)](https://ui.shadcn.com/)
+[![Radix UI](https://img.shields.io/badge/Radix_UI-1.x-161618?logo=radixui)](https://www.radix-ui.com/)
 
 ## Features
 
@@ -66,8 +66,4 @@ php artisan deploy:update
 
 ## UI components
 
-This project uses [shadcn/ui](https://ui.shadcn.com/). To initialize the Laravel preset, run:
-
-```bash
-npx shadcn@latest init --preset bIkeynI --base radix --template laravel
-```
+The buttons, dialogs, menus, tabs and the rest live in `resources/js/ui`, one file per component. They are the site's own, built on [Radix UI](https://www.radix-ui.com/) primitives for keyboard and screen reader behavior and styled with Tailwind. A component's looks come from `variants()` in `resources/js/ui/variants.ts`, and `cn()` in `resources/js/lib/utils.ts` merges a caller's classes over its own.

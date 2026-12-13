@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
-import { SidebarProvider } from '@/components/ui/sidebar';
+import { SidebarProvider } from '@/ui/sidebar';
 import type { AdminVariant } from '@/types';
 
 type Props = {
