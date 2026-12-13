@@ -104,6 +104,13 @@ The type follows what the change does, not which file it touches. Ask, in this o
 
 Removing something people still use (a page, a route, an Artisan command run on the server, an option) changes behavior: that is `feat`, with `!` and a `BREAKING CHANGE` footer when someone has to act on it.
 
+#### `fix` or `ci`
+
+A mistake in a deploy or server file (`deploy/`, `public/.htaccess`, a deploy command) takes the type of whom it reached, as in the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) "bug fix for your application" and the common "bug fix for the user, not a fix to a build script":
+
+- the site did something wrong for the people using it (pages timed out, the login page returned `502`): `fix`, whatever file it was in
+- only getting the app onto the server went wrong (a deploy command failed, a script stopped halfway), and the site itself was fine: `ci`
+
 #### Settings and the database
 
 A value in `config/` or `.env.example` changes the app, so it takes the type of its effect:
