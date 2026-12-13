@@ -529,3 +529,52 @@
     opacity: 1;
   }
 }
+
+/* The like on a welcome page's pinned post (pages/site/welcome.tsx): a short pop. */
+@keyframes like-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1.1);
+  }
+}
+
+/* The typing dots on a welcome page's pinned post, rising one after another. */
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+/* A spark flying out of the pressed like, along its --angle. */
+@keyframes like-burst {
+  0% {
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-16px) scale(0);
+    opacity: 0;
+  }
+}
+
+/* The stroke drawn under the name on a welcome page. */
+@keyframes draw-underline {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

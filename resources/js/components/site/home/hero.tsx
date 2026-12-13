@@ -29,7 +29,7 @@ const SCALE_LABELS = ['00:00', '06:00', '12:00', '18:00'];
  * night or the weekend in Istanbul, when it says so and when the message will be read.
  * Prerendered with the daytime line; the client swaps it in after mount.
  */
-function Availability() {
+export function Availability() {
   const t = useMessages();
   const { phase } = useOwnerTime();
   const line =

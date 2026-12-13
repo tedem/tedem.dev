@@ -268,6 +268,44 @@ const tr: Messages = {
     },
   },
 
+  /** Welcome pages, one per platform bio (pages/site/welcome.tsx, App\Enums\WelcomePlatform). */
+  welcome: {
+    title: (name: string) => `Hoş geldin, ben ${name}.`,
+    intro: 'Web, mobil, oyun ve masaüstü için ürünler tasarlayıp geliştiriyorum.',
+    below: {
+      posts: 'Aşağıda son yazılarım, ürünlerim ve bana yazmanın en kısa yolu var.',
+      products: 'Aşağıda ürünlerim, son yazılarım ve bana yazmanın en kısa yolu var.',
+      code: 'Aşağıda son bir yıldaki GitHub katkılarım, ürünlerim ve bana yazmanın en kısa yolu var.',
+    },
+    from: {
+      x: 'X’ten geldin',
+      threads: 'Threads’ten geldin',
+      bluesky: 'Bluesky’dan geldin',
+      instagram: 'Instagram’dan geldin',
+      github: 'GitHub’dan geldin',
+    },
+    now: 'Şu an üzerinde çalıştığım',
+    post: {
+      pinned: 'Sabitlenmiş',
+      time: 'şimdi',
+      minutes: (count: number) => `${count} dk`,
+      follow: 'Takip et',
+      text: 'Biyografimdeki bağlantıya tıkladın, hoş geldin! Burada ne yaptığımı, son yazdıklarımı ve bana nasıl ulaşacağını bulacaksın. Aklında bir fikir varsa aşağıdan yaz; her mesajı kendim okuyorum.',
+      like: 'Beğen',
+      star: 'Yıldızla',
+      thanks: 'Teşekkürler!',
+      clock: (city: string, time: string) => `${city}’da saat ${time}`,
+    },
+    updated: (date: string) => `Son güncelleme ${date}`,
+    write: 'Bana yaz',
+    products: 'Ürünlerime göz at',
+    activity: {
+      eyebrow: 'GitHub',
+      title: 'Son bir yılda yazdığım kod.',
+      description: 'Her kare bir gün: ne kadar koyuysa o gün o kadar çok katkı.',
+    },
+  },
+
   /** Product story pages (resources/js/pages/site/products). */
   productPages: {
     back: 'Tüm projeler',

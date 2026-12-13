@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\ApproveCommentController;
 use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\CommentReplyController;
+use App\Http\Controllers\Admin\CurrentWorkController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PostPreviewController;
@@ -47,6 +48,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::post('posts/preview', PostPreviewController::class)->name('posts.preview');
             Route::resource('posts', PostController::class)->except('show');
             Route::resource('statuses', StatusController::class)->only(['index', 'store', 'destroy']);
+            Route::put('current-work', [CurrentWorkController::class, 'update'])->name('current-work.update');
+            Route::delete('current-work', [CurrentWorkController::class, 'destroy'])->name('current-work.destroy');
 
             Route::get('comments', [CommentController::class, 'index'])->name('comments.index');
             Route::patch('comments/{comment}/approve', ApproveCommentController::class)->name('comments.approve');

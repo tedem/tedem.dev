@@ -126,3 +126,21 @@ export type SiteStatus = {
 };
 
 export type AdminStatus = SiteStatus & { isActive: boolean };
+
+/** "Now" on a welcome page (App\Models\CurrentWork::toPublic), in the page's language. */
+export type CurrentWork = {
+  title: string;
+  description: string | null;
+  url: string | null;
+  /** "2026-12-13" */
+  updatedAt: string | null;
+};
+
+/** "Now" as the admin edits it (App\Models\CurrentWork::toAdmin). */
+export type AdminCurrentWork = {
+  title: string;
+  descriptionTr: string | null;
+  descriptionEn: string | null;
+  url: string | null;
+  updatedAt: string | null;
+};

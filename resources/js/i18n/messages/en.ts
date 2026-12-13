@@ -281,6 +281,44 @@ const en = {
     },
   },
 
+  /** Welcome pages, one per platform bio (pages/site/welcome.tsx, App\Enums\WelcomePlatform). */
+  welcome: {
+    title: (name: string) => `Welcome, I’m ${name}.`,
+    intro: 'I design and build products for the web, mobile, games and the desktop.',
+    below: {
+      posts: 'Below are my latest posts, my products and the quickest way to write to me.',
+      products: 'Below are my products, my latest posts and the quickest way to write to me.',
+      code: 'Below are my GitHub contributions of the last year, my products and the quickest way to write to me.',
+    },
+    from: {
+      x: 'From X',
+      threads: 'From Threads',
+      bluesky: 'From Bluesky',
+      instagram: 'From Instagram',
+      github: 'From GitHub',
+    },
+    now: 'What I’m working on',
+    post: {
+      pinned: 'Pinned',
+      time: 'now',
+      minutes: (count: number) => `${count}m`,
+      follow: 'Follow',
+      text: 'You clicked the link in my bio, welcome! Here you’ll find what I make, what I’ve written lately and how to reach me. If you have an idea in mind, write below; I read every message myself.',
+      like: 'Like',
+      star: 'Star',
+      thanks: 'Thanks!',
+      clock: (city: string, time: string) => `${time} in ${city}`,
+    },
+    updated: (date: string) => `Updated ${date}`,
+    write: 'Write to me',
+    products: 'See my products',
+    activity: {
+      eyebrow: 'GitHub',
+      title: 'The code I wrote in the last year.',
+      description: 'Each square is a day: the darker it is, the more I contributed that day.',
+    },
+  },
+
   /** Product story pages (resources/js/pages/site/products). */
   productPages: {
     back: 'All projects',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CurrentWork;
 use App\Models\Status;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +33,12 @@ final class StatusController extends Controller
                 ]),
             'maxLength' => Status::MAX_LENGTH,
             'lifetimeHours' => Status::LIFETIME_HOURS,
+            // "Now", edited on the same page: the welcome pages' card.
+            'currentWork' => CurrentWork::current()?->toAdmin(),
+            'currentWorkLimits' => [
+                'title' => CurrentWork::TITLE_LENGTH,
+                'description' => CurrentWork::DESCRIPTION_LENGTH,
+            ],
         ]);
     }
 

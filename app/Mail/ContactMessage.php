@@ -31,6 +31,8 @@ final class ContactMessage extends Mailable implements ShouldQueue
         public readonly string $topic,
         public readonly string $body,
         public readonly string $language,
+        /** The platform its sender came from, when sent from a welcome page ("X"). */
+        public readonly ?string $source = null,
     ) {}
 
     public function envelope(): Envelope

@@ -135,3 +135,31 @@ test('the WhatsApp link cannot be fetched with a plain visit', function (): void
 test('without a number there is no WhatsApp link', function (): void {
     $this->post(route('contact.whatsapp'), [], ['X-Inertia' => 'true'])->assertNotFound();
 });
+
+test('a message from a welcome page says which platform its sender came from', function (): void {
+    Mail::fake();
+
+    $this->post(route('contact.store'), validMessage(['source' => 'github']))->assertSessionHasNoErrors();
+
+    Mail::assertQueued(ContactMessage::class, fn (ContactMessage $mail): bool => $mail->source === 'GitHub');
+    expect(new ContactMessage('Ada', 'ada@example.com', 'web', 'Hello there.', 'tr', 'GitHub')->render())
+        ->toContain('Source: GitHub');
+});
+
+test('a message from anywhere else has no source', function (): void {
+    Mail::fake();
+
+    $this->post(route('contact.store'), validMessage())->assertSessionHasNoErrors();
+
+    Mail::assertQueued(ContactMessage::class, fn (ContactMessage $mail): bool => $mail->source === null);
+    expect(new ContactMessage('Ada', 'ada@example.com', 'web', 'Hello there.', 'tr')->render())
+        ->not->toContain('Source:');
+});
+
+test('a source that is no platform is refused', function (): void {
+    Mail::fake();
+
+    $this->post(route('contact.store'), validMessage(['source' => 'facebook']))->assertSessionHasErrors('source');
+
+    Mail::assertNothingQueued();
+});

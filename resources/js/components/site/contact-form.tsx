@@ -98,15 +98,24 @@ function Sent({ onAgain }: { onAgain: () => void }) {
   );
 }
 
-function Form() {
+/** `source`: the platform a welcome page's visitor came from (pages/site/welcome.tsx), sent along. */
+function Form({ source }: { source?: string }) {
   const t = useMessages();
   const copy = t.contact.form;
   const routes = useRoutes();
   const id = useId();
   const [sent, setSent] = useState(false);
 
-  const form = useForm<{ topic: Topic | ''; name: string; email: string; message: string; [HONEYPOT]: string }>({
+  const form = useForm<{
+    topic: Topic | '';
+    name: string;
+    email: string;
+    message: string;
+    source: string;
+    [HONEYPOT]: string;
+  }>({
     topic: '',
+    source: source ?? '',
     name: '',
     email: '',
     message: '',
@@ -313,14 +322,14 @@ function WhatsApp() {
   );
 }
 
-export default function ContactForm({ whatsapp }: { whatsapp: boolean }) {
+export default function ContactForm({ whatsapp, source }: { whatsapp: boolean; source?: string }) {
   const copy = useMessages().contact.form;
 
   return (
     <HomeSection id="message" eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
       <Cells columns={whatsapp ? 3 : 1} from="lg">
         <div className={cn(cell, whatsapp && 'lg:col-span-2')}>
-          <Form />
+          <Form source={source} />
         </div>
         {whatsapp && <WhatsApp />}
       </Cells>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Site;
 
 use App\Enums\Locale;
+use App\Enums\WelcomePlatform;
 use App\Http\Controllers\Controller;
 use App\Mail\ContactMessage;
 use Illuminate\Http\RedirectResponse;
@@ -62,6 +63,8 @@ final class ContactController extends Controller
             'email' => ['required', 'string', 'email', 'max:255'],
             'topic' => ['required', 'string', Rule::in(self::TOPICS)],
             'message' => ['required', 'string', 'min:10', 'max:'.self::MAX_LENGTH],
+            // Sent from a welcome page (WelcomeController): the platform its sender came from.
+            'source' => ['nullable', 'string', Rule::enum(WelcomePlatform::class)],
         ]);
 
         $this->throttle($request);
@@ -73,6 +76,7 @@ final class ContactController extends Controller
                 topic: $validated['topic'],
                 body: $validated['message'],
                 language: Locale::current()->value,
+                source: WelcomePlatform::tryFrom((string) ($validated['source'] ?? ''))?->label(),
             ));
         } catch (Throwable $throwable) {
             // Nothing is stored, so a message that could not be sent is lost: say so, and the

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\Locale;
+use App\Enums\WelcomePlatform;
 use App\Http\Controllers\Site\CommentController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\ContactWhatsAppController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Site\PostReadController;
 use App\Http\Controllers\Site\ProjectController;
 use App\Http\Controllers\Site\RobotsController;
 use App\Http\Controllers\Site\SitemapController;
+use App\Http\Controllers\Site\WelcomeController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
@@ -53,6 +55,10 @@ foreach (Locale::cases() as $locale) {
             Route::inertia('terms-of-service', 'site/legal', ['document' => 'terms'])->name('terms');
             Route::inertia('privacy-policy', 'site/legal', ['document' => 'privacy'])->name('privacy');
             // The same for everyone, like the crawler files below: no session, no cookies.
+            // The page a platform's bio links to (tedem.dev/x); only the platforms listed match.
+            Route::get('{platform}', WelcomeController::class)
+                ->whereIn('platform', WelcomePlatform::values())
+                ->name('welcome');
             Route::get('feed.xml', FeedController::class)
                 ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])
                 ->name('feed');

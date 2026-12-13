@@ -2,13 +2,15 @@ import AdminPage from '@/components/admin/page';
 import InputError from '@/components/shared/form/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { destroy as clearCurrentWork, update as updateCurrentWork } from '@/routes/admin/current-work';
 import { destroy, index, store } from '@/routes/admin/statuses';
-import type { AdminStatus } from '@/types';
+import type { AdminCurrentWork, AdminStatus } from '@/types';
 import { Form, Head } from '@inertiajs/react';
-import { Send, Trash2 } from 'lucide-react';
+import { Eraser, Save, Send, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 /*
@@ -20,6 +22,8 @@ type StatusesPageProps = {
   statuses: AdminStatus[];
   maxLength: number;
   lifetimeHours: number;
+  currentWork: AdminCurrentWork | null;
+  currentWorkLimits: { title: number; description: number };
 };
 
 const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
@@ -33,6 +37,118 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
 function timeLeft(expiresAt: string) {
   const minutes = Math.max(0, Math.round((new Date(expiresAt).getTime() - Date.now()) / 60_000));
   return minutes >= 60 ? `${Math.floor(minutes / 60)} h left` : `${minutes} min left`;
+}
+
+/**
+ * "Now": what I am working on, shown on the welcome pages (tedem.dev/x and the rest) until
+ * it is changed or cleared. Saving replaces it.
+ */
+function CurrentWorkForm({
+  currentWork,
+  limits,
+}: {
+  currentWork: AdminCurrentWork | null;
+  limits: { title: number; description: number };
+}) {
+  return (
+    <section className="border-border flex max-w-2xl flex-col gap-4 border p-5">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-sm font-medium">Now</h2>
+          <p className="text-muted-foreground text-xs">
+            What you are working on, on the welcome pages until you change it.
+            {currentWork?.updatedAt && (
+              <>
+                {' '}
+                Updated{' '}
+                <time dateTime={currentWork.updatedAt} className="tabular-nums">
+                  {DATE_FORMAT.format(new Date(currentWork.updatedAt))}
+                </time>
+                .
+              </>
+            )}
+          </p>
+        </div>
+        {currentWork && (
+          <Form
+            {...clearCurrentWork.form()}
+            options={{ preserveScroll: true }}
+            onBefore={() => window.confirm('Clear Now? The card leaves the welcome pages at once.')}
+          >
+            {({ processing }) => (
+              <Button type="submit" variant="ghost" size="sm" disabled={processing}>
+                <Eraser aria-hidden="true" />
+                Clear
+              </Button>
+            )}
+          </Form>
+        )}
+      </div>
+
+      {/* Keyed on the saved version so clearing empties the fields. */}
+      <Form
+        key={currentWork?.updatedAt ?? 'empty'}
+        {...updateCurrentWork.form()}
+        options={{ preserveScroll: true }}
+        className="flex flex-col gap-4"
+      >
+        {({ processing, errors }) => (
+          <>
+            <div className="grid gap-2">
+              <Label htmlFor="now-title">Project</Label>
+              <Input
+                id="now-title"
+                name="title"
+                required
+                maxLength={limits.title}
+                defaultValue={currentWork?.title ?? ''}
+                placeholder="talep.app"
+              />
+              <InputError message={errors.title} />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-2">
+                <Label htmlFor="now-description-tr">Description (Turkish)</Label>
+                <Textarea
+                  id="now-description-tr"
+                  name="description_tr"
+                  rows={2}
+                  maxLength={limits.description}
+                  defaultValue={currentWork?.descriptionTr ?? ''}
+                  className="resize-none"
+                />
+                <InputError message={errors.description_tr} />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="now-description-en">Description (English)</Label>
+                <Textarea
+                  id="now-description-en"
+                  name="description_en"
+                  rows={2}
+                  maxLength={limits.description}
+                  defaultValue={currentWork?.descriptionEn ?? ''}
+                  className="resize-none"
+                />
+                <InputError message={errors.description_en} />
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="now-url">Link (optional)</Label>
+              <Input id="now-url" name="url" type="url" defaultValue={currentWork?.url ?? ''} placeholder="https://" />
+              <InputError message={errors.url} />
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-muted-foreground text-xs">One description fills in for the other when it is empty.</p>
+              <Button type="submit" disabled={processing}>
+                <Save aria-hidden="true" />
+                Save
+              </Button>
+            </div>
+          </>
+        )}
+      </Form>
+    </section>
+  );
 }
 
 function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHours: number }) {
@@ -78,12 +194,23 @@ function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHou
   );
 }
 
-export default function StatusesIndex({ statuses, maxLength, lifetimeHours }: StatusesPageProps) {
+export default function StatusesIndex({
+  statuses,
+  maxLength,
+  lifetimeHours,
+  currentWork,
+  currentWorkLimits,
+}: StatusesPageProps) {
   return (
     <>
       <Head title="Statuses" />
 
-      <AdminPage title="Statuses" description="Short updates that play like a story on the home page for a day.">
+      <AdminPage
+        title="Statuses"
+        description="Now, for the welcome pages, and short updates that play like a story on the home page for a day."
+      >
+        <CurrentWorkForm currentWork={currentWork} limits={currentWorkLimits} />
+
         <Composer maxLength={maxLength} lifetimeHours={lifetimeHours} />
 
         {statuses.length === 0 ? (
