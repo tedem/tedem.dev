@@ -127,6 +127,12 @@ Migrations work the same way: a table or column for something new is `feat`, one
 - Each commit stands on its own: the tests pass and the app runs at every commit, not only at the last one.
 - `git mv` and `git rm` stage their change at once. Before committing part of the work, check `git diff --cached --stat` for renames and deletions that belong to the next commit, and move them out with `git restore --staged <path>`.
 
+#### Pushed history stays
+
+- The rules apply from the day they change. A commit that kept the rules of its day stays as it is when a rule is added or tightened later.
+- A type or message found wrong after the push stays too; the next commit of that kind gets it right.
+- Pushed history is rewritten only to take out what must not be there: a secret, personal data, or a file committed by mistake (a build, a dump). Rotate a leaked secret first, since a rewrite does not unpublish it.
+
 ### Examples
 
 ```text
