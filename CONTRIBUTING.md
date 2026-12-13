@@ -2,7 +2,7 @@
 
 ## Commit messages
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/). `commitlint.config.js` checks most of the rules below on every commit: the form of the message, and from [`@tedem/commitlint-plugin-tidy`](https://github.com/tedem/commitlint-plugin-tidy) these:
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/). `commitlint.config.js` checks most of the rules below on every commit: the form of the message, and from [`@tedem/commitlint-plugin-copyedit`](https://github.com/tedem/commitlint-plugin-copyedit) these:
 
 - **The type fits the files:** a `docs` commit changes only Markdown or comments, a `test` commit only tests, a `chore` neither the app's code nor its tests, and so on, as [Choosing the type](#choosing-the-type) says. A commit that fails this is either the wrong type or two changes to split.
 - **The subject starts with a verb:** from the plugin's list. A verb missing there is added to the `subject-starts-with-verb` rule's `add` option in `commitlint.config.js`, in the same commit.
