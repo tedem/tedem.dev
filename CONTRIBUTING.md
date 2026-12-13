@@ -19,6 +19,12 @@ It reads the staged files. To check a message before staging, name the files of 
 echo "fix: keep product buttons aligned" | COMMIT_FILES="resources/js/pages/site/projects.tsx" npx commitlint
 ```
 
+To check a commit already made, such as a message rewritten in history, name the commit; its own files and diffs are read:
+
+```bash
+git log -1 --format=%B 30db687 | COMMIT_REF=30db687 npx commitlint
+```
+
 ```text
 type: subject
 
