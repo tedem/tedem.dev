@@ -47,6 +47,52 @@ export function Availability() {
   );
 }
 
+/**
+ * The heading's second line: a line is drawn under the product as the page opens. Those who
+ * prefer less motion see it already drawn.
+ */
+function Eyebrow() {
+  const t = useMessages();
+  const { eyebrow, mark } = t.hero;
+  const [before, after = ''] = eyebrow.split(mark);
+  // The comma right after the product stays on its line.
+  const [, stuck = '', rest = ''] = /^(\S*)([\s\S]*)$/.exec(after) ?? [];
+
+  // A translation whose sentence lacks its mark is shown as written.
+  if (before === eyebrow) return <span className="text-subtle block">{eyebrow}</span>;
+
+  return (
+    <span className="text-subtle block">
+      {before}
+      <span className="whitespace-nowrap">
+        <span className="text-foreground relative inline-block">
+          {mark}
+          <svg
+            viewBox="0 0 200 12"
+            preserveAspectRatio="none"
+            className="absolute -bottom-[0.1em] left-0 h-[0.14em] w-full overflow-visible"
+            aria-hidden="true"
+          >
+            <path
+              d="M2 9 C 50 3, 120 2, 198 6"
+              pathLength={1}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="4"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+              strokeDasharray="1"
+              className="motion-safe:animate-[draw-underline_900ms_ease-out_600ms_both]"
+            />
+          </svg>
+        </span>
+        {stuck}
+      </span>
+      {rest}
+    </span>
+  );
+}
+
 function Actions() {
   const t = useMessages();
 
@@ -244,7 +290,7 @@ export default function Hero() {
           <span className="block">
             {t.hero.greeting} {NAME}.
           </span>
-          <span className="text-subtle block">{t.hero.eyebrow}</span>
+          <Eyebrow />
         </h1>
 
         <p className="text-muted-foreground max-w-[37.25rem] text-[1.0625rem]/[1.5] font-medium tracking-[-0.01em] text-pretty">

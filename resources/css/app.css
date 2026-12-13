@@ -636,7 +636,7 @@
   }
 }
 
-/* The stroke drawn under the name on a welcome page. */
+/* The stroke drawn under the name on a welcome page, and under the product on the home page. */
 @keyframes draw-underline {
   from {
     stroke-dashoffset: 1;
