@@ -2,5 +2,8 @@
 
 Topic: {{ $topic }}
 Language: {{ $language }}
+@if ($source)
+Source: {{ $source }}
+@endif
 
 {{ $body }}

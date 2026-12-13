@@ -79,7 +79,7 @@ final class HandleInertiaRequests extends Middleware
     /**
      * Where the language switcher leads from this page: the same page in every language.
      * A post exists in one language only, so from a post it leads to the other language's
-     * post list.
+     * post list. A welcome page leads to the same platform's page.
      *
      * @return array<string, string>|null
      */
@@ -87,6 +87,18 @@ final class HandleInertiaRequests extends Middleware
     {
         $name = (string) $request->route()?->getName();
         $page = Str::after($name, Locale::fromRouteName($name)->routePrefix());
+
+        // A welcome page leads to the same platform's page in the other language.
+        if ($page === 'welcome') {
+            $platform = $request->route('platform');
+            $alternates = [];
+
+            foreach (Locale::cases() as $locale) {
+                $alternates[$locale->value] = route($locale->route('welcome'), ['platform' => $platform]);
+            }
+
+            return $alternates;
+        }
 
         $target = match (true) {
             in_array($page, Locale::PAGES, true) => $page,
