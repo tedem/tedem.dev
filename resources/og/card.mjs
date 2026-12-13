@@ -255,15 +255,25 @@ function detail({ label, value }) {
  *   title    the title's text or elements, at `titleSize` px
  *   lead     the summary's elements (see lead()), two lines at most
  *   details  { label, value } pairs for the row at the bottom
+ *   width, height  the canvas, 1200x630 unless another place asks for its own size
  */
-export function card({ site, eyebrow = null, title, titleSize: size, lead: summary, details }) {
-  const inner = WIDTH - 2 * FRAME;
+export function card({
+  site,
+  eyebrow = null,
+  title,
+  titleSize: size,
+  lead: summary,
+  details,
+  width = WIDTH,
+  height = HEIGHT,
+}) {
+  const inner = width - 2 * FRAME;
 
   return h(
     'div',
     {
-      width: WIDTH,
-      height: HEIGHT,
+      width,
+      height,
       display: 'flex',
       backgroundColor: BACKGROUND,
       color: FOREGROUND,
@@ -277,14 +287,14 @@ export function card({ site, eyebrow = null, title, titleSize: size, lead: summa
         left: FRAME,
         top: 0,
         width: inner,
-        height: HEIGHT,
+        height,
         display: 'flex',
         flexDirection: 'column',
         borderLeft: `1px solid ${BORDER}`,
         borderRight: `1px solid ${BORDER}`,
       },
       // The dots of the site's pages, fading out from the top right.
-      h('div', { position: 'absolute', top: HEADER, right: 0, display: 'flex' }, dots(inner / 2, HEIGHT - HEADER)),
+      h('div', { position: 'absolute', top: HEADER, right: 0, display: 'flex' }, dots(inner / 2, height - HEADER)),
       // Header: the logo and wordmark, and the address.
       h(
         'div',
@@ -363,10 +373,13 @@ export function card({ site, eyebrow = null, title, titleSize: size, lead: summa
   );
 }
 
-/** The card as a PNG file, written beside the target and renamed, so a request never reads half of it. */
-export async function writeCard(element, output) {
-  const svg = await satori(element, { width: WIDTH, height: HEIGHT, fonts });
-  const png = new Resvg(svg, { fitTo: { mode: 'width', value: WIDTH } }).render().asPng();
+/**
+ * The card as a PNG file, written beside the target and renamed, so a request never reads
+ * half of it. The size is the card's own (card()'s width and height).
+ */
+export async function writeCard(element, output, { width = WIDTH, height = HEIGHT } = {}) {
+  const svg = await satori(element, { width, height, fonts });
+  const png = new Resvg(svg, { fitTo: { mode: 'width', value: width } }).render().asPng();
 
   const temporary = `${output}.${process.pid}.tmp`;
   writeFileSync(temporary, png);
