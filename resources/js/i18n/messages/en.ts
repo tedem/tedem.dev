@@ -158,6 +158,8 @@ const en = {
     hours: 'Working hours',
     sections: 'On this page',
     eyebrow: 'From idea to product, on every screen.',
+    // The heading draws a line under `mark` (components/site/home/hero.tsx).
+    mark: 'product',
     greeting: "Hi, I'm",
     intro:
       'I design and build software for the web, mobile, games and the desktop. From the first sketch to the version in the store, all in one pair of hands.',

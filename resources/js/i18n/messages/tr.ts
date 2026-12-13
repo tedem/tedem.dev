@@ -147,6 +147,8 @@ const tr: Messages = {
     hours: 'Çalışma saatleri',
     sections: 'Bu sayfada',
     eyebrow: 'Fikirden ürüne, her ekranda.',
+    // The heading draws a line under `mark` (components/site/home/hero.tsx).
+    mark: 'ürüne',
     // Short on purpose: "Merhaba, ben" wraps the hero heading onto three lines.
     greeting: 'Ben',
     intro:
