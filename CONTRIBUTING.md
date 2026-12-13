@@ -11,7 +11,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/). `co
 - **No commit hashes or "sync with", "upstream", "cherry-pick".**
 - **A breaking change has both** the `!` and the `BREAKING CHANGE:` footer.
 
-Some rules stay with whoever writes the message: which of `feat`, `fix`, `refactor` and `perf` fits, whether `style` is formatting only, whether a body says something the diff cannot, and whether the rest of the subject reads well.
+Some rules stay with whoever writes the message: which of `feat`, `fix`, `refactor` and `perf` fits, whether `style` is formatting only, whether code the plugin does not spot (package names, classes, environment variables, values) is in backticks, whether a body says something the diff cannot, and whether the rest of the subject reads well.
 
 It reads the staged files. To check a message before staging, name the files of the commit:
 
@@ -33,7 +33,18 @@ Optional-Footer: value
 - **Say what changed, not where it came from:** a change taken from upstream (a starter kit, another project) is described as this project's own change, without commit hashes or "sync with …" (`fix: keep encoded redirects and falsy db options`).
 - **No articles:** leave out _a_, _an_ and _the_ ("fix: show toasts in admin area").
 - **American English:** _color_, _center_, _behavior_, _gray_, _license_, _organize_, _canceled_, never _colour_, _centre_, _behaviour_, _grey_, _licence_, _organise_ or _cancelled_ ("fix: use ring color for default outlines"). The same goes for the body.
-- **Code in backticks:** file names, functions, classes and commands (``feat: serve `robots.txt` per environment``).
+- **Code in backticks:** anything written exactly as it is typed or read in code (``feat: serve `robots.txt` per environment``):
+  - file names, extensions, folders and paths: `robots.txt`, `.env`, `.blade.php`, `resources/js/`
+  - package names: `laravel/fortify`, `lucide-react`
+  - commands and scripts: `php artisan migrate`, `queue:work`, `npm run build`
+  - functions, methods, classes and static members: `flush()`, `Post::query`, `PostController`
+  - variables, environment variables, constants and config keys: `$post`, `APP_DEBUG`, `app.debug`
+  - flags and options: `--force`
+  - literal values, HTTP methods and status codes: `true`, `null`, `POST`, `404`
+  - HTML elements, attributes and CSS classes: `<img>`, `alt`, `sr-only`
+  - database tables and columns: `users`, `email_verified_at`
+  - error messages copied from a log or the terminal
+- **Not in backticks:** names of products, services and companies (Laravel, Cloudflare, npm as a tool, but `npm install` as a command), version numbers (^1.45.0) and URLs.
 - **No scope:** `feat: …`, never `feat(admin): …`; the type and subject say enough for a project this size.
 - **Breaking changes:** add `!` after the type (`feat!: ...`).
 
