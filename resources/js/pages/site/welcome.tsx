@@ -11,7 +11,7 @@ import { GUTTER } from '@/components/site/container';
 import { Availability } from '@/components/site/home/hero';
 import { StatusDot } from '@/components/site/status-dot';
 import { DotField } from '@/components/site/ornaments';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { LEGAL_NAME, NAME } from '@/content/profile';
 import { useOwnerTime } from '@/hooks/use-owner-time';
 import { formatPostDate, useLocale, useMessages } from '@/i18n';

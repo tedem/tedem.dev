@@ -11,7 +11,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from '@/components/ui/sidebar';
+} from '@/ui/sidebar';
 import { dashboard } from '@/routes/admin';
 import { index as commentsIndex } from '@/routes/admin/comments';
 import { index as postsIndex } from '@/routes/admin/posts';

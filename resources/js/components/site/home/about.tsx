@@ -1,5 +1,5 @@
 import { cell, Cells, HomeSection } from '@/components/site/home/section';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { CAREER_START, yearsSince } from '@/content/profile';
 import { useOwnerTime } from '@/hooks/use-owner-time';
 import { useMessages, useRoutes } from '@/i18n';

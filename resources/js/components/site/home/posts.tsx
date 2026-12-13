@@ -1,5 +1,5 @@
 import { cell, Cells, HomeSection } from '@/components/site/home/section';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { formatPostDate, useLocale, useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { PostSummary } from '@/types';

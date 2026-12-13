@@ -1,5 +1,5 @@
 import { Bluesky, X } from '@/components/shared/icons/brands';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/ui/button';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';

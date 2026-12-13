@@ -1,10 +1,10 @@
 import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { HomeSection } from '@/components/site/home/section';
 import { StatusDot } from '@/components/site/status-dot';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/ui/button';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
+import { Textarea } from '@/ui/textarea';
 import { EMAIL } from '@/content/profile';
 import { useMessages, useRoutes } from '@/i18n';
 import { useLegalTitles } from '@/i18n/legal/titles';

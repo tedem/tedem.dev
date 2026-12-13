@@ -3,9 +3,9 @@ import { router } from '@inertiajs/react';
 import { usePasskeyVerify } from '@laravel/passkeys/react';
 import { KeyRound } from 'lucide-react';
 import InputError from '@/components/shared/form/input-error';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { Spinner } from '@/components/ui/spinner';
+import { Button } from '@/ui/button';
+import { Separator } from '@/ui/separator';
+import { Spinner } from '@/ui/spinner';
 import { dashboard } from '@/routes/admin';
 import { login, loginOptions } from '@/routes/passkey';
 

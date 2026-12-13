@@ -4,7 +4,7 @@ import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { HomeSection } from '@/components/site/home/section';
 import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { EMAIL, formatHour, MAILTO, mailtoWithSubject, SOCIALS, WORKING_HOURS } from '@/content/profile';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useOwnerTime } from '@/hooks/use-owner-time';

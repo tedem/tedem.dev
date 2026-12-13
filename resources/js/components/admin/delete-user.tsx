@@ -4,7 +4,7 @@ import ProfileController from '@/actions/App/Http/Controllers/Admin/Settings/Pro
 import SettingsSection from '@/components/admin/settings-section';
 import InputError from '@/components/shared/form/input-error';
 import PasswordInput from '@/components/shared/form/password-input';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import {
   Dialog,
   DialogClose,
@@ -13,8 +13,8 @@ import {
   DialogFooter,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
+} from '@/ui/dialog';
+import { Label } from '@/ui/label';
 
 export default function DeleteUser() {
   const passwordInput = useRef<HTMLInputElement>(null);

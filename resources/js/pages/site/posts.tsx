@@ -1,10 +1,10 @@
-import { Kbd } from '@/components/ui/kbd';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Kbd } from '@/ui/kbd';
+import { Tabs, TabsList, TabsTrigger } from '@/ui/tabs';
 import { playSound } from '@/lib/sounds';
 import { GUTTER } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { formatPostDate, LOCALES, useLocale, useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { PostListItem } from '@/types';

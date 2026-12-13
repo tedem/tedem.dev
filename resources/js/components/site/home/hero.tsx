@@ -4,7 +4,7 @@ import { RollingDigits } from '@/components/site/rolling-digits';
 import Container from '@/components/site/container';
 import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { DotField } from '@/components/site/ornaments';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { formatUtcOffset, useOwnerTime } from '@/hooks/use-owner-time';
 import { useState } from 'react';
 import { useMessages, useRoutes } from '@/i18n';

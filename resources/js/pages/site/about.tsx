@@ -2,7 +2,7 @@ import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { GUTTER, SIDEBAR_GRID } from '@/components/site/container';
 import PageIntro from '@/components/site/page-intro';
 import SideNav from '@/components/site/side-nav';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { CAREER_START, CURRENT_FOCUS, EMAIL, MAILTO, SOCIALS, STACK_GROUPS, yearsSince } from '@/content/profile';
 import { useOwnerTime } from '@/hooks/use-owner-time';
 import { type Messages, useMessages } from '@/i18n';

@@ -2,7 +2,7 @@ import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { HomeSection } from '@/components/site/home/section';
 import PageIntro from '@/components/site/page-intro';
 import { ProductStatus } from '@/components/site/project-cells';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import type { FeaturedProject } from '@/content/projects';
 import { useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';

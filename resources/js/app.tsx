@@ -1,5 +1,5 @@
 import { createInertiaApp, router } from '@inertiajs/react';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { TooltipProvider } from '@/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import SiteLayout from '@/layouts/site/layout';
 import type { ComponentType } from 'react';

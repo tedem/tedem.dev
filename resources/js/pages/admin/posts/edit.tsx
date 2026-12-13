@@ -1,7 +1,7 @@
 import PostController from '@/actions/App/Http/Controllers/Admin/PostController';
 import AdminPage from '@/components/admin/page';
 import PostForm from '@/components/admin/post-form';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { index } from '@/routes/admin/posts';
 import type { EditablePost } from '@/types';
 import { Form, Head } from '@inertiajs/react';

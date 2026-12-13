@@ -2,9 +2,9 @@ import BrandMark from '@/components/shared/brand-mark';
 import { GUTTER } from '@/components/site/container';
 import { LanguageLinks } from '@/components/site/language-picker';
 import { OPEN_TERMINAL_EVENT } from '@/components/site/terminal';
-import { Kbd } from '@/components/ui/kbd';
-import { Button } from '@/components/ui/button';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Kbd } from '@/ui/kbd';
+import { Button } from '@/ui/button';
+import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { LEGAL_NAME, mailtoWithSubject, SOCIALS, WORDMARK } from '@/content/profile';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
@@ -110,7 +110,7 @@ function CallToAction() {
 /**
  * Light / dark / system picker. Reuses the starter kit's useAppearance hook, so
  * the choice is stored and applied the same way as everywhere else in the app.
- * A shadcn/ui toggle group of icon-only items: each has a name (aria-label) and a
+ * A toggle group of icon-only items: each has a name (aria-label) and a
  * tooltip (title); Radix exposes the selected one to assistive tech.
  */
 function ThemeSwitch() {
