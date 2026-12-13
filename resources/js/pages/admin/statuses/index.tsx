@@ -1,10 +1,10 @@
 import AdminPage from '@/components/admin/page';
 import InputError from '@/components/shared/form/input-error';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/ui/badge';
+import { Button } from '@/ui/button';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
+import { Textarea } from '@/ui/textarea';
 import { cn } from '@/lib/utils';
 import { destroy as clearCurrentWork, update as updateCurrentWork } from '@/routes/admin/current-work';
 import { destroy, index, store } from '@/routes/admin/statuses';

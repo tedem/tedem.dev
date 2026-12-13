@@ -1,8 +1,8 @@
 import { cell, Cells } from '@/components/site/cells';
 import { LiveBadge } from '@/components/site/project-cells';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Button } from '@/ui/button';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
 import { type FeaturedProject, projectUrl } from '@/content/projects';
 import { LOCALES, useLocale, useMessages, useRoutes } from '@/i18n';
 import { Link } from '@inertiajs/react';

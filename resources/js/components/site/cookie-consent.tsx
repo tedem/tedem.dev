@@ -1,7 +1,7 @@
 import { StatusDot } from '@/components/site/status-dot';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Switch } from '@/components/ui/switch';
+import { Button } from '@/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/dialog';
+import { Switch } from '@/ui/switch';
 import { useMessages, useRoutes } from '@/i18n';
 import {
   acceptAll,

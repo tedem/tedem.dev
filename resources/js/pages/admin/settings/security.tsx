@@ -4,8 +4,8 @@ import SecurityController from '@/actions/App/Http/Controllers/Admin/Settings/Se
 import SettingsSection from '@/components/admin/settings-section';
 import InputError from '@/components/shared/form/input-error';
 import PasswordInput from '@/components/shared/form/password-input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import { Button } from '@/ui/button';
+import { Label } from '@/ui/label';
 import { edit } from '@/routes/admin/security';
 import type { Props as ManagePasskeysProps } from '@/components/admin/manage-passkeys';
 import ManagePasskeys from '@/components/admin/manage-passkeys';

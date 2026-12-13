@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/ui/badge';
 import type { PostStatus } from '@/types';
 
 const LABELS: Record<PostStatus, string> = {

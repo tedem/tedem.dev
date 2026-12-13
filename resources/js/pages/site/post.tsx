@@ -7,7 +7,7 @@ import Metadata from '@/components/site/metadata';
 import { ReadingMeter } from '@/components/site/post-insights';
 import { QuoteSelection } from '@/components/site/quote-selection';
 import { ShareIcons, useShareUrl } from '@/components/site/share';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { NAME } from '@/content/profile';
 import { useActiveSection } from '@/hooks/use-active-section';
 import { useReadTracker } from '@/hooks/use-read-tracker';

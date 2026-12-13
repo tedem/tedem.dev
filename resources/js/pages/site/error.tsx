@@ -1,7 +1,7 @@
 import { cell, Cells } from '@/components/site/cells';
 import { GUTTER } from '@/components/site/container';
 import { HoleGame } from '@/components/site/hole-game';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { Head, Link, usePage } from '@inertiajs/react';

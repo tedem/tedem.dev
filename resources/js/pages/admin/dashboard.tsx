@@ -1,5 +1,5 @@
 import AdminPage from '@/components/admin/page';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/ui/button';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes/admin';
 import { edit as editAppearance } from '@/routes/admin/appearance';
