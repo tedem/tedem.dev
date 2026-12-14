@@ -9,7 +9,6 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/). `co
 - **Names keep their spelling,** from the plugin's list and this site's own names in `commitlint.config.js`; names that are also common words (React, Steam) are left out.
 - **Code is in backticks:** file names, Artisan commands, calls, static members, variables and flags.
 - **No commit hashes or "sync with", "upstream", "cherry-pick".**
-- **A breaking change has both** the `!` and the `BREAKING CHANGE:` footer.
 
 Some rules stay with whoever writes the message: which of `feat`, `fix`, `refactor` and `perf` fits, whether `style` is formatting only, whether code the plugin does not spot (package names, classes, environment variables, values) is in backticks, whether a body says something the diff cannot, and whether the rest of the subject reads well.
 
@@ -52,7 +51,7 @@ Optional-Footer: value
   - error messages copied from a log or the terminal
 - **Not in backticks:** names of products, services and companies (Laravel, Cloudflare, npm as a tool, but `npm install` as a command), version numbers (^1.45.0) and URLs.
 - **No scope:** `feat: …`, never `feat(admin): …`; the type and subject say enough for a project this size.
-- **Breaking changes:** add `!` after the type (`feat!: ...`).
+- **Breaking changes:** `!` after the type (`feat!: …`), a `BREAKING CHANGE:` footer, or both.
 
 ### Body and footer
 
@@ -60,7 +59,7 @@ Only when they add something the header and the diff cannot say; never to repeat
 
 - **Body**, after a blank line, when the reason is not obvious: why this way and not another, a trade-off, a step someone has to take after pulling (run a command, set a variable), or a side effect worth knowing. Plain prose, wrapped at 72 characters.
 - **Footer**, after a blank line, as `Token: value` lines (`BREAKING CHANGE` keeps its space):
-  - `BREAKING CHANGE: …` says what breaks and how to move on, alongside the `!` in the header.
+  - `BREAKING CHANGE: …` says what breaks and how to move on.
   - `Refs: #12`, `Closes: #12` link an issue.
   - `Co-authored-by: Name <email>` credits someone who wrote part of the change.
 
@@ -102,7 +101,7 @@ The type follows what the change does, not which file it touches. Ask, in this o
 - updating the settings of a tool that only checks the code (`phpstan.neon`, `rector.php`, `pint.json`, `commitlint.config.js`, `.editorconfig`): `chore`
 - `.gitignore`, editor settings and local scripts used only while working on the project: `chore`
 
-Removing something people still use (a page, a route, an Artisan command run on the server, an option) changes behavior: that is `feat`, with `!` and a `BREAKING CHANGE` footer when someone has to act on it.
+Removing something people still use (a page, a route, an Artisan command run on the server, an option) changes behavior: that is `feat`, marked as a breaking change when someone has to act on it.
 
 #### `fix` or `ci`
 
