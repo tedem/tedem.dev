@@ -267,6 +267,11 @@ const en = {
           'The settings and gear of professional esports players, a profile of your own and a team finder: see what the pros play with, and carry your sensitivity from one game to another.',
         tags: ['Esports', 'Game settings', 'Team finder'],
       },
+      defter: {
+        summary:
+          'CRM, bookkeeping and stock for small businesses in one panel: customers, quotes, invoices and what is in the warehouse, with e-Invoice, e-Archive and e-Despatch built in.',
+        tags: ['CRM', 'Bookkeeping', 'e-Invoicing'],
+      },
       alpine: {
         summary:
           'A modern, all-in-one theme for MyBB 1.8: every page redesigned, light and dark mode, a phone-friendly layout, with notifications, reactions and mentions built in. Free, with more in Pro and Pro Max.',

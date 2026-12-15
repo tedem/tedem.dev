@@ -1,4 +1,5 @@
 import alpineIcon from '@/../images/projects/alpine.svg';
+import defterIcon from '@/../images/projects/defter.svg';
 import settinyIcon from '@/../images/projects/settiny.svg';
 import verimIcon from '@/../images/projects/verim.svg';
 import zipCleanerIcon from '@/../images/projects/zip-cleaner.png';
@@ -10,7 +11,7 @@ import zipCleanerIcon from '@/../images/projects/zip-cleaner.png';
  * from the server (App\Support\GitHubRepositories).
  */
 
-export type FeaturedProjectKey = 'settiny' | 'alpine' | 'verim' | 'zipCleaner';
+export type FeaturedProjectKey = 'settiny' | 'defter' | 'alpine' | 'verim' | 'zipCleaner';
 
 export type FeaturedProject = {
   key: FeaturedProjectKey;
@@ -55,13 +56,18 @@ export type FeaturedProject = {
   version?: string;
   /** A path on the site worth a second button ("Browse players"). */
   browsePath?: string;
-  /** Whether the site serves English at its root and other languages under their code ("/tr"). */
+  /**
+   * Whether the site serves its pages in the visitor's language: `rootLocale` at its root,
+   * the other languages under their code ("/tr", "/en").
+   */
   localized?: boolean;
+  /** The language a localized site serves at its root; English when not given. */
+  rootLocale?: string;
 };
 
 /** A page of the project, in the visitor's language when the project has it. */
 export function projectUrl(project: FeaturedProject, locale: string, path = '') {
-  const prefix = project.localized && locale !== 'en' ? `/${locale}` : '';
+  const prefix = project.localized && locale !== (project.rootLocale ?? 'en') ? `/${locale}` : '';
 
   return `${project.url}${prefix}${path}`;
 }
@@ -77,6 +83,15 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     games: ['Counter-Strike 2', 'VALORANT', 'Fortnite'],
     browsePath: '/players',
     localized: true,
+  },
+  {
+    key: 'defter',
+    name: 'Defter',
+    url: 'https://usedefter.com',
+    host: 'usedefter.com',
+    icon: defterIcon,
+    localized: true,
+    rootLocale: 'tr',
   },
   {
     key: 'alpine',
