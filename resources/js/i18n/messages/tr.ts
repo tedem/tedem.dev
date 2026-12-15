@@ -254,6 +254,11 @@ const tr: Messages = {
           'Profesyonel e-spor oyuncularının ayarları ve ekipmanları, kendi profilin ve takım bulucu: profesyonellerin neyle oynadığını gör, hassasiyetini bir oyundan diğerine taşı.',
         tags: ['E-spor', 'Oyun ayarları', 'Takım bulucu'],
       },
+      defter: {
+        summary:
+          'KOBİ’ler için CRM, ön muhasebe ve stok tek panelde: müşteriler, teklifler, faturalar ve depodaki ürünler; e-Fatura, e-Arşiv ve e-İrsaliye dahil.',
+        tags: ['CRM', 'Ön muhasebe', 'e-Fatura'],
+      },
       alpine: {
         summary:
           'MyBB 1.8 için modern, hepsi bir arada bir tema: baştan tasarlanan sayfalar, açık ve koyu mod, telefona uygun düzen; bildirimler, tepkiler ve bahsetmeler. Ücretsiz; Pro ve Pro Max sürümleriyle daha fazlası.',
