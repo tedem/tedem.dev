@@ -194,6 +194,8 @@ const en = {
     visit: 'Visit site',
     onGitHub: 'View on GitHub',
     onMyBBMods: 'View on MyBB Mods',
+    /** A button to the same product for other software ("Flarum 2 version"). */
+    siblingOf: (platform: string) => `${platform} version`,
     buy: (edition: string) => `Buy ${edition}`,
     download: 'Download',
     downloadSoon: 'Not out yet',
@@ -274,8 +276,8 @@ const en = {
       },
       alpine: {
         summary:
-          'A modern, all-in-one theme for MyBB 1.8: every page redesigned, light and dark mode, a phone-friendly layout, with notifications, reactions and mentions built in. Free, with more in Pro and Pro Max.',
-        tags: ['MyBB', 'Theme', 'Dark mode'],
+          'A modern, all-in-one theme for MyBB 1.8 and Flarum 2: every page redesigned, light and dark mode, a phone-friendly layout and community features built in. Free, with more in the Pro editions. The Flarum version is coming soon.',
+        tags: ['MyBB', 'Flarum', 'Dark mode'],
       },
       verim: {
         summary:
@@ -393,15 +395,15 @@ const en = {
     },
     alpine: {
       eyebrow: 'Product story',
-      title: 'Today’s look for MyBB forums.',
-      lead: 'Alpine is an all-in-one theme for MyBB 1.8. It redesigns every page of the forum, works in light and dark mode and feels at home on a phone. The community features members expect today come built in. Free, with more in Pro and Pro Max.',
+      title: 'Today’s look for MyBB and Flarum forums.',
+      lead: 'Alpine is an all-in-one theme for forums: made for MyBB 1.8, and now coming to Flarum 2. It redesigns every page of the forum, works in light and dark mode and feels at home on a phone. The community features members expect today come built in. Free, with more in the Pro editions.',
       description:
-        'The story of Alpine: a MyBB 1.8 theme with every page redesigned, light and dark mode and a phone-friendly layout, in Free, Pro and Pro Max editions.',
+        'The story of Alpine: a theme for MyBB 1.8 and Flarum 2 with every page redesigned, light and dark mode and a phone-friendly layout, free with Pro editions.',
       figuresLabel: 'In figures',
       figures: [
-        { value: '3.0', label: 'version, December 2026' },
-        { value: '4', label: 'languages: English, Turkish, Polish, Spanish' },
-        { value: '14 days', label: 'free Pro Max trial' },
+        { value: '2', label: 'forum platforms: MyBB 1.8 and Flarum 2' },
+        { value: '3.0', label: 'MyBB version, December 2026' },
+        { value: '14 days', label: 'free Pro Max trial on MyBB' },
       ],
       problem: {
         label: 'The problem',
@@ -422,10 +424,10 @@ const en = {
         phone: 'Dark mode on a phone, with the navigation bar at the bottom',
       },
       editions: {
-        eyebrow: 'Editions',
+        eyebrow: 'MyBB editions',
         title: 'Start free, grow when you need to.',
         description:
-          'The theme is free. Pro and Pro Max are unlocked with a license key from the Admin CP, and a 14-day Pro Max trial can be started once per board.',
+          'On MyBB the theme is free. Pro and Pro Max are unlocked with a license key from the Admin CP, and a 14-day Pro Max trial can be started once per board.',
         free: 'Free',
         tiers: [
           {
@@ -461,12 +463,43 @@ const en = {
           'A compatibility layer that answers MyBB’s own markup makes plugins’ pages match the theme too, in light and dark mode.',
           'Accessibility was planned from the start: one main heading per page, labelled fields, keyboard focus always visible, and respect for “reduce motion”.',
           'License keys are checked on the forum’s own server; nothing is sent anywhere.',
+          'The Flarum version is not a port of the MyBB code: it is an extension written for Flarum 2 from the start, carrying the same design language and features over.',
         ],
         stackLabel: 'Built with',
       },
       customize: {
         title: 'Change its colors from one file.',
-        text: 'alpine-custom.css, in the Admin CP, loads after the theme’s styles. A few lines are enough, with no rebuild.',
+        text: 'On MyBB, alpine-custom.css in the Admin CP loads after the theme’s styles; a few lines like these are enough, with no rebuild. On Flarum, Admin → Appearance → Custom Styles does the same.',
+      },
+      flarum: {
+        eyebrow: 'Flarum 2',
+        title: 'The same theme, now on Flarum.',
+        description:
+          'Alpine for Flarum brings the same look to Flarum 2: every page redesigned, light and dark mode, a phone layout with a bottom tab bar. Free, with more in Pro. It is not out yet; its code is on GitHub.',
+        shot: 'The discussion list with Alpine for Flarum in light mode: tags, statistics and trending discussions',
+        phone: 'Dark mode on a phone, with the tab bar at the bottom',
+        tiers: [
+          {
+            name: 'Free',
+            items: [
+              'The whole theme, light and dark mode',
+              'A bottom tab bar on phones',
+              'The author’s column beside each post',
+              'Drafts, spoiler and callout blocks',
+              'Recent replies and related discussions',
+            ],
+          },
+          {
+            name: 'Pro',
+            items: [
+              'Accent colors and header patterns',
+              'Announcement bar and homepage hero',
+              'Reactions, best answer, view counts',
+              'Members page, levels, profile hover cards',
+              'Table of contents and reading progress',
+            ],
+          },
+        ],
       },
       cta: {
         title: 'Planning something for your community?',

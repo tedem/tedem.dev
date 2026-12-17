@@ -187,6 +187,8 @@ const tr: Messages = {
     buy: (edition: string) => `${edition} satın al`,
     download: 'İndir',
     downloadSoon: 'Henüz çıkmadı',
+    /** A button to the same product for other software ("Flarum 2 sürümü"). */
+    siblingOf: (platform: string) => `${platform} sürümü`,
     visitSoon: 'Henüz açılmadı',
     allProjects: 'Tüm projeler',
     readStory: 'Hikâyesini oku',
@@ -261,8 +263,8 @@ const tr: Messages = {
       },
       alpine: {
         summary:
-          'MyBB 1.8 için modern, hepsi bir arada bir tema: baştan tasarlanan sayfalar, açık ve koyu mod, telefona uygun düzen; bildirimler, tepkiler ve bahsetmeler. Ücretsiz; Pro ve Pro Max sürümleriyle daha fazlası.',
-        tags: ['MyBB', 'Tema', 'Koyu mod'],
+          'MyBB 1.8 ve Flarum 2 için modern, hepsi bir arada bir tema: baştan tasarlanan sayfalar, açık ve koyu mod, telefona uygun düzen ve içinde gelen topluluk özellikleri. Ücretsiz; Pro sürümleriyle daha fazlası. Flarum sürümü yakında.',
+        tags: ['MyBB', 'Flarum', 'Koyu mod'],
       },
       verim: {
         summary:
@@ -380,15 +382,15 @@ const tr: Messages = {
     },
     alpine: {
       eyebrow: 'Ürün hikâyesi',
-      title: 'MyBB forumlarına bugünün görünümü.',
-      lead: 'Alpine, MyBB 1.8 için hepsi bir arada bir tema. Forumun her sayfasını yeniden tasarlıyor; açık ve koyu modda, telefonda da rahat çalışıyor. Üyelerin bugün beklediği topluluk özellikleri temanın içinde geliyor. Ücretsiz; Pro ve Pro Max sürümleriyle daha fazlası.',
+      title: 'MyBB ve Flarum forumlarına bugünün görünümü.',
+      lead: 'Alpine, forumlar için hepsi bir arada bir tema: MyBB 1.8 için yapıldı, şimdi Flarum 2 için de geliyor. Forumun her sayfasını yeniden tasarlıyor; açık ve koyu modda, telefonda da rahat çalışıyor. Üyelerin bugün beklediği topluluk özellikleri temanın içinde. Ücretsiz; Pro sürümleriyle daha fazlası.',
       description:
-        'Alpine’in hikâyesi: MyBB 1.8 için her sayfası yeniden tasarlanan, açık ve koyu modlu, telefona uygun bir tema; Ücretsiz, Pro ve Pro Max sürümleri.',
+        'Alpine’in hikâyesi: MyBB 1.8 ve Flarum 2 için her sayfası yeniden tasarlanan, açık ve koyu modlu, telefona uygun bir tema; ücretsiz, Pro sürümleriyle.',
       figuresLabel: 'Rakamlarla',
       figures: [
-        { value: '3.0', label: 'sürüm, Aralık 2026' },
-        { value: '4', label: 'dil: İngilizce, Türkçe, Lehçe, İspanyolca' },
-        { value: '14 gün', label: 'ücretsiz Pro Max denemesi' },
+        { value: '2', label: 'forum yazılımı: MyBB 1.8 ve Flarum 2' },
+        { value: '3.0', label: 'MyBB sürümü, Aralık 2026' },
+        { value: '14 gün', label: 'MyBB’de ücretsiz Pro Max denemesi' },
       ],
       problem: {
         label: 'Sorun',
@@ -409,10 +411,10 @@ const tr: Messages = {
         phone: 'Telefonda koyu mod, alttaki gezinme çubuğuyla',
       },
       editions: {
-        eyebrow: 'Sürümler',
+        eyebrow: 'MyBB sürümleri',
         title: 'Ücretsiz başla, gerektikçe büyüt.',
         description:
-          'Tema ücretsiz. Pro ve Pro Max, yönetim panelinden bir lisans anahtarıyla açılıyor; forum başına bir kez 14 günlük Pro Max denemesi de var.',
+          'MyBB’de tema ücretsiz. Pro ve Pro Max, yönetim panelinden bir lisans anahtarıyla açılıyor; forum başına bir kez 14 günlük Pro Max denemesi de var.',
         free: 'Ücretsiz',
         tiers: [
           {
@@ -451,12 +453,43 @@ const tr: Messages = {
           'MyBB’nin kendi işaretlemesini karşılayan bir uyumluluk katmanı, eklentilerin sayfalarını da açık ve koyu modda temaya uyduruyor.',
           'Erişilebilirlik baştan düşünüldü: her sayfada tek ana başlık, etiketli alanlar, her zaman görünen klavye odağı ve “hareketi azalt” ayarına uyum.',
           'Lisans anahtarları forumun kendi sunucusunda doğrulanıyor; hiçbir yere veri gönderilmiyor.',
+          'Flarum sürümü MyBB kodunun bir aktarımı değil: Flarum 2 için baştan yazılmış bir eklenti, aynı tasarım dilini ve özellikleri Flarum’a taşıyor.',
         ],
         stackLabel: 'Yapıldığı araçlar',
       },
       customize: {
         title: 'Rengini tek dosyadan değiştir.',
-        text: 'Yönetim panelindeki alpine-custom.css, temanın stillerinden sonra yüklenir. Birkaç satır yeter, yeniden derleme gerekmez.',
+        text: 'MyBB’de yönetim panelindeki alpine-custom.css, temanın stillerinden sonra yüklenir; bunun gibi birkaç satır yeter, yeniden derleme gerekmez. Flarum’da aynı işi Yönetim → Görünüm → Özel Stiller görür.',
+      },
+      flarum: {
+        eyebrow: 'Flarum 2',
+        title: 'Aynı tema, şimdi Flarum’da.',
+        description:
+          'Alpine for Flarum, aynı görünümü Flarum 2’ye getiriyor: her sayfa yeniden tasarlandı, açık ve koyu mod, telefonda alt sekme çubuğu. Ücretsiz; Pro sürümüyle daha fazlası. Henüz çıkmadı, kodu GitHub’da.',
+        shot: 'Alpine for Flarum ile konu listesi, açık modda: etiketler, istatistikler ve popüler konular',
+        phone: 'Telefonda koyu mod, alttaki sekme çubuğuyla',
+        tiers: [
+          {
+            name: 'Ücretsiz',
+            items: [
+              'Tüm tema, açık ve koyu mod',
+              'Telefonda alt sekme çubuğu',
+              'Her mesajın yanında yazar sütunu',
+              'Taslaklar, spoiler ve not blokları',
+              'Son yanıtlar ve benzer konular',
+            ],
+          },
+          {
+            name: 'Pro',
+            items: [
+              'Vurgu renkleri ve başlık desenleri',
+              'Duyuru çubuğu ve ana sayfa vitrini',
+              'Tepkiler, en iyi yanıt, görüntülenme sayıları',
+              'Üyeler sayfası, seviyeler, profil kartları',
+              'İçindekiler ve okuma ilerlemesi',
+            ],
+          },
+        ],
       },
       cta: {
         title: 'Topluluğun için bir şey mi düşünüyorsun?',
