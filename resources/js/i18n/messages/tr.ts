@@ -274,6 +274,11 @@ const tr: Messages = {
           'ZIP arşivlerindeki __MACOSX, .DS_Store, Thumbs.db gibi macOS ve Windows artıklarını hiçbir şeyi yeniden sıkıştırmadan temizleyen bir macOS uygulaması.',
         tags: ['macOS', 'Swift', 'SwiftUI'],
       },
+      netwend: {
+        summary:
+          'macOS ve Windows için ağ tanılama: gecikme, jitter, paket kaybı, bufferbloat, rota ve DNS ölçülüp açıklanır; seçtiğin uygulamalar ya da tüm bilgisayar Cloudflare WARP veya yerel bir proxy üzerinden geçebilir.',
+        tags: ['Rust', 'Tauri', 'Ağ tanılama'],
+      },
     },
   },
 
