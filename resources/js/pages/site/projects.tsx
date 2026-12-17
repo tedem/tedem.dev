@@ -66,6 +66,25 @@ function DownloadButton({ download }: { download: NonNullable<FeaturedProject['d
   );
 }
 
+/**
+ * The same product for other software ("Flarum 2 version"), on its own page; until it is out
+ * the button says so, but still opens the page, as the code is there to read.
+ */
+function SiblingButton({ sibling }: { sibling: NonNullable<FeaturedProject['siblings']>[number] }) {
+  const t = useMessages();
+
+  return (
+    <Button variant="outline" asChild>
+      <a href={sibling.url} target="_blank" rel="noopener noreferrer">
+        <GitHub data-icon="inline-start" aria-hidden="true" />
+        {t.projects.siblingOf(sibling.platform)}
+        {sibling.status === 'soon' && <span className="text-xs opacity-80">· {t.projects.soon}</span>}
+        <span className="sr-only"> {t.common.opensInNewTab}</span>
+      </a>
+    </Button>
+  );
+}
+
 /** A product in two cells: what it is on the left, where and what about on the right. */
 function Product({ project }: { project: FeaturedProject }) {
   const t = useMessages();
@@ -138,6 +157,9 @@ function Product({ project }: { project: FeaturedProject }) {
                   </a>
                 </Button>
               )}
+              {project.siblings?.map((sibling) => (
+                <SiblingButton key={sibling.platform} sibling={sibling} />
+              ))}
               {project.download && <DownloadButton download={project.download} />}
             </div>
             {project.editions && (

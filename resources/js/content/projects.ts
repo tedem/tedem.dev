@@ -55,6 +55,11 @@ export type FeaturedProject = {
   games?: readonly string[];
   /** The version now live, shown beside the address. */
   version?: string;
+  /**
+   * The same product made for other software, each with its own page: a theme kept for a
+   * second forum, say. Shown beside the main one, "soon" until it is out.
+   */
+  siblings?: readonly { platform: string; url: string; status?: 'live' | 'soon' }[];
   /** A path on the site worth a second button ("Browse players"). */
   browsePath?: string;
   /**
@@ -102,11 +107,13 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     host: 'community.mybb.com',
     icon: alpineIcon,
     version: '3.0',
-    platform: 'MyBB 1.8',
+    platform: 'MyBB, Flarum',
+    // Pro and Pro Max are the MyBB theme's; Flarum's Pro has no checkout yet.
     editions: [
       { name: 'Pro', url: 'https://buy.polar.sh/polar_cl_a4SzpRKO4PomLhXscTYZEKIzSYwEGXL1bUYXR3qmNik' },
       { name: 'Pro Max', url: 'https://buy.polar.sh/polar_cl_UibZ1T1KA6r3xSaYGVFu0gDdXhMqPlfIGfU8v0qUfH3' },
     ],
+    siblings: [{ platform: 'Flarum 2', url: 'https://github.com/tedem/flarum-alpine', status: 'soon' }],
   },
   {
     key: 'verim',

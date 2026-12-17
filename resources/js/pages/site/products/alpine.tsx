@@ -1,6 +1,9 @@
+import flarumIndex from '@/../images/projects/alpine/flarum-index.jpg';
+import flarumPhone from '@/../images/projects/alpine/flarum-mobile-dark.jpg';
 import indexDark from '@/../images/projects/alpine/index-dark.jpg';
 import indexLight from '@/../images/projects/alpine/index.jpg';
 import phoneDark from '@/../images/projects/alpine/mobile-dark.jpg';
+import { GitHub } from '@/components/shared/icons/brands';
 import { cell, Cells } from '@/components/site/cells';
 import { HomeSection } from '@/components/site/home/section';
 import Metadata from '@/components/site/metadata';
@@ -19,13 +22,15 @@ import { ArrowUpRight, Check } from 'lucide-react';
 
 /*
  * /projects/alpine: Alpine's story, built like Settiny's (components/site/product-story.tsx).
- * What it is, the problem it answers, the theme on three screens, the editions with their
- * checkouts, how it was built, and a few lines of its stylesheet. Every claim is one its
- * repository (README, CHANGELOG) bears out; the screenshots are its README's, made on a test
- * board with sample members.
+ * One theme for two forums: what it is, the problem it answers, the MyBB theme on three
+ * screens, its editions with their checkouts, the Flarum 2 version (not out yet) with its
+ * own editions, how it was built, and a few lines of its stylesheet. Every claim is one the
+ * repositories (tedem/mybb-alpine and tedem/flarum-alpine: README, CHANGELOG) bear out; the
+ * screenshots are their READMEs', made on test boards with sample members.
  */
 
 const PROJECT = FEATURED_PROJECTS.find((project) => project.key === 'alpine')!;
+const FLARUM = PROJECT.siblings?.find((sibling) => sibling.platform === 'Flarum 2');
 
 const TONE: Tone = {
   text: 'text-alpine',
@@ -35,7 +40,7 @@ const TONE: Tone = {
 };
 
 /** What Alpine is made of, as the tools name themselves. */
-const STACK = ['MyBB 1.8', 'PHP', 'Tailwind CSS', 'JavaScript'] as const;
+const STACK = ['MyBB 1.8', 'Flarum 2', 'PHP', 'Tailwind CSS', 'Less', 'JavaScript', 'TypeScript'] as const;
 
 /** The example from Alpine's README: re-coloring the theme in alpine-custom.css. */
 const CUSTOM_CSS = `:root {
@@ -136,6 +141,63 @@ function Editions() {
   );
 }
 
+/** The button to Alpine for Flarum on GitHub, saying "soon" until it is out. */
+function FlarumButton({ variant }: { variant?: 'outline' }) {
+  const t = useMessages();
+
+  if (!FLARUM) {
+    return null;
+  }
+
+  return (
+    <ExternalButton href={FLARUM.url} variant={variant}>
+      <GitHub data-icon="inline-start" aria-hidden="true" />
+      {t.projects.siblingOf(FLARUM.platform)}
+      {FLARUM.status === 'soon' && <span className="text-xs opacity-80">· {t.projects.soon}</span>}
+    </ExternalButton>
+  );
+}
+
+/** Alpine for Flarum 2: the same theme on a second forum, its screens and editions. */
+function Flarum() {
+  const copy = useMessages().productPages.alpine.flarum;
+
+  return (
+    <HomeSection id="flarum" eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
+      <Cells columns={3} from="lg">
+        <Shot src={flarumIndex} alt={copy.shot} width={1600} height={1011} className="lg:col-span-2" />
+        <Shot
+          src={flarumPhone}
+          alt={copy.phone}
+          width={780}
+          height={1688}
+          className="lg:row-span-2 lg:items-center [&_img]:max-w-64"
+        />
+        <ul className="contents">
+          {copy.tiers.map(({ name, items }, index) => (
+            <li key={name} className={cn(cell, 'flex flex-col gap-6 lg:col-span-1')}>
+              <h3 className={cn('text-lg font-medium tracking-[-0.02em]', index > 0 && TONE.text)}>{name}</h3>
+              <ul className="flex flex-col gap-2.5">
+                {items.map((item) => (
+                  <li key={item} className="flex gap-2.5 text-sm/6">
+                    <Check className={cn('mt-1 size-4 shrink-0', TONE.text)} aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              {index === 0 && (
+                <div className="mt-auto">
+                  <FlarumButton variant="outline" />
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Cells>
+    </HomeSection>
+  );
+}
+
 export default function AlpinePage() {
   const t = useMessages();
   const copy = t.productPages.alpine;
@@ -150,10 +212,13 @@ export default function AlpinePage() {
         title={copy.title}
         lead={copy.lead}
         actions={
-          <ExternalButton href={PROJECT.url} className={TONE.button}>
-            {t.projects.onMyBBMods}
-            <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
-          </ExternalButton>
+          <>
+            <ExternalButton href={PROJECT.url} className={TONE.button}>
+              {t.projects.onMyBBMods}
+              <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
+            </ExternalButton>
+            <FlarumButton variant="outline" />
+          </>
         }
       />
       <StoryProblem
@@ -165,6 +230,7 @@ export default function AlpinePage() {
       />
       <Gallery />
       <Editions />
+      <Flarum />
       <StoryCraft copy={copy.craft} stack={STACK} />
       <StoryClose title={copy.cta.title} text={copy.cta.text}>
         <div className={cn(cell, 'flex flex-col gap-6')}>
