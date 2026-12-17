@@ -287,6 +287,11 @@ const en = {
           'A macOS app that clears __MACOSX, .DS_Store, Thumbs.db and other macOS and Windows clutter out of ZIP archives, without recompressing anything.',
         tags: ['macOS', 'Swift', 'SwiftUI'],
       },
+      netwend: {
+        summary:
+          'Network diagnostics for macOS and Windows: latency, jitter, loss, bufferbloat, the route and DNS, measured and explained, with Cloudflare WARP or a local proxy for chosen apps or the whole computer.',
+        tags: ['Rust', 'Tauri', 'Network diagnostics'],
+      },
     },
   },
 

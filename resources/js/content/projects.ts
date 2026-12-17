@@ -1,5 +1,6 @@
 import alpineIcon from '@/../images/projects/alpine.svg';
 import defterIcon from '@/../images/projects/defter.svg';
+import netwendIcon from '@/../images/projects/netwend.png';
 import settinyIcon from '@/../images/projects/settiny.svg';
 import verimIcon from '@/../images/projects/verim.svg';
 import zipCleanerIcon from '@/../images/projects/zip-cleaner.png';
@@ -11,7 +12,7 @@ import zipCleanerIcon from '@/../images/projects/zip-cleaner.png';
  * from the server (App\Support\GitHubRepositories).
  */
 
-export type FeaturedProjectKey = 'settiny' | 'defter' | 'alpine' | 'verim' | 'zipCleaner';
+export type FeaturedProjectKey = 'settiny' | 'defter' | 'alpine' | 'verim' | 'zipCleaner' | 'netwend';
 
 export type FeaturedProject = {
   key: FeaturedProjectKey;
@@ -126,6 +127,22 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     platform: 'macOS 15+',
     download: {
       url: 'https://github.com/tedem/ZipCleaner/releases/latest/download/ZipCleaner.dmg',
+      ready: false,
+    },
+  },
+  {
+    key: 'netwend',
+    name: 'Netwend',
+    kind: 'app',
+    status: 'soon',
+    url: 'https://github.com/tedem/netwend',
+    host: 'github.com/tedem/netwend',
+    icon: netwendIcon,
+    platform: 'macOS, Windows',
+    // Its files carry the version (Netwend_0.1.0_universal.dmg), so the button opens the
+    // newest release, where the visitor picks the file for their system.
+    download: {
+      url: 'https://github.com/tedem/netwend/releases/latest',
       ready: false,
     },
   },
