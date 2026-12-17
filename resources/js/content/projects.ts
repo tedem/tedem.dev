@@ -134,7 +134,6 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     key: 'netwend',
     name: 'Netwend',
     kind: 'app',
-    status: 'soon',
     url: 'https://github.com/tedem/netwend',
     host: 'github.com/tedem/netwend',
     icon: netwendIcon,
@@ -143,7 +142,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     // newest release, where the visitor picks the file for their system.
     download: {
       url: 'https://github.com/tedem/netwend/releases/latest',
-      ready: false,
+      ready: true,
     },
   },
 ];
