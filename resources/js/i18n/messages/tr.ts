@@ -180,7 +180,7 @@ const tr: Messages = {
     openSourceText: 'GitHub’daki açık depolarım, en son güncellenen önce.',
     live: 'Yayında',
     soon: 'Yakında',
-    kinds: { website: 'Web sitesi', app: 'Uygulama', theme: 'Tema', repository: 'Depo' },
+    kinds: { website: 'Web sitesi', app: 'Uygulama', theme: 'Tema', package: 'Paket', repository: 'Depo' },
     visit: 'Siteye git',
     onGitHub: 'GitHub’da gör',
     onMyBBMods: 'MyBB Mods’ta gör',
@@ -280,6 +280,11 @@ const tr: Messages = {
         summary:
           'macOS ve Windows için ağ tanılama: gecikme, jitter, paket kaybı, bufferbloat, rota ve DNS ölçülüp açıklanır; seçtiğin uygulamalar ya da tüm bilgisayar Cloudflare WARP veya yerel bir proxy üzerinden geçebilir.',
         tags: ['Rust', 'Tauri', 'Ağ tanılama'],
+      },
+      limon: {
+        summary:
+          'Git kancaları, commit mesajı kuralları ve commit öncesi dosya denetimleri tek pakette, tek ayar dosyasıyla: hatalı mesajları, unutulan anahtarları ve çakışma işaretlerini commit’e girmeden yakalar. Bu site de onu kullanıyor.',
+        tags: ['Git', 'npm', 'JavaScript'],
       },
     },
   },

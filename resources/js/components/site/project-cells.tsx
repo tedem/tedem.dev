@@ -5,7 +5,7 @@ import { formatPostDate, useLocale, useMessages, useStoryUrl } from '@/i18n';
 import { Link } from '@inertiajs/react';
 import { cn } from '@/lib/utils';
 import type { GitHubRepository } from '@/types';
-import { AppWindow, ArrowRight, ArrowUpRight, BookMarked, Globe, Palette, Star } from 'lucide-react';
+import { AppWindow, ArrowRight, ArrowUpRight, BookMarked, Globe, Package, Palette, Star } from 'lucide-react';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 
 /*
@@ -13,7 +13,7 @@ import type { ComponentType, ReactNode, SVGProps } from 'react';
  * GitHub repositories, each one link: to a product's story when it has one, otherwise to the
  * project's own site. Laid out like the post
  * cells beside them (components/site/home/posts.tsx). A badge at the top says which kind
- * each one is, a website, an app or a repository, so they do not blur together in one row.
+ * each one is, a website, an app, a package or a repository, so they do not blur together in one row.
  */
 
 const body = cn(cell, 'group flex h-full w-full flex-col gap-4');
@@ -125,6 +125,8 @@ export function ProductCell({ project }: { project: FeaturedProject }) {
           <KindBadge icon={AppWindow} label={t.projects.kinds.app} />
         ) : project.kind === 'theme' ? (
           <KindBadge icon={Palette} label={t.projects.kinds.theme} />
+        ) : project.kind === 'package' ? (
+          <KindBadge icon={Package} label={t.projects.kinds.package} />
         ) : (
           <KindBadge icon={Globe} label={t.projects.kinds.website} />
         )}
