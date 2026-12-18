@@ -190,7 +190,7 @@ const en = {
     openSourceText: 'My public repositories on GitHub, most recently updated first.',
     live: 'Live',
     soon: 'Coming soon',
-    kinds: { website: 'Website', app: 'App', theme: 'Theme', repository: 'Repository' },
+    kinds: { website: 'Website', app: 'App', theme: 'Theme', package: 'Package', repository: 'Repository' },
     visit: 'Visit site',
     onGitHub: 'View on GitHub',
     onMyBBMods: 'View on MyBB Mods',
@@ -293,6 +293,11 @@ const en = {
         summary:
           'Network diagnostics for macOS and Windows: latency, jitter, loss, bufferbloat, the route and DNS, measured and explained, with Cloudflare WARP or a local proxy for chosen apps or the whole computer.',
         tags: ['Rust', 'Tauri', 'Network diagnostics'],
+      },
+      limon: {
+        summary:
+          'Git hooks, commit message rules and staged file checks in one package with one config file: it catches badly written messages, leaked keys and conflict markers before they are committed. This site uses it too.',
+        tags: ['Git', 'npm', 'JavaScript'],
       },
     },
   },
