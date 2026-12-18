@@ -1,3 +1,4 @@
+import { CodeText } from '@/components/site/code-text';
 import { cell, CellLabel, Cells, HomeSection } from '@/components/site/home/section';
 import { LiveBadge, ProductCell, RepositoryCell } from '@/components/site/project-cells';
 import { Button } from '@/ui/button';
@@ -63,7 +64,7 @@ function Lead({ project }: { project: FeaturedProject }) {
         </div>
 
         <p className="text-muted-foreground max-w-xl text-base/7 text-pretty">
-          {t.projects.items[project.key].summary}
+          <CodeText>{t.projects.items[project.key].summary}</CodeText>
         </p>
 
         <div className="mt-auto flex flex-wrap gap-3 pt-2">

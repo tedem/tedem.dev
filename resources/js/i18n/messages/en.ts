@@ -284,9 +284,9 @@ const en = {
           'A digital ledger for farm fields: fields taken from the land registry by block and parcel, crop history and yield per season, every job with its inputs and cost, shared with your team.',
         tags: ['Farming', 'Land registry', 'Cost tracking'],
       },
-      zipCleaner: {
+      zipure: {
         summary:
-          'A macOS app that clears __MACOSX, .DS_Store, Thumbs.db and other macOS and Windows clutter out of ZIP archives, without recompressing anything.',
+          'A Mac app that clears `__MACOSX`, `.DS_Store`, `Thumbs.db` and other macOS and Windows clutter out of ZIP archives: it recompresses nothing, never touches the original and verifies every result.',
         tags: ['macOS', 'Swift', 'SwiftUI'],
       },
       netwend: {

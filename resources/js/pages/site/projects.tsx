@@ -1,3 +1,4 @@
+import { CodeText } from '@/components/site/code-text';
 import { cell, Cells } from '@/components/site/cells';
 import { GUTTER } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
@@ -103,7 +104,9 @@ function Product({ project }: { project: FeaturedProject }) {
           {project.icon && <img src={project.icon} alt="" width={56} height={56} className="-my-2 -ml-1.5 size-14" />}
           {project.name}
         </h3>
-        <p className="text-muted-foreground max-w-xl text-base/7 text-pretty">{copy.summary}</p>
+        <p className="text-muted-foreground max-w-xl text-base/7 text-pretty">
+          <CodeText>{copy.summary}</CodeText>
+        </p>
       </div>
 
       <div className={cn(cell, 'flex flex-col gap-8')}>

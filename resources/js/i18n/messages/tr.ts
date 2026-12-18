@@ -271,9 +271,9 @@ const tr: Messages = {
           'Tarlaların dijital defteri: tapudaki ada/parselden gelen tarlalar, sezon sezon ürün geçmişi ve dekar başı verim, girdisi ve maliyetiyle her iş; ekibinle ortak.',
         tags: ['Tarım', 'Ada/parsel', 'Maliyet takibi'],
       },
-      zipCleaner: {
+      zipure: {
         summary:
-          'ZIP arşivlerindeki __MACOSX, .DS_Store, Thumbs.db gibi macOS ve Windows artıklarını hiçbir şeyi yeniden sıkıştırmadan temizleyen bir macOS uygulaması.',
+          'ZIP arşivlerini `__MACOSX`, `.DS_Store`, `Thumbs.db` gibi macOS ve Windows artıklarından temizleyen bir Mac uygulaması: hiçbir şeyi yeniden sıkıştırmaz, özgün arşive dokunmaz ve her sonucu doğrular.',
         tags: ['macOS', 'Swift', 'SwiftUI'],
       },
       netwend: {

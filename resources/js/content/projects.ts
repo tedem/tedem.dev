@@ -4,7 +4,7 @@ import limonIcon from '@/../images/projects/limon.svg';
 import netwendIcon from '@/../images/projects/netwend.png';
 import settinyIcon from '@/../images/projects/settiny.svg';
 import verimIcon from '@/../images/projects/verim.svg';
-import zipCleanerIcon from '@/../images/projects/zip-cleaner.png';
+import zipureIcon from '@/../images/projects/zipure.png';
 
 /*
  * Products the owner runs, shown first on /projects and on the home page: websites that are
@@ -13,7 +13,7 @@ import zipCleanerIcon from '@/../images/projects/zip-cleaner.png';
  * from the server (App\Support\GitHubRepositories).
  */
 
-export type FeaturedProjectKey = 'settiny' | 'defter' | 'alpine' | 'verim' | 'zipCleaner' | 'netwend' | 'limon';
+export type FeaturedProjectKey = 'settiny' | 'defter' | 'alpine' | 'verim' | 'zipure' | 'netwend' | 'limon';
 
 export type FeaturedProject = {
   key: FeaturedProjectKey;
@@ -126,16 +126,17 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     icon: verimIcon,
   },
   {
-    key: 'zipCleaner',
-    name: 'Zip Cleaner',
+    key: 'zipure',
+    name: 'Zipure',
     kind: 'app',
     status: 'soon',
-    url: 'https://github.com/tedem/ZipCleaner',
-    host: 'github.com/tedem/ZipCleaner',
-    icon: zipCleanerIcon,
+    url: 'https://github.com/tedem/Zipure-macOS',
+    host: 'github.com/tedem/Zipure-macOS',
+    icon: zipureIcon,
     platform: 'macOS 15+',
+    // Its file carries the version (Zipure-1.0.dmg), so the button opens the newest release.
     download: {
-      url: 'https://github.com/tedem/ZipCleaner/releases/latest/download/ZipCleaner.dmg',
+      url: 'https://github.com/tedem/Zipure-macOS/releases/latest',
       ready: false,
     },
   },
