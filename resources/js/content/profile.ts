@@ -85,6 +85,9 @@ export function ownerPhase(hour: number, isWeekend: boolean): OwnerPhase {
   return isAtDesk(hour, isWeekend) ? 'atDesk' : 'away';
 }
 
+/** The day the home page celebrates (owner's timezone); no year, so the site does not give an age. */
+export const BIRTHDAY = { month: 1, day: 1 } as const;
+
 /** 9 -> "09:00". */
 export const formatHour = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
 

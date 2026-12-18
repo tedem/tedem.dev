@@ -1,3 +1,4 @@
+import { Birthday, useCelebration } from '@/components/site/home/birthday';
 import { StatusDot } from '@/components/site/status-dot';
 import { AnalogClock } from '@/components/site/analog-clock';
 import { RollingDigits } from '@/components/site/rolling-digits';
@@ -306,6 +307,7 @@ function Day() {
 
 export default function Hero() {
   const t = useMessages();
+  const celebrating = useCelebration();
 
   return (
     <section id="hero" aria-labelledby="hero-title" className="relative isolate">
@@ -315,7 +317,7 @@ export default function Hero() {
       {/* The inner pages' title scale (PageIntro): the title lands where theirs does, with
           the status line taking its share of the space above. */}
       <Container className="flex flex-col gap-6 pt-20 pb-12 sm:pt-14 md:pt-40 lg:pb-16">
-        <Availability />
+        {celebrating ? <Birthday /> : <Availability />}
 
         {/* Capped so the second line breaks into two balanced lines on wide screens instead of
             running across the page into the dot field. */}

@@ -167,6 +167,9 @@ const en = {
       'I design and build software for the web, mobile, games and the desktop. From the first sketch to the version in the store, all in one pair of hands.',
     talkProject: 'Let’s talk about your project',
     seeProducts: 'See my products',
+    /** On the owner's birthday only (components/site/home/birthday.tsx). */
+    birthday: 'It’s my birthday today!',
+    celebrate: 'Throw confetti',
   },
 
   aboutSection: {
