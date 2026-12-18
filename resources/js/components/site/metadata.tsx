@@ -1,3 +1,4 @@
+import { plainText } from '@/components/site/code-text';
 import siteImageEn from '@/../images/og/site-en.png';
 import siteImageTr from '@/../images/og/site-tr.png';
 import { NAME, SOCIALS } from '@/content/profile';
@@ -88,7 +89,7 @@ export default function Metadata({
       kind: product.kind ?? 'website',
       // A site that is not open yet has no address to give.
       url: product.kind !== 'app' && product.status === 'soon' ? null : projectUrl(product, locale),
-      description: t.projects.items[product.key].summary,
+      description: plainText(t.projects.items[product.key].summary),
       image: product.icon && new URL(product.icon, appUrl).toString(),
       platform: product.platform,
     })),

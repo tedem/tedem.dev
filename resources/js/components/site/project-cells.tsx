@@ -1,3 +1,4 @@
+import { CodeText } from '@/components/site/code-text';
 import { cell } from '@/components/site/cells';
 import { GitHub } from '@/components/shared/icons/brands';
 import { type FeaturedProject, projectUrl } from '@/content/projects';
@@ -140,7 +141,7 @@ export function ProductCell({ project }: { project: FeaturedProject }) {
         )}
       </span>
       <span className="text-muted-foreground line-clamp-3 text-sm/6 text-pretty">
-        {t.projects.items[project.key].summary}
+        <CodeText>{t.projects.items[project.key].summary}</CodeText>
       </span>
       {linked && !story && <span className="sr-only">{t.common.opensInNewTab}</span>}
       <Footer arrow={linked} internal={story !== null}>
