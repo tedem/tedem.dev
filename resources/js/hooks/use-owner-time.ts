@@ -1,4 +1,4 @@
-import { ownerPhase } from '@/content/profile';
+import { BIRTHDAY, ownerPhase } from '@/content/profile';
 import { LOCALES, type Messages, useMessages } from '@/i18n';
 import { usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
@@ -61,6 +61,7 @@ export function useOwnerTime() {
       }),
       hour: new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone }),
       weekday: new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }),
+      date: new Intl.DateTimeFormat('en-US', { month: 'numeric', day: 'numeric', timeZone }),
     };
   }, [locale, time.timezone]);
 
@@ -76,6 +77,8 @@ export function useOwnerTime() {
     /** 0-23 in the owner's timezone. */
     hour: now ? Number(formatters.hour.format(now)) : null,
     isWeekend: now ? ['Sat', 'Sun'].includes(formatters.weekday.format(now)) : null,
+    /** The owner's birthday, where the owner is; false until mounted. */
+    isBirthday: now !== null && formatters.date.format(now) === `${BIRTHDAY.month}/${BIRTHDAY.day}`,
     /** Minutes the owner is ahead of the visitor (negative = behind). getTimezoneOffset() is minutes *behind* UTC. */
     difference: now ? time.offset + now.getTimezoneOffset() : null,
     /** Asleep, at the desk, weekend or away; null until mounted. */

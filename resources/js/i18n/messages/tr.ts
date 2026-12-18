@@ -157,6 +157,9 @@ const tr: Messages = {
       'Web, mobil, oyun ve masaüstü için yazılım tasarlayıp geliştiriyorum. İlk taslaktan mağazadaki sürüme kadar, tek elden.',
     talkProject: 'Projeni konuşalım',
     seeProducts: 'Ürünlerime göz at',
+    /** On the owner's birthday only (components/site/home/birthday.tsx). */
+    birthday: 'Bugün benim doğum günüm!',
+    celebrate: 'Konfeti patlat',
   },
 
   aboutSection: {
