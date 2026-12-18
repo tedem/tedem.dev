@@ -1,5 +1,6 @@
 import alpineIcon from '@/../images/projects/alpine.svg';
 import defterIcon from '@/../images/projects/defter.svg';
+import limonIcon from '@/../images/projects/limon.svg';
 import netwendIcon from '@/../images/projects/netwend.png';
 import settinyIcon from '@/../images/projects/settiny.svg';
 import verimIcon from '@/../images/projects/verim.svg';
@@ -12,7 +13,7 @@ import zipCleanerIcon from '@/../images/projects/zip-cleaner.png';
  * from the server (App\Support\GitHubRepositories).
  */
 
-export type FeaturedProjectKey = 'settiny' | 'defter' | 'alpine' | 'verim' | 'zipCleaner' | 'netwend';
+export type FeaturedProjectKey = 'settiny' | 'defter' | 'alpine' | 'verim' | 'zipCleaner' | 'netwend' | 'limon';
 
 export type FeaturedProject = {
   key: FeaturedProjectKey;
@@ -20,14 +21,15 @@ export type FeaturedProject = {
   /**
    * "website" (the default): a site that is up. "app": an app to download, its page on GitHub.
    * "theme": a theme for someone else's software, its page in that software's directory.
+   * "package": a package other projects install, its page on GitHub.
    */
-  kind?: 'website' | 'app' | 'theme';
+  kind?: 'website' | 'app' | 'theme' | 'package';
   /**
    * "live" (the default), or "soon" for one that is not out yet. A site that is "soon" is
    * not linked: there is nothing at its address yet.
    */
   status?: 'live' | 'soon';
-  /** The site, for an app its repository, for a theme its page in the directory. */
+  /** The site, for an app or a package its repository, for a theme its page in the directory. */
   url: string;
   /** The address as shown on the page. */
   host: string;
@@ -151,5 +153,14 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
       url: 'https://github.com/tedem/netwend/releases/latest',
       ready: true,
     },
+  },
+  {
+    key: 'limon',
+    name: 'Limon',
+    kind: 'package',
+    url: 'https://github.com/tedem/limon',
+    host: 'github.com/tedem/limon',
+    icon: limonIcon,
+    platform: 'Node.js',
   },
 ];

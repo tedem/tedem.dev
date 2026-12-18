@@ -16,7 +16,7 @@ export type PageType = 'WebPage' | 'ProfilePage' | 'CollectionPage' | 'ContactPa
 export type ProductSchema = {
   key: string;
   name: string;
-  kind: 'website' | 'app' | 'theme';
+  kind: 'website' | 'app' | 'theme' | 'package';
   url: string | null;
   description: string;
   image?: string;
@@ -122,7 +122,9 @@ export function buildSchema({
     ...(product.url ? { url: product.url } : {}),
     ...(product.image ? { image: product.image } : {}),
     ...(product.kind === 'app' && product.platform ? { operatingSystem: product.platform } : {}),
-    ...(product.kind === 'theme' && product.platform ? { softwareRequirements: product.platform } : {}),
+    ...((product.kind === 'theme' || product.kind === 'package') && product.platform
+      ? { softwareRequirements: product.platform }
+      : {}),
     author: { '@id': personId },
   }));
 

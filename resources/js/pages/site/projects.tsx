@@ -127,7 +127,7 @@ function Product({ project }: { project: FeaturedProject }) {
                   </Link>
                 </Button>
               )}
-              {project.kind === 'app' ? (
+              {project.kind === 'app' || project.kind === 'package' ? (
                 <Button variant="outline" asChild>
                   <a href={project.url} target="_blank" rel="noopener noreferrer">
                     <GitHub data-icon="inline-start" aria-hidden="true" />
