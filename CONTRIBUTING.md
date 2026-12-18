@@ -2,11 +2,11 @@
 
 ## Commit messages
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/). `commitlint.config.js` checks most of the rules below on every commit: the form of the message, and from [`@tedem/commitlint-plugin-copyedit`](https://github.com/tedem/commitlint-plugin-copyedit) these:
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/). [Limon](https://github.com/tedem/limon) runs the Git hooks and, as `limon.config.js` sets it, checks most of the rules below on every commit: the form of the message, and from [`@tedem/commitlint-plugin-copyedit`](https://github.com/tedem/commitlint-plugin-copyedit) these:
 
 - **The type fits the files:** a `docs` commit changes only Markdown or comments, a `test` commit only tests, a `chore` neither the app's code nor its tests, and so on, as [Choosing the type](#choosing-the-type) says. A commit that fails this is either the wrong type or two changes to split.
-- **The subject starts with a verb:** from the plugin's list. A verb missing there is added to the `subject-starts-with-verb` rule's `add` option in `commitlint.config.js`, in the same commit.
-- **Names keep their spelling,** from the plugin's list and this site's own names in `commitlint.config.js`; names that are also common words (React, Steam) are left out.
+- **The subject starts with a verb:** from the plugin's list. A verb missing there is added to the `subject-starts-with-verb` rule's `add` option in `limon.config.js`, in the same commit.
+- **Names keep their spelling,** from the plugin's list and this site's own names in `limon.config.js`; names that are also common words (React, Steam) are left out.
 - **Code is in backticks:** file names, Artisan commands, calls, static members, variables and flags.
 - **No commit hashes or "sync with", "upstream", "cherry-pick".**
 
@@ -15,13 +15,13 @@ Some rules stay with whoever writes the message: which of `feat`, `fix`, `refact
 It reads the staged files. To check a message before staging, name the files of the commit:
 
 ```bash
-echo "fix: keep product buttons aligned" | COMMIT_FILES="resources/js/pages/site/projects.tsx" npx commitlint
+echo "fix: keep product buttons aligned" | COMMIT_FILES="resources/js/pages/site/projects.tsx" npx limon commit-msg
 ```
 
 To check a commit already made, such as a message rewritten in history, name the commit; its own files and diffs are read:
 
 ```bash
-git log -1 --format=%B 30db687 | COMMIT_REF=30db687 npx commitlint
+git log -1 --format=%B 30db687 | COMMIT_REF=30db687 npx limon commit-msg
 ```
 
 ```text
@@ -98,7 +98,7 @@ The type follows what the change does, not which file it touches. Ask, in this o
 
 - removing code nobody runs any more (an old command, a one-off migration, a transition note and its tests): `refactor`
 - renaming tables, columns, classes or files without changing what the site does: `refactor`
-- updating the settings of a tool that only checks the code (`phpstan.neon`, `rector.php`, `pint.json`, `commitlint.config.js`, `.editorconfig`): `chore`
+- updating the settings of a tool that only checks the code (`phpstan.neon`, `rector.php`, `pint.json`, `limon.config.js`, `.editorconfig`): `chore`
 - `.gitignore`, editor settings and local scripts used only while working on the project: `chore`
 
 Removing something people still use (a page, a route, an Artisan command run on the server, an option) changes behavior: that is `feat`, marked as a breaking change when someone has to act on it.

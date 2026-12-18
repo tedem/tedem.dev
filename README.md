@@ -22,7 +22,7 @@ The personal website of [tedem](https://tedem.dev/), built with [Laravel](https:
 ## Requirements
 
 - PHP 8.5+ and Composer
-- Node.js 24.11+ (or 22.18+)
+- Node.js 24.11+ (or 22.22.1+)
 - SQLite for local development (the default in `.env.example`)
 
 ## Getting started
@@ -50,11 +50,11 @@ Set `REGISTRATION_ENABLED=true` in `.env` to open sign-up at `/admin/register`; 
 | `npm run check`         | Vite+ lint and formatting             |
 | `npm run types:check`   | TypeScript                            |
 
-Git hooks run them for you: formatting and Rector on commit, commit message rules, then static analysis and tests before every push.
+Git hooks, run by [Limon](https://github.com/tedem/limon) and set in `limon.config.js`, run them for you: formatting and Rector on commit, commit message rules, then static analysis and tests before every push.
 
 ## Contributing
 
-Commit messages follow the rules in [CONTRIBUTING.md](CONTRIBUTING.md), checked by commitlint.
+Commit messages follow the rules in [CONTRIBUTING.md](CONTRIBUTING.md), checked by Limon.
 
 ## Deployment
 
