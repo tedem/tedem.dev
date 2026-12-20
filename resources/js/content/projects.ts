@@ -119,7 +119,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
       { name: 'Pro', url: 'https://buy.polar.sh/polar_cl_a4SzpRKO4PomLhXscTYZEKIzSYwEGXL1bUYXR3qmNik' },
       { name: 'Pro Max', url: 'https://buy.polar.sh/polar_cl_UibZ1T1KA6r3xSaYGVFu0gDdXhMqPlfIGfU8v0qUfH3' },
     ],
-    siblings: [{ platform: 'Flarum 2', url: 'https://github.com/tedem/flarum-alpine', status: 'soon' }],
+    siblings: [{ platform: 'Flarum 2', url: 'https://github.com/tedem/flarum-alpine' }],
   },
   {
     key: 'verim',

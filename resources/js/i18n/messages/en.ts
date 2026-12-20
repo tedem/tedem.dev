@@ -280,7 +280,7 @@ const en = {
       },
       alpine: {
         summary:
-          'A modern, all-in-one theme for MyBB 1.8 and Flarum 2: every page redesigned, light and dark mode, a phone-friendly layout and community features built in. Free, with more in the Pro editions. The Flarum version is coming soon.',
+          'A modern, all-in-one theme for MyBB 1.8 and Flarum 2: every page redesigned, light and dark mode, a phone-friendly layout and community features built in. Free, with more in the Pro editions.',
         tags: ['MyBB', 'Flarum', 'Dark mode'],
       },
       verim: {
@@ -410,13 +410,14 @@ const en = {
     alpine: {
       eyebrow: 'Product story',
       title: 'Today’s look for MyBB and Flarum forums.',
-      lead: 'Alpine is an all-in-one theme for forums: made for MyBB 1.8, and now coming to Flarum 2. It redesigns every page of the forum, works in light and dark mode and feels at home on a phone. The community features members expect today come built in. Free, with more in the Pro editions.',
+      lead: 'Alpine is an all-in-one theme for forums: made for MyBB 1.8, and now on Flarum 2 too. It redesigns every page of the forum, works in light and dark mode and feels at home on a phone. The community features members expect today come built in. Free, with more in the Pro editions.',
       description:
         'The story of Alpine: a theme for MyBB 1.8 and Flarum 2 with every page redesigned, light and dark mode and a phone-friendly layout, free with Pro editions.',
       figuresLabel: 'In figures',
       figures: [
         { value: '2', label: 'forum platforms: MyBB 1.8 and Flarum 2' },
         { value: '3.0', label: 'MyBB version, December 2026' },
+        { value: '1.0', label: 'Flarum version, December 2026' },
         { value: '14 days', label: 'free Pro Max trial on MyBB' },
       ],
       problem: {
@@ -489,7 +490,7 @@ const en = {
         eyebrow: 'Flarum 2',
         title: 'The same theme, now on Flarum.',
         description:
-          'Alpine for Flarum brings the same look to Flarum 2: every page redesigned, light and dark mode, a phone layout with a bottom tab bar. Free, with more in Pro. It is not out yet; its code is on GitHub.',
+          'Alpine for Flarum brings the same look to Flarum 2: every page redesigned, light and dark mode, a phone layout with a bottom tab bar. Free, with more in Pro. It installs with Composer, and its code is on GitHub.',
         shot: 'The discussion list with Alpine for Flarum in light mode: tags, statistics and trending discussions',
         phone: 'Dark mode on a phone, with the tab bar at the bottom',
         tiers: [
