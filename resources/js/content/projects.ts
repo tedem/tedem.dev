@@ -1,4 +1,5 @@
 import alpineIcon from '@/../images/projects/alpine.svg';
+import avenIcon from '@/../images/projects/aven.png';
 import defterIcon from '@/../images/projects/defter.svg';
 import limonIcon from '@/../images/projects/limon.svg';
 import netwendIcon from '@/../images/projects/netwend.png';
@@ -13,14 +14,15 @@ import zipureIcon from '@/../images/projects/zipure.png';
  * from the server (App\Support\GitHubRepositories).
  */
 
-export type FeaturedProjectKey = 'settiny' | 'defter' | 'alpine' | 'verim' | 'zipure' | 'netwend' | 'limon';
+export type FeaturedProjectKey = 'settiny' | 'defter' | 'alpine' | 'verim' | 'zipure' | 'netwend' | 'limon' | 'aven';
 
 export type FeaturedProject = {
   key: FeaturedProjectKey;
   name: string;
   /**
    * "website" (the default): a site that is up. "app": an app to download, its page on GitHub.
-   * "theme": a theme for someone else's software, its page in that software's directory.
+   * "theme": a theme for someone else's software, its page in that software's directory, or
+   * on GitHub when it is made for more than one.
    * "package": a package other projects install, its page on GitHub.
    */
   kind?: 'website' | 'app' | 'theme' | 'package';
@@ -48,6 +50,8 @@ export type FeaturedProject = {
    * at the newest release's file of that name, so the link never has to change.
    */
   download?: { url: string; ready: boolean };
+  /** A theme's page in the Visual Studio Code Marketplace, where it is installed from. */
+  marketplace?: string;
   /**
    * Paid editions, each with its checkout page (a Polar checkout link, as the product's own
    * landing page has them), shown on /projects as "Buy <name>" buttons.
@@ -163,5 +167,15 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     host: 'github.com/tedem/limon',
     icon: limonIcon,
     platform: 'Node.js',
+  },
+  {
+    key: 'aven',
+    name: 'Aven',
+    kind: 'theme',
+    url: 'https://github.com/tedem/aven',
+    host: 'github.com/tedem/aven',
+    icon: avenIcon,
+    platform: 'Apple Terminal, VS Code',
+    marketplace: 'https://marketplace.visualstudio.com/items?itemName=tedem.aven',
   },
 ];

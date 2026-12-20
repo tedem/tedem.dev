@@ -187,6 +187,7 @@ const tr: Messages = {
     visit: 'Siteye git',
     onGitHub: 'GitHub’da gör',
     onMyBBMods: 'MyBB Mods’ta gör',
+    onMarketplace: 'VS Code’a kur',
     buy: (edition: string) => `${edition} satın al`,
     download: 'İndir',
     downloadSoon: 'Henüz çıkmadı',
@@ -288,6 +289,11 @@ const tr: Messages = {
         summary:
           'Git kancaları, commit mesajı kuralları ve commit öncesi dosya denetimleri tek pakette, tek ayar dosyasıyla: hatalı mesajları, unutulan anahtarları ve çakışma işaretlerini commit’e girmeden yakalar. Bu site de onu kullanıyor.',
         tags: ['Git', 'npm', 'JavaScript'],
+      },
+      aven: {
+        summary:
+          'Apple Terminal ve VS Code için sakin, su yeşili bir tema: açık ve koyu modu var. Terminal’de renklerin yanında sade bir zsh istemi ve kısa Git komutları da geliyor, görünüm macOS ile birlikte değişiyor. Ücretsiz ve açık kaynak.',
+        tags: ['Terminal', 'VS Code', 'Koyu mod'],
       },
     },
   },

@@ -130,7 +130,7 @@ function Product({ project }: { project: FeaturedProject }) {
                   </Link>
                 </Button>
               )}
-              {project.kind === 'app' || project.kind === 'package' ? (
+              {project.kind !== 'website' && project.url.startsWith('https://github.com/') ? (
                 <Button variant="outline" asChild>
                   <a href={project.url} target="_blank" rel="noopener noreferrer">
                     <GitHub data-icon="inline-start" aria-hidden="true" />
@@ -155,6 +155,15 @@ function Product({ project }: { project: FeaturedProject }) {
                 <Button variant="outline" asChild>
                   <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer">
                     {t.projects.visit}
+                    <span className="sr-only"> {t.common.opensInNewTab}</span>
+                    <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
+                  </a>
+                </Button>
+              )}
+              {project.marketplace && (
+                <Button asChild>
+                  <a href={project.marketplace} target="_blank" rel="noopener noreferrer">
+                    {t.projects.onMarketplace}
                     <span className="sr-only"> {t.common.opensInNewTab}</span>
                     <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
                   </a>
