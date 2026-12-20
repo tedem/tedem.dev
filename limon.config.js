@@ -7,18 +7,30 @@ export default defineConfig({
     style: 'strict',
     rules: {
       // The names of this site's own products and of the platforms it links to.
-      'names-spelled-by-makers': [2, 'always', { add: ['Settiny', 'Bluesky', 'WhatsApp', 'Instagram', 'RSS'] }],
+      'names-spelled-by-makers': [
+        2,
+        'always',
+        {
+          add: ['Settiny', 'Defter', 'Verim', 'Zipure', 'Netwend', 'Limon', 'Bluesky', 'WhatsApp', 'Instagram', 'RSS'],
+        },
+      ],
       // A breaking change is marked by `!` after the type, a `BREAKING CHANGE:` footer, or both.
       'breaking-change-both': [0],
     },
   },
 
-  // Before each commit: no keys or `.env` files, no conflict markers, no large files, and the
-  // lock file goes with `package.json` or `composer.json`.
+  // Before each commit: no keys, passwords or `.env` files, no conflict markers, no `dd()` or
+  // `console.log` left behind, clean line ends, no names that differ only in capitals (the
+  // server tells them apart, macOS does not), no large files, the lock file together with
+  // `package.json` or `composer.json`, and a real author's address.
   secrets: true,
   conflicts: true,
+  debug: true,
+  whitespace: true,
+  fileNames: true,
   fileSize: '5 MB',
   lockfile: true,
+  author: true,
   staged: {
     '**/*': ['vp check --fix'],
     '**/*.php': ['vendor/bin/rector process', 'vendor/bin/pint'],
@@ -28,6 +40,12 @@ export default defineConfig({
   // static analysis (PHP and TypeScript) and the test suite. Skip once with `git push --no-verify`.
   prePush: ['composer types:check', 'npm run types:check', 'php artisan test --compact'],
 
+  // Pushes go straight to `main`, which the server pulls from: its history is never rewritten,
+  // and has no merges, unfinished commits, unsigned commits or refused messages.
+  protect: { direct: true },
+  history: true,
+
   // `npm run prepare` writes AGENTS.md and the like on this computer only; Git leaves them out.
-  agents: true,
+  // `guard` stops Claude Code from skipping the hooks.
+  agents: { guard: true },
 });
