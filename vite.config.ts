@@ -60,7 +60,8 @@ export default defineConfig({
     printWidth: 120,
     tabWidth: 2,
     endOfLine: 'lf',
-    ignorePatterns: ['composer.json'],
+    // public/showcase holds finished pages, copied from the products' own repositories.
+    ignorePatterns: ['composer.json', 'public/showcase/**'],
     sortTailwindcss: {
       functions: ['clsx', 'cn', 'cva'],
       entryPoint: 'resources/css/app.css',
