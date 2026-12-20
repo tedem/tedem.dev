@@ -16,7 +16,7 @@ import {
   type Tone,
 } from '@/components/site/product-story';
 import { FEATURED_PROJECTS } from '@/content/projects';
-import { useMessages } from '@/i18n';
+import { useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { ArrowUpRight, Check } from 'lucide-react';
 
@@ -85,7 +85,13 @@ function Gallery() {
   const copy = useMessages().productPages.alpine.gallery;
 
   return (
-    <HomeSection id="screens" eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
+    <HomeSection
+      id="screens"
+      eyebrow={copy.eyebrow}
+      title={copy.title}
+      description={copy.description}
+      action={<ShowcaseButton forum="mybb" platform="MyBB" />}
+    >
       <Cells columns={3} from="lg">
         <Shot src={indexLight} alt={copy.light} width={1440} height={900} className="lg:col-span-2" />
         <Shot
@@ -141,6 +147,22 @@ function Editions() {
   );
 }
 
+/**
+ * The button to a forum's showcase page: plain HTML in public/showcase, copied from the theme's
+ * own repository, where the theme slides over the forum's standard look.
+ */
+function ShowcaseButton({ forum, platform }: { forum: 'mybb' | 'flarum'; platform: string }) {
+  const copy = useMessages().productPages.alpine;
+  const page = useLocale() === 'tr' ? 'tr.html' : '';
+
+  return (
+    <ExternalButton href={`/showcase/alpine/${forum}/${page}`} variant="outline">
+      {copy.compare(platform)}
+      <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
+    </ExternalButton>
+  );
+}
+
 /** The button to Alpine for Flarum on GitHub. */
 function FlarumButton({ variant }: { variant?: 'outline' }) {
   const t = useMessages();
@@ -162,7 +184,13 @@ function Flarum() {
   const copy = useMessages().productPages.alpine.flarum;
 
   return (
-    <HomeSection id="flarum" eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
+    <HomeSection
+      id="flarum"
+      eyebrow={copy.eyebrow}
+      title={copy.title}
+      description={copy.description}
+      action={<ShowcaseButton forum="flarum" platform="Flarum" />}
+    >
       <Cells columns={3} from="lg">
         <Shot src={flarumIndex} alt={copy.shot} width={1600} height={1011} className="lg:col-span-2" />
         <Shot

@@ -410,6 +410,8 @@ const en = {
     alpine: {
       eyebrow: 'Product story',
       title: 'Today’s look for MyBB and Flarum forums.',
+      /** The button to the showcase page, where the theme slides over the software's own look. */
+      compare: (platform: string) => `Compare with standard ${platform}`,
       lead: 'Alpine is an all-in-one theme for forums: made for MyBB 1.8, and now on Flarum 2 too. It redesigns every page of the forum, works in light and dark mode and feels at home on a phone. The community features members expect today come built in. Free, with more in the Pro editions.',
       description:
         'The story of Alpine: a theme for MyBB 1.8 and Flarum 2 with every page redesigned, light and dark mode and a phone-friendly layout, free with Pro editions.',

@@ -397,6 +397,8 @@ const tr: Messages = {
     alpine: {
       eyebrow: 'Ürün hikâyesi',
       title: 'MyBB ve Flarum forumlarına bugünün görünümü.',
+      /** The button to the showcase page, where the theme slides over the software's own look. */
+      compare: (platform: string) => `Standart ${platform} ile karşılaştır`,
       lead: 'Alpine, forumlar için hepsi bir arada bir tema: MyBB 1.8 için yapıldı, şimdi Flarum 2’de de var. Forumun her sayfasını yeniden tasarlıyor; açık ve koyu modda, telefonda da rahat çalışıyor. Üyelerin bugün beklediği topluluk özellikleri temanın içinde. Ücretsiz; Pro sürümleriyle daha fazlası.',
       description:
         'Alpine’in hikâyesi: MyBB 1.8 ve Flarum 2 için her sayfası yeniden tasarlanan, açık ve koyu modlu, telefona uygun bir tema; ücretsiz, Pro sürümleriyle.',
