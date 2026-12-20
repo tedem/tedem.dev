@@ -62,15 +62,17 @@ function Footer({
   children,
   arrow = true,
   internal = false,
+  className,
 }: {
   children?: ReactNode;
   arrow?: boolean;
   internal?: boolean;
+  className?: string;
 }) {
   const Arrow = internal ? ArrowRight : ArrowUpRight;
 
   return (
-    <span className={cn(row, 'mt-auto pt-2')}>
+    <span className={cn(row, 'mt-auto pt-2', className)}>
       <span className="flex items-center gap-3">{children}</span>
       {arrow && (
         <Arrow
@@ -111,17 +113,22 @@ export function ProductStatus({ project }: { project: FeaturedProject }) {
   return project.status === 'soon' ? <SoonBadge /> : <LiveBadge />;
 }
 
-export function ProductCell({ project }: { project: FeaturedProject }) {
+/**
+ * One product as a cell. `wide`: it takes a whole row of the grid (the last one, when it
+ * would sit alone), its name on the left and its summary, not cut short, on the right.
+ */
+export function ProductCell({ project, wide = false }: { project: FeaturedProject; wide?: boolean }) {
   const t = useMessages();
   const locale = useLocale();
   // A product with a story links to it, on this site. Otherwise an app links to its
   // repository even before its release; a site that is not open yet has nothing to link to.
   const story = useStoryUrl(project.key);
   const linked = story !== null || project.kind === 'app' || project.status !== 'soon';
+  const layout = wide && 'md:grid md:grid-cols-2 md:content-start md:gap-x-12';
 
   const content = (
     <>
-      <span className={row}>
+      <span className={cn(row, wide && 'md:col-span-2')}>
         {project.kind === 'app' ? (
           <KindBadge icon={AppWindow} label={t.projects.kinds.app} />
         ) : project.kind === 'theme' ? (
@@ -133,35 +140,45 @@ export function ProductCell({ project }: { project: FeaturedProject }) {
         )}
         <span>{project.platform ?? project.host}</span>
       </span>
-      <span className="mt-6 flex items-baseline gap-2 text-lg/[1.35] font-medium tracking-[-0.02em] text-balance">
+      <span
+        className={cn(
+          'mt-6 flex items-baseline gap-2 text-lg/[1.35] font-medium tracking-[-0.02em] text-balance',
+          wide && 'md:col-start-1 md:self-start',
+        )}
+      >
         {project.icon && <img src={project.icon} alt="" width={32} height={32} className={icon} />}
         {project.name}
         {project.version && (
           <span className="text-muted-foreground text-xs tabular-nums">{t.projects.version(project.version)}</span>
         )}
       </span>
-      <span className="text-muted-foreground line-clamp-3 text-sm/6 text-pretty">
+      <span
+        className={cn(
+          'text-muted-foreground line-clamp-3 text-sm/6 text-pretty',
+          wide && 'md:col-start-2 md:row-start-2 md:mt-6 md:line-clamp-none',
+        )}
+      >
         <CodeText>{t.projects.items[project.key].summary}</CodeText>
       </span>
       {linked && !story && <span className="sr-only">{t.common.opensInNewTab}</span>}
-      <Footer arrow={linked} internal={story !== null}>
+      <Footer arrow={linked} internal={story !== null} className={cn(wide && 'md:col-span-2')}>
         <ProductStatus project={project} />
       </Footer>
     </>
   );
 
   return (
-    <li className="bg-background flex">
+    <li className={cn('bg-background flex', wide && 'col-span-full')}>
       {story ? (
-        <Link prefetch href={story} className={link}>
+        <Link prefetch href={story} className={cn(link, layout)}>
           {content}
         </Link>
       ) : linked ? (
-        <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer" className={link}>
+        <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer" className={cn(link, layout)}>
           {content}
         </a>
       ) : (
-        <div className={body}>{content}</div>
+        <div className={cn(body, layout)}>{content}</div>
       )}
     </li>
   );

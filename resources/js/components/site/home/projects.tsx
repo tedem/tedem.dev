@@ -18,6 +18,12 @@ const OTHERS = FEATURED_PROJECTS.filter((project) => project !== LEAD);
 
 const GITHUB = SOCIALS.find((social) => social.label === 'GitHub');
 
+/**
+ * Whether the last product would sit alone on its row; it then takes the whole row, with
+ * its summary beside it, instead of leaving two empty cells next to it.
+ */
+const LONE_LAST = OTHERS.length % COLUMNS === 1;
+
 /** Cells that fill the last row of a grid of `count`, so no rule is left open. */
 function Filler({ count }: { count: number }) {
   const open = (COLUMNS - (count % COLUMNS)) % COLUMNS;
@@ -134,10 +140,10 @@ export default function Projects({ repositories }: { repositories: readonly GitH
       {LEAD && <Lead project={LEAD} />}
 
       <Cells as="ul" columns={COLUMNS}>
-        {OTHERS.map((project) => (
-          <ProductCell key={project.key} project={project} />
+        {OTHERS.map((project, index) => (
+          <ProductCell key={project.key} project={project} wide={LONE_LAST && index === OTHERS.length - 1} />
         ))}
-        <Filler count={OTHERS.length} />
+        {!LONE_LAST && <Filler count={OTHERS.length} />}
       </Cells>
 
       {repositories.length > 0 && (
