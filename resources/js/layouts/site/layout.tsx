@@ -25,7 +25,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       {/* The page sits in one framed column with hairline sides, as on laravel.com/cloud;
           the margin outside it stays empty. */}
       <div className="lg:px-16">
-        <div className="border-border mx-auto flex min-h-lvh w-full max-w-7xl flex-col max-md:pb-[calc(4rem+env(safe-area-inset-bottom))] lg:border-x">
+        <div className="border-border mx-auto flex min-h-lvh w-full max-w-7xl flex-col max-md:pb-[calc(90px+env(safe-area-inset-bottom))] lg:border-x">
           {/* Top of the page */}
           <div className="sr-only" id="top">
             {t.layout.topOfPage}

@@ -193,7 +193,7 @@ function Banner() {
     <section
       aria-labelledby={titleId}
       className={cn(
-        'fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[25rem] md:bottom-6',
+        'fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 sm:inset-x-auto sm:left-6 sm:w-[25rem] md:bottom-6',
         'border-border bg-background border shadow-lg shadow-black/5 dark:shadow-black/40',
         'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300',
       )}

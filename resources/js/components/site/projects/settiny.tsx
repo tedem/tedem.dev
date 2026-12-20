@@ -103,7 +103,7 @@ export function Calculator({ project }: { project: FeaturedProject }) {
         href={projectUrl(project, locale, '/tools')}
         target="_blank"
         rel="noopener noreferrer"
-        className="link-slide mt-auto self-start text-sm font-medium"
+        className="link-slide touch-hit mt-auto self-start text-sm font-medium"
       >
         {copy.moreTools}
         <span className="sr-only"> {t.common.opensInNewTab}</span>
