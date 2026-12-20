@@ -109,7 +109,20 @@ function Product({ project }: { project: FeaturedProject }) {
         </p>
       </div>
 
-      <div className={cn(cell, 'flex flex-col gap-8')}>
+      {/* What there is to go on, kept together in the middle of the cell rather than spread to
+          its edges, under a picture of the product when there is one. */}
+      <div className={cn(cell, 'flex flex-col justify-center gap-6')}>
+        {project.image && (
+          <img
+            src={project.image}
+            alt={'imageAlt' in copy ? copy.imageAlt : ''}
+            width={1200}
+            height={600}
+            loading="lazy"
+            decoding="async"
+            className="border-border aspect-[2/1] w-full border object-cover"
+          />
+        )}
         <ul className="flex flex-wrap gap-2" aria-label={project.name}>
           {copy.tags.map((tag) => (
             <li key={tag} className="border-border text-muted-foreground border px-2.5 py-1 text-xs font-medium">
@@ -117,7 +130,7 @@ function Product({ project }: { project: FeaturedProject }) {
             </li>
           ))}
         </ul>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <span className="text-muted-foreground text-sm">{project.platform ?? project.host}</span>
           {/* Two groups that wrap as wholes: where to read and go, then what to buy. */}
           <div className="flex flex-wrap gap-3">

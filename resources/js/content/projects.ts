@@ -1,5 +1,6 @@
 import alpineIcon from '@/../images/projects/alpine.svg';
 import avenIcon from '@/../images/projects/aven.png';
+import avenPreview from '@/../images/projects/aven-preview.jpg';
 import defterIcon from '@/../images/projects/defter.svg';
 import limonIcon from '@/../images/projects/limon.svg';
 import netwendIcon from '@/../images/projects/netwend.png';
@@ -42,6 +43,11 @@ export type FeaturedProject = {
    * imported, so Vite fingerprints it.
    */
   icon?: string;
+  /**
+   * A picture of the product at work (2:1, 1200 px wide), shown on /projects beside its
+   * summary. Its description for screen readers is `imageAlt` in the product's copy.
+   */
+  image?: string;
   /** What an app runs on, as the platform names it ("macOS 15+"). */
   platform?: string;
   /**
@@ -175,6 +181,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     url: 'https://github.com/tedem/aven',
     host: 'github.com/tedem/aven',
     icon: avenIcon,
+    image: avenPreview,
     platform: 'Apple Terminal, VS Code',
     marketplace: 'https://marketplace.visualstudio.com/items?itemName=tedem.aven',
   },
