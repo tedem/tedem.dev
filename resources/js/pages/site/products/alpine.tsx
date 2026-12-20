@@ -23,8 +23,8 @@ import { ArrowUpRight, Check } from 'lucide-react';
 /*
  * /projects/alpine: Alpine's story, built like Settiny's (components/site/product-story.tsx).
  * One theme for two forums: what it is, the problem it answers, the MyBB theme on three
- * screens, its editions with their checkouts, the Flarum 2 version (not out yet) with its
- * own editions, how it was built, and a few lines of its stylesheet. Every claim is one the
+ * screens, its editions with their checkouts, the Flarum 2 version with its own
+ * editions, how it was built, and a few lines of its stylesheet. Every claim is one the
  * repositories (tedem/mybb-alpine and tedem/flarum-alpine: README, CHANGELOG) bear out; the
  * screenshots are their READMEs', made on test boards with sample members.
  */
@@ -141,7 +141,7 @@ function Editions() {
   );
 }
 
-/** The button to Alpine for Flarum on GitHub, saying "soon" until it is out. */
+/** The button to Alpine for Flarum on GitHub. */
 function FlarumButton({ variant }: { variant?: 'outline' }) {
   const t = useMessages();
 
@@ -153,7 +153,6 @@ function FlarumButton({ variant }: { variant?: 'outline' }) {
     <ExternalButton href={FLARUM.url} variant={variant}>
       <GitHub data-icon="inline-start" aria-hidden="true" />
       {t.projects.siblingOf(FLARUM.platform)}
-      {FLARUM.status === 'soon' && <span className="text-xs opacity-80">· {t.projects.soon}</span>}
     </ExternalButton>
   );
 }

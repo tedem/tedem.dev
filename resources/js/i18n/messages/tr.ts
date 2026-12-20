@@ -267,7 +267,7 @@ const tr: Messages = {
       },
       alpine: {
         summary:
-          'MyBB 1.8 ve Flarum 2 için modern, hepsi bir arada bir tema: baştan tasarlanan sayfalar, açık ve koyu mod, telefona uygun düzen ve içinde gelen topluluk özellikleri. Ücretsiz; Pro sürümleriyle daha fazlası. Flarum sürümü yakında.',
+          'MyBB 1.8 ve Flarum 2 için modern, hepsi bir arada bir tema: baştan tasarlanan sayfalar, açık ve koyu mod, telefona uygun düzen ve içinde gelen topluluk özellikleri. Ücretsiz; Pro sürümleriyle daha fazlası.',
         tags: ['MyBB', 'Flarum', 'Koyu mod'],
       },
       verim: {
@@ -397,13 +397,14 @@ const tr: Messages = {
     alpine: {
       eyebrow: 'Ürün hikâyesi',
       title: 'MyBB ve Flarum forumlarına bugünün görünümü.',
-      lead: 'Alpine, forumlar için hepsi bir arada bir tema: MyBB 1.8 için yapıldı, şimdi Flarum 2 için de geliyor. Forumun her sayfasını yeniden tasarlıyor; açık ve koyu modda, telefonda da rahat çalışıyor. Üyelerin bugün beklediği topluluk özellikleri temanın içinde. Ücretsiz; Pro sürümleriyle daha fazlası.',
+      lead: 'Alpine, forumlar için hepsi bir arada bir tema: MyBB 1.8 için yapıldı, şimdi Flarum 2’de de var. Forumun her sayfasını yeniden tasarlıyor; açık ve koyu modda, telefonda da rahat çalışıyor. Üyelerin bugün beklediği topluluk özellikleri temanın içinde. Ücretsiz; Pro sürümleriyle daha fazlası.',
       description:
         'Alpine’in hikâyesi: MyBB 1.8 ve Flarum 2 için her sayfası yeniden tasarlanan, açık ve koyu modlu, telefona uygun bir tema; ücretsiz, Pro sürümleriyle.',
       figuresLabel: 'Rakamlarla',
       figures: [
         { value: '2', label: 'forum yazılımı: MyBB 1.8 ve Flarum 2' },
         { value: '3.0', label: 'MyBB sürümü, Aralık 2026' },
+        { value: '1.0', label: 'Flarum sürümü, Aralık 2026' },
         { value: '14 gün', label: 'MyBB’de ücretsiz Pro Max denemesi' },
       ],
       problem: {
@@ -479,7 +480,7 @@ const tr: Messages = {
         eyebrow: 'Flarum 2',
         title: 'Aynı tema, şimdi Flarum’da.',
         description:
-          'Alpine for Flarum, aynı görünümü Flarum 2’ye getiriyor: her sayfa yeniden tasarlandı, açık ve koyu mod, telefonda alt sekme çubuğu. Ücretsiz; Pro sürümüyle daha fazlası. Henüz çıkmadı, kodu GitHub’da.',
+          'Alpine for Flarum, aynı görünümü Flarum 2’ye getiriyor: her sayfa yeniden tasarlandı, açık ve koyu mod, telefonda alt sekme çubuğu. Ücretsiz; Pro sürümüyle daha fazlası. Composer ile kuruluyor, kodu GitHub’da.',
         shot: 'Alpine for Flarum ile konu listesi, açık modda: etiketler, istatistikler ve popüler konular',
         phone: 'Telefonda koyu mod, alttaki sekme çubuğuyla',
         tiers: [
