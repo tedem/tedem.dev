@@ -162,7 +162,7 @@ function CommentItem({
               {comment.name}
             </h3>
             {comment.isOwner && (
-              <span className="border-foreground/30 inline-flex items-center gap-1 border px-1.5 py-0.5 text-[0.625rem] font-medium">
+              <span className="border-foreground/30 inline-flex items-center gap-1 border px-1.5 py-0.5 text-[0.6875rem] font-medium">
                 <BadgeCheck className="size-3" aria-hidden="true" />
                 {t.comments.author}
               </span>

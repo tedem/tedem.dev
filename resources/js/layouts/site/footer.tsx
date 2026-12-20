@@ -45,9 +45,9 @@ const focusRing =
 
 // Each link is a 32px row, so the list needs no gap (laravel.com/cloud's footer rhythm).
 /** The look of the footer's square controls: one height, one hairline border. */
-const control = `border-border text-subtle hover:text-foreground flex h-8 items-center border transition-colors ${focusRing}`;
+const control = `border-border text-subtle hover:text-foreground touch-hit flex h-8 items-center border transition-colors ${focusRing}`;
 
-const link = `text-muted-foreground hover:text-foreground link-slide block w-fit text-sm/6 font-medium tracking-[-0.01em] transition-colors ${focusRing}`;
+const link = `text-muted-foreground hover:text-foreground link-slide touch-hit block w-fit text-sm/6 font-medium tracking-[-0.01em] transition-colors ${focusRing}`;
 
 /* -------------------------------------------------------------------------- */
 /* Parts                                                                      */
@@ -60,7 +60,7 @@ function Brand() {
 
   return (
     <div className="flex flex-col items-start gap-4">
-      <Link href={routes.home().url} className={`flex items-center gap-3 ${focusRing}`}>
+      <Link href={routes.home().url} className={`touch-hit flex items-center gap-3 ${focusRing}`}>
         <BrandMark className="size-8 text-sm" />
         <span className="text-base font-semibold tracking-[-0.02em]">{WORDMARK}</span>
       </Link>
@@ -136,7 +136,7 @@ function ThemeSwitch() {
           value={value}
           aria-label={t.footer.theme[value]}
           title={t.footer.theme[value]}
-          className="text-subtle hover:text-foreground data-[state=on]:text-foreground data-[state=on]:bg-muted h-full w-8 min-w-8 px-0"
+          className="text-subtle hover:text-foreground data-[state=on]:text-foreground data-[state=on]:bg-muted touch-hit h-full w-8 min-w-8 px-0"
         >
           <Icon aria-hidden="true" />
         </ToggleGroupItem>
@@ -283,7 +283,7 @@ export default function Footer() {
           © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {LEGAL_NAME}. {t.footer.rights}
         </p>
 
-        <ul className="flex items-center gap-4" aria-label={t.footer.columns.elsewhere}>
+        <ul className="flex items-center gap-4 pointer-coarse:gap-7" aria-label={t.footer.columns.elsewhere}>
           {SOCIALS.map(({ href, label, icon: Icon }) => (
             <li key={label} className="flex">
               <a
@@ -292,7 +292,7 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 aria-label={`${label} ${t.common.opensInNewTab}`}
                 title={label}
-                className={`hover:text-foreground flex transition-colors ${focusRing}`}
+                className={`hover:text-foreground touch-hit flex transition-colors ${focusRing}`}
               >
                 <Icon className="size-4" aria-hidden="true" />
               </a>

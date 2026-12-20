@@ -37,7 +37,7 @@ export function LanguageMenu() {
       <DropdownMenuTrigger
         aria-label={`${t.language.label}: ${LOCALES[locale].label}`}
         className={cn(
-          'text-muted-foreground hover:text-foreground data-[state=open]:text-foreground flex h-8 items-center gap-1.5 px-2 text-sm font-medium transition-colors',
+          'text-muted-foreground hover:text-foreground data-[state=open]:text-foreground touch-hit flex h-8 items-center gap-1.5 px-2 text-sm font-medium transition-colors',
           focusRing,
         )}
       >
@@ -94,7 +94,7 @@ export function LanguageLinks({ className }: { className?: string }) {
               lang={locale}
               aria-current={current ? 'page' : undefined}
               className={cn(
-                'flex items-center px-2.5 text-xs font-medium transition-colors',
+                'touch-hit flex items-center px-2.5 text-xs font-medium transition-colors',
                 current ? 'bg-muted text-foreground' : 'text-subtle hover:text-foreground',
                 focusRing,
               )}

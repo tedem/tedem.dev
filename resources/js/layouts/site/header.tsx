@@ -54,7 +54,7 @@ function LogoWithStatus() {
             onClick={start}
             aria-label={label}
             title={label}
-            className={`relative flex size-9 shrink-0 items-center justify-center ${focusRing}`}
+            className={`touch-hit relative flex size-9 shrink-0 items-center justify-center ${focusRing}`}
           >
             <span aria-hidden="true" className="absolute inset-0 overflow-hidden">
               <span
@@ -73,7 +73,7 @@ function LogoWithStatus() {
       </StatusStory>
       <Link
         href={routes.home().url}
-        className={`text-foreground text-base font-semibold tracking-[-0.02em] ${focusRing}`}
+        className={`text-foreground touch-hit text-base font-semibold tracking-[-0.02em] ${focusRing}`}
       >
         {WORDMARK}
       </Link>
@@ -93,7 +93,7 @@ function Logo() {
       href={routes.home().url}
       draggable={false}
       onDragStart={(event) => event.preventDefault()}
-      className={`flex items-center gap-3 [-webkit-user-drag:none] ${focusRing}`}
+      className={`touch-hit flex items-center gap-3 [-webkit-user-drag:none] ${focusRing}`}
     >
       {/* 32px, the height of the buttons on the right, so both ends of the bar match.
           It can be dragged around and springs back (DraggableMark). */}
@@ -176,9 +176,10 @@ export default function Header() {
   const currentPath = url.split(/[?#]/)[0];
 
   // Below md the pages are in the tab bar at the bottom of the screen (TabBar), as in a
-  // phone app, so the header keeps only the logo and the language.
+  // phone app, so the header keeps only the logo and the language. There the bottom rule
+  // gives way to a soft fade, as Apple's scroll edge effect lifts a bar off the content.
   return (
-    <header className="border-border bg-background/85 sticky top-0 z-50 border-b backdrop-blur-xl">
+    <header className="border-border bg-background/85 max-md:after:from-background/85 sticky top-0 z-50 border-b backdrop-blur-xl max-md:border-b-transparent max-md:after:pointer-events-none max-md:after:absolute max-md:after:inset-x-0 max-md:after:top-full max-md:after:h-4 max-md:after:bg-linear-to-b max-md:after:to-transparent">
       <Container>
         <div className="flex h-14 items-center gap-5 md:h-16">
           <Logo />
@@ -209,9 +210,10 @@ export default function Header() {
 const TAB_ICONS: readonly LucideIcon[] = [House, UserRound, FolderGit2, Newspaper, Mail];
 
 /**
- * The pages as a phone app's tab bar: fixed to the bottom of the screen below md, above
- * the home indicator (safe-area inset), an icon over each label, the current tab dark with
- * a bar on its top edge.
+ * The pages as a phone app's tab bar, below md: a capsule of frosted glass floating over the
+ * content above the home indicator (safe-area inset), as in iOS 26, an icon over each label,
+ * the current tab dark in a pill of its own. Sized in px, not rem: like a native tab bar it
+ * keeps its size when the reader enlarges text (app.css), where the labels would not fit.
  */
 export function TabBar() {
   const t = useMessages();
@@ -222,7 +224,7 @@ export function TabBar() {
   return (
     <nav
       aria-label={t.nav.main}
-      className="border-border bg-background/90 fixed inset-x-0 bottom-0 z-50 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      className="border-foreground/10 bg-background/60 fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-50 rounded-full border p-1 shadow-[0_10px_30px_-10px_rgb(0_0_0/0.25),inset_0_1px_0_rgb(255_255_255/0.08)] backdrop-blur-xl backdrop-saturate-150 md:hidden dark:shadow-[0_10px_30px_-8px_rgb(0_0_0/0.6),inset_0_1px_0_rgb(255_255_255/0.08)]"
     >
       <ul className="grid grid-cols-5">
         {pages.map(({ label, href }, index) => {
@@ -236,12 +238,11 @@ export function TabBar() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'text-subtle aria-[current=page]:text-foreground relative flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium transition-colors [-webkit-tap-highlight-color:transparent] active:scale-95',
-                  'aria-[current=page]:before:bg-foreground before:absolute before:inset-x-5 before:-top-px before:h-0.5',
+                  'text-subtle aria-[current=page]:text-foreground aria-[current=page]:bg-foreground/10 flex h-[54px] flex-1 flex-col items-center justify-center gap-[3px] rounded-full text-[11px]/[13px] font-medium transition-colors [-webkit-tap-highlight-color:transparent] active:scale-95',
                   focusRing,
                 )}
               >
-                <Icon className="size-5" strokeWidth={active ? 2.25 : 1.75} aria-hidden="true" />
+                <Icon className="size-[20px]" strokeWidth={active ? 2.25 : 1.75} aria-hidden="true" />
                 {label}
               </Link>
             </li>

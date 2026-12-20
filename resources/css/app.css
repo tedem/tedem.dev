@@ -67,6 +67,30 @@
   }
 }
 
+/*
+ * Apple's guidelines ask for at least 44×44 pt under a finger. A control drawn smaller keeps
+ * its look and gets an invisible area of that size around its center, on touch screens only.
+ * A control placed absolute, fixed or sticky keeps its position; any other becomes relative,
+ * so the area is measured from it.
+ */
+@utility touch-hit {
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      translate: -50% -50%;
+    }
+
+    &:not(.absolute, .fixed, .sticky) {
+      position: relative;
+    }
+  }
+}
+
 /* Scrolls without showing a scrollbar: the admin sidebar's menu. */
 @utility no-scrollbar {
   -ms-overflow-style: none;
@@ -202,6 +226,19 @@
 
   html {
     @apply scroll-smooth font-sans;
+  }
+
+  /*
+   * On iPhone and iPad the root size follows the reader's Text Size setting (Dynamic Type), so
+   * everything sized in rem grows with it; the default is 17px, Apple's body size. Only there:
+   * on a Mac the same keyword is 13px. The shorthand resets the family and line height.
+   */
+  @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+    html {
+      font: -apple-system-body;
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
   }
 }
 

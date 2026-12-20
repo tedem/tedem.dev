@@ -150,7 +150,7 @@ export default function Projects({ repositories }: { repositories: readonly GitH
                 href={GITHUB.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link-slide mt-auto self-start pt-4 text-sm font-medium"
+                className="link-slide touch-hit mt-auto self-start pt-4 text-sm font-medium"
               >
                 {t.projects.allOnGitHub}
                 <span className="sr-only"> {t.common.opensInNewTab}</span>
