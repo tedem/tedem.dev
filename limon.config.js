@@ -11,7 +11,19 @@ export default defineConfig({
         2,
         'always',
         {
-          add: ['Settiny', 'Defter', 'Verim', 'Zipure', 'Netwend', 'Limon', 'Bluesky', 'WhatsApp', 'Instagram', 'RSS'],
+          add: [
+            'Settiny',
+            'Defter',
+            'Verim',
+            'Zipure',
+            'Netwend',
+            'Limon',
+            'Aven',
+            'Bluesky',
+            'WhatsApp',
+            'Instagram',
+            'RSS',
+          ],
         },
       ],
       // A breaking change is marked by `!` after the type, a `BREAKING CHANGE:` footer, or both.

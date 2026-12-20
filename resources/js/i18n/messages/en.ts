@@ -197,6 +197,7 @@ const en = {
     visit: 'Visit site',
     onGitHub: 'View on GitHub',
     onMyBBMods: 'View on MyBB Mods',
+    onMarketplace: 'Install in VS Code',
     /** A button to the same product for other software ("Flarum 2 version"). */
     siblingOf: (platform: string) => `${platform} version`,
     buy: (edition: string) => `Buy ${edition}`,
@@ -301,6 +302,11 @@ const en = {
         summary:
           'Git hooks, commit message rules and staged file checks in one package with one config file: it catches badly written messages, leaked keys and conflict markers before they are committed. This site uses it too.',
         tags: ['Git', 'npm', 'JavaScript'],
+      },
+      aven: {
+        summary:
+          'A quiet aqua theme for Apple Terminal and VS Code, with light and dark modes. In Terminal the colors come with a simple zsh prompt and short Git commands, and the look changes together with macOS. Free and open source.',
+        tags: ['Terminal', 'VS Code', 'Dark mode'],
       },
     },
   },
