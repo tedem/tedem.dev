@@ -9,6 +9,8 @@ export type GitHubRepository = {
   stars: number;
   /** Calendar day of the last push, "YYYY-MM-DD". */
   pushedAt: string | null;
+  /** Its social preview image, served from this site; null when none was uploaded on GitHub. */
+  image: string | null;
 };
 
 /**

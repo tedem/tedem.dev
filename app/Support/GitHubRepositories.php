@@ -18,12 +18,15 @@ use Throwable;
  * copy is fetched after the response, so visitors never wait on GitHub once the cache is
  * warm. If GitHub cannot be reached, the last list that could be fetched is shown instead.
  *
+ * Each comes with the address of its social preview image, when one was uploaded
+ * (GitHubSocialImages).
+ *
  * Forks, archived repositories and the profile repository (the one named after the account,
  * which only holds the profile README) are left out. Newest push first.
  *
- * @phpstan-type Repository array{name: string, description: string|null, url: string, homepage: string|null, language: string|null, stars: int, pushedAt: string|null}
+ * @phpstan-type Repository array{name: string, description: string|null, url: string, homepage: string|null, language: string|null, stars: int, pushedAt: string|null, image: string|null}
  */
-final class GitHubRepositories
+final readonly class GitHubRepositories
 {
     public const string CACHE_KEY = 'github.repositories';
 
@@ -32,6 +35,8 @@ final class GitHubRepositories
 
     /** Seconds a list counts as fresh, and after which it is no longer served at all. */
     private const array LIFETIME = [3600, 86400];
+
+    public function __construct(private GitHubSocialImages $images) {}
 
     /**
      * @return list<Repository>
@@ -76,7 +81,7 @@ final class GitHubRepositories
 
             /** @var list<array<string, mixed>> $items */
             $items = $response->json();
-            $repositories = $this->normalize($items);
+            $repositories = $this->withImages($this->normalize($items));
 
             Cache::forever(self::LAST_KNOWN_KEY, $repositories);
 
@@ -115,6 +120,7 @@ final class GitHubRepositories
                 'language' => $this->text(Arr::get($item, 'language')),
                 'stars' => (int) Arr::get($item, 'stargazers_count', 0),
                 'pushedAt' => is_string($pushedAt) ? mb_substr($pushedAt, 0, 10) : null,
+                'image' => null,
             ];
         }
 
@@ -122,6 +128,22 @@ final class GitHubRepositories
         usort($repositories, fn (array $a, array $b): int => strcmp((string) $b['pushedAt'], (string) $a['pushedAt']));
 
         return $repositories;
+    }
+
+    /**
+     * @param  list<Repository>  $repositories
+     * @return list<Repository>
+     */
+    private function withImages(array $repositories): array
+    {
+        $files = $this->images->sync($this->username(), array_column($repositories, 'name'));
+
+        return array_map(fn (array $repository): array => [
+            ...$repository,
+            'image' => isset($files[$repository['name']])
+                ? route('repositories.image', ['file' => $files[$repository['name']]], absolute: false)
+                : null,
+        ], $repositories);
     }
 
     /** A trimmed string, or null when it is empty or not a string. */

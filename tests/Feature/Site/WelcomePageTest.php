@@ -13,7 +13,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
     config(['services.github.token' => null, 'contact.whatsapp' => null]);
-    Http::fake(['api.github.com/users/*' => Http::response([[
+    Http::fake(['https://github.com/*' => Http::response(''), 'api.github.com/users/*' => Http::response([[
         'name' => 'tedem.dev',
         'description' => 'My site',
         'html_url' => 'https://github.com/tedem/tedem.dev',

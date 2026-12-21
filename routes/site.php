@@ -8,6 +8,7 @@ use App\Http\Controllers\Site\CommentController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\ContactWhatsAppController;
 use App\Http\Controllers\Site\FeedController;
+use App\Http\Controllers\Site\GitHubSocialImageController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\PostController;
 use App\Http\Controllers\Site\PostImageController;
@@ -78,6 +79,10 @@ Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, Pr
         Route::get('og/posts/{publicId}.png', PostImageController::class)
             ->where('publicId', '[A-Za-z0-9]+')
             ->name('posts.image');
+        // A GitHub repository's social preview image, shown on the projects page.
+        Route::get('og/repositories/{file}', GitHubSocialImageController::class)
+            ->where('file', '[A-Za-z0-9._-]+\.(?:png|jpg|gif)')
+            ->name('repositories.image');
     });
 
 // The browser reports a real read of a post here (App\Support\PostReads).

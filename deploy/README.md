@@ -730,6 +730,13 @@ GitHub cannot be reached, the last list it returned is shown and a warning goes 
 Every `deploy:update` empties the cache, so the list is fetched again on the first visit
 after a deploy.
 
+Each repository comes with its social preview image (on GitHub: the repository's **Settings →
+General → Social preview**), copied to `storage/app/og/repositories/` when the list is
+fetched and served from here (`app/Support/GitHubSocialImages.php`). A repository without one
+gets a colored cover drawn by the page. After uploading an image, it shows within the hour;
+`php artisan cache:forget github.repositories` shows it at once. Deleting the folder is safe:
+the covers show until the list is next fetched.
+
 To list another account's repositories, set `GITHUB_USERNAME`, then run
 `php artisan optimize` and `php artisan cache:forget github.repositories`. Forks, archived
 repositories and the profile repository (the one named after the account) are never listed.
