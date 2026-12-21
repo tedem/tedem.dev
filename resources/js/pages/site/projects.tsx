@@ -3,6 +3,7 @@ import { GUTTER } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
 import { ProductStatus } from '@/components/site/project-cells';
+import { tryAven } from '@/components/site/terminal';
 import { Settiny } from '@/components/site/projects/settiny';
 import { Button } from '@/ui/button';
 import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
@@ -12,7 +13,7 @@ import { cn } from '@/lib/utils';
 import { GitHubActivity } from '@/components/site/github-activity';
 import type { GitHubContributions, GitHubRepository } from '@/types';
 import { GitHub } from '@/components/shared/icons/brands';
-import { ArrowRight, ArrowUpRight, Download, ShoppingBag, Star } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Download, ShoppingBag, SquareTerminal, Star } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 /*
@@ -186,6 +187,12 @@ function Product({ project }: { project: FeaturedProject }) {
                         <span className="sr-only"> {t.common.opensInNewTab}</span>
                         <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
                       </a>
+                    </Button>
+                  )}
+                  {project.inTerminal && (
+                    <Button onClick={tryAven}>
+                      <SquareTerminal data-icon="inline-start" aria-hidden="true" />
+                      {t.projects.tryAven}
                     </Button>
                   )}
                   {project.marketplace && (
