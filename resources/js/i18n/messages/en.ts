@@ -157,6 +157,9 @@ const en = {
     status: 'Status',
     hours: 'Working hours',
     sections: 'On this page',
+    /** The buttons under the screens beside the heading, in the order of `places` (home/screens.tsx). */
+    screensLabel: 'Pick a screen',
+    screens: { web: 'Web', mobile: 'Mobile', game: 'Game', desktop: 'Desktop' },
     eyebrow: 'From idea to product, on every screen.',
     // The heading draws a line under `mark` and runs through `places` once, then rests on the
     // first: the one written in `eyebrow` (components/site/home/hero.tsx).
