@@ -13,11 +13,11 @@ import { GitHubActivity } from '@/components/site/github-activity';
 import type { GitHubContributions, GitHubRepository } from '@/types';
 import { GitHub } from '@/components/shared/icons/brands';
 import { ArrowRight, ArrowUpRight, Download, ShoppingBag, Star } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 /*
  * /projects: the products the owner runs (content/projects.ts), each across the full width,
- * then every public GitHub repository as a card with a colored cover. The repositories
+ * then every public GitHub repository as a card with its social image. The repositories
  * come from the server (App\Support\GitHubRepositories), cached.
  */
 
@@ -232,7 +232,8 @@ const coverHue = (name: string) =>
   COVER_HUES[Array.from(name).reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7) % COVER_HUES.length];
 
 /**
- * A repository's cover: its name on a color picked from the name.
+ * What stands for a repository without a social image: its name on a color picked from the
+ * name. Also shown when an image does not load.
  */
 function RepositoryCover({ repository }: { repository: GitHubRepository }) {
   const hue = coverHue(repository.name);
@@ -257,11 +258,20 @@ function RepositoryCover({ repository }: { repository: GitHubRepository }) {
 }
 
 /**
- * One repository as a card: its cover, then name and description, with language, stars and last push along the bottom.
+ * One repository as a card: its social image (2:1, as GitHub asks for them) or a cover, then
+ * name and description, with language, stars and last push along the bottom.
  */
 function RepositoryCard({ repository }: { repository: GitHubRepository }) {
   const t = useMessages();
   const locale = useLocale();
+  const image = useRef<HTMLImageElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  // One that failed before the page came alive has already fired its error event.
+  useEffect(() => {
+    if (image.current?.complete && image.current.naturalWidth === 0) setFailed(true);
+  }, []);
+
   return (
     <li className="flex">
       <a
@@ -275,7 +285,21 @@ function RepositoryCard({ repository }: { repository: GitHubRepository }) {
           className="glass-rim bg-muted relative isolate block aspect-[2/1] overflow-hidden rounded-[calc(1.75rem-9px)]"
           aria-hidden="true"
         >
-          <RepositoryCover repository={repository} />
+          {!repository.image || failed ? (
+            <RepositoryCover repository={repository} />
+          ) : (
+            <img
+              ref={image}
+              onError={() => setFailed(true)}
+              src={repository.image}
+              alt=""
+              width={1280}
+              height={640}
+              loading="lazy"
+              decoding="async"
+              className="size-full object-cover transition-[scale] duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
+            />
+          )}
         </span>
         <span className="flex flex-1 flex-col gap-2 p-4 md:p-5">
           <span className="flex items-start justify-between gap-4 text-lg/[1.35] font-medium tracking-[-0.025em]">

@@ -6,6 +6,7 @@ use App\Support\GitHubContributions;
 use App\Support\GitHubRepositories;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -32,12 +33,37 @@ function githubRepository(string $name, array $overrides = []): array
     ];
 }
 
+/** A repository's page on GitHub, with the og:image it names. */
+function githubPage(string $image): string
+{
+    return '<head><meta property="og:image" content="'.$image.'" /></head>';
+}
+
+/** Another request's worth of the list: the cached one is dropped. */
+function forgetRepositories(): void
+{
+    Cache::forget(GitHubRepositories::CACHE_KEY);
+}
+
+/** The smallest PNG there is, one transparent pixel. */
+function onePixelPng(): string
+{
+    return base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', true);
+}
+
+// Social images are kept in storage: a temporary one, so no test writes into the real one.
 beforeEach(function (): void {
+    $this->storage = sys_get_temp_dir().'/tedem-projects-'.uniqid();
+    $this->app->useStoragePath($this->storage);
     config(['services.github.username' => 'tedem', 'services.github.token' => null]);
 });
 
+afterEach(function (): void {
+    File::deleteDirectory($this->storage);
+});
+
 test('the projects page lists public repositories, newest push first', function (): void {
-    Http::fake(['api.github.com/*' => Http::response([
+    Http::fake(['https://github.com/*' => Http::response(''), 'api.github.com/*' => Http::response([
         githubRepository('older', ['pushed_at' => '2026-10-01T00:00:00Z', 'description' => '  ', 'language' => null]),
         githubRepository('forked', ['fork' => true]),
         githubRepository('archived', ['archived' => true]),
@@ -59,6 +85,7 @@ test('the projects page lists public repositories, newest push first', function 
                 'language' => 'PHP',
                 'stars' => 3,
                 'pushedAt' => '2026-12-01',
+                'image' => null,
             ])
             ->where('repositories.1.name', 'older')
             ->where('repositories.1.description', null)
@@ -71,13 +98,95 @@ test('the projects page lists public repositories, newest push first', function 
 });
 
 test('GitHub is asked once, then the cached list is served', function (): void {
-    Http::fake(['api.github.com/*' => Http::response([githubRepository('cached')])]);
+    Http::fake([
+        'https://github.com/*' => Http::response(''),
+        'api.github.com/*' => Http::response([githubRepository('cached')]),
+    ]);
 
     $this->get(route('projects'))->assertOk();
     $this->get(route('en.projects'))->assertOk();
     $this->get(route('home'))->assertOk();
 
-    Http::assertSentCount(1);
+    Http::assertSentCount(2); // The list and the repository's page.
+});
+
+test('an uploaded social image is copied once and served from this site', function (): void {
+    $uploaded = 'https://repository-images.githubusercontent.com/123/first-upload';
+    Http::fake([
+        'api.github.com/*' => Http::response([githubRepository('with-image')]),
+        'https://github.com/tedem/with-image' => Http::response(githubPage($uploaded)),
+        'repository-images.githubusercontent.com/*' => Http::response(onePixelPng()),
+    ]);
+
+    $image = $this->get(route('projects'))->inertiaProps('repositories.0.image');
+    forgetRepositories();
+    $again = $this->get(route('projects'))->inertiaProps('repositories.0.image');
+
+    expect($image)->toMatch('~^/og/repositories/with-image-[0-9a-f]{12}\.png$~')->and($again)->toBe($image);
+    Http::assertSentCount(5); // Twice the list and the page, once the image.
+
+    $this->get($image)
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/png')
+        ->assertHeader('Cache-Control', 'immutable, max-age=31536000, public');
+});
+
+test("a new upload replaces the image, another repository's is left alone", function (): void {
+    $images = storage_path('app/og/repositories');
+    File::ensureDirectoryExists($images);
+    File::put("{$images}/alpine-000000000000.png", onePixelPng());
+    File::put("{$images}/alpine-docs-000000000000.png", onePixelPng());
+    Http::fake([
+        'api.github.com/*' => Http::response([githubRepository('alpine')]),
+        'https://github.com/tedem/alpine' => Http::response(githubPage('https://repository-images.githubusercontent.com/1/new')),
+        'repository-images.githubusercontent.com/*' => Http::response(onePixelPng()),
+    ]);
+
+    $image = $this->get(route('projects'))->inertiaProps('repositories.0.image');
+
+    expect($image)->not->toContain('000000000000')
+        ->and(array_map(basename(...), File::glob("{$images}/*")))->toEqualCanonicalizing([basename((string) $image), 'alpine-docs-000000000000.png']);
+});
+
+test('a repository without an uploaded image has none', function (string $image): void {
+    Http::fake([
+        'api.github.com/*' => Http::response([githubRepository('plain')]),
+        'https://github.com/tedem/plain' => Http::response(githubPage($image)),
+    ]);
+
+    $this->get(route('projects'))->assertInertia(fn (Assert $page): Assert => $page
+        ->where('repositories.0.name', 'plain')
+        ->where('repositories.0.image', null));
+})->with([
+    'drawn by GitHub' => 'https://opengraph.githubassets.com/abc/tedem/plain',
+    'on another host' => 'https://example.com/image.png',
+]);
+
+test('a file that is not an image is not kept', function (): void {
+    Http::fake([
+        'api.github.com/*' => Http::response([githubRepository('odd')]),
+        'https://github.com/tedem/odd' => Http::response(githubPage('https://repository-images.githubusercontent.com/1/odd')),
+        'repository-images.githubusercontent.com/*' => Http::response('<html>Not an image</html>'),
+    ]);
+
+    $this->get(route('projects'))->assertInertia(fn (Assert $page): Assert => $page->where('repositories.0.image', null));
+    expect(File::exists(storage_path('app/og/repositories')))->toBeFalse();
+});
+
+test("when a repository's page does not answer the image it had stays", function (): void {
+    File::ensureDirectoryExists(storage_path('app/og/repositories'));
+    File::put(storage_path('app/og/repositories/kept-0123456789ab.png'), onePixelPng());
+    Http::fake([
+        'api.github.com/*' => Http::response([githubRepository('kept')]),
+        'https://github.com/tedem/kept' => Http::response('Too many requests', 429),
+    ]);
+
+    $this->get(route('projects'))->assertInertia(fn (Assert $page): Assert => $page
+        ->where('repositories.0.image', '/og/repositories/kept-0123456789ab.png'));
+});
+
+test('an image that is not there is not found', function (): void {
+    $this->get('/og/repositories/missing-0123456789ab.png')->assertNotFound();
 });
 
 test('a token is sent when one is set', function (): void {
@@ -115,7 +224,7 @@ test('the page still opens when GitHub has never answered', function (): void {
 });
 
 test('the home page shows the two newest repositories', function (): void {
-    Http::fake(['api.github.com/*' => Http::response([
+    Http::fake(['https://github.com/*' => Http::response(''), 'api.github.com/*' => Http::response([
         githubRepository('first', ['pushed_at' => '2026-12-03T00:00:00Z']),
         githubRepository('second', ['pushed_at' => '2026-12-02T00:00:00Z']),
         githubRepository('third', ['pushed_at' => '2026-12-01T00:00:00Z']),
