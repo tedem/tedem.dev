@@ -283,21 +283,8 @@ const en = {
         { value: '10', label: 'languages' },
       ],
       games: 'Player settings for',
-      features: [
-        {
-          title: 'Player settings',
-          text: 'Sensitivity, crosshair and video settings for CS2, VALORANT and Fortnite; put two players side by side.',
-        },
-        { title: 'Gear', text: 'The mouse, keyboard, headset and monitor each pro uses.' },
-        {
-          title: 'Your profile and team finder',
-          text: 'Add your own settings and gear, then find a team, or players for yours.',
-        },
-        {
-          title: 'Tools',
-          text: 'A sensitivity converter for more than fifteen games, a CS2 crosshair preview, and calculators and tests from eDPI to reaction time.',
-        },
-      ],
+      /** What is on the site, as the tags of its card. */
+      features: ['Player settings', 'Gear', 'Your profile and team finder', 'Tools'],
       calculator: {
         title: 'A taste: your eDPI',
         text: 'The number Settiny compares players by. Enter your own and see where you stand.',

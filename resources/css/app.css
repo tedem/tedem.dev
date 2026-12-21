@@ -210,6 +210,67 @@
   }
 }
 
+/*
+ * The foot of a picture that carries text and buttons: the picture blurs and fades into the
+ * card's color on the way down, from a little above, and what stands on it casts a shadow.
+ * Needs an isolated, positioned parent that clips; the picture lies under it.
+ */
+@utility shelf {
+  --shelf: var(--surface);
+
+  position: relative;
+  padding-top: 0.5rem;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -4.5rem 0 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  &::before {
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 5.5rem);
+    mask-image: linear-gradient(to bottom, transparent, #000 5.5rem);
+  }
+
+  &::after {
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in oklab, var(--shelf) 30%, transparent) 2.5rem,
+      color-mix(in oklab, var(--shelf) 72%, transparent) 5.5rem,
+      color-mix(in oklab, var(--shelf) 90%, transparent) 9rem
+    );
+  }
+
+  & [data-slot='button'] {
+    box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.35);
+  }
+
+  @variant dark {
+    --shelf: var(--background);
+
+    & [data-slot='button'] {
+      box-shadow: 0 12px 28px -8px rgb(0 0 0 / 0.8);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    &::before {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    &::after {
+      background: linear-gradient(to bottom, transparent, var(--shelf) 4.5rem);
+    }
+  }
+}
+
 /* The color of the owner's state, registered so one state's color glides into the next's. */
 @property --tone {
   syntax: '<color>';

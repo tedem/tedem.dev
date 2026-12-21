@@ -270,21 +270,8 @@ const tr: Messages = {
         { value: '10', label: 'dil' },
       ],
       games: 'Oyuncu ayarları',
-      features: [
-        {
-          title: 'Oyuncu ayarları',
-          text: 'CS2, VALORANT ve Fortnite için hassasiyet, nişangah ve görüntü ayarları; iki oyuncuyu yan yana karşılaştır.',
-        },
-        { title: 'Ekipman', text: 'Her profesyonelin kullandığı fare, klavye, kulaklık ve monitör.' },
-        {
-          title: 'Profilin ve takım bulucu',
-          text: 'Kendi ayarlarını ve ekipmanını ekle, sonra bir takım ya da takımına oyuncu bul.',
-        },
-        {
-          title: 'Araçlar',
-          text: 'On beşten fazla oyun için hassasiyet dönüştürücü, CS2 nişangah önizlemesi, eDPI’dan tepki süresine hesaplayıcılar ve testler.',
-        },
-      ],
+      /** What is on the site, as the tags of its card. */
+      features: ['Oyuncu ayarları', 'Ekipman', 'Profilin ve takım bulucu', 'Araçlar'],
       calculator: {
         title: 'Küçük bir tadımlık: eDPI',
         text: 'Settiny’de oyuncuları karşılaştırdığımız sayı. Kendi değerlerini gir, nerede durduğunu gör.',
