@@ -1440,6 +1440,37 @@ html.dark:has(.admin-root) {
   }
 }
 
+/* A picture coming together (components/site/assembling-image.tsx): one piece, and the whole behind them. */
+@keyframes image-piece {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(0.8);
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+/* Starts as the waiting picture looks: `scale-110 opacity-60 blur-xl`. */
+@keyframes image-sharpen {
+  from {
+    opacity: 0.6;
+    filter: blur(24px);
+    scale: 1.1;
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    scale: 1;
+  }
+}
+
 /* The cells about the owner's day on the home page (components/site/home/day-scenes.tsx, hero.tsx). */
 @keyframes star-twinkle {
   50% {
