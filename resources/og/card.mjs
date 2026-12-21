@@ -1,8 +1,8 @@
 /*
  * The share cards of the site (1200x630 PNG, for Open Graph and Twitter), as the site draws
- * its pages in the light theme: the framed column and the header with the logo, the dots
- * fading in from the top right, a title, the summary as a lead and a row of details. Used
- * by post-image.mjs (one card per post) and site-image.mjs (the card of every other page).
+ * its pages in the light theme: the header as a floating capsule of glass, a title and the
+ * summary on the gray canvas, and a row of details on white cards. Used by post-image.mjs
+ * (one card per post) and site-image.mjs (the card of every other page).
  *
  * satori lays the card out (flexbox, like the site) and draws it as SVG; resvg turns the
  * SVG into a PNG. Fonts are the site's own, from the static @fontsource packages (satori
@@ -21,21 +21,24 @@ import satori from 'satori';
 export const WIDTH = 1200;
 export const HEIGHT = 630;
 
-// The site's light theme (resources/css/app.css, :root), in hex for resvg.
-const BACKGROUND = '#ffffff'; // --background
+// The site's light theme (resources/css/app.css, `html:has(.site-root)`), in hex for resvg.
+const BACKGROUND = '#f6f6f7'; // --background, oklch(0.972 0.002 286)
+const SURFACE = '#ffffff'; // --surface
 export const FOREGROUND = '#0a0a0a'; // --foreground, oklch(0.145 0 0)
 export const MUTED = '#737373'; // --muted-foreground, oklch(0.556 0 0)
 export const SUBTLE = '#999999'; // --subtle, oklch(0.65 0 0)
-const BORDER = '#e5e5e5'; // --border, oklch(0.922 0 0)
+const EDGE = 'rgba(10, 10, 10, 0.06)'; // the hairline of the `card` utility
 const MARK_BACKGROUND = '#171717'; // --accent-foreground, oklch(0.205 0 0)
 const MARK_FOREGROUND = '#f5f5f5'; // --accent, oklch(0.97 0 0)
 
-/** The column's frame: the site draws its pages between two rules, inset from the edge. */
-const FRAME = 48;
-/** The header band above the post, ruled off like the site's header. */
-const HEADER = 96;
-/** Space between the frame and the text inside it. */
-const INSET = 64;
+/** Space between the canvas's edge and the header and cards. */
+const MARGIN = 40;
+/** The floating header's height; its ends are half of it round. */
+const HEADER = 76;
+/** Space between the header or cards' edge and the text inside, which the title lines up with. */
+const INSET = 28;
+/** The gap between cards. */
+const GAP = 16;
 
 const SANS = 'Sans, Sans-ext';
 
@@ -191,7 +194,7 @@ export function lead(text) {
   return [h('span', { color: FOREGROUND }, `${match[1]} `), h('span', {}, match[2])];
 }
 
-/** The header's logo square: "//." set in the page's type, as BrandMark draws it. */
+/** The header's round logo: "//." set in the page's type, as DraggableMark draws it. */
 function logo(size) {
   return h(
     'div',
@@ -201,6 +204,7 @@ function logo(size) {
       justifyContent: 'center',
       width: size,
       height: size,
+      borderRadius: size / 2,
       backgroundColor: MARK_BACKGROUND,
       color: MARK_FOREGROUND,
       // The header's 14px in a 32px square.
@@ -211,49 +215,58 @@ function logo(size) {
   );
 }
 
-/**
- * The post page's field of dots (DotField in ornaments.tsx): one every GRID px, at 22% of
- * the text colour, fading out towards the bottom left like the page's radial mask. Drawn
- * as an SVG of its own, as satori does not repeat radial gradients.
- */
-function dots(width, height) {
-  const GRID = 18;
-  const circles = [];
-
-  for (let y = GRID / 2; y < height; y += GRID) {
-    for (let x = GRID / 2; x < width; x += GRID) {
-      // Distance from the top-right corner on the ellipse that spans the box, 0 to 1.
-      const distance = Math.hypot((width - x) / width, y / height);
-      const alpha = 0.22 * Math.max(0, 1 - distance / 0.7);
-      if (alpha > 0.005) circles.push(`<circle cx="${x}" cy="${y}" r="1.25" fill-opacity="${alpha.toFixed(3)}"/>`);
-    }
-  }
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><g fill="${FOREGROUND}">${circles.join('')}</g></svg>`;
-
-  return {
-    type: 'img',
-    props: { src: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, width, height },
-  };
-}
-
-/** A labelled detail under the summary: the label above, the value under it. */
-function detail({ label, value }) {
+/** A white card on the canvas, as the `card` utility draws one. */
+export function surface(style, ...children) {
   return h(
     'div',
-    { display: 'flex', flexDirection: 'column', gap: 10 },
-    h('div', { fontSize: 18, fontWeight: 500, color: MUTED }, label),
-    h('div', { fontSize: 24, fontWeight: 500, color: FOREGROUND }, value),
+    {
+      display: 'flex',
+      backgroundColor: SURFACE,
+      border: `1px solid ${EDGE}`,
+      borderRadius: 28,
+      boxShadow: '0 12px 32px -18px rgba(0, 0, 0, 0.16)',
+      ...style,
+    },
+    ...children,
   );
 }
 
 /**
- * The card: the framed column with its header and dots, a body and a row of details.
+ * Styles that light a box from behind with soft colors, `{ x, y, r, color, opacity }` each,
+ * like the blurred icons behind the home page's shelf: radial gradients in an SVG.
+ */
+export function lights(width, height, spots) {
+  const gradients = spots.map(
+    ({ color, opacity }, i) =>
+      `<radialGradient id="l${i}"><stop offset="0" stop-color="${color}" stop-opacity="${opacity}"/><stop offset="0.5" stop-color="${color}" stop-opacity="${opacity * 0.35}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`,
+  );
+  const circles = spots.map(({ x, y, r }, i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#l${i})"/>`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs>${gradients.join('')}</defs>${circles.join('')}</svg>`;
+
+  return {
+    backgroundImage: `url(data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')})`,
+    backgroundSize: `${width}px ${height}px`,
+    backgroundRepeat: 'no-repeat',
+  };
+}
+
+/** A labelled detail on a card of its own: the label above, the value under it. */
+function detail({ label, value }) {
+  return surface(
+    { flexDirection: 'column', flexGrow: 1, gap: 8, padding: `18px ${INSET}px 20px` },
+    h('div', { fontSize: 18, fontWeight: 500, color: MUTED }, label),
+    h('div', { fontSize: 24, fontWeight: 500, letterSpacing: '-0.01em', color: FOREGROUND }, value),
+  );
+}
+
+/**
+ * The card: the floating header, a body and a row of details.
  *
  *   site     the address on the right of the header
  *   eyebrow  a line above the title (the path back to the list), or null
  *   title    the title's text or elements, at `titleSize` px
- *   lead     the summary's elements (see lead()), two lines at most
+ *   lead     the summary's elements (see lead()): two lines at most, three beside an aside
+ *   aside    an element on the right of the title and summary, or null
  *   details  { label, value } pairs for the row at the bottom
  *   width, height  the canvas, 1200x630 unless another place asks for its own size
  */
@@ -263,11 +276,12 @@ export function card({
   title,
   titleSize: size,
   lead: summary,
+  aside = null,
   details,
   width = WIDTH,
   height = HEIGHT,
 }) {
-  const inner = width - 2 * FRAME;
+  const leadSize = aside ? 22 : 26;
 
   return h(
     'div',
@@ -275,101 +289,87 @@ export function card({
       width,
       height,
       display: 'flex',
+      flexDirection: 'column',
+      boxSizing: 'border-box',
+      padding: MARGIN,
       backgroundColor: BACKGROUND,
+      // Color for the header's glass to stand on.
+      ...lights(width, height, [
+        { x: width - 80, y: -40, r: 460, color: '#6366f1', opacity: 0.22 },
+        { x: width - 520, y: -160, r: 380, color: '#10b981', opacity: 0.16 },
+      ]),
       color: FOREGROUND,
       fontFamily: SANS,
     },
-    // The column between its two rules, as wide as the canvas allows.
+    // Header: the logo and wordmark, and the address, on glass.
     h(
       'div',
       {
-        position: 'absolute',
-        left: FRAME,
-        top: 0,
-        width: inner,
-        height,
         display: 'flex',
-        flexDirection: 'column',
-        borderLeft: `1px solid ${BORDER}`,
-        borderRight: `1px solid ${BORDER}`,
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexShrink: 0,
+        boxSizing: 'border-box',
+        height: HEADER,
+        padding: `0 ${INSET}px 0 20px`,
+        borderRadius: HEADER / 2,
+        border: '1px solid rgba(10, 10, 10, 0.1)',
+        backgroundColor: 'rgba(255, 255, 255, 0.6)',
+        boxShadow: '0 10px 30px -14px rgba(0, 0, 0, 0.3)',
       },
-      // The dots of the site's pages, fading out from the top right.
-      h('div', { position: 'absolute', top: HEADER, right: 0, display: 'flex' }, dots(inner / 2, height - HEADER)),
-      // Header: the logo and wordmark, and the address.
       h(
         'div',
-        {
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          height: HEADER,
-          padding: `0 ${INSET - 24}px`,
-          borderBottom: `1px solid ${BORDER}`,
-        },
-        h(
-          'div',
-          { display: 'flex', alignItems: 'center', gap: 14 },
-          logo(40),
-          h('div', { fontSize: 26, fontWeight: 600, letterSpacing: '-0.02em' }, 'tedem'),
-        ),
-        h('div', { fontSize: 22, fontWeight: 500, color: MUTED }, site),
+        { display: 'flex', alignItems: 'center', gap: 14 },
+        logo(40),
+        h('div', { fontSize: 26, fontWeight: 600, letterSpacing: '-0.02em' }, 'tedem'),
       ),
+      h('div', { fontSize: 22, fontWeight: 500, color: MUTED }, site),
+    ),
+    h(
+      'div',
+      { display: 'flex', alignItems: 'center', flexGrow: 1, gap: 40, paddingLeft: INSET },
       // The eyebrow, the title and the summary.
       h(
         'div',
-        {
-          display: 'flex',
-          flexDirection: 'column',
-          flexGrow: 1,
-          justifyContent: eyebrow ? 'flex-start' : 'center',
-          padding: eyebrow ? `44px ${INSET}px 0` : `0 ${INSET}px`,
-        },
+        { display: 'flex', flexDirection: 'column', flexGrow: 1, flexShrink: 1, flexBasis: 0 },
         ...(eyebrow ? [eyebrow] : []),
         h(
           'div',
           {
-            marginTop: eyebrow ? 26 : 0,
-            maxWidth: 960,
+            marginTop: eyebrow ? 20 : 0,
+            maxWidth: 1000,
             fontSize: size,
             fontWeight: 500,
             lineHeight: 1.04,
             letterSpacing: '-0.045em',
             display: 'block',
             lineClamp: 3,
+            textWrap: 'balance',
           },
           ...[title].flat(),
         ),
         h(
           'div',
           {
-            marginTop: 24,
+            marginTop: 20,
             maxWidth: 940,
-            fontSize: 26,
+            fontSize: leadSize,
             fontWeight: 400,
             lineHeight: 1.45,
             letterSpacing: '-0.01em',
             color: MUTED,
             display: 'block',
-            // Two lines at most, even if a cut leaves a long word over.
-            maxHeight: 26 * 1.45 * 2,
+            // Cut at whole lines, even if a long word is left over.
+            maxHeight: leadSize * 1.45 * (aside ? 3 : 2),
             overflow: 'hidden',
           },
           ...summary,
         ),
       ),
-      // The details in a row, ruled off from the summary.
-      h(
-        'div',
-        {
-          display: 'flex',
-          gap: 72,
-          padding: `26px ${INSET}px 34px`,
-          borderTop: `1px solid ${BORDER}`,
-          backgroundColor: BACKGROUND,
-        },
-        ...details.map(detail),
-      ),
+      ...(aside ? [aside] : []),
     ),
+    // The details, each on its card.
+    h('div', { display: 'flex', flexShrink: 0, gap: GAP }, ...details.map(detail)),
   );
 }
 
