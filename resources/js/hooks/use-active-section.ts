@@ -37,3 +37,49 @@ export function useActiveSection(ids: readonly string[], { lastAtBottom = true }
 
   return active;
 }
+
+/**
+ * How far the reader is through one section, as a whole percentage: 0 as it reaches the
+ * reading line, 100 as the next one does. The last section (no `nextId`) ends with itself or
+ * with the page, whichever comes first. Null until the section has reached the line.
+ */
+export function useSectionPercent(id: string, nextId?: string) {
+  const [percent, setPercent] = useState<number | null>(null);
+
+  useEffect(() => {
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const section = document.getElementById(id)?.getBoundingClientRect();
+      if (!section) return;
+      const next = nextId ? document.getElementById(nextId)?.getBoundingClientRect() : undefined;
+      const passed = READING_LINE - section.top;
+      const left = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+      const distance = Math.min((next?.top ?? section.bottom) - section.top, passed + left);
+      if (passed < 0 && left > 4) {
+        setPercent(null);
+        return;
+      }
+      // Within a few pixels of the end of the page the last section counts as read (see above).
+      const progress = left <= 4 || distance <= 0 ? 1 : Math.min(1, Math.max(0, passed / distance));
+      setPercent(Math.round(progress * 100));
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [id, nextId]);
+
+  return percent;
+}
