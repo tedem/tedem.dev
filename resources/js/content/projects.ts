@@ -58,6 +58,8 @@ export type FeaturedProject = {
   download?: { url: string; ready: boolean };
   /** A theme's page in the Visual Studio Code Marketplace, where it is installed from. */
   marketplace?: string;
+  /** The site's own terminal wears it, so it can be tried there ("Try Aven"). */
+  inTerminal?: boolean;
   /**
    * Paid editions, each with its checkout page (a Polar checkout link, as the product's own
    * landing page has them), shown on /projects as "Buy <name>" buttons.
@@ -184,5 +186,6 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     image: avenPreview,
     platform: 'Apple Terminal, VS Code',
     marketplace: 'https://marketplace.visualstudio.com/items?itemName=tedem.aven',
+    inTerminal: true,
   },
 ];

@@ -1,27 +1,30 @@
+import { AvenPrompt } from '@/components/site/aven-prompt';
 import { THROW_LOGO_EVENT } from '@/components/site/draggable-mark';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/dialog';
+import {
+  AVEN_COLORS,
+  AVEN_TONES,
+  TERMINAL_FOLDERS,
+  type TerminalFolder,
+  type TerminalFolderName,
+} from '@/content/aven';
 import { EMAIL, mailtoWithSubject } from '@/content/profile';
+import { FEATURED_PROJECTS } from '@/content/projects';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { useOwnerTime } from '@/hooks/use-owner-time';
-import { type Locale, useLocale, useMessages, useRoutes } from '@/i18n';
+import { type Locale, type Messages, useLocale, useMessages, useRoutes } from '@/i18n';
 import { readPreference, writePreference } from '@/lib/preference-storage';
 import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
-import { Maximize2, Minimize2, Minus, Moon, SquareTerminal, Sun, X } from 'lucide-react';
+import { Folder, Maximize2, Minimize2, Minus, Moon, SquareTerminal, Sun, X } from 'lucide-react';
 import { router, usePage } from '@inertiajs/react';
-import {
-  type CSSProperties,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from 'react';
+import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 /** Dispatch this on `window` to open the terminal (the footer's button does). */
 export const OPEN_TERMINAL_EVENT = 'tedem:open-terminal';
+
+/** Opens the terminal on a fresh screen in Aven's own folder, with `gs` run ("Try Aven" on /projects). */
+export const tryAven = () => window.dispatchEvent(new CustomEvent(OPEN_TERMINAL_EVENT, { detail: { tryAven: true } }));
 
 const COMMANDS = [
   'help',
@@ -41,61 +44,107 @@ const COMMANDS = [
   'echo',
   'sudo',
   'hello',
+  'gs',
+  'gl',
+  'p',
+  'aven',
 ];
 
-type Line = { id: number; kind: 'input' | 'output' | 'error'; content: ReactNode };
+/** Commands that work but are not offered by Tab. */
+const HIDDEN_COMMANDS = ['time', 'quit', 'merhaba', 'hi', 'rm', 'git'];
 
-/** The user and host in the prompt and the title bar. */
+const isCommand = (word: string) => [...COMMANDS, ...HIDDEN_COMMANDS].includes(word.toLowerCase());
+
+/** The prompt a command was typed at: its folder, and the exit code of the command before it. */
+type PromptState = { folder: TerminalFolderName; code: number };
+
+type Line = { id: number; kind: 'input' | 'output' | 'error'; content: ReactNode; text?: string; prompt?: PromptState };
+
+/** The user and host on the tab it is minimised to; the welcome line has the user too. */
 const USER = 'tedem';
 const HOST = 'tedem.dev';
 
 type Scheme = 'dark' | 'light';
 
-/** The terminal's own colours, separate from the site's theme (it can be light on a dark site). */
-const SCHEMES: Record<Scheme, CSSProperties> = {
-  dark: {
-    '--term-bg': '#0c0c0c',
-    '--term-bar': '#1a1a1a',
-    '--term-fg': 'rgb(255 255 255 / 0.85)',
-    '--term-dim': 'rgb(255 255 255 / 0.5)',
-    '--term-border': 'rgb(255 255 255 / 0.1)',
-    '--term-user': '#4ade80',
-    '--term-path': '#60a5fa',
-    '--term-error': '#fca5a5',
-    '--term-cursor': 'rgb(255 255 255 / 0.85)',
-  } as CSSProperties,
-  light: {
-    '--term-bg': '#fbfbfa',
-    '--term-bar': '#ececeb',
-    '--term-fg': '#1c1c1c',
-    '--term-dim': 'rgb(0 0 0 / 0.5)',
-    '--term-border': 'rgb(0 0 0 / 0.1)',
-    '--term-user': '#15803d',
-    '--term-path': '#1d4ed8',
-    '--term-error': '#b91c1c',
-    '--term-cursor': '#1c1c1c',
-  } as CSSProperties,
-};
+/** The prompt in one of the terminal's folders. */
+function Prompt({ folder, code }: PromptState) {
+  const { name, changes } = TERMINAL_FOLDERS[folder];
 
-/** `tedem@tedem.dev ~ %`, the way zsh prints it. */
-function Prompt() {
+  return <AvenPrompt name={name} changes={changes.length} code={code} />;
+}
+
+/** The exit code at the right edge of the line, only when the last command failed. */
+function ExitCode({ code }: { code: number }) {
+  if (!code) return null;
+
+  return <span className="ml-auto shrink-0 pl-4 text-(color:--term-red)">✗ {code}</span>;
+}
+
+/** A typed command, its first word green when it is a command and red when it is not. */
+function Command({ children }: { children: string }) {
+  const [, space, word, rest] = /^(\s*)(\S*)([\s\S]*)$/.exec(children) ?? ['', '', '', children];
+
   return (
-    <span className="shrink-0 whitespace-pre">
-      <span className="text-(color:--term-user)">
-        {USER}@{HOST}
-      </span>{' '}
-      <span className="text-(color:--term-path)">~</span>
-      <span className="text-(color:--term-dim)"> % </span>
-    </span>
+    <>
+      {space}
+      <span className={isCommand(word) ? 'text-(color:--term-green)' : 'text-(color:--term-red)'}>{word}</span>
+      {rest}
+    </>
   );
 }
 
+/** `gs`: the branch, how far it is from its upstream, and the changed files. */
+function GitStatus({ folder, t }: { folder: TerminalFolder; t: Messages }) {
+  return (
+    <>
+      <span className="text-(color:--term-blue)">main</span>
+      <span className="text-(color:--term-dim)">
+        {'  '}origin/main{folder.ahead > 0 && ` · ${folder.ahead} ${t.terminal.git.ahead}`}
+      </span>
+      {'\n'}
+      {folder.changes.length === 0
+        ? t.terminal.git.clean
+        : folder.changes.map(({ staged, unstaged, file }, index) => (
+            <span key={file}>
+              {index > 0 && '\n'}
+              <span className="text-(color:--term-green)">{staged}</span>
+              <span className="text-(color:--term-yellow)">{unstaged}</span> {file}
+            </span>
+          ))}
+    </>
+  );
+}
+
+/** "5m", "3h", "2w": how long ago, as short as Aven writes it. */
+function shortAge(at: number, units: Messages['terminal']['git']['ago']) {
+  const seconds = Date.now() / 1000 - at;
+  const steps = [31_536_000, 2_592_000, 604_800, 86_400, 3600, 60];
+  const index = steps.findIndex((step) => seconds >= step);
+
+  return index === -1 ? units.now : `${Math.floor(seconds / steps[index])}${units.steps[index]}`;
+}
+
+/** `gl`: the latest commits, one line each; a long subject is cut short, as Aven does. */
+function GitLog({ folder, count, t }: { folder: TerminalFolder; count: number; t: Messages }) {
+  return folder.commits.slice(0, count).map(({ hash, subject, at, refs }) => (
+    <span key={hash} className="flex gap-[1ch]">
+      <span className="text-(color:--term-yellow)">{hash}</span>
+      <span className="truncate">{subject}</span>
+      <span className="shrink-0 pl-[1ch] text-(color:--term-dim)">{shortAge(at, t.terminal.git.ago)}</span>
+      {refs && <span className="shrink-0 pl-[1ch] text-(color:--term-accent) max-sm:hidden">{refs}</span>}
+    </span>
+  ));
+}
+
 /**
- * A small terminal over the page, opened with ⌘K / Ctrl+K or the footer's button. It moves
+ * A small terminal over the page, opened with ⌘K / Ctrl+K, the footer's button or "Try Aven"
+ * on /projects. It is set up with Aven, the owner's terminal theme: its colors (light or dark
+ * with the page), welcome line, prompt, `gs` / `gl` / `p` shortcuts, commands colored as they
+ * are typed, and the rest of an earlier command offered in grey (→ takes it). It moves
  * around the site and does a few chores with shell-like commands: `cd yazilar`, `theme dark`,
  * `copy email`, `ping medet` (answers by the owner's time of day), `logo` (throws the header
  * logo), and a few that are only there to be found. Tab completes a command, ↑ and ↓ walk
- * the history, Esc or `exit` closes it.
+ * the earlier commands that start with what is typed, Esc or `exit` closes it.
  *
  * It behaves like a Mac window: drag it by the title bar, double-click the bar to zoom.
  * The red light closes it and ends the session (the screen is cleared), the yellow one
@@ -107,16 +156,23 @@ export function Terminal() {
   const locale = useLocale();
   const routes = useRoutes();
   const { alternates } = usePage().props;
-  const { updateAppearance } = useAppearance();
+  const { resolvedAppearance, updateAppearance } = useAppearance();
   const { city, clock, phase, offsetLabel } = useOwnerTime();
 
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
   const [value, setValue] = useState('');
   const [history, setHistory] = useState<string[]>([]);
-  const [cursor, setCursor] = useState<number | null>(null);
+  /** Walking the history: where it stands, and what was typed before it began. */
+  const [cursor, setCursor] = useState<{ index: number; typed: string } | null>(null);
+  const [folder, setFolder] = useState<TerminalFolderName>('tedem.dev');
+  const [code, setCode] = useState(0);
+  /** A command to run as if typed, once the terminal has opened. */
+  const [queued, setQueued] = useState<string | null>(null);
   const [blackout, setBlackout] = useState(false);
-  const [scheme, setScheme] = useState<Scheme>('dark');
+  /** The visitor's own choice for the terminal; without one it follows the page's theme. */
+  const [ownScheme, setOwnScheme] = useState<Scheme | null>(null);
+  const scheme = ownScheme ?? resolvedAppearance;
   const [caret, setCaret] = useState(0);
   const [focused, setFocused] = useState(false);
   const [loginAt] = useState(() => new Date());
@@ -139,9 +195,16 @@ export function Terminal() {
         setOpen((value) => !value);
       }
     };
-    const onOpen = () => {
+    const onOpen = (event: Event) => {
       setMinimized(false);
       setOpen(true);
+      if (event instanceof CustomEvent && event.detail?.tryAven) {
+        setLines([]);
+        setValue('');
+        setCode(0);
+        setFolder('aven');
+        setQueued('gs');
+      }
     };
 
     document.addEventListener('keydown', onKeyDown);
@@ -154,14 +217,17 @@ export function Terminal() {
 
   // The terminal's light or dark look is its own preference (lib/preference-storage.ts).
   useEffect(() => {
-    if (readPreference('terminal-theme') === 'light') setScheme('light');
+    const stored = readPreference('terminal-theme');
+    if (stored === 'light' || stored === 'dark') setOwnScheme(stored);
   }, []);
 
   const toggleScheme = () => {
     const next = scheme === 'dark' ? 'light' : 'dark';
-    setScheme(next);
+    // Back at the page's theme there is nothing to remember: it follows the page again.
+    const own = next === resolvedAppearance ? null : next;
+    setOwnScheme(own);
     playSound('click');
-    writePreference('terminal-theme', next);
+    writePreference('terminal-theme', own);
     input.current?.focus();
   };
 
@@ -172,6 +238,8 @@ export function Terminal() {
     setTimeout(() => {
       setLines([]);
       setValue('');
+      setCode(0);
+      setFolder('tedem.dev');
       setZoomed(false);
       setOffset({ x: 0, y: 0 });
     }, 200);
@@ -247,8 +315,11 @@ export function Terminal() {
     { names: ['terms', 'kosullar', 'koşullar'], label: { tr: 'kosullar', en: 'terms' }, href: routes.terms().url },
   ];
 
-  const print = (kind: Line['kind'], content: ReactNode) =>
+  /** Prints under the command; an error also leaves its exit code for the next prompt. */
+  const print = (kind: Line['kind'], content: ReactNode, exitCode = 1) => {
     setLines((current) => [...current, { id: nextId.current++, kind, content }]);
+    if (kind === 'error') setCode(exitCode);
+  };
 
   const visit = (href: string, label: string) => {
     print('output', t.terminal.going(label));
@@ -260,7 +331,11 @@ export function Terminal() {
 
   const run = (raw: string) => {
     const line = raw.trim();
-    print('input', line);
+    setLines((current) => [
+      ...current,
+      { id: nextId.current++, kind: 'input', content: line, text: line, prompt: { folder, code } },
+    ]);
+    setCode(0);
     if (!line) return;
 
     const [command, ...args] = line.split(/\s+/);
@@ -273,7 +348,7 @@ export function Terminal() {
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-0.5">
             {t.terminal.help.map(([name, description]) => (
               <div key={name} className="contents">
-                <dt className="text-(color:--term-user)">{name}</dt>
+                <dt className="text-(color:--term-green)">{name}</dt>
                 <dd className="text-(color:--term-dim)">{description}</dd>
               </div>
             ))}
@@ -281,13 +356,65 @@ export function Terminal() {
         );
         return;
       case 'ls':
-        print('output', pages.map((page) => `${page.label[locale]}/`).join('  '));
+        print(
+          'output',
+          <span className="text-(color:--term-blue)">{pages.map((page) => `${page.label[locale]}/`).join('  ')}</span>,
+        );
         return;
       case 'cd': {
         const target = rest || '~';
         const page = target === '..' ? pages[0] : pages.find((candidate) => candidate.names.includes(target));
         if (!page) return print('error', t.terminal.noSuchPage(target));
         return visit(page.href, page.label[locale]);
+      }
+      case 'gs':
+        return print('output', <GitStatus folder={TERMINAL_FOLDERS[folder]} t={t} />);
+      case 'gl':
+        if (rest && !/^[1-9]\d*$/.test(rest)) return print('error', t.terminal.git.usage);
+        return print('output', <GitLog folder={TERMINAL_FOLDERS[folder]} count={Number(rest || 20)} t={t} />);
+      case 'git':
+        if (rest === 'status') return print('output', <GitStatus folder={TERMINAL_FOLDERS[folder]} t={t} />);
+        if (rest === 'log') return print('output', <GitLog folder={TERMINAL_FOLDERS[folder]} count={20} t={t} />);
+        return print('error', t.terminal.git.only);
+      case 'p': {
+        const names = Object.keys(TERMINAL_FOLDERS) as TerminalFolderName[];
+        const wanted = rest.replace(/\/$/, '');
+        if (!wanted) return print('output', <span className="text-(color:--term-blue)">{names.join('/  ')}/</span>);
+        const found =
+          names.find((name) => name.startsWith(wanted)) ?? names.find((name) => name.includes(wanted)) ?? null;
+        if (!found) return print('error', t.terminal.noSuchProject(wanted));
+        return setFolder(found);
+      }
+      case 'aven': {
+        const aven = FEATURED_PROJECTS.find((project) => project.key === 'aven');
+        return print(
+          'output',
+          <>
+            {t.terminal.aven}
+            {'\n\n'}
+            <span className="text-(color:--term-green)">git</span> clone https://github.com/tedem/aven.git{'\n'}
+            <span className="text-(color:--term-green)">cd</span> aven{'\n'}
+            <span className="text-(color:--term-green)">./apple-terminal/install.sh</span>
+            {'\n\n'}
+            {[
+              ['GitHub', aven?.url],
+              ['VS Code', aven?.marketplace],
+            ].map(([label, href], index) => (
+              <span key={label}>
+                {index > 0 && '  '}
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-sm text-(color:--term-blue) underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-(color:--term-blue)"
+                >
+                  {label}
+                  <span className="sr-only"> {t.common.opensInNewTab}</span>
+                </a>
+              </span>
+            ))}
+          </>,
+        );
       }
       case 'cat':
         if (['about', 'hakkimda', 'hakkımda', 'about.md', 'hakkimda.md'].includes(rest)) {
@@ -360,11 +487,30 @@ export function Terminal() {
           }, 900);
           return;
         }
-        return print('error', t.terminal.notFound(command));
+        return print('error', t.terminal.notFound(command), 127);
       default:
-        return print('error', t.terminal.notFound(command));
+        return print('error', t.terminal.notFound(command), 127);
     }
   };
+
+  // "Try Aven": its command runs once the screen is there, in the folder set with it.
+  useEffect(() => {
+    if (!open || queued === null) return;
+    setQueued(null);
+    run(queued);
+  });
+
+  /** Puts text on the line with the cursor after it. */
+  const type = (text: string) => {
+    setValue(text);
+    setCaret(text.length);
+  };
+
+  /** The rest of the newest earlier command that starts with what is typed. */
+  const suggestion =
+    value && caret >= value.length
+      ? (history.findLast((entry) => entry.startsWith(value) && entry !== value)?.slice(value.length) ?? '')
+      : '';
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (!event.metaKey && !event.ctrlKey) playSound(event.key === 'Enter' ? 'click' : 'tick');
@@ -381,24 +527,40 @@ export function Terminal() {
     if (event.key === 'Tab') {
       event.preventDefault();
       const [word, ...others] = value.trimStart().split(' ');
+      if (word === 'p' && others.length === 1) {
+        const name = Object.keys(TERMINAL_FOLDERS).find((candidate) => candidate.startsWith(others[0].toLowerCase()));
+        if (name) type(`p ${name}`);
+        return;
+      }
       if (others.length > 0) return;
       const matches = COMMANDS.filter((name) => name.startsWith(word.toLowerCase()));
-      if (matches.length === 1) setValue(`${matches[0]} `);
+      if (matches.length === 1) type(`${matches[0]} `);
       else if (matches.length > 1) print('output', matches.join('  '));
+      return;
+    }
+
+    if (suggestion && (event.key === 'ArrowRight' || event.key === 'End')) {
+      event.preventDefault();
+      type(value + suggestion);
       return;
     }
 
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       if (history.length === 0) return;
       event.preventDefault();
-      const up = event.key === 'ArrowUp';
-      const next = cursor === null ? (up ? history.length - 1 : null) : up ? Math.max(0, cursor - 1) : cursor + 1;
-      if (next === null || next >= history.length) {
+      const typed = cursor?.typed ?? value;
+      const from = cursor?.index ?? history.length;
+      const matches = (entry: string) => entry.startsWith(typed);
+      const index =
+        event.key === 'ArrowUp'
+          ? history.slice(0, from).findLastIndex(matches)
+          : history.findIndex((entry, at) => at > from && matches(entry));
+      if (index !== -1) {
+        setCursor({ index, typed });
+        type(history[index]);
+      } else if (event.key === 'ArrowDown' && cursor) {
         setCursor(null);
-        setValue('');
-      } else {
-        setCursor(next);
-        setValue(history[next]);
+        type(typed);
       }
       return;
     }
@@ -409,14 +571,22 @@ export function Terminal() {
     }
   };
 
-  const lastLogin = new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-GB', {
-    weekday: 'short',
-    month: 'short',
+  const today = new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
+    weekday: 'long',
+    month: 'long',
     day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
   }).format(loginAt);
+  const commandEnd = /^\s*\S*/.exec(value)?.[0].length ?? 0;
+  const commandColor = isCommand(value.trim().split(/\s+/)[0])
+    ? 'text-(color:--term-green)'
+    : 'text-(color:--term-red)';
+  /** Part of the line being typed, the command in its color and the rest plain. */
+  const typedPart = (start: number, end: number) => (
+    <>
+      <span className={commandColor}>{value.slice(start, Math.min(end, commandEnd))}</span>
+      {value.slice(Math.max(start, commandEnd), Math.max(end, commandEnd))}
+    </>
+  );
   const at = Math.min(caret, value.length);
 
   return (
@@ -430,20 +600,22 @@ export function Terminal() {
           }}
           ref={windowRef}
           style={{
-            ...SCHEMES[scheme], // The dialog is centred with Tailwind's translate (the same CSS property), so the
+            ...AVEN_COLORS,
+            colorScheme: scheme,
+            // The dialog is centred with Tailwind's translate (the same CSS property), so the
             // drag offset is added to its -50%.
             translate: zoomed ? undefined : `calc(-50% + ${offset.x}px) ${offset.y}px`,
           }}
           className={cn(
-            'gap-0 overflow-hidden rounded-none bg-(color:--term-bg) p-0 font-mono text-[0.8125rem]/6 text-(color:--term-fg) shadow-2xl ring-(color:--term-border)',
+            'gap-0 overflow-hidden rounded-[16px] bg-(color:--term-bg) p-0 font-mono text-[0.8125rem]/6 text-(color:--term-fg) shadow-2xl ring-(color:--term-border)',
             zoomed
               ? 'top-3 right-3 bottom-3 left-3 flex w-auto max-w-none translate-x-0 translate-y-0 flex-col sm:max-w-none'
               : 'top-[20%] translate-y-0 sm:max-w-2xl',
           )}
         >
-          {/* The window's title bar: drag it to move the window, double-click it to zoom. The
-              three lights on the left, the title in the middle, the light / dark switch on
-              the right. */}
+          {/* The window's title bar: drag it to move the window, double-click it to zoom. Its
+              measures are the Mac's own: 16px corners, 14px lights, the folder and the title
+              beside them; the light / dark switch on the right is the site's. */}
           <div
             onPointerDown={onBarPointerDown}
             onPointerMove={onBarPointerMove}
@@ -453,12 +625,12 @@ export function Terminal() {
               if (!(event.target as HTMLElement).closest('button')) toggleZoom();
             }}
             className={cn(
-              'relative flex h-9 shrink-0 touch-none items-center border-b border-(color:--term-border) bg-(color:--term-bar) px-3 select-none',
+              'relative flex h-8 shrink-0 touch-none items-center gap-3.5 border-b border-black/10 bg-(color:--term-bar) pr-2 pl-[9px] select-none',
               !zoomed && 'cursor-grab active:cursor-grabbing',
             )}
           >
             {/* Mac's lights: their symbols show while the pointer is over any of them. */}
-            <div className="group/lights relative z-10 flex items-center gap-2">
+            <div className="group/lights relative z-10 flex items-center gap-[9px]">
               {[
                 { label: t.terminal.close, onClick: close, color: 'bg-[#ff5f57]', icon: X },
                 { label: t.terminal.minimize, onClick: minimize, color: 'bg-[#febc2e]', icon: Minus },
@@ -476,7 +648,7 @@ export function Terminal() {
                   aria-label={label}
                   title={label}
                   className={cn(
-                    'flex size-3 items-center justify-center rounded-full ring-1 ring-black/10 outline-none ring-inset focus-visible:ring-2 focus-visible:ring-(color:--term-path)',
+                    'flex size-3.5 items-center justify-center rounded-full ring-1 ring-black/10 outline-none ring-inset focus-visible:ring-2 focus-visible:ring-(color:--term-blue)',
                     color,
                   )}
                 >
@@ -489,8 +661,9 @@ export function Terminal() {
               ))}
             </div>
 
-            <DialogTitle className="pointer-events-none absolute inset-x-0 text-center font-mono text-xs font-normal text-(color:--term-dim)">
-              {USER}@{HOST} — zsh — 80×24
+            <DialogTitle className="pointer-events-none flex min-w-0 items-center gap-1.5 font-sans text-[13px]/none font-semibold text-(color:--term-title)">
+              <Folder className="size-3.5 shrink-0 fill-[#6cbdf0] text-[#6cbdf0]" aria-hidden="true" />
+              <span className="truncate">{TERMINAL_FOLDERS[folder].name} — -zsh — 80×24</span>
             </DialogTitle>
 
             <button
@@ -498,7 +671,7 @@ export function Terminal() {
               onClick={toggleScheme}
               aria-label={scheme === 'dark' ? t.terminal.light : t.terminal.dark}
               title={scheme === 'dark' ? t.terminal.light : t.terminal.dark}
-              className="relative ml-auto flex size-8 items-center justify-center text-(color:--term-dim) transition-colors outline-none hover:text-(color:--term-fg) focus-visible:ring-2 focus-visible:ring-(color:--term-path) sm:size-6"
+              className="relative ml-auto flex size-8 items-center justify-center text-(color:--term-dim) transition-colors outline-none hover:text-(color:--term-fg) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) sm:size-6"
             >
               {scheme === 'dark' ? (
                 <Sun className="size-3.5" aria-hidden="true" />
@@ -513,51 +686,70 @@ export function Terminal() {
             ref={screen}
             onClick={() => input.current?.focus()}
             className={cn(
-              'flex min-h-64 flex-col overflow-y-auto px-4 py-3',
+              'flex min-h-64 [scrollbar-width:thin] [scrollbar-color:var(--term-border)_transparent] flex-col overflow-y-auto px-4 py-3',
               zoomed ? 'flex-1' : 'max-h-[min(24rem,60dvh)]',
             )}
             aria-live="polite"
           >
-            <p className="text-(color:--term-dim)">{t.terminal.lastLogin(lastLogin)}</p>
-            <p className="mb-2 text-(color:--term-dim)">{t.terminal.welcome}</p>
+            {/* Aven's welcome line: five aqua tones, the name, the date. */}
+            <p className="flex flex-wrap items-center gap-x-[2ch]">
+              <span className="flex" aria-hidden="true">
+                {AVEN_TONES.map((tone) => (
+                  <span key={tone} className="h-5 w-[2ch]" style={{ background: tone }} />
+                ))}
+              </span>
+              <span className="font-bold text-(color:--term-strong)">{USER}</span>
+              <span className="text-(color:--term-dim)">{today}</span>
+            </p>
+            <p className="mt-1 mb-6 text-(color:--term-dim)">{t.terminal.welcome}</p>
 
-            {lines.map((line) => (
+            {lines.map((line, index) => (
               <div
                 key={line.id}
-                className={cn('break-words whitespace-pre-wrap', line.kind === 'error' && 'text-(color:--term-error)')}
+                className={cn(
+                  'break-words whitespace-pre-wrap',
+                  // A blank line between commands, but not after an empty one.
+                  line.kind === 'input' && index > 0 && lines[index - 1].content !== '' && 'mt-6',
+                )}
               >
-                {line.kind === 'input' ? (
-                  <>
-                    <Prompt />
-                    {line.content}
-                  </>
+                {line.kind === 'input' && line.prompt ? (
+                  <span className="flex">
+                    <Prompt {...line.prompt} />
+                    <span className="min-w-0">
+                      <Command>{line.text ?? ''}</Command>
+                    </span>
+                    <ExitCode code={line.prompt.code} />
+                  </span>
                 ) : (
                   line.content
                 )}
               </div>
             ))}
 
-            <div className="flex items-start">
+            <div
+              className={cn('flex items-start', lines.length > 0 && lines[lines.length - 1].content !== '' && 'mt-6')}
+            >
               <label htmlFor={inputId}>
-                <Prompt />
+                <Prompt folder={folder} code={code} />
                 <span className="sr-only">{t.terminal.inputLabel}</span>
               </label>
               {/* The real input is invisible on top; under it, the same text with a block
-                  cursor at the caret, which blinks while the terminal has focus. */}
+                  cursor at the caret, hollow while the terminal has no focus. */}
               <div className="relative min-w-0 flex-1">
                 <div aria-hidden="true" className="break-all whitespace-pre-wrap">
-                  {value.slice(0, at)}
+                  {typedPart(0, at)}
                   <span
                     className={cn(
                       'inline-block min-w-[1ch]',
                       focused
-                        ? 'bg-(color:--term-cursor) text-(color:--term-bg) motion-safe:animate-[terminal-blink_1.1s_steps(1)_infinite]'
+                        ? 'bg-(color:--term-cursor) text-(color:--term-bg)'
                         : 'outline outline-1 -outline-offset-1 outline-(color:--term-cursor)',
                     )}
                   >
-                    {value[at] ?? '\u00a0'}
+                    {value[at] ?? (suggestion ? suggestion[0] : '\u00a0')}
                   </span>
-                  {value.slice(at + 1)}
+                  {typedPart(at + 1, value.length)}
+                  {suggestion && <span className="text-(color:--term-dim)">{suggestion.slice(1)}</span>}
                 </div>
                 <input
                   ref={input}
@@ -565,6 +757,7 @@ export function Terminal() {
                   value={value}
                   onChange={(event) => {
                     setValue(event.target.value);
+                    setCursor(null);
                     setCaret(event.target.selectionStart ?? event.target.value.length);
                   }}
                   onKeyDown={onKeyDown}
@@ -576,9 +769,10 @@ export function Terminal() {
                   autoCapitalize="off"
                   autoCorrect="off"
                   spellCheck={false}
-                  className="absolute inset-0 w-full bg-transparent text-transparent caret-transparent outline-none selection:bg-(color:--term-path)/30"
+                  className="absolute inset-0 w-full bg-transparent text-transparent caret-transparent outline-none selection:bg-(color:--term-selection)"
                 />
               </div>
+              <ExitCode code={code} />
             </div>
           </div>
         </DialogContent>
@@ -589,10 +783,10 @@ export function Terminal() {
         <button
           type="button"
           onClick={restore}
-          style={SCHEMES[scheme]}
-          className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 fixed right-4 bottom-4 z-50 flex h-9 items-center gap-2 border border-(color:--term-border) bg-(color:--term-bar) px-3 font-mono text-xs text-(color:--term-fg) shadow-lg transition-colors outline-none hover:bg-(color:--term-bg) focus-visible:ring-2 focus-visible:ring-(color:--term-path) max-md:bottom-[calc(84px+env(safe-area-inset-bottom))]"
+          style={{ ...AVEN_COLORS, colorScheme: scheme }}
+          className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 fixed right-4 bottom-4 z-50 flex h-9 items-center gap-2 rounded-full border border-(color:--term-border) bg-(color:--term-bg) px-3 font-mono text-xs text-(color:--term-fg) shadow-lg transition-colors outline-none hover:border-(color:--term-accent) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) max-md:bottom-[calc(84px+env(safe-area-inset-bottom))]"
         >
-          <SquareTerminal className="size-4 text-(color:--term-user)" aria-hidden="true" />
+          <SquareTerminal className="size-4 text-(color:--term-accent)" aria-hidden="true" />
           {USER}@{HOST}
           <span className="sr-only">{t.terminal.restore}</span>
         </button>

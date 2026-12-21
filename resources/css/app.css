@@ -897,13 +897,6 @@ html.dark:has(.admin-root) {
   }
 }
 
-/* The terminal's block cursor (components/site/terminal.tsx). */
-@keyframes terminal-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
 @keyframes reading-done {
   0%,
   100% {
