@@ -5,6 +5,7 @@ import { AnalogClock } from '@/components/site/analog-clock';
 import { RollingDigits } from '@/components/site/rolling-digits';
 import Container from '@/components/site/container';
 import { cell, CellLabel, Cells } from '@/components/site/cells';
+import { Screens } from '@/components/site/home/screens';
 import { Button } from '@/ui/button';
 import { formatUtcOffset, useOwnerTime } from '@/hooks/use-owner-time';
 import { useEffect, useState } from 'react';
@@ -57,36 +58,54 @@ export function Availability() {
   );
 }
 
+/** Milliseconds until the first screen comes forward, once the drawings are filled in; then for each. */
+const FIRST = 3600;
+const EACH = 2600;
+
 /**
- * The heading's second line: a line is drawn under the product as the page opens, then the
- * last words run once through the screens (the web, mobile, games, the desktop) and come to
- * rest on the written one. The words share one grid cell, so the line keeps the width of the
+ * Which of `hero.places` the heading and the stage show: it runs once through the screens
+ * (the web, mobile, games, the desktop) and comes to rest on the first, all of them. A
+ * visitor's own pick ends the run. Those who prefer less motion get no run.
+ */
+function useScreen(count: number) {
+  const [shown, setShown] = useState(0);
+  const [picked, setPicked] = useState(false);
+
+  useEffect(() => {
+    if (picked || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let index = 0;
+    let timer = 0;
+    const next = () => {
+      index += 1;
+      setShown(index % count);
+      if (index < count) timer = window.setTimeout(next, EACH);
+    };
+    timer = window.setTimeout(next, FIRST);
+
+    return () => window.clearTimeout(timer);
+  }, [count, picked]);
+
+  const pick = (index: number) => {
+    setPicked(true);
+    setShown(index);
+  };
+
+  return [shown, pick] as const;
+}
+
+/**
+ * The heading's second line: a line is drawn under the product as the page opens, and the
+ * last words name the screen at the front of the stage (`shown`, see useScreen). They share one grid cell, so the line keeps the width of the
  * longest and nothing around it moves. Screen readers get the sentence as written; those
  * who prefer less motion see it as written, with the line already drawn.
  */
-function Eyebrow() {
+function Eyebrow({ shown }: { shown: number }) {
   const t = useMessages();
   const { eyebrow, mark, places } = t.hero;
   const [before, rest = ''] = eyebrow.split(mark);
   const [between, end = ''] = rest.split(places[0]);
   // The comma right after the product stays on its line.
   const [, stuck = '', gap = ''] = /^(\S*)([\s\S]*)$/.exec(between) ?? [];
-  const [shown, setShown] = useState(0);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let index = 0;
-    let timer = 0;
-    const next = () => {
-      index += 1;
-      setShown(index % places.length);
-      if (index < places.length) timer = window.setTimeout(next, 1600);
-    };
-    // After the line is drawn.
-    timer = window.setTimeout(next, 2200);
-
-    return () => window.clearTimeout(timer);
-  }, [places.length]);
 
   // A translation whose sentence lacks its mark or first place is shown as written.
   if (before === eyebrow || between === rest) return <span className="text-subtle block">{eyebrow}</span>;
@@ -352,32 +371,40 @@ function Day() {
 export default function Hero() {
   const t = useMessages();
   const celebrating = useCelebration();
+  const [shown, pick] = useScreen(t.hero.places.length);
 
   return (
-    <section id="hero" aria-labelledby="hero-title" className="relative isolate">
-      {/* The inner pages' title scale (PageIntro): the title lands where theirs does, with
-          the status line taking its share of the space above. */}
-      <Container className="flex flex-col gap-6 pt-20 pb-12 sm:pt-14 md:pt-40 lg:pb-16">
-        {celebrating ? <Birthday /> : <Availability />}
+    <section id="hero" aria-labelledby="hero-title" className="relative isolate overflow-x-clip">
+      {/* One card like all the others on the page: the intro on the left, the screens on the
+          right from lg, stacked below. The status starts it and the buttons end it, level with
+          the name and the switch of the stage. */}
+      <Container className="pt-4 pb-3 md:pt-6 md:pb-4">
+        <div className="card relative isolate grid gap-10 overflow-hidden p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-8 xl:p-9">
+          <div className="flex flex-col gap-10">
+            {celebrating ? <Birthday /> : <Availability />}
 
-        {/* Capped so the second line breaks into two balanced lines on wide screens instead of
-            running across the page. */}
-        <h1
-          id="hero-title"
-          className="max-w-3xl text-[2.5rem]/[1.05] font-medium tracking-[-0.05em] text-balance sm:text-[3.5rem]/[1.02] lg:text-[4.5rem]/[1]"
-        >
-          <span className="block">
-            {t.hero.greeting} {NAME}.
-          </span>
-          <Eyebrow />
-        </h1>
+            <div className="my-auto flex flex-col gap-5">
+              {/* Capped so the second line breaks into two balanced lines on wide screens instead
+                  of running into the stage. */}
+              <h1
+                id="hero-title"
+                className="max-w-3xl text-[2.5rem]/[1.05] font-medium tracking-[-0.05em] text-balance sm:text-[3.5rem]/[1.02] xl:text-[4.25rem]/[1]"
+              >
+                <span className="block">
+                  {t.hero.greeting} {NAME}.
+                </span>
+                <Eyebrow shown={shown} />
+              </h1>
 
-        <p className="text-muted-foreground max-w-[37.25rem] text-[1.0625rem]/[1.5] font-medium tracking-[-0.01em] text-pretty">
-          {t.hero.intro}
-        </p>
+              <p className="text-muted-foreground max-w-[31rem] text-[1.0625rem]/[1.5] font-medium tracking-[-0.01em] text-pretty">
+                {t.hero.intro}
+              </p>
+            </div>
 
-        <div className="mt-2">
-          <Actions />
+            <Actions />
+          </div>
+
+          <Screens shown={shown} onPick={pick} />
         </div>
       </Container>
 

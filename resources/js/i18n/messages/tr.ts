@@ -146,6 +146,9 @@ const tr: Messages = {
     status: 'Durum',
     hours: 'Çalışma saatleri',
     sections: 'Bu sayfada',
+    /** The buttons under the screens beside the heading, in the order of `places` (home/screens.tsx). */
+    screensLabel: 'Ekranı seç',
+    screens: { web: 'Web', mobile: 'Mobil', game: 'Oyun', desktop: 'Masaüstü' },
     eyebrow: 'Fikirden ürüne, her ekranda.',
     // The heading draws a line under `mark` and runs through `places` once, then rests on the
     // first: the one written in `eyebrow` (components/site/home/hero.tsx).

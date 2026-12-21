@@ -958,6 +958,167 @@ html.dark:has(.admin-root) {
   }
 }
 
+/*
+ * The screens beside the heading (components/site/home/screens.tsx). Each is placed by its
+ * own variables, so going to the front is one glide of `transform`; `--lean-x` and `--lean-y`
+ * (-0.5 to 0.5) follow the pointer.
+ */
+@utility screens {
+  transition: --tint 900ms ease-out;
+}
+
+/* Around the stage, which is under the words on small screens and beside them from lg. */
+@utility screens-glow {
+  --glow-at: 50% 74%;
+  background:
+    radial-gradient(60% 70% at 100% 0%, color-mix(in oklab, var(--tint) 16%, transparent), transparent),
+    radial-gradient(70% 36% at var(--glow-at), color-mix(in oklab, var(--tint) 26%, transparent), transparent),
+    radial-gradient(circle, color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1.5px) 0 0 / 22px
+      22px;
+  mask: radial-gradient(90% 55% at var(--glow-at), #000 25%, transparent);
+
+  @variant lg {
+    --glow-at: 76% 48%;
+    background:
+      radial-gradient(60% 90% at 100% 0%, color-mix(in oklab, var(--tint) 16%, transparent), transparent),
+      radial-gradient(34% 56% at var(--glow-at), color-mix(in oklab, var(--tint) 26%, transparent), transparent),
+      radial-gradient(circle, color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1.5px) 0 0 / 22px
+        22px;
+    mask: radial-gradient(52% 90% at var(--glow-at), #000 30%, transparent);
+  }
+}
+
+@utility screen {
+  transform: translate(-50%, -50%)
+    translate(
+      calc(var(--at-x) + var(--lean-x, 0) * var(--depth) * 0.9cqw),
+      calc(var(--at-y) + var(--lean-y, 0) * var(--depth) * 0.9cqw)
+    )
+    perspective(70cqw) rotateY(calc(var(--turn) + var(--lean-x, 0) * 9deg)) rotateX(calc(var(--lean-y, 0) * -7deg))
+    scale(var(--scale));
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 1000ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 700ms ease-out,
+      filter 700ms ease-out;
+  }
+}
+
+@utility screen-float {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: screen-float 7s ease-in-out var(--wait) infinite alternate;
+  }
+}
+
+@utility screen-product {
+  filter: drop-shadow(0 18px 26px rgb(0 0 0 / 0.28));
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: screen-fill 1100ms cubic-bezier(0.65, 0, 0.35, 1) calc(1100ms + var(--wait)) both;
+
+    [data-drawn] & {
+      animation: none;
+    }
+  }
+}
+
+@utility screen-sketch {
+  opacity: 0;
+  stroke: color-mix(in oklab, var(--foreground) 60%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: screen-sketch 2200ms ease-in-out var(--wait) both;
+
+    & > * {
+      stroke-dasharray: 1;
+      animation: draw-underline 1300ms ease-in-out var(--wait) both;
+    }
+
+    [data-drawn] & {
+      animation: none;
+    }
+  }
+}
+
+@keyframes screen-float {
+  from {
+    transform: translateY(-0.7cqw);
+  }
+  to {
+    transform: translateY(0.7cqw);
+  }
+}
+
+@keyframes screen-fill {
+  from {
+    clip-path: inset(-15% 115% -15% -15%);
+  }
+  to {
+    clip-path: inset(-15%);
+  }
+}
+
+@keyframes screen-sketch {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes screen-run {
+  to {
+    transform: translateX(-440px);
+  }
+}
+
+@keyframes screen-wave {
+  to {
+    transform: translateX(-504px);
+  }
+}
+
+@keyframes screen-dash {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+@keyframes screen-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* One jump over a pair of spikes, then a run. */
+@keyframes screen-jump {
+  0%,
+  38% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  54% {
+    transform: translateY(-46px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@property --tint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
 /* The cells about the owner's day on the home page (components/site/home/day-scenes.tsx, hero.tsx). */
 @keyframes star-twinkle {
   50% {
