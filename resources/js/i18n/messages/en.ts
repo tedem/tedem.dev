@@ -732,6 +732,15 @@ const en = {
       sentTitle: 'Your message is in.',
       sentText: 'I usually reply to your email within 24 hours.',
       again: 'Write another message',
+      sentThanks: (name: string) => (name ? `Thank you, ${name}!` : 'Thank you!'),
+      ready: 'Ready to send',
+      left: (count: number) => (count === 1 ? '1 step left' : `${count} steps left`),
+      /** Buttons under the message, each starting a line of it. */
+      starters: [
+        { label: 'What you want', line: 'What I want to build: ' },
+        { label: 'By when', line: 'It needs to be ready by: ' },
+        { label: 'Examples', line: 'Examples I like: ' },
+      ],
       whatsappLabel: 'Quicker',
       whatsappText: 'For a short question, you can also write on WhatsApp.',
       whatsapp: 'Write on WhatsApp',
@@ -750,7 +759,6 @@ const en = {
       emailDescription: 'I read and answer every message myself.',
       addressLabel: 'Address',
       includeLabel: 'Helpful to include',
-      include: ['What you want to build', 'When it needs to be ready', 'Examples or links, if you have any'],
       statusLabel: 'Right now',
       processEyebrow: 'Process',
       processTitle: 'How it goes.',

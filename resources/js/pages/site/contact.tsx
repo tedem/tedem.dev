@@ -1,24 +1,26 @@
-import ContactForm from '@/components/site/contact-form';
+import { Form, letterCard, WhatsApp } from '@/components/site/contact-form';
+import { GUTTER } from '@/components/site/container';
+import { Sky } from '@/components/site/home/day-scenes';
+import { RollingDigits } from '@/components/site/rolling-digits';
 import { StatusDot } from '@/components/site/status-dot';
 import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { HomeSection } from '@/components/site/home/section';
 import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
 import { Button } from '@/ui/button';
+import { SocialGlow } from '@/components/site/social-glow';
 import { EMAIL, formatHour, MAILTO, mailtoWithSubject, SOCIALS, WORKING_HOURS } from '@/content/profile';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useOwnerTime } from '@/hooks/use-owner-time';
 import { useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
-import type { ReactNode } from 'react';
 
 /*
- * /contact is built around one action: writing to the owner. The intro carries the email
- * buttons; under it, sections laid out like the home page's: the form (and WhatsApp, when
- * the server has a number), the address with what helps in a first message and the owner's
- * status right now, how a project goes from there, and the other channels. All copy comes
- * from i18n/messages.
+ * /contact is built around one action: writing to the owner. Under the intro, the form takes
+ * the wide column and beside it sits what else a first message needs: the address with
+ * buttons to write or copy it, the owner's status right now and WhatsApp when the server has
+ * a number. The other accounts follow in one row, and how a project goes closes the page. All copy comes from i18n/messages.
  */
 
 const focusRing =
@@ -30,6 +32,49 @@ const focusRing =
 
 function Intro() {
   const t = useMessages();
+
+  return (
+    <PageIntro title={t.contact.title} lead={t.contact.description}>
+      <p className="glass flex w-fit items-center gap-2.5 rounded-full py-2 pr-4 pl-3.5 text-sm font-medium">
+        <StatusDot />
+        {t.contact.availability}
+        <span className="text-muted-foreground font-normal">· {t.contact.replyWithin}</span>
+      </p>
+    </PageIntro>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Message: the form                                                          */
+/* -------------------------------------------------------------------------- */
+
+function Message() {
+  const t = useMessages();
+  const copy = t.contact.form;
+
+  return (
+    <section id="message" aria-labelledby="message-title" className={cn(cell, letterCard, 'scroll-mt-24')}>
+      <h2 id="message-title" className="sr-only">
+        {copy.title}
+      </h2>
+      <Form>
+        <CellLabel>{copy.eyebrow}</CellLabel>
+        <p className="mt-4 text-[2rem]/[1.1] font-medium tracking-[-0.04em] text-balance md:text-[2.75rem]/[1.05]">
+          {copy.title}
+        </p>
+        <p className="text-muted-foreground mt-3 text-base/7">{copy.description}</p>
+      </Form>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Aside: email, status, accounts                                             */
+/* -------------------------------------------------------------------------- */
+
+function Email() {
+  const t = useMessages();
+  const page = t.contact.page;
   const { status, copy } = useCopyToClipboard();
   const copied = status === 'copied';
   const copyMessages = {
@@ -39,15 +84,27 @@ function Intro() {
   };
 
   return (
-    <PageIntro title={t.contact.title} lead={t.contact.description}>
-      <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:gap-2">
-        <Button size="lg" className="max-sm:h-12" asChild>
+    <section id="email" aria-labelledby="email-title" className={cn(cell, 'scroll-mt-24 lg:p-7 xl:p-7')}>
+      <CellLabel id="email-title">{page.emailEyebrow}</CellLabel>
+      <a
+        href={MAILTO}
+        className={cn(
+          'hover:text-muted-foreground mt-4 inline-block text-[1.75rem]/[1.1] font-medium tracking-[-0.04em] break-all transition-colors',
+          focusRing,
+        )}
+      >
+        {EMAIL}
+      </a>
+      <p className="text-muted-foreground mt-2 text-sm/6">{page.emailDescription}</p>
+
+      <div className="mt-6 grid grid-cols-2 gap-2">
+        <Button className="h-11" asChild>
           <a href={mailtoWithSubject(t.contact.emailSubject)}>
             <Mail aria-hidden="true" />
             {t.contact.startEmail}
           </a>
         </Button>
-        <Button size="lg" variant="outline" type="button" className="max-sm:h-12" onClick={() => copy(EMAIL)}>
+        <Button variant="outline" type="button" className="h-11" onClick={() => copy(EMAIL)}>
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {copied ? t.contact.copied : t.contact.copyAddress}
         </Button>
@@ -57,98 +114,171 @@ function Intro() {
           {copyMessages[status]}
         </span>
       </div>
-    </PageIntro>
+    </section>
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Email                                                                      */
-/* -------------------------------------------------------------------------- */
+/** The owner's day from midnight to midnight: the working hours filled in, and a mark at the time now. */
+function DayBar({ hour, minutes, resting }: { hour: number | null; minutes: number; resting: boolean }) {
+  const { start, end } = WORKING_HOURS;
+  const at = (hours: number) => `${(hours / 24) * 100}%`;
 
-/** One label/value row of the status cell. */
-function StatusRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-3">
-      <dt className="text-muted-foreground text-sm">{label}</dt>
-      {/* Time-based values can differ from the prerendered HTML; the client value wins after mount. */}
-      <dd className="text-right text-sm font-medium tabular-nums" suppressHydrationWarning>
-        {children}
-      </dd>
-    </div>
+    <span aria-hidden="true" className="relative mt-3 block h-2">
+      <span className="bg-foreground/10 absolute inset-0 rounded-full" />
+      <span
+        className={cn(
+          'absolute inset-y-0 rounded-full transition-colors',
+          resting ? 'bg-foreground/20' : 'bg-emerald-600 dark:bg-emerald-500',
+        )}
+        style={{ left: at(start), width: at(end - start) }}
+      />
+      {hour !== null && (
+        <span
+          className="bg-foreground ring-card absolute -inset-y-1 w-1 -translate-x-1/2 rounded-full ring-3"
+          style={{ left: at(hour + minutes / 60) }}
+        />
+      )}
+    </span>
   );
 }
 
-function Email() {
+/**
+ * The owner right now. The sky over their city takes the room that the form beside it
+ * leaves, with the time in it; under it, what they are doing, their day and the reply time.
+ */
+function Status() {
   const t = useMessages();
   const page = t.contact.page;
-  // Timezone, locale and offset come from Laravel; see use-owner-time.ts.
-  const { city, offsetLabel, clock, hour, phase, differenceLabel } = useOwnerTime();
-  const ready = clock !== null && hour !== null;
+  // Timezone, locale and offset come from Laravel; see use-owner-time.ts. All null until mounted.
+  const { city, offsetLabel, clock, hour, phase, isWeekend, differenceLabel } = useOwnerTime();
   const time = clock && `${clock.hours}:${clock.minutes}`;
+  const statuses = {
+    atDesk: t.time.atDesk,
+    asleep: t.time.asleep,
+    weekend: t.time.weekend,
+    away: t.time.awayFromDesk,
+  };
 
   return (
-    <HomeSection id="email" eyebrow={page.emailEyebrow} title={page.emailTitle} description={page.emailDescription}>
-      <Cells columns={3} from="lg">
-        <div className={cn(cell, 'flex flex-col justify-between gap-12 lg:col-span-2')}>
-          <div>
-            <CellLabel index={1}>{page.addressLabel}</CellLabel>
-            <a
-              href={MAILTO}
-              className={cn(
-                'hover:text-muted-foreground mt-8 inline-block text-[2rem]/[1.1] font-medium tracking-[-0.04em] break-all transition-colors sm:text-[2.5rem]/[1.05]',
-                focusRing,
-              )}
-            >
-              {EMAIL}
-            </a>
-          </div>
+    <section
+      aria-labelledby="status-title"
+      className={cn(cell, 'relative isolate flex flex-col overflow-hidden lg:p-7 xl:p-7')}
+    >
+      <CellLabel id="status-title">{page.statusLabel}</CellLabel>
 
-          <div>
-            <p className="text-muted-foreground text-xs font-medium">{page.includeLabel}</p>
-            <ul className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-3">
-              {page.include.map((item) => (
-                <li key={item} className="flex gap-2.5 text-sm/6">
-                  <Check className="text-subtle mt-1 size-4 shrink-0" aria-hidden="true" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+      {/* The room for the sky: at least the arc's own height, and all that is left over. */}
+      <div className="flex min-h-76 flex-1 flex-col">
+        {time && (
+          <Sky
+            time={time}
+            className="top-44 right-1/2 w-[min(78%,20rem)] translate-x-1/2 md:right-1/2 lg:top-46 xl:right-1/2"
+          />
+        )}
+        <p className="mt-3 text-6xl/none font-medium tracking-[-0.05em]">
+          <span className="sr-only">{t.time.localTimeIn(city)}: </span>
+          {time ? (
+            <time dateTime={time}>
+              <RollingDigits value={time} />
+            </time>
+          ) : (
+            '--:--'
+          )}
+        </p>
+        <p className="text-muted-foreground mt-2.5 min-h-5 text-sm">
+          {city} · {offsetLabel}
+          {differenceLabel && ` · ${differenceLabel}`}
+        </p>
+      </div>
 
-        <div className={cell}>
-          <CellLabel index={2}>{page.statusLabel}</CellLabel>
-          <dl className="divide-border border-border mt-8 divide-y border-y">
-            <StatusRow label={t.contact.replyTimeLabel}>{t.contact.replyWithin}</StatusRow>
-            <StatusRow label={t.time.localTimeIn(city)}>
-              {time ? <time dateTime={time}>{time}</time> : '--:--'}{' '}
-              <span className="text-subtle font-normal">{offsetLabel}</span>
-            </StatusRow>
-            <StatusRow label={t.contact.workingHoursLabel}>
-              {formatHour(WORKING_HOURS.start)}–{formatHour(WORKING_HOURS.end)}
-            </StatusRow>
-          </dl>
-          {/* min-h reserves the lines so nothing shifts when the clock mounts. */}
-          <p className="text-muted-foreground mt-4 flex min-h-6 items-center gap-2 text-sm" suppressHydrationWarning>
-            {ready && (
-              <>
-                <StatusDot phase={phase ?? 'away'} />
-                {phase === 'atDesk'
-                  ? t.time.atDesk
-                  : phase === 'asleep'
-                    ? t.time.asleep
-                    : phase === 'weekend'
-                      ? t.time.weekend
-                      : t.time.awayFromDesk}
-              </>
-            )}
-          </p>
-          <p className="text-muted-foreground min-h-6 text-sm" suppressHydrationWarning>
-            {differenceLabel}
-          </p>
-        </div>
-      </Cells>
-    </HomeSection>
+      {/* Two lines are kept for the status, so nothing shifts when the clock mounts. */}
+      <p className="flex min-h-14 items-end gap-2.5 text-lg/7 font-medium tracking-[-0.02em] text-balance">
+        {phase && (
+          <span>
+            <StatusDot phase={phase} className="mr-2.5 size-2 align-middle" />
+            {statuses[phase]}
+          </span>
+        )}
+      </p>
+
+      <div className="border-border mt-5 border-t pt-5">
+        <p className="flex items-baseline justify-between gap-4 text-sm">
+          <span className="text-muted-foreground">{t.contact.workingHoursLabel}</span>
+          <span className="font-medium tabular-nums">
+            {formatHour(WORKING_HOURS.start)}–{formatHour(WORKING_HOURS.end)}
+          </span>
+        </p>
+        <DayBar hour={hour} minutes={Number(clock?.minutes ?? 0)} resting={isWeekend ?? false} />
+        <p className="mt-5 flex items-baseline justify-between gap-4 text-sm">
+          <span className="text-muted-foreground">{t.contact.replyTimeLabel}</span>
+          <span className="font-medium tabular-nums">{t.contact.replyWithin}</span>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** The other accounts, one row of cards under the form. */
+function Elsewhere() {
+  const t = useMessages();
+  const page = t.contact.page;
+
+  return (
+    <section id="elsewhere" aria-labelledby="elsewhere-title" className="scroll-mt-24">
+      <h2 id="elsewhere-title" className="sr-only">
+        {page.elsewhereTitle}
+      </h2>
+      <ul role="list" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+        {SOCIALS.map((social) => {
+          const { href, label: name, handle, icon: Icon } = social;
+
+          return (
+            <li key={name} className="flex">
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  'card group hover:bg-card relative isolate flex min-w-0 flex-1 items-center gap-3 overflow-hidden p-4 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5 md:p-5',
+                  focusRing,
+                )}
+              >
+                <SocialGlow social={social} />
+                <span aria-hidden="true" className="glass flex size-10 shrink-0 items-center justify-center rounded-xl">
+                  <Icon className="size-[1.125rem]" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium">{name}</span>
+                  <span className="text-muted-foreground block truncate text-sm">{handle}</span>
+                  <span className="sr-only">{t.common.opensInNewTab}</span>
+                </span>
+                <ArrowUpRight
+                  className="text-subtle group-hover:text-foreground size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 max-sm:hidden"
+                  aria-hidden="true"
+                />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** The form beside the address and status, the accounts under both. */
+function Contact({ whatsapp }: { whatsapp: boolean }) {
+  return (
+    <div className={cn('flex flex-col gap-3 md:gap-4', GUTTER)}>
+      <div className="grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+        <Message />
+        <aside className="flex flex-col gap-3 md:gap-4 [&>:last-child]:flex-1">
+          <Email />
+          <Status />
+          {whatsapp && <WhatsApp className="lg:p-7 xl:p-7" />}
+        </aside>
+      </div>
+      <Elsewhere />
+    </div>
   );
 }
 
@@ -169,57 +299,16 @@ function Process() {
       <Cells columns={page.steps.length} from="lg" as="ol">
         {page.steps.map(({ title, text }, index) => (
           <li key={title} className={cn(cell, 'flex flex-col gap-12')}>
-            <span className="text-foreground text-xs font-medium tabular-nums" aria-hidden="true">
-              {String(index + 1).padStart(2, '0')}
+            <span
+              className="glass flex size-10 items-center justify-center rounded-full text-sm font-medium tabular-nums"
+              aria-hidden="true"
+            >
+              {index + 1}
             </span>
             <span>
-              <span className="block font-medium tracking-[-0.015em]">{title}</span>
+              <span className="block text-lg font-medium tracking-[-0.02em]">{title}</span>
               <span className="text-muted-foreground mt-2 block text-sm/6 text-pretty">{text}</span>
             </span>
-          </li>
-        ))}
-      </Cells>
-    </HomeSection>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Elsewhere                                                                  */
-/* -------------------------------------------------------------------------- */
-
-function Elsewhere() {
-  const t = useMessages();
-  const page = t.contact.page;
-
-  return (
-    <HomeSection
-      id="elsewhere"
-      eyebrow={page.elsewhereEyebrow}
-      title={page.elsewhereTitle}
-      description={t.aboutPage.elsewhereText}
-    >
-      <Cells columns={SOCIALS.length} from="lg" as="ul" className="sm:grid-cols-2">
-        {SOCIALS.map(({ href, label: name, handle, icon: Icon }) => (
-          <li key={name} className="bg-background flex">
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(cell, 'group hover:bg-muted/50 flex flex-1 flex-col gap-12 transition-colors', focusRing)}
-            >
-              <span className="flex items-start justify-between">
-                <Icon className="size-6" aria-hidden="true" />
-                <ArrowUpRight
-                  className="text-subtle group-hover:text-foreground size-4 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </span>
-              <span>
-                <span className="block text-sm font-medium">{name}</span>
-                <span className="text-muted-foreground block truncate text-sm">{handle}</span>
-                <span className="sr-only">{t.common.opensInNewTab}</span>
-              </span>
-            </a>
           </li>
         ))}
       </Cells>
@@ -239,10 +328,11 @@ export default function ContactPage({ whatsapp }: { whatsapp: boolean }) {
       <Metadata title={t.nav.contact} description={t.contact.description} pageType="ContactPage" />
 
       <Intro />
-      <ContactForm whatsapp={whatsapp} />
-      <Email />
-      <Process />
-      <Elsewhere />
+      <Contact whatsapp={whatsapp} />
+      {/* The same room above the footer as every other page. */}
+      <div className="pb-24 lg:pb-32">
+        <Process />
+      </div>
     </>
   );
 }

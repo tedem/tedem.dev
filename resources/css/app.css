@@ -1113,10 +1113,214 @@ html.dark:has(.admin-root) {
   }
 }
 
+/*
+ * The contact form (components/site/contact-letter.tsx). Its color is a registered property,
+ * so the whole letter glides from one topic's to the next; `--lit` (0 to 1) is how much of it
+ * is filled in.
+ */
 @property --tint {
   syntax: '<color>';
   inherits: true;
   initial-value: transparent;
+}
+
+@property --tint-deep {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --rim {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@utility letter {
+  transition:
+    --tint 700ms ease-out,
+    --tint-deep 700ms ease-out;
+}
+
+@utility letter-cloud {
+  background: radial-gradient(closest-side, var(--tint), transparent);
+  opacity: calc(0.1 + 0.22 * var(--lit));
+  transition: opacity 900ms ease-out;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: letter-drift 18s ease-in-out infinite alternate;
+  }
+}
+
+@utility letter-pointer {
+  background: radial-gradient(
+    22rem circle at var(--x, -30rem) var(--y, -30rem),
+    color-mix(in oklab, var(--tint) 16%, transparent),
+    transparent
+  );
+}
+
+@utility letter-rim {
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--rim),
+    transparent 0 55%,
+    var(--tint) 78%,
+    color-mix(in oklab, var(--tint) 40%, white) 84%,
+    transparent 90%
+  );
+  opacity: calc(0.35 + 0.65 * var(--lit));
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  transition: opacity 900ms ease-out;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: letter-rim 7s linear infinite;
+  }
+}
+
+/* A stamp's edge: half circles bitten out of all four sides. */
+@utility letter-stamp {
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 7px) calc(100% - 7px) no-repeat,
+    radial-gradient(circle at 4px 4px, transparent 2.6px, #000 3px) -4px -4px / 8px 8px;
+}
+
+@utility letter-send {
+  background: linear-gradient(100deg, var(--tint-deep), color-mix(in oklab, var(--tint-deep) 70%, var(--tint)));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 14px 34px -14px var(--tint);
+
+  /* Light sweeps over it once there is nothing left to fill in. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.4) 50%, transparent 65%);
+    transform: translateX(-100%);
+  }
+
+  &[data-ready] {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 0 0 4px color-mix(in oklab, var(--tint) 25%, transparent),
+      0 18px 44px -10px var(--tint);
+
+    @media (prefers-reduced-motion: no-preference) {
+      &::before {
+        animation: letter-shine 2.4s ease-in-out infinite;
+      }
+    }
+  }
+}
+
+@keyframes letter-drift {
+  to {
+    transform: translate(5rem, 3rem) scale(1.2);
+  }
+}
+
+@keyframes letter-rim {
+  to {
+    --rim: 360deg;
+  }
+}
+
+@keyframes letter-shine {
+  55%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes letter-hover {
+  from {
+    transform: translate(-2px, 2px) rotate(-4deg);
+  }
+  to {
+    transform: translate(4px, -4px) rotate(10deg);
+  }
+}
+
+@keyframes letter-refuse {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+
+/* The letter leans back, folds into a plane's outline and is gone to the top right. */
+@keyframes letter-fold {
+  0% {
+    transform: perspective(1200px);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    background: transparent;
+  }
+  35% {
+    transform: perspective(1200px) rotateX(28deg) scale(0.72);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    background: color-mix(in oklab, var(--tint) 25%, var(--surface));
+  }
+  68% {
+    transform: perspective(1200px) rotateX(20deg) rotate(-6deg) scale(0.34);
+    clip-path: polygon(0 38%, 100% 8%, 52% 92%, 40% 60%);
+    background: var(--tint);
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(1200px) translate(70%, -60%) rotate(-18deg) scale(0.05);
+    clip-path: polygon(0 38%, 100% 8%, 52% 92%, 40% 60%);
+    background: var(--tint);
+    opacity: 0;
+  }
+}
+
+@keyframes topic-pop {
+  40% {
+    transform: scale(1.35) rotate(-12deg);
+  }
+  70% {
+    transform: scale(0.92) rotate(5deg);
+  }
+}
+
+@keyframes stamp-stick {
+  from {
+    transform: translate(1.5rem, -2.5rem) rotate(24deg) scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes stamp-mark {
+  from {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+@keyframes flight-plane {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes flight-trail {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 /* The cells about the owner's day on the home page (components/site/home/day-scenes.tsx, hero.tsx). */
