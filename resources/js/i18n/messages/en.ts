@@ -656,6 +656,7 @@ const en = {
   contact: {
     title: 'Have a good one in mind?',
     description: "Web, mobile, a game or something else. Let's talk about your project and see if we're a good fit.",
+    availabilityAway: 'Away from my desk, still open to new projects',
     availabilityAsleep: 'Asleep right now, your message is the first thing I read in the morning',
     availabilityWeekend: 'It is the weekend; your message is the first thing I read on Monday',
     availability: 'Available for new projects',

@@ -646,6 +646,7 @@ const tr: Messages = {
     title: 'Aklında güzel bir fikir mi var?',
     description: 'Web, mobil, oyun ya da başka bir şey. Gel projeni konuşalım, birlikte iyi iş çıkarır mıyız görelim.',
     availability: 'Yeni projelere açığım',
+    availabilityAway: 'Masamda değilim ama yeni projelere açığım',
     availabilityAsleep: 'Şu an uyuyorum, mesajın sabah ilk iş okunur',
     availabilityWeekend: 'Hafta sonu; mesajın pazartesi ilk iş okunur',
     replyTime: 'Genellikle 24 saat içinde yanıt veririm.',
