@@ -149,6 +149,44 @@ const tr: Messages = {
     /** The buttons under the screens beside the heading, in the order of `places` (home/screens.tsx). */
     screensLabel: 'Ekranı seç',
     screens: { web: 'Web', mobile: 'Mobil', game: 'Oyun', desktop: 'Masaüstü' },
+    /**
+     * Quotes, one after another (components/site/home/quotes.tsx); `mark` is the part that is
+     * lit. Add only what has a known source.
+     */
+    quotes: {
+      label: 'Sözler',
+      previous: 'Önceki söz',
+      next: 'Sonraki söz',
+      pause: 'Sözleri durdur',
+      play: 'Sözleri oynat',
+      go: (number: number) => `${number}. söz`,
+      lines: [
+        {
+          lead: 'En hakiki mürşit',
+          mark: 'ilimdir, fendir.',
+          author: 'Mustafa Kemal Atatürk',
+          source: 'Samsun, 22 Eylül 1924',
+        },
+        {
+          lead: 'Az zamanda',
+          mark: 'çok ve büyük işler yaptık.',
+          author: 'Mustafa Kemal Atatürk',
+          source: 'Onuncu Yıl Nutku, 29 Ekim 1933',
+        },
+        {
+          lead: 'Yaptıklarımızı',
+          mark: 'asla kâfi göremeyiz.',
+          author: 'Mustafa Kemal Atatürk',
+          source: 'Onuncu Yıl Nutku, 29 Ekim 1933',
+        },
+        {
+          lead: 'Cumhuriyet sizden fikri hür, vicdanı hür, irfanı hür',
+          mark: 'nesiller ister.',
+          author: 'Mustafa Kemal Atatürk',
+          source: 'Öğretmenlere, Ankara, 25 Ağustos 1924',
+        },
+      ],
+    },
     eyebrow: 'Fikirden ürüne, her ekranda.',
     // The heading draws a line under `mark` and runs through `places` once, then rests on the
     // first: the one written in `eyebrow` (components/site/home/hero.tsx).

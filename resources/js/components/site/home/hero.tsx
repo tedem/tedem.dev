@@ -5,6 +5,7 @@ import { AnalogClock } from '@/components/site/analog-clock';
 import { RollingDigits } from '@/components/site/rolling-digits';
 import Container from '@/components/site/container';
 import { cell, CellLabel, Cells } from '@/components/site/cells';
+import { Quotes } from '@/components/site/home/quotes';
 import { Screens } from '@/components/site/home/screens';
 import { Button } from '@/ui/button';
 import { formatUtcOffset, useOwnerTime } from '@/hooks/use-owner-time';
@@ -406,6 +407,10 @@ export default function Hero() {
 
           <Screens shown={shown} onPick={pick} />
         </div>
+      </Container>
+
+      <Container className="pb-3 md:pb-4">
+        <Quotes />
       </Container>
 
       <Day />
