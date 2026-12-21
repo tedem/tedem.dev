@@ -26,6 +26,8 @@ export type SocialLink = {
   label: string;
   handle: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
+  /** Its brand colors, strongest first, behind its card (components/site/social-glow.tsx). */
+  colors: readonly [string, string, string];
 };
 
 // Copy (bio, role, focus areas, principles, contact lines) lives in i18n/messages, per language.
@@ -92,10 +94,35 @@ export const BIRTHDAY = { month: 1, day: 1 } as const;
 export const formatHour = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
 
 export const SOCIALS: readonly SocialLink[] = [
-  { href: 'https://github.com/tedem', label: 'GitHub', handle: 'tedem', icon: GitHub },
-  { href: 'https://x.com/tedemedet', label: 'X', handle: 'tedemedet', icon: X },
-  { href: 'https://instagram.com/tedemedet', label: 'Instagram', handle: 'tedemedet', icon: Instagram },
-  { href: 'https://bsky.app/profile/tedem.dev', label: 'Bluesky', handle: 'tedem.dev', icon: Bluesky },
+  {
+    href: 'https://github.com/tedem',
+    label: 'GitHub',
+    handle: 'tedem',
+    icon: GitHub,
+    colors: ['#8250df', '#2da44e', '#2da44e'],
+  },
+  {
+    href: 'https://x.com/tedemedet',
+    label: 'X',
+    handle: 'tedemedet',
+    icon: X,
+    // Black and white, so its light is the page's own text color.
+    colors: ['var(--foreground)', 'var(--muted-foreground)', 'var(--muted-foreground)'],
+  },
+  {
+    href: 'https://instagram.com/tedemedet',
+    label: 'Instagram',
+    handle: 'tedemedet',
+    icon: Instagram,
+    colors: ['#d62976', '#fa7e1e', '#962fbf'],
+  },
+  {
+    href: 'https://bsky.app/profile/tedem.dev',
+    label: 'Bluesky',
+    handle: 'tedem.dev',
+    icon: Bluesky,
+    colors: ['#0085ff', '#5cb6ff', '#0085ff'],
+  },
 ];
 
 /** Whole years between `start` and `now` (the year only counts after the anniversary). */
