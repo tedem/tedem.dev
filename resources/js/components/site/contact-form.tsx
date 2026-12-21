@@ -300,51 +300,55 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
         {/* Native radios, drawn as chips: arrow keys move between them as usual. */}
         <fieldset aria-describedby={errors.topic ? `${id}-topic-error` : undefined}>
           <legend className="text-sm font-medium">{copy.topic}</legend>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
-            {TOPICS.map((option) => {
-              const { icon: Icon } = TOPIC_LOOKS[option];
+          {/* One row only where the card itself is wide enough for every name; the page's width does
+              not tell, as the card shares it with the column beside it from lg. */}
+          <div className="@container mt-3">
+            <div className="grid grid-cols-2 gap-2 @lg:grid-cols-5">
+              {TOPICS.map((option) => {
+                const { icon: Icon } = TOPIC_LOOKS[option];
 
-              return (
-                <label
-                  key={option}
-                  style={letterColors(option)}
-                  className="group/topic relative cursor-pointer max-sm:last:col-span-2"
-                >
-                  <input
-                    type="radio"
-                    name="topic"
-                    value={option}
-                    checked={topic === option}
-                    onChange={() => {
-                      write('topic', option);
-                      playSound('click');
-                    }}
-                    aria-invalid={errors.topic ? true : undefined}
-                    className="peer sr-only"
-                  />
-                  <span
-                    className={cn(
-                      'border-field bg-background/50 relative isolate flex h-24 flex-col justify-between overflow-hidden rounded-2xl border p-3.5 text-sm/tight font-medium transition-[border-color,box-shadow,translate,color] duration-300 max-sm:group-last/topic:h-16 max-sm:group-last/topic:flex-row max-sm:group-last/topic:items-center max-sm:group-last/topic:justify-start max-sm:group-last/topic:gap-3',
-                      'before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-(--tint-deep) before:to-[color-mix(in_oklab,var(--tint-deep)_72%,var(--tint))] before:opacity-0 before:transition-opacity before:duration-300',
-                      'group-hover/topic:border-(--tint) group-hover/topic:shadow-[0_14px_30px_-14px_var(--tint)] motion-safe:group-hover/topic:-translate-y-1',
-                      'peer-checked:border-transparent peer-checked:text-white peer-checked:shadow-[0_16px_36px_-14px_var(--tint)] peer-checked:before:opacity-100',
-                      'peer-focus-visible:ring-ring peer-focus-visible:ring-offset-background peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2',
-                    )}
+                return (
+                  <label
+                    key={option}
+                    style={letterColors(option)}
+                    className="group/topic relative cursor-pointer @max-lg:last:col-span-2"
                   >
-                    <Icon
-                      key={String(topic === option)}
-                      aria-hidden="true"
-                      strokeWidth={1.75}
-                      className={cn(
-                        'size-6 transition-[scale,rotate] duration-300 motion-safe:group-hover/topic:scale-110 motion-safe:group-hover/topic:-rotate-6',
-                        topic === option && 'motion-safe:animate-[topic-pop_500ms_ease-out]',
-                      )}
+                    <input
+                      type="radio"
+                      name="topic"
+                      value={option}
+                      checked={topic === option}
+                      onChange={() => {
+                        write('topic', option);
+                        playSound('click');
+                      }}
+                      aria-invalid={errors.topic ? true : undefined}
+                      className="peer sr-only"
                     />
-                    {copy.topics[option]}
-                  </span>
-                </label>
-              );
-            })}
+                    <span
+                      className={cn(
+                        'border-field bg-background/50 relative isolate flex h-24 flex-col justify-between overflow-hidden rounded-2xl border p-3.5 text-sm/tight font-medium transition-[border-color,box-shadow,translate,color] duration-300 @max-lg:group-last/topic:h-16 @max-lg:group-last/topic:flex-row @max-lg:group-last/topic:items-center @max-lg:group-last/topic:justify-start @max-lg:group-last/topic:gap-3',
+                        'before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-(--tint-deep) before:to-[color-mix(in_oklab,var(--tint-deep)_72%,var(--tint))] before:opacity-0 before:transition-opacity before:duration-300',
+                        'group-hover/topic:border-(--tint) group-hover/topic:shadow-[0_14px_30px_-14px_var(--tint)] motion-safe:group-hover/topic:-translate-y-1',
+                        'peer-checked:border-transparent peer-checked:text-white peer-checked:shadow-[0_16px_36px_-14px_var(--tint)] peer-checked:before:opacity-100',
+                        'peer-focus-visible:ring-ring peer-focus-visible:ring-offset-background peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2',
+                      )}
+                    >
+                      <Icon
+                        key={String(topic === option)}
+                        aria-hidden="true"
+                        strokeWidth={1.75}
+                        className={cn(
+                          'size-6 transition-[scale,rotate] duration-300 motion-safe:group-hover/topic:scale-110 motion-safe:group-hover/topic:-rotate-6',
+                          topic === option && 'motion-safe:animate-[topic-pop_500ms_ease-out]',
+                        )}
+                      />
+                      {copy.topics[option]}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
           </div>
           <FieldError id={`${id}-topic-error`} message={errors.topic} />
         </fieldset>
