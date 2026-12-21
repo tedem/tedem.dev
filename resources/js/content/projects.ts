@@ -60,8 +60,11 @@ export type FeaturedProject = {
   marketplace?: string;
   /** The site's own terminal wears it, so it can be tried there ("Try Aven"). */
   inTerminal?: boolean;
-  /** A live scene on its panel: Netwend's fiber-optic cable (components/site/projects/fiber-cable.tsx). */
-  scene?: 'fiber-cable';
+  /**
+   * A live scene on its panel (components/site/projects): Netwend's fiber-optic cable (FiberCable), or
+   * Limon checking a commit in a terminal (LimonCheck).
+   */
+  scene?: 'fiber-cable' | 'limon-check';
   /**
    * Paid editions, each with its checkout page (a Polar checkout link, as the product's own
    * landing page has them), shown on /projects as "Buy <name>" buttons.
@@ -176,6 +179,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     kind: 'package',
     url: 'https://github.com/tedem/limon',
     host: 'github.com/tedem/limon',
+    scene: 'limon-check',
     icon: limonIcon,
     platform: 'Node.js',
   },

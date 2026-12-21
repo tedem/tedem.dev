@@ -228,6 +228,9 @@ const tr: Messages = {
     visit: 'Siteye git',
     onGitHub: 'GitHub’da gör',
     onMyBBMods: 'MyBB Mods’ta gör',
+    /** The terminal on Limon's card (components/site/projects/limon-check.tsx), for screen readers. */
+    limonCheck:
+      'Limon bir terminalde commit’i denetliyor: dosyalar geçiyor, “feat: add a dark theme.” mesajı sondaki nokta ve “a” yüzünden geri çevriliyor, düzeltilince commit atılıyor.',
     tryAven: 'Aven’i dene',
     onMarketplace: 'VS Code’a kur',
     buy: (edition: string) => `${edition} satın al`,
