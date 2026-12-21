@@ -4,6 +4,7 @@ import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
 import { ProductStatus } from '@/components/site/project-cells';
 import { tryAven } from '@/components/site/terminal';
+import { FiberCable } from '@/components/site/projects/fiber-cable';
 import { Settiny } from '@/components/site/projects/settiny';
 import { Button } from '@/ui/button';
 import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
@@ -96,6 +97,7 @@ function Product({ project }: { project: FeaturedProject }) {
   const locale = useLocale();
   const copy = t.projects.items[project.key];
   const story = useStoryUrl(project.key);
+  const showcase = Boolean(project.scene);
 
   return (
     <div data-cells="" className={cn(GUTTER, '[[data-cells]~&]:mt-3 md:[[data-cells]~&]:mt-4')}>
@@ -122,106 +124,123 @@ function Product({ project }: { project: FeaturedProject }) {
           </p>
         </div>
 
-        {/* What there is to go on, under a picture of the product when there is one. */}
-        <div className="bg-muted/55 relative isolate m-2 flex flex-col justify-center overflow-hidden rounded-[1.25rem] dark:bg-white/[0.03]">
-          <div className="flex flex-col gap-6 p-5 md:p-7 xl:p-8">
-            {project.image && (
-              <img
-                src={project.image}
-                alt={'imageAlt' in copy ? copy.imageAlt : ''}
-                width={1200}
-                height={600}
-                loading="lazy"
-                decoding="async"
-                className="border-border aspect-[2/1] w-full rounded-2xl border object-cover"
-              />
-            )}
-            <ul className="flex flex-wrap gap-2" aria-label={project.name}>
-              {copy.tags.map((tag) => (
-                <li
-                  key={tag}
-                  className="bg-surface/70 text-muted-foreground rounded-full px-3 py-1 text-xs font-medium"
-                >
-                  {tag}
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <span className="text-muted-foreground text-sm">{project.platform ?? project.host}</span>
-              {/* Two groups that wrap as wholes: where to read and go, then what to buy. */}
-              <div className="flex flex-wrap gap-3">
+        {/* Where there is a live scene, it is the panel: it fills it to the edges, and what there is
+          to go on stands on a shelf at its foot (`shelf` in app.css). Netwend's cable is dark in
+          both themes, so its shelf is too. */}
+        <div
+          className={cn(
+            'relative isolate m-2 flex flex-col overflow-hidden rounded-[1.25rem]',
+            showcase
+              ? 'glass-rim justify-end [clip-path:inset(0_round_1.25rem)]'
+              : 'bg-muted/55 justify-center dark:bg-white/[0.03]',
+          )}
+        >
+          {project.scene === 'fiber-cable' && <FiberCable className="absolute inset-0 -z-10" />}
+          {/* The part of the scene that nothing stands on. */}
+          {showcase && <div className="h-52 sm:h-68" />}
+          <div className={cn(project.scene === 'fiber-cable' && 'dark text-foreground [&>.shelf]:[--shelf:#0a0e15]')}>
+            <div className={cn('flex flex-col gap-6 p-5 md:p-7 xl:p-8', showcase && 'shelf')}>
+              {project.image && (
+                <img
+                  src={project.image}
+                  alt={'imageAlt' in copy ? copy.imageAlt : ''}
+                  width={1200}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
+                  className="border-border aspect-[2/1] w-full rounded-2xl border object-cover"
+                />
+              )}
+              <ul className="flex flex-wrap gap-2" aria-label={project.name}>
+                {copy.tags.map((tag) => (
+                  <li
+                    key={tag}
+                    className={cn(
+                      'rounded-full px-3 py-1 text-xs font-medium',
+                      showcase ? 'glass' : 'bg-surface/70 text-muted-foreground',
+                    )}
+                  >
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <span className="text-muted-foreground text-sm">{project.platform ?? project.host}</span>
+                {/* Two groups that wrap as wholes: where to read and go, then what to buy. */}
                 <div className="flex flex-wrap gap-3">
-                  {story && (
-                    <Button variant="outline" asChild>
-                      <Link prefetch href={story}>
-                        {t.projects.readStory}
-                        <ArrowRight data-icon="inline-end" aria-hidden="true" />
-                      </Link>
-                    </Button>
-                  )}
-                  {project.kind !== 'website' && project.url.startsWith('https://github.com/') ? (
-                    <Button variant="outline" asChild>
-                      <a href={project.url} target="_blank" rel="noopener noreferrer">
-                        <GitHub data-icon="inline-start" aria-hidden="true" />
-                        {t.projects.onGitHub}
-                        <span className="sr-only"> {t.common.opensInNewTab}</span>
-                      </a>
-                    </Button>
-                  ) : project.kind === 'theme' ? (
-                    <Button variant="outline" asChild>
-                      <a href={project.url} target="_blank" rel="noopener noreferrer">
-                        {t.projects.onMyBBMods}
-                        <span className="sr-only"> {t.common.opensInNewTab}</span>
-                        <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
-                      </a>
-                    </Button>
-                  ) : project.status === 'soon' ? (
-                    <Button variant="outline" disabled>
-                      {t.projects.visit}
-                      <span className="text-xs opacity-80">· {t.projects.visitSoon}</span>
-                    </Button>
-                  ) : (
-                    <Button variant="outline" asChild>
-                      <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer">
-                        {t.projects.visit}
-                        <span className="sr-only"> {t.common.opensInNewTab}</span>
-                        <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
-                      </a>
-                    </Button>
-                  )}
-                  {project.inTerminal && (
-                    <Button onClick={tryAven}>
-                      <SquareTerminal data-icon="inline-start" aria-hidden="true" />
-                      {t.projects.tryAven}
-                    </Button>
-                  )}
-                  {project.marketplace && (
-                    <Button variant="outline" asChild>
-                      <a href={project.marketplace} target="_blank" rel="noopener noreferrer">
-                        {t.projects.onMarketplace}
-                        <span className="sr-only"> {t.common.opensInNewTab}</span>
-                        <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
-                      </a>
-                    </Button>
-                  )}
-                  {project.siblings?.map((sibling) => (
-                    <SiblingButton key={sibling.platform} sibling={sibling} />
-                  ))}
-                  {project.download && <DownloadButton download={project.download} />}
-                </div>
-                {project.editions && (
                   <div className="flex flex-wrap gap-3">
-                    {project.editions.map((edition) => (
-                      <Button key={edition.name} asChild>
-                        <a href={edition.url} target="_blank" rel="noopener noreferrer">
-                          <ShoppingBag data-icon="inline-start" aria-hidden="true" />
-                          {t.projects.buy(edition.name)}
+                    {story && (
+                      <Button variant="outline" asChild>
+                        <Link prefetch href={story}>
+                          {t.projects.readStory}
+                          <ArrowRight data-icon="inline-end" aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    )}
+                    {project.kind !== 'website' && project.url.startsWith('https://github.com/') ? (
+                      <Button variant="outline" asChild>
+                        <a href={project.url} target="_blank" rel="noopener noreferrer">
+                          <GitHub data-icon="inline-start" aria-hidden="true" />
+                          {t.projects.onGitHub}
                           <span className="sr-only"> {t.common.opensInNewTab}</span>
                         </a>
                       </Button>
+                    ) : project.kind === 'theme' ? (
+                      <Button variant="outline" asChild>
+                        <a href={project.url} target="_blank" rel="noopener noreferrer">
+                          {t.projects.onMyBBMods}
+                          <span className="sr-only"> {t.common.opensInNewTab}</span>
+                          <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
+                        </a>
+                      </Button>
+                    ) : project.status === 'soon' ? (
+                      <Button variant="outline" disabled>
+                        {t.projects.visit}
+                        <span className="text-xs opacity-80">· {t.projects.visitSoon}</span>
+                      </Button>
+                    ) : (
+                      <Button variant="outline" asChild>
+                        <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer">
+                          {t.projects.visit}
+                          <span className="sr-only"> {t.common.opensInNewTab}</span>
+                          <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
+                        </a>
+                      </Button>
+                    )}
+                    {project.inTerminal && (
+                      <Button onClick={tryAven}>
+                        <SquareTerminal data-icon="inline-start" aria-hidden="true" />
+                        {t.projects.tryAven}
+                      </Button>
+                    )}
+                    {project.marketplace && (
+                      <Button variant="outline" asChild>
+                        <a href={project.marketplace} target="_blank" rel="noopener noreferrer">
+                          {t.projects.onMarketplace}
+                          <span className="sr-only"> {t.common.opensInNewTab}</span>
+                          <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
+                        </a>
+                      </Button>
+                    )}
+                    {project.siblings?.map((sibling) => (
+                      <SiblingButton key={sibling.platform} sibling={sibling} />
                     ))}
+                    {project.download && <DownloadButton download={project.download} />}
                   </div>
-                )}
+                  {project.editions && (
+                    <div className="flex flex-wrap gap-3">
+                      {project.editions.map((edition) => (
+                        <Button key={edition.name} asChild>
+                          <a href={edition.url} target="_blank" rel="noopener noreferrer">
+                            <ShoppingBag data-icon="inline-start" aria-hidden="true" />
+                            {t.projects.buy(edition.name)}
+                            <span className="sr-only"> {t.common.opensInNewTab}</span>
+                          </a>
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
