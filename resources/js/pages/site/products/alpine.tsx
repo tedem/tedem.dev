@@ -1,3 +1,4 @@
+import { AssemblingImage } from '@/components/site/assembling-image';
 import flarumIndex from '@/../images/projects/alpine/flarum-index.jpg';
 import flarumPhone from '@/../images/projects/alpine/flarum-mobile-dark.jpg';
 import indexDark from '@/../images/projects/alpine/index-dark.jpg';
@@ -68,15 +69,7 @@ function Shot({
 }) {
   return (
     <figure className={cn(cell, 'flex items-start justify-center', className)}>
-      <img
-        src={src}
-        alt={alt}
-        width={width}
-        height={height}
-        loading="lazy"
-        decoding="async"
-        className="border-border h-auto w-full rounded-2xl border shadow-sm"
-      />
+      <AssemblingImage src={src} alt={alt} width={width} height={height} className="shadow-sm" />
     </figure>
   );
 }
