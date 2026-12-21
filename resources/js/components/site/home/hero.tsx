@@ -1,4 +1,5 @@
 import { Birthday, useCelebration } from '@/components/site/home/birthday';
+import { HoursGlow, Sky, StatusScene } from '@/components/site/home/day-scenes';
 import { StatusDot } from '@/components/site/status-dot';
 import { AnalogClock } from '@/components/site/analog-clock';
 import { RollingDigits } from '@/components/site/rolling-digits';
@@ -9,9 +10,9 @@ import { formatUtcOffset, useOwnerTime } from '@/hooks/use-owner-time';
 import { useEffect, useState } from 'react';
 import { useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
-import { formatHour, NAME, WORKING_HOURS } from '@/content/profile';
+import { formatHour, NAME, SLEEP_HOURS, WORKING_HOURS } from '@/content/profile';
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, Coffee, Moon } from 'lucide-react';
 
 /* -------------------------------------------------------------------------- */
 /* Content                                                                    */
@@ -167,26 +168,48 @@ function Actions() {
 /* A day in the owner's timezone                                              */
 /* -------------------------------------------------------------------------- */
 
+/** The middle of a stretch of hours on the strip, as a distance from its left edge. */
+const middleOf = (start: number, end: number) => `${((start + end) / 48) * 100}%`;
+
 /**
- * 24 bars, one per hour of the owner's day. Taller bars are working hours, the
- * highlighted bar is "now". Purely visual: the same facts are written out in
- * text next to it, so the whole chart is hidden from assistive tech.
+ * 24 bars, one per hour of the owner's day, in the colors of the states (StatusDot): blue and
+ * under a moon while asleep, tall and green at work (grey at the weekend), a cup over the
+ * evening. The bar of this hour glows. Purely visual: the same facts are written out in text
+ * next to it, so the whole chart is hidden from assistive tech.
  */
-function DayStrip({ currentHour }: { currentHour: number | null }) {
+function DayStrip({ currentHour, weekend }: { currentHour: number | null; weekend: boolean }) {
   return (
     <div aria-hidden="true">
-      <div className="flex h-10 items-end gap-0.5 sm:gap-1">
+      <div className="relative flex h-12 items-end gap-0.5 sm:gap-1">
+        <Moon
+          className="absolute top-1.5 size-3.5 -translate-x-1/2 text-sky-500"
+          style={{ left: middleOf(SLEEP_HOURS.start, SLEEP_HOURS.end) }}
+        />
+        <Coffee
+          className="absolute top-1.5 size-3.5 -translate-x-1/2 text-amber-500"
+          style={{ left: middleOf(WORKING_HOURS.end, 24) }}
+        />
         {HOURS.map((hour) => {
           const inShift = hour >= WORKING_HOURS.start && hour < WORKING_HOURS.end;
+          const asleep = hour >= SLEEP_HOURS.start && hour < SLEEP_HOURS.end;
           const isCurrent = hour === currentHour;
 
           return (
             <span
               key={hour}
+              style={{ animationDelay: `${hour * 25}ms` }}
               className={cn(
-                'flex-1',
+                'flex-1 origin-bottom rounded-full motion-safe:animate-[bar-grow_700ms_cubic-bezier(0.2,0.8,0.2,1)_both]',
                 inShift ? 'h-full' : 'h-5',
-                isCurrent ? 'bg-brand motion-safe:animate-pulse' : inShift ? 'bg-input' : 'bg-muted',
+                isCurrent
+                  ? 'bg-brand shadow-[0_0_14px_color-mix(in_oklab,var(--brand)_55%,transparent)]'
+                  : inShift
+                    ? weekend
+                      ? 'bg-input'
+                      : 'bg-linear-to-t from-emerald-500/35 to-emerald-500/80'
+                    : asleep
+                      ? 'bg-sky-500/30'
+                      : 'bg-foreground/10',
               )}
             />
           );
@@ -209,7 +232,7 @@ function DayStrip({ currentHour }: { currentHour: number | null }) {
  * page's headings stay its sections.
  */
 function Day() {
-  const { city, offsetLabel, clock, hour, phase, differenceLabel } = useOwnerTime();
+  const { city, offsetLabel, clock, hour, phase, differenceLabel, isWeekend } = useOwnerTime();
   const { offset } = usePage().props.time;
   const [mine, setMine] = useState(false);
   const [spinning, setSpinning] = useState(false);
@@ -232,7 +255,11 @@ function Day() {
   return (
     // Stacked until lg: three cells with the md gutter leave too little room for the clock.
     <Cells columns={3} from="lg">
-      <section aria-labelledby="hero-time-title" className={cn(cell, 'flex flex-col gap-8')}>
+      <section
+        aria-labelledby="hero-time-title"
+        className={cn(cell, 'relative isolate flex flex-col gap-8 overflow-hidden')}
+      >
+        {shown && <Sky time={shown} />}
         <div className="flex items-center justify-between gap-4">
           <CellLabel id="hero-time-title">{mine ? t.time.yourTime : t.time.timeIn(city)}</CellLabel>
           <span className="text-muted-foreground text-xs font-medium">
@@ -271,7 +298,12 @@ function Day() {
         </div>
       </section>
 
-      <section aria-labelledby="hero-status-title" className={cn(cell, 'flex flex-col gap-8')}>
+      <section
+        aria-labelledby="hero-status-title"
+        // Tall enough when stacked for the picture to stay clear of the words under it.
+        className={cn(cell, 'relative isolate flex flex-col gap-8 overflow-hidden max-lg:min-h-60')}
+      >
+        {phase && <StatusScene phase={phase} />}
         <CellLabel id="hero-status-title">{t.hero.status}</CellLabel>
 
         {/* min-h reserves each line so nothing shifts when the clock mounts. */}
@@ -294,11 +326,15 @@ function Day() {
         </div>
       </section>
 
-      <section aria-labelledby="hero-hours-title" className={cn(cell, 'flex flex-col gap-8')}>
+      <section
+        aria-labelledby="hero-hours-title"
+        className={cn(cell, 'relative isolate flex flex-col gap-8 overflow-hidden')}
+      >
+        <HoursGlow weekend={isWeekend ?? false} />
         <CellLabel id="hero-hours-title">{t.hero.hours}</CellLabel>
 
         <div className="mt-auto">
-          <DayStrip currentHour={hour} />
+          <DayStrip currentHour={hour} weekend={isWeekend ?? false} />
           <p className="text-muted-foreground mt-4 text-sm text-pretty">
             {t.time.workingHours(formatHour(WORKING_HOURS.start), formatHour(WORKING_HOURS.end), city)}{' '}
             {t.contact.replyTime}

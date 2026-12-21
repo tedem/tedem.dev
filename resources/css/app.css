@@ -958,6 +958,71 @@ html.dark:has(.admin-root) {
   }
 }
 
+/* The cells about the owner's day on the home page (components/site/home/day-scenes.tsx, hero.tsx). */
+@keyframes star-twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes scene-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  35% {
+    opacity: 0.8;
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes scene-steam {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.2;
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes scene-sway {
+  0%,
+  100% {
+    rotate: -3deg;
+  }
+  50% {
+    rotate: 3deg;
+  }
+}
+
+@keyframes scene-type {
+  0% {
+    transform: scaleX(0);
+  }
+  35%,
+  85% {
+    transform: scaleX(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 /* The stroke drawn under the name on a welcome page, and under the product on the home page. */
 @keyframes draw-underline {
   from {
