@@ -51,6 +51,23 @@ const en = {
     feed: 'RSS feed',
     legal: 'Legal',
     columns: { pages: 'Pages', elsewhere: 'Elsewhere', site: 'Site' },
+    /** How the site is made, from content/source.ts; `about` says what each part does here. */
+    source: {
+      title: 'This site is open source.',
+      link: 'See its code on GitHub',
+      parts: 'What it uses from Laravel',
+      hint: 'Pick one to open its code.',
+      about: {
+        flexible: 'GitHub data is refreshed in the background.',
+        pool: 'Repository images are fetched all at once.',
+        queue: 'Contact messages are sent from a queue.',
+        limiter: 'Sign-in attempts are limited.',
+        scope: 'Tells published posts from drafts.',
+        fortify: 'The admin can be opened with a passkey.',
+        wayfinder: 'Routes are typed in TypeScript.',
+        pest: 'Every change goes through the tests.',
+      },
+    },
   },
 
   /** Shared parts of the legal pages; the documents themselves are in i18n/legal. */

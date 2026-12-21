@@ -44,6 +44,23 @@ const tr: Messages = {
     feed: 'RSS akışı',
     legal: 'Yasal',
     columns: { pages: 'Sayfalar', elsewhere: 'Hesaplar', site: 'Site' },
+    /** How the site is made, from content/source.ts; `about` says what each part does here. */
+    source: {
+      title: 'Bu site açık kaynak.',
+      link: 'GitHub’da kodunu gör',
+      parts: 'Laravel’den kullandıkları',
+      hint: 'Birini seç, kodunu aç.',
+      about: {
+        flexible: 'GitHub verileri arka planda tazeleniyor.',
+        pool: 'Depo görselleri aynı anda çekiliyor.',
+        queue: 'İletişim mesajları kuyruktan gidiyor.',
+        limiter: 'Giriş denemeleri sınırlı.',
+        scope: 'Yayındaki yazıları taslaklardan ayırıyor.',
+        fortify: 'Yönetim paneline geçiş anahtarıyla girilebiliyor.',
+        wayfinder: 'Rotalar TypeScript’te tipleriyle duruyor.',
+        pest: 'Her değişiklik testlerden geçiyor.',
+      },
+    },
   },
 
   legal: {
