@@ -339,8 +339,6 @@ const en = {
         summary:
           'A quiet aqua theme for Apple Terminal and VS Code, with light and dark modes. In Terminal the colors come with a simple zsh prompt and short Git commands, and the look changes together with macOS. Free and open source.',
         tags: ['Terminal', 'VS Code', 'Dark mode'],
-        imageAlt:
-          'Two terminal windows, one light and one dark, with an aqua prompt, a short Git status and a mistyped command in red.',
       },
     },
   },

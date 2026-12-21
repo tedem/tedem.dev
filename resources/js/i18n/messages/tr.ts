@@ -326,8 +326,6 @@ const tr: Messages = {
         summary:
           'Apple Terminal ve VS Code için sakin, su yeşili bir tema: açık ve koyu modu var. Terminal’de renklerin yanında sade bir zsh istemi ve kısa Git komutları da geliyor, görünüm macOS ile birlikte değişiyor. Ücretsiz ve açık kaynak.',
         tags: ['Terminal', 'VS Code', 'Koyu mod'],
-        imageAlt:
-          'Biri açık biri koyu iki terminal penceresi: su yeşili bir istem, kısa bir Git durumu ve kırmızıyla gösterilen yanlış yazılmış bir komut.',
       },
     },
   },
