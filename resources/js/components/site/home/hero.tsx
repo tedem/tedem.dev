@@ -25,24 +25,33 @@ const SCALE_LABELS = ['00:00', '06:00', '12:00', '18:00'];
 /* -------------------------------------------------------------------------- */
 
 /**
- * A status line above the title: open to new projects, unless it is the middle of the
- * night or the weekend in Istanbul, when it says so and when the message will be read.
- * Prerendered with the daytime line; the client swaps it in after mount.
+ * A status line above the title: at the desk, away from it, asleep or off for the weekend,
+ * and what that means for a message. Each state has its own color and its own pace: a light
+ * drifts through the glass and the dot pulses, briskly at the desk, like slow breath while
+ * asleep (`status-pill` in app.css). Prerendered as at the desk; the client glides to the
+ * state of the moment after mount.
  */
 export function Availability() {
   const t = useMessages();
   const { phase } = useOwnerTime();
-  const line =
-    phase === 'asleep'
-      ? t.contact.availabilityAsleep
-      : phase === 'weekend'
-        ? t.contact.availabilityWeekend
-        : t.contact.availability;
+  const state = phase ?? 'atDesk';
+  const lines = {
+    atDesk: t.contact.availability,
+    away: t.contact.availabilityAway,
+    asleep: t.contact.availabilityAsleep,
+    weekend: t.contact.availabilityWeekend,
+  };
 
   return (
-    <p className="text-muted-foreground flex items-center gap-2 text-xs font-medium" suppressHydrationWarning>
-      <StatusDot phase={phase === 'asleep' || phase === 'weekend' ? phase : 'atDesk'} />
-      {line}
+    <p
+      data-phase={state}
+      className="glass status-pill flex w-fit items-center gap-2.5 rounded-full px-3 py-1.5 text-xs font-medium text-balance max-sm:gap-2 max-sm:px-2.5 max-sm:text-[0.6875rem]"
+      suppressHydrationWarning
+    >
+      <span className="status-pulse relative flex shrink-0">
+        <StatusDot phase={state} />
+      </span>
+      {lines[state]}
     </p>
   );
 }

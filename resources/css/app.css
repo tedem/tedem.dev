@@ -210,6 +210,84 @@
   }
 }
 
+/* The color of the owner's state, registered so one state's color glides into the next's. */
+@property --tone {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+/*
+ * The status line above the home page's title, colored by `data-phase` (Availability in
+ * hero.tsx), on top of `glass`: the state's color tints the glass, its edge and the text,
+ * and a light of it drifts through. `--pace` sets the speed of the light and of the pulse
+ * around the dot (`status-pulse`). Without motion only the color remains.
+ */
+@utility status-pill {
+  --tone: var(--color-emerald-500);
+  --pace: 2.4s;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: color-mix(in oklab, var(--tone) 45%, var(--foreground));
+  transition: --tone 900ms ease-out;
+
+  /* The repeated class makes the tint win over `glass` in either theme. */
+  &&&.glass {
+    background-color: color-mix(in oklab, var(--tone) 12%, var(--background));
+    border-color: color-mix(in oklab, var(--tone) 35%, transparent);
+  }
+
+  &[data-phase='away'] {
+    --tone: var(--color-amber-500);
+    --pace: 3.6s;
+  }
+
+  &[data-phase='weekend'] {
+    --tone: var(--color-violet-500);
+    --pace: 4.4s;
+  }
+
+  &[data-phase='asleep'] {
+    --tone: var(--color-sky-500);
+    --pace: 6s;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      color-mix(in oklab, var(--tone) 32%, transparent) 50%,
+      transparent 80%
+    );
+    transform: translateX(-100%);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: status-drift calc(var(--pace) * 2) ease-in-out infinite;
+    }
+  }
+}
+
+/* The ring that grows out of the status line's dot and fades. */
+@utility status-pulse {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: var(--tone);
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: status-pulse var(--pace) ease-out infinite;
+    }
+  }
+}
+
 /*
  * A card: content raised off the canvas, its corners concentric with the glass inside it
  * (28px outside, 20px for a panel inset by 8px, full round for a control).
@@ -786,6 +864,29 @@ html.dark:has(.admin-root) {
 }
 
 /* The reading line's one pulse when a post has been read to the end (pages/site/post.tsx). */
+/* The status line's light, from one end of the pill to the other, then a rest. */
+@keyframes status-drift {
+  0% {
+    transform: translateX(-100%);
+  }
+  70%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes status-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
 /* The status story's progress segments (components/site/status-story.tsx). */
 @keyframes story-progress {
   from {
