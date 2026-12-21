@@ -1,10 +1,8 @@
-import { DotField } from '@/components/site/ornaments';
 import type { ReactNode } from 'react';
 
 /**
- * The frame of every admin page, so they all start the same way: a header band with the
- * title, a line under it and the page's actions, over the site's dot field, then the
- * content with the same padding everywhere.
+ * The frame of every admin page, so they all start the same way: the title, a line under
+ * it and the page's actions, then the content, on cards, with the same padding everywhere.
  */
 export default function AdminPage({
   title,
@@ -22,9 +20,7 @@ export default function AdminPage({
 }) {
   return (
     <>
-      <header className="border-border relative isolate border-b px-6 py-10 lg:px-8 lg:py-12">
-        <DotField className="inset-y-0 right-0 -z-10 hidden w-1/2 lg:block" />
-
+      <header className="relative isolate px-4 pt-10 pb-8 md:px-6 lg:px-8 lg:pt-14 lg:pb-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0 space-y-2">
             <Title className="text-[1.75rem]/[1.15] font-medium tracking-[-0.03em] text-balance">{title}</Title>
@@ -36,7 +32,7 @@ export default function AdminPage({
         </div>
       </header>
 
-      <div className="flex flex-1 flex-col gap-10 p-6 lg:p-8">{children}</div>
+      <div className="flex flex-1 flex-col gap-10 px-4 pb-10 md:px-6 lg:px-8">{children}</div>
     </>
   );
 }

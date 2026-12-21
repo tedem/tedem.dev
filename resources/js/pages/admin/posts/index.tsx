@@ -51,7 +51,7 @@ function LanguageFilter({ filter }: { filter: PostsPageProps['filter'] }) {
   ];
 
   return (
-    <nav aria-label="Filter posts by language" className="flex items-center gap-1 pb-1.5">
+    <nav aria-label="Filter posts by language" className="glass flex items-center gap-0.5 rounded-full p-1">
       {options.map(({ value, label }) => {
         const active = value === filter.locale;
 
@@ -62,8 +62,10 @@ function LanguageFilter({ filter }: { filter: PostsPageProps['filter'] }) {
             preserveScroll
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'focus-visible:ring-ring flex h-8 items-center px-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2',
-              active ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground',
+              'focus-visible:ring-ring flex h-9 items-center rounded-full px-3.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2',
+              active
+                ? 'bg-foreground/10 text-foreground'
+                : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5',
             )}
           >
             {label}
@@ -106,15 +108,15 @@ export default function PostsIndex({ posts, filter, counts }: PostsPageProps) {
         />
 
         {posts.length === 0 ? (
-          <div className="border-border text-muted-foreground border border-dashed p-10 text-center text-sm">
+          <div className="border-border text-muted-foreground rounded-3xl border border-dashed p-10 text-center text-sm">
             {filter.locale ? `${empty.slice(0, -1)} in ${LOCALES[filter.locale].label}.` : empty}
           </div>
         ) : (
           <>
             {/* Phones: one stacked row per post, title first, the details on one line under it. */}
-            <ul className="border-border divide-border divide-y border md:hidden">
+            <ul className="card divide-border divide-y overflow-hidden rounded-3xl md:hidden">
               {posts.map((post) => (
-                <li key={post.id} className="flex flex-col gap-2 p-4">
+                <li key={post.id} className="flex flex-col gap-2 px-5 py-4">
                   <Link href={edit(post.id)} className="link-slide self-start font-medium">
                     {post.title}
                   </Link>
@@ -127,34 +129,34 @@ export default function PostsIndex({ posts, filter, counts }: PostsPageProps) {
               ))}
             </ul>
 
-            <div className="border-border hidden border md:block">
+            <div className="card hidden overflow-hidden rounded-3xl md:block">
               <Table>
-                <TableHeader className="bg-card">
+                <TableHeader className="bg-muted/50">
                   <TableRow>
-                    <TableHead className="px-4">Title</TableHead>
-                    <TableHead className="px-4">Language</TableHead>
-                    <TableHead className="px-4">Status</TableHead>
-                    <TableHead className="px-4">Publish date</TableHead>
-                    <TableHead className="px-4">Updated</TableHead>
+                    <TableHead className="h-11 px-5 first:pl-6">Title</TableHead>
+                    <TableHead className="h-11 px-5 first:pl-6">Language</TableHead>
+                    <TableHead className="h-11 px-5 first:pl-6">Status</TableHead>
+                    <TableHead className="h-11 px-5 first:pl-6">Publish date</TableHead>
+                    <TableHead className="h-11 px-5 first:pl-6">Updated</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {posts.map((post) => (
                     <TableRow key={post.id}>
-                      <TableCell className="px-4 py-3">
+                      <TableCell className="px-5 py-3.5 first:pl-6">
                         <Link href={edit(post.id)} className="link-slide font-medium">
                           {post.title}
                         </Link>
                         <div className="text-muted-foreground font-mono text-xs">{post.path}</div>
                       </TableCell>
-                      <TableCell className="text-muted-foreground px-4 py-3">{LOCALES[post.locale].label}</TableCell>
-                      <TableCell className="px-4 py-3">
+                      <TableCell className="text-muted-foreground px-5 py-3.5">{LOCALES[post.locale].label}</TableCell>
+                      <TableCell className="px-5 py-3.5 first:pl-6">
                         <PostStatusBadge status={post.status} />
                       </TableCell>
-                      <TableCell className="text-muted-foreground px-4 py-3 tabular-nums">
+                      <TableCell className="text-muted-foreground px-5 py-3.5 tabular-nums">
                         {formatDate(post.publishedAt)}
                       </TableCell>
-                      <TableCell className="text-muted-foreground px-4 py-3 tabular-nums">
+                      <TableCell className="text-muted-foreground px-5 py-3.5 tabular-nums">
                         {formatDate(post.updatedAt)}
                       </TableCell>
                     </TableRow>

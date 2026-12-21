@@ -51,7 +51,7 @@ function CurrentWorkForm({
   limits: { title: number; description: number };
 }) {
   return (
-    <section className="border-border flex max-w-2xl flex-col gap-4 border p-5">
+    <section className="card flex max-w-2xl flex-col gap-4 rounded-3xl p-5 md:p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h2 className="text-sm font-medium">Now</h2>
@@ -161,7 +161,7 @@ function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHou
       resetOnSuccess
       onSuccess={() => setBody('')}
       options={{ preserveScroll: true }}
-      className="border-border flex max-w-2xl flex-col gap-3 border p-5"
+      className="card flex max-w-2xl flex-col gap-3 rounded-3xl p-5 md:p-6"
     >
       {({ processing, errors }) => (
         <>
@@ -214,13 +214,16 @@ export default function StatusesIndex({
         <Composer maxLength={maxLength} lifetimeHours={lifetimeHours} />
 
         {statuses.length === 0 ? (
-          <div className="border-border text-muted-foreground max-w-2xl border border-dashed p-10 text-center text-sm">
+          <div className="border-border text-muted-foreground max-w-2xl rounded-3xl border border-dashed p-10 text-center text-sm">
             No statuses yet.
           </div>
         ) : (
-          <ul className="border-border max-w-2xl divide-y border">
+          <ul className="card max-w-2xl divide-y overflow-hidden rounded-3xl">
             {statuses.map((status) => (
-              <li key={status.id} className={cn('flex items-start gap-4 p-5', !status.isActive && 'opacity-60')}>
+              <li
+                key={status.id}
+                className={cn('flex items-start gap-4 p-5 md:px-6', !status.isActive && 'opacity-60')}
+              >
                 <div className="min-w-0 flex-1">
                   <p className="text-[0.9375rem]/6 break-words whitespace-pre-line">{status.body}</p>
                   <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-xs">

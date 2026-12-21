@@ -32,7 +32,10 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
   return (
     <AdminPage as="h2" title="Settings" description="Manage your profile and account settings">
       {/* Tabs like the comment filters, so the admin has one way of switching views. */}
-      <nav aria-label="Settings" className="border-border flex border-b">
+      <nav
+        aria-label="Settings"
+        className="glass flex w-fit gap-0.5 rounded-full p-1 max-sm:grid max-sm:w-full max-sm:grid-cols-3"
+      >
         {sidebarNavItems.map((item) => {
           const active = isCurrentOrParentUrl(item.href);
 
@@ -42,10 +45,10 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
               href={item.href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                '-mb-px flex items-center border-b-2 px-4 py-2.5 text-sm font-medium transition-colors',
+                'flex h-9 items-center justify-center rounded-full px-4 text-sm font-medium transition-colors',
                 active
-                  ? 'border-brand text-foreground'
-                  : 'text-muted-foreground hover:text-foreground border-transparent',
+                  ? 'bg-foreground/10 text-foreground'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5',
               )}
             >
               {item.title}
@@ -54,7 +57,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
         })}
       </nav>
 
-      <div>{children}</div>
+      <div className="flex flex-col gap-3 md:gap-4">{children}</div>
     </AdminPage>
   );
 }

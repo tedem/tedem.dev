@@ -80,14 +80,17 @@ function LanguagePicker({
       <input type="hidden" name="locale" value={value} />
       <ToggleGroup
         type="single"
-        variant="outline"
         spacing={0}
         value={value}
         onValueChange={(next) => next && onChange(next as Locale)}
-        className="grid w-full grid-cols-2"
+        className="glass grid w-full grid-cols-2 gap-0.5 rounded-full p-1"
       >
         {(Object.keys(LOCALES) as Locale[]).map((locale) => (
-          <ToggleGroupItem key={locale} value={locale} className="data-[state=on]:text-foreground">
+          <ToggleGroupItem
+            key={locale}
+            value={locale}
+            className="text-muted-foreground data-[state=on]:bg-foreground/10 data-[state=on]:text-foreground h-9 rounded-full!"
+          >
             {LOCALES[locale].label}
           </ToggleGroupItem>
         ))}
@@ -204,7 +207,7 @@ function BodyEditor({
 
   // The line tabs, squared off to the editor's frame with the rule on its edge.
   const tabClass =
-    'h-10 flex-none rounded-none border-0 px-3 group-data-horizontal/tabs:after:-bottom-px focus-visible:ring-inset';
+    'h-8 flex-none rounded-full border-0 px-3 after:hidden data-active:bg-foreground/10! focus-visible:ring-inset';
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-2">
@@ -214,19 +217,19 @@ function BodyEditor({
           and errors for the textarea inside it, which has no border of its own. */}
       <div
         className={cn(
-          'border-input flex flex-col border shadow-xs transition-[color,box-shadow]',
+          'border-input bg-surface flex flex-col rounded-3xl border shadow-xs transition-[color,box-shadow]',
           'has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-ring/50 has-[textarea:focus-visible]:ring-[3px]',
           error && 'border-destructive',
         )}
       >
-        {/* Stays at the top of the window while a long post scrolls under it. */}
-        <div className="border-input sticky top-16 z-[5] flex items-stretch border-b bg-[color-mix(in_oklch,var(--muted)_30%,var(--background))] group-has-data-[collapsible=icon]/sidebar-wrapper:top-12">
+        {/* A glass toolbar floating in the frame, under the page header, while a long post scrolls under it. */}
+        <div className="glass sticky top-16 z-[5] mx-2 mt-2 flex items-center rounded-2xl px-1">
           <Tabs
             value={tab}
             onValueChange={(next) => (next === 'write' ? showWrite() : showPreview())}
             className="shrink-0 gap-0"
           >
-            <TabsList variant="line" aria-label="Editor mode" className="h-10 gap-0 p-0">
+            <TabsList variant="line" aria-label="Editor mode" className="h-10! gap-0.5 rounded-none! p-0">
               <TabsTrigger value="write" aria-controls="body" className={tabClass}>
                 <PenLine className="size-3.5" aria-hidden="true" />
                 Write
@@ -266,13 +269,13 @@ function BodyEditor({
           aria-invalid={error ? true : undefined}
           placeholder={'## A heading\n\nWrite in Markdown, or use the buttons above.'}
           className={cn(
-            'placeholder:text-muted-foreground block [field-sizing:content] min-h-112 w-full resize-none overflow-hidden bg-transparent px-4 py-3 font-mono text-sm leading-6 outline-none',
+            'placeholder:text-muted-foreground block [field-sizing:content] min-h-112 w-full resize-none overflow-hidden bg-transparent px-5 py-4 font-mono text-sm leading-6 outline-none',
             tab === 'preview' && 'hidden',
           )}
         />
 
         {tab === 'preview' && (
-          <div id="body-preview" className="min-h-112 px-4 py-3" aria-live="polite" aria-busy={loading}>
+          <div id="body-preview" className="min-h-112 px-5 py-4" aria-live="polite" aria-busy={loading}>
             {loading && (
               <p className="text-muted-foreground flex items-center gap-2 text-sm">
                 <Spinner /> Rendering…
@@ -288,7 +291,7 @@ function BodyEditor({
           </div>
         )}
 
-        <div className="border-input text-muted-foreground flex items-center justify-between gap-4 border-t px-3 py-1.5 text-[0.6875rem] font-medium">
+        <div className="border-input text-muted-foreground flex items-center justify-between gap-4 rounded-b-3xl border-t px-5 py-2 text-[0.6875rem] font-medium">
           <span className="flex items-center gap-1.5">
             <FileText className="size-3" aria-hidden="true" />
             Markdown
@@ -361,7 +364,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
 
           {/* Beside the body on wide screens, it stays in view (Save included) while a long post scrolls. */}
           <aside className="grid content-start gap-6 xl:sticky xl:top-24 xl:self-start">
-            <div className="border-border grid gap-4 border p-4">
+            <div className="card grid gap-4 rounded-3xl p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium">Status</span>
                 <PostStatusBadge status={post?.status ?? 'draft'} />

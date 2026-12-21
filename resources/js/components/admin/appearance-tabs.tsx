@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import type { LucideIcon } from 'lucide-react';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
@@ -17,15 +18,18 @@ export default function AppearanceToggleTab({ className }: { className?: string 
   return (
     <ToggleGroup
       type="single"
-      variant="outline"
       spacing={0}
       value={appearance}
       onValueChange={(value) => value && updateAppearance(value as Appearance)}
       aria-label="Theme"
-      className={className}
+      className={cn('glass gap-0.5 rounded-full p-1', className)}
     >
       {OPTIONS.map(({ value, icon: Icon, label }) => (
-        <ToggleGroupItem key={value} value={value} className="data-[state=on]:text-foreground px-3.5">
+        <ToggleGroupItem
+          key={value}
+          value={value}
+          className="text-muted-foreground data-[state=on]:bg-foreground/10 data-[state=on]:text-foreground h-9 rounded-full! px-3.5"
+        >
           <Icon aria-hidden="true" />
           {label}
         </ToggleGroupItem>

@@ -30,11 +30,11 @@ const SHORTCUTS = [
 
 const number = new Intl.NumberFormat('en');
 
-/** Cells ruled by one-pixel gaps, as on laravel.com/cloud: the gap shows the border colour. */
-const cells = 'bg-border border-border grid gap-px border';
+/** Cards on the canvas, apart, as on the public site. */
+const cells = 'grid gap-3 md:gap-4';
 
 const cardLink =
-  'hover:bg-card focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset';
+  'hover:bg-foreground/[0.03] focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset';
 
 const eyebrow = 'text-muted-foreground font-medium text-xs';
 
@@ -68,7 +68,7 @@ function Stat({
     </>
   );
 
-  const className = 'bg-background flex h-full flex-col gap-2 p-6';
+  const className = 'card flex h-full flex-col gap-2 rounded-3xl p-6';
 
   return (
     <li className="flex flex-col">
@@ -119,7 +119,7 @@ function Overview({ overview }: { overview: Overview }) {
           Most read
         </h2>
 
-        <div className="border-border border">
+        <div className="card overflow-hidden rounded-3xl">
           {topPosts.length === 0 ? (
             <p className="text-muted-foreground p-6 text-sm">No reads yet. Posts show up here once people read them.</p>
           ) : (
@@ -183,8 +183,13 @@ export default function Dashboard({ overview }: { overview: Overview | null }) {
           <ul className={cn(cells, 'md:grid-cols-3')}>
             {SHORTCUTS.map(({ title, description, href, icon: Icon }) => (
               <li key={title} className="flex flex-col">
-                <Link href={href} className={cn(cardLink, 'bg-background flex h-full flex-col gap-1 p-6')}>
-                  <Icon className="text-subtle mb-6 size-4" aria-hidden="true" />
+                <Link href={href} className={cn(cardLink, 'card flex h-full flex-col gap-1 rounded-3xl p-6')}>
+                  <span
+                    aria-hidden="true"
+                    className="bg-foreground/[0.06] mb-6 flex size-10 items-center justify-center rounded-2xl"
+                  >
+                    <Icon className="size-4" />
+                  </span>
                   <span className="text-sm font-medium">{title}</span>
                   <span className="text-muted-foreground text-sm">{description}</span>
                 </Link>

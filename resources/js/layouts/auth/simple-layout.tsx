@@ -1,16 +1,13 @@
 import { Link } from '@inertiajs/react';
 import BrandMark from '@/components/shared/brand-mark';
-import { DotField } from '@/components/site/ornaments';
 import { WORDMARK } from '@/content/profile';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
 export default function AuthSimpleLayout({ children, title, description }: AuthLayoutProps) {
   return (
-    <div className="bg-background relative isolate flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-      {/* The dot field of the site's page headers, fading in from the top right. */}
-      <DotField className="inset-0 -z-10" />
-      <div className="border-border bg-card w-full max-w-sm border p-8">
+    <div className="admin-root bg-background [&_[data-slot=button][data-variant=outline]]:glass relative isolate flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10 [&_[data-slot=button]]:rounded-full">
+      <div className="card w-full max-w-sm p-8">
         <div className="flex flex-col gap-8">
           <div className="flex flex-col items-center gap-4">
             <Link href={home()} className="mb-1">

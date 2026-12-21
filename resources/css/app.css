@@ -390,7 +390,10 @@
  * :has() to pages that render the site layout (.site-root), menus and dialogs included,
  * so the admin keeps its own flat, square look.
  */
-html:has(.site-root) {
+/* The public site and the admin share the Liquid Glass canvas: a gray ground, opaque
+   white cards for content, glass for controls. */
+html:has(.site-root),
+html:has(.admin-root) {
   --background: oklch(0.972 0.002 286);
   --surface: oklch(1 0 0);
   --card: oklch(1 0 0);
@@ -400,13 +403,26 @@ html:has(.site-root) {
   --radius: 1rem;
 }
 
-html.dark:has(.site-root) {
+html.dark:has(.site-root),
+html.dark:has(.admin-root) {
   --background: oklch(0.125 0 0);
   --surface: oklch(0.175 0 0);
   --card: oklch(0.2 0 0);
   --popover: oklch(0.2 0 0);
   --muted: oklch(0.22 0 0);
   --border: oklch(1 0 0 / 0.09);
+}
+
+/* The admin's sidebar floats on the canvas as a panel of its own. */
+html:has(.admin-root) {
+  --sidebar: var(--surface);
+  --sidebar-accent: oklch(0 0 0 / 0.06);
+  --sidebar-border: oklch(0 0 0 / 0.06);
+}
+
+html.dark:has(.admin-root) {
+  --sidebar-accent: oklch(1 0 0 / 0.08);
+  --sidebar-border: oklch(1 0 0 / 0.08);
 }
 
 @theme inline {

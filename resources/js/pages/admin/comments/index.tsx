@@ -163,7 +163,9 @@ function CommentCard({ comment }: { comment: AdminComment }) {
   const pending = comment.approvedAt === null;
 
   return (
-    <li className={cn('border-border border p-5', pending && 'border-l-foreground border-l-2')}>
+    <li className={cn('card relative overflow-hidden rounded-3xl p-5 md:p-6', pending && 'ring-brand/40 ring-1')}>
+      {/* A pending comment carries a bar in the brand color on its leading edge. */}
+      {pending && <span aria-hidden="true" className="bg-brand absolute inset-y-0 left-0 w-1" />}
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2">
@@ -203,7 +205,7 @@ function CommentCard({ comment }: { comment: AdminComment }) {
       </div>
 
       {comment.parent && (
-        <p className="text-muted-foreground bg-muted/50 mt-4 flex gap-2 px-3 py-2 text-xs leading-5">
+        <p className="text-muted-foreground bg-muted/60 mt-4 flex gap-2 rounded-2xl px-3.5 py-2.5 text-xs leading-5">
           <CornerDownRight className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           <span>
             Reply to <span className="text-foreground font-medium">{comment.parent.name}</span>: “
@@ -278,7 +280,7 @@ export default function CommentsIndex({ comments, pagination, filter, counts }: 
           <Filters filter={filter} counts={counts} />
 
           {comments.length === 0 ? (
-            <div className="border-border text-muted-foreground flex flex-col items-center gap-2 border border-dashed p-10 text-center text-sm">
+            <div className="border-border text-muted-foreground flex flex-col items-center gap-2 rounded-3xl border border-dashed p-10 text-center text-sm">
               <MessageSquare className="size-5" aria-hidden="true" />
               {filter === 'pending' ? 'Nothing waiting for review.' : 'No comments yet.'}
             </div>
