@@ -721,6 +721,15 @@ const tr: Messages = {
       sentTitle: 'Mesajın ulaştı.',
       sentText: 'Genellikle 24 saat içinde e-postana yanıt veririm.',
       again: 'Yeni bir mesaj yaz',
+      sentThanks: (name: string) => (name ? `Teşekkürler, ${name}!` : 'Teşekkürler!'),
+      ready: 'Hazır, gönderebilirsin',
+      left: (count: number) => `${count} adım kaldı`,
+      /** Buttons under the message, each starting a line of it. */
+      starters: [
+        { label: 'Ne istediğin', line: 'Yapmak istediğim: ' },
+        { label: 'Ne zamana', line: 'Yetişmesi gereken tarih: ' },
+        { label: 'Örnekler', line: 'Beğendiğim örnekler: ' },
+      ],
       whatsappLabel: 'Daha kısası',
       whatsappText: 'Kısa bir sorun varsa WhatsApp’tan da yazabilirsin.',
       whatsapp: 'WhatsApp’tan yaz',
@@ -739,7 +748,6 @@ const tr: Messages = {
       emailDescription: 'Her mesajı kendim okur, kendim yanıtlarım.',
       addressLabel: 'Adres',
       includeLabel: 'Yazarken şunlar işe yarar',
-      include: ['Ne yapmak istediğin', 'Ne zamana yetişmesi gerektiği', 'Varsa örnekler ya da bağlantılar'],
       statusLabel: 'Şu an',
       processEyebrow: 'Süreç',
       processTitle: 'Nasıl ilerliyoruz.',

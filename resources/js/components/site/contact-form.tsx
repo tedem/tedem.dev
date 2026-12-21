@@ -1,36 +1,57 @@
 import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { HomeSection } from '@/components/site/home/section';
-import { StatusDot } from '@/components/site/status-dot';
+import {
+  fieldBox,
+  Flight,
+  letterColors,
+  LetterField,
+  LetterLight,
+  Progress,
+  RoomRing,
+  Stamp,
+  Tick,
+  TOPIC_LOOKS,
+  type Topic,
+} from '@/components/site/contact-letter';
 import { Button } from '@/ui/button';
-import { Input } from '@/ui/input';
-import { Label } from '@/ui/label';
-import { Textarea } from '@/ui/textarea';
 import { EMAIL } from '@/content/profile';
 import { useMessages, useRoutes } from '@/i18n';
 import { useLegalTitles } from '@/i18n/legal/titles';
+import { launchConfetti } from '@/lib/confetti';
+import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import { Link, router, useForm } from '@inertiajs/react';
 import { WhatsApp as WhatsAppIcon } from '@/components/shared/icons/brands';
-import { ArrowRight, Send } from 'lucide-react';
-import { Fragment, useEffect, useId, useRef, useState } from 'react';
+import { ArrowRight, AtSign, Plus, Send, UserRound } from 'lucide-react';
+import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 /*
  * The contact form on /contact: a topic, a name, an address to answer and the message. It is
  * mailed to the owner and not stored (App\Http\Controllers\Site\ContactController), so a sent
- * form turns into a note. Beside it, when a number is set on the server, a WhatsApp button.
+ * form turns into a note. It is set as a letter (contact-letter.tsx): the topic gives it its
+ * color and stamp, every part filled in lights it up, and once sent it folds into a paper
+ * plane. Beside it, when a number is set on the server, a WhatsApp button.
+ * /contact lays out `Form` and `WhatsApp` itself; the default export is the section the
+ * welcome pages use.
  */
 
 /** Keep in step with ContactController::TOPICS. */
-const TOPICS = ['web', 'mobile', 'game', 'desktop', 'other'] as const;
-
-type Topic = (typeof TOPICS)[number];
+const TOPICS = ['web', 'mobile', 'game', 'desktop', 'other'] as const satisfies readonly Topic[];
 
 /** Keep in step with ContactController::MAX_LENGTH and its `min:10`. */
 const MIN_LENGTH = 10;
 const MAX_LENGTH = 5000;
 
+/** Close to what the server accepts; it has the last word. */
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Milliseconds the letter takes to fold (`letter-fold` in app.css). */
+const FOLD = 900;
+
 /** Keep in step with ContactController::HONEYPOT; meaningless on purpose, see comments.tsx. */
 const HONEYPOT = 'hp_field';
+
+/** What the card around the form needs for its light. */
+export const letterCard = 'relative isolate overflow-hidden';
 
 const focusRing =
   'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
@@ -39,7 +60,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
 
   return (
-    <p id={id} className="text-destructive mt-1.5 text-xs">
+    <p id={id} className="text-destructive mt-1.5 px-4 text-xs leading-5">
       {message}
     </p>
   );
@@ -70,41 +91,56 @@ function Notice() {
   ));
 }
 
-function Sent({ onAgain }: { onAgain: () => void }) {
+/** What is left when the letter has gone: as tall as the form was, so the page does not jump. */
+function Sent({ name, height, onAgain }: { name: string; height: number; onAgain: () => void }) {
   const copy = useMessages().contact.form;
   const ref = useRef<HTMLDivElement>(null);
 
-  // The form is taller than this note, so the page shrinks under the visitor; bring it into view.
   useEffect(() => {
     ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, []);
 
+  const rise =
+    'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 fill-mode-both duration-700';
+
   return (
-    <div
-      ref={ref}
-      role="status"
-      className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 scroll-mt-28 scroll-mb-8"
-    >
-      <p className="flex items-center gap-2 text-lg font-medium tracking-[-0.015em]">
-        <StatusDot />
-        {copy.sentTitle}
-      </p>
-      <p className="text-muted-foreground mt-2 text-sm/6">{copy.sentText}</p>
-      <Button type="button" variant="outline" onClick={onAgain} className="mt-6">
-        {copy.again}
-        <ArrowRight aria-hidden="true" />
-      </Button>
+    <div ref={ref} role="status" style={{ minHeight: height }} className="flex scroll-mt-28 scroll-mb-8 flex-col">
+      <Flight>
+        <p
+          className={cn(
+            rise,
+            'text-3xl/tight font-medium tracking-[-0.035em] text-balance delay-500 md:text-4xl/tight',
+          )}
+        >
+          {copy.sentThanks(name)}
+        </p>
+        <p className={cn(rise, 'text-muted-foreground text-base/7 text-pretty delay-700')}>
+          {copy.sentTitle} {copy.sentText}
+        </p>
+        <Button type="button" variant="outline" size="lg" onClick={onAgain} className={cn(rise, 'mt-5 delay-900')}>
+          {copy.again}
+          <ArrowRight aria-hidden="true" />
+        </Button>
+      </Flight>
     </div>
   );
 }
 
-/** `source`: the platform a welcome page's visitor came from (pages/site/welcome.tsx), sent along. */
-function Form({ source }: { source?: string }) {
+/** `source`: the platform a welcome page's visitor came from (pages/site/welcome.tsx), sent along. The
+ * card it stands in must be positioned, isolated and clip, as its light fills it (`letterCard`);
+ * `children` are what the letter opens with, beside the stamp. */
+export function Form({ source, children }: { source?: string; children?: ReactNode }) {
   const t = useMessages();
   const copy = t.contact.form;
   const routes = useRoutes();
   const id = useId();
-  const [sent, setSent] = useState(false);
+  const [stage, setStage] = useState<'writing' | 'folding' | 'sent'>('writing');
+  const [sent, setSent] = useState<{ name: string; topic: Topic | '' }>({ name: '', topic: '' });
+  const [height, setHeight] = useState(0);
+  const [refusals, setRefusals] = useState(0);
+  const letter = useRef<HTMLFormElement>(null);
+  const light = useRef<HTMLDivElement>(null);
+  const message = useRef<HTMLTextAreaElement>(null);
 
   const form = useForm<{
     topic: Topic | '';
@@ -137,154 +173,320 @@ function Form({ source }: { source?: string }) {
           : undefined,
   };
 
+  const { topic, name, email, message: text } = form.data;
+  const done = [
+    topic !== '',
+    name.trim() !== '',
+    EMAIL_SHAPE.test(email.trim()),
+    text.trim().length >= MIN_LENGTH && text.length <= MAX_LENGTH,
+  ];
+  const left = done.filter((part) => !part).length;
+  const ready = left === 0;
+
+  // A sound for the last part, as the postmark comes down.
+  useEffect(() => {
+    if (ready) playSound('thud');
+  }, [ready]);
+
+  // The letter folds, and once it has gone, the plane takes off.
+  useEffect(() => {
+    if (stage !== 'folding') return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setTimeout(
+      () => {
+        form.reset();
+        setStage('sent');
+        playSound('pop');
+        launchConfetti();
+      },
+      still ? 0 : FOLD,
+    );
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Inertia's form is a new object each time.
+  }, [stage]);
+
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     form.post(routes.contactStore().url, {
       preserveScroll: true,
       onSuccess: () => {
-        form.reset();
-        setSent(true);
+        setSent({ name: name.trim(), topic });
+        setHeight(letter.current?.offsetHeight ?? 0);
+        setStage('folding');
+      },
+      onError: () => {
+        setRefusals((count) => count + 1);
+        // Once the errors are on the page: the first field that needs another look.
+        requestAnimationFrame(() =>
+          letter.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus({ preventScroll: false }),
+        );
       },
     });
   };
 
-  if (sent) return <Sent onAgain={() => setSent(false)} />;
+  /** Changes a field and takes back what was said about it. */
+  const write = (field: 'topic' | 'name' | 'email' | 'message', value: string) => {
+    form.setData(field, value);
+    form.clearErrors(field);
+  };
+
+  /** Starts a line of the message, for those who do not know where to begin. */
+  const begin = (line: string) => {
+    write('message', text.trim() === '' ? line : `${text.trimEnd()}\n\n${line}`);
+    playSound('tick');
+    requestAnimationFrame(() => {
+      const field = message.current;
+      field?.focus();
+      field?.setSelectionRange(field.value.length, field.value.length);
+    });
+  };
+
+  /** The light under the pointer, measured from the card's corner. */
+  const follow = (event: React.PointerEvent) => {
+    const box = light.current?.getBoundingClientRect();
+    if (!box || event.pointerType !== 'mouse') return;
+    light.current?.style.setProperty('--x', `${event.clientX - box.left}px`);
+    light.current?.style.setProperty('--y', `${event.clientY - box.top}px`);
+  };
+
+  if (stage === 'sent') {
+    return (
+      <div style={letterColors(sent.topic)} className="letter">
+        <LetterLight progress={1} />
+        <Sent name={sent.name} height={height} onAgain={() => setStage('writing')} />
+      </div>
+    );
+  }
 
   return (
-    <form onSubmit={submit} aria-label={copy.title} noValidate className="flex flex-col gap-6">
-      {/* Honeypot: off-screen, out of the tab order and opted out of autofill, so only bots fill it in. */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <label htmlFor={`${id}-${HONEYPOT}`}>Leave this field empty</label>
-        <input
-          id={`${id}-${HONEYPOT}`}
-          name={HONEYPOT}
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-          data-1p-ignore
-          data-lpignore="true"
-          data-bwignore
-          data-form-type="other"
-          value={form.data[HONEYPOT]}
-          onChange={(event) => form.setData(HONEYPOT, event.target.value)}
-        />
-      </div>
+    <div style={letterColors(topic)} className="letter" onPointerMove={follow}>
+      <LetterLight ref={light} progress={(done.length - left) / done.length} />
+      <form
+        ref={letter}
+        onSubmit={submit}
+        aria-label={copy.title}
+        noValidate
+        inert={stage === 'folding'}
+        className={cn(
+          'flex flex-col gap-7',
+          stage === 'folding' && 'motion-safe:animate-[letter-fold_900ms_cubic-bezier(0.5,0,0.5,1)_both]',
+        )}
+      >
+        {children && (
+          <div className="flex items-start justify-between gap-6">
+            <div className="min-w-0">{children}</div>
+            <Stamp topic={topic} ready={ready} />
+          </div>
+        )}
 
-      {/* Native radios, drawn as chips: arrow keys move between them as usual. */}
-      <fieldset aria-describedby={errors.topic ? `${id}-topic-error` : undefined}>
-        <legend className="text-sm font-medium">{copy.topic}</legend>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {TOPICS.map((topic) => (
-            <label key={topic} className="relative">
-              <input
-                type="radio"
-                name="topic"
-                value={topic}
-                checked={form.data.topic === topic}
-                onChange={() => form.setData('topic', topic)}
-                className="peer sr-only"
-              />
+        {/* Honeypot: off-screen, out of the tab order and opted out of autofill, so only bots fill it in. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+          <label htmlFor={`${id}-${HONEYPOT}`}>Leave this field empty</label>
+          <input
+            id={`${id}-${HONEYPOT}`}
+            name={HONEYPOT}
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            data-1p-ignore
+            data-lpignore="true"
+            data-bwignore
+            data-form-type="other"
+            value={form.data[HONEYPOT]}
+            onChange={(event) => form.setData(HONEYPOT, event.target.value)}
+          />
+        </div>
+
+        {/* Native radios, drawn as chips: arrow keys move between them as usual. */}
+        <fieldset aria-describedby={errors.topic ? `${id}-topic-error` : undefined}>
+          <legend className="text-sm font-medium">{copy.topic}</legend>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+            {TOPICS.map((option) => {
+              const { icon: Icon } = TOPIC_LOOKS[option];
+
+              return (
+                <label
+                  key={option}
+                  style={letterColors(option)}
+                  className="group/topic relative cursor-pointer max-sm:last:col-span-2"
+                >
+                  <input
+                    type="radio"
+                    name="topic"
+                    value={option}
+                    checked={topic === option}
+                    onChange={() => {
+                      write('topic', option);
+                      playSound('click');
+                    }}
+                    aria-invalid={errors.topic ? true : undefined}
+                    className="peer sr-only"
+                  />
+                  <span
+                    className={cn(
+                      'border-field bg-background/50 relative isolate flex h-24 flex-col justify-between overflow-hidden rounded-2xl border p-3.5 text-sm/tight font-medium transition-[border-color,box-shadow,translate,color] duration-300 max-sm:group-last/topic:h-16 max-sm:group-last/topic:flex-row max-sm:group-last/topic:items-center max-sm:group-last/topic:justify-start max-sm:group-last/topic:gap-3',
+                      'before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-(--tint-deep) before:to-[color-mix(in_oklab,var(--tint-deep)_72%,var(--tint))] before:opacity-0 before:transition-opacity before:duration-300',
+                      'group-hover/topic:border-(--tint) group-hover/topic:shadow-[0_14px_30px_-14px_var(--tint)] motion-safe:group-hover/topic:-translate-y-1',
+                      'peer-checked:border-transparent peer-checked:text-white peer-checked:shadow-[0_16px_36px_-14px_var(--tint)] peer-checked:before:opacity-100',
+                      'peer-focus-visible:ring-ring peer-focus-visible:ring-offset-background peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2',
+                    )}
+                  >
+                    <Icon
+                      key={String(topic === option)}
+                      aria-hidden="true"
+                      strokeWidth={1.75}
+                      className={cn(
+                        'size-6 transition-[scale,rotate] duration-300 motion-safe:group-hover/topic:scale-110 motion-safe:group-hover/topic:-rotate-6',
+                        topic === option && 'motion-safe:animate-[topic-pop_500ms_ease-out]',
+                      )}
+                    />
+                    {copy.topics[option]}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          <FieldError id={`${id}-topic-error`} message={errors.topic} />
+        </fieldset>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <LetterField
+              id={`${id}-name`}
+              label={copy.name}
+              icon={UserRound}
+              valid={done[1]}
+              name="name"
+              type="text"
+              autoComplete="name"
+              required
+              maxLength={80}
+              value={name}
+              onChange={(event) => write('name', event.target.value)}
+              aria-invalid={errors.name ? true : undefined}
+              aria-describedby={errors.name ? `${id}-name-error` : undefined}
+            />
+            <FieldError id={`${id}-name-error`} message={errors.name} />
+          </div>
+
+          <div>
+            <LetterField
+              id={`${id}-email`}
+              label={copy.email}
+              icon={AtSign}
+              valid={done[2]}
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={255}
+              value={email}
+              onChange={(event) => write('email', event.target.value)}
+              aria-invalid={errors.email ? true : undefined}
+              aria-describedby={cn(`${id}-email-hint`, errors.email && `${id}-email-error`)}
+            />
+            <p id={`${id}-email-hint`} className="text-muted-foreground mt-1.5 px-4 text-xs leading-5">
+              {copy.emailHint}
+            </p>
+            <FieldError id={`${id}-email-error`} message={errors.email} />
+          </div>
+        </div>
+
+        <div>
+          <div className={fieldBox}>
+            <div className="flex items-center justify-between gap-4 px-4 pt-3.5">
+              <label htmlFor={`${id}-message`} className="text-muted-foreground text-xs font-medium">
+                {copy.message}
+              </label>
+              <Tick shown={done[3]} />
+            </div>
+            <textarea
+              ref={message}
+              id={`${id}-message`}
+              name="message"
+              required
+              rows={6}
+              maxLength={MAX_LENGTH}
+              placeholder={copy.messagePlaceholder}
+              value={text}
+              onChange={(event) => write('message', event.target.value)}
+              aria-invalid={errors.message ? true : undefined}
+              aria-describedby={errors.message ? `${id}-message-error` : undefined}
+              className="placeholder:text-muted-foreground block field-sizing-content max-h-120 min-h-36 w-full resize-none bg-transparent px-4 pt-1.5 pb-3 text-base/7 outline-none"
+            />
+            <div className="border-border flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-3 py-2.5">
+              <ul className="flex flex-1 flex-wrap gap-1.5 max-sm:basis-full" aria-label={t.contact.page.includeLabel}>
+                {copy.starters.map(({ label, line }) => (
+                  <li key={label}>
+                    <button
+                      type="button"
+                      onClick={() => begin(line)}
+                      className={cn(
+                        'bg-foreground/[0.06] hover:bg-foreground/[0.12] touch-hit flex h-7 items-center gap-1 rounded-full pr-3 pl-2 text-xs font-medium transition-colors',
+                        focusRing,
+                      )}
+                    >
+                      <Plus className="size-3" aria-hidden="true" />
+                      {label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
               <span
                 className={cn(
-                  'border-border hover:border-foreground/40 flex h-9 cursor-pointer items-center border px-3.5 text-sm font-medium transition-colors',
-                  'peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background',
-                  'peer-focus-visible:ring-ring peer-focus-visible:ring-offset-background peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2',
+                  'ml-auto flex items-center gap-2 text-[0.6875rem] font-medium tabular-nums',
+                  text.length > MAX_LENGTH ? 'text-destructive' : 'text-muted-foreground',
                 )}
+                aria-hidden="true"
               >
-                {copy.topics[topic]}
+                {copy.characters(text.length, MAX_LENGTH)}
+                <RoomRing used={text.length / MAX_LENGTH} />
               </span>
-            </label>
-          ))}
-        </div>
-        <FieldError id={`${id}-topic-error`} message={errors.topic} />
-      </fieldset>
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <Label htmlFor={`${id}-name`}>{copy.name}</Label>
-          <Input
-            id={`${id}-name`}
-            name="name"
-            type="text"
-            autoComplete="name"
-            required
-            maxLength={80}
-            value={form.data.name}
-            onChange={(event) => form.setData('name', event.target.value)}
-            aria-invalid={errors.name ? true : undefined}
-            aria-describedby={errors.name ? `${id}-name-error` : undefined}
-            className="mt-2 h-10"
-          />
-          <FieldError id={`${id}-name-error`} message={errors.name} />
+            </div>
+          </div>
+          <FieldError id={`${id}-message-error`} message={errors.message} />
         </div>
 
-        <div>
-          <Label htmlFor={`${id}-email`}>{copy.email}</Label>
-          <Input
-            id={`${id}-email`}
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            maxLength={255}
-            value={form.data.email}
-            onChange={(event) => form.setData('email', event.target.value)}
-            aria-invalid={errors.email ? true : undefined}
-            aria-describedby={cn(`${id}-email-hint`, errors.email && `${id}-email-error`)}
-            className="mt-2 h-10"
-          />
-          <p id={`${id}-email-hint`} className="text-muted-foreground mt-1.5 text-xs leading-5">
-            {copy.emailHint}
-          </p>
-          <FieldError id={`${id}-email-error`} message={errors.email} />
-        </div>
-      </div>
-
-      <div>
-        <div className="flex items-baseline justify-between gap-4">
-          <Label htmlFor={`${id}-message`}>{copy.message}</Label>
-          <span
-            className={cn(
-              'text-[0.6875rem] font-medium tabular-nums',
-              form.data.message.length > MAX_LENGTH ? 'text-destructive' : 'text-muted-foreground',
-            )}
-            aria-hidden="true"
+        {errors.form && (
+          <p
+            role="alert"
+            className="border-destructive/40 bg-destructive/5 text-destructive rounded-2xl border px-4 py-3 text-sm"
           >
-            {copy.characters(form.data.message.length, MAX_LENGTH)}
-          </span>
+            {errors.form}
+          </p>
+        )}
+
+        <div className="flex flex-col gap-5">
+          <Progress done={done} text={ready ? copy.ready : copy.left(left)} />
+          <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-muted-foreground max-w-md text-xs leading-5">
+              <Notice />
+            </p>
+            {/* Shakes its head once for every refusal. */}
+            <button
+              key={refusals}
+              type="submit"
+              disabled={form.processing}
+              className={cn(
+                'letter-send group/send relative isolate flex h-14 shrink-0 items-center justify-center gap-3 overflow-hidden rounded-full px-9 text-base font-semibold tracking-[-0.01em] text-white transition-[scale,box-shadow] duration-300 active:scale-97 disabled:cursor-wait motion-safe:hover:scale-103',
+                refusals > 0 && 'motion-safe:animate-[letter-refuse_420ms_ease-in-out]',
+                focusRing,
+              )}
+              data-ready={ready || undefined}
+            >
+              {form.processing ? copy.sending : copy.submit}
+              <Send
+                aria-hidden="true"
+                className={cn(
+                  'size-5 transition-[translate,rotate] duration-300 motion-safe:group-hover/send:translate-x-1 motion-safe:group-hover/send:-translate-y-1 motion-safe:group-hover/send:rotate-12',
+                  form.processing && 'motion-safe:animate-[letter-hover_900ms_ease-in-out_infinite_alternate]',
+                )}
+              />
+            </button>
+          </div>
         </div>
-        <Textarea
-          id={`${id}-message`}
-          name="message"
-          required
-          rows={6}
-          maxLength={MAX_LENGTH}
-          placeholder={copy.messagePlaceholder}
-          value={form.data.message}
-          onChange={(event) => form.setData('message', event.target.value)}
-          aria-invalid={errors.message ? true : undefined}
-          aria-describedby={errors.message ? `${id}-message-error` : undefined}
-          className="mt-2 min-h-32 resize-y py-2.5 leading-6"
-        />
-        <FieldError id={`${id}-message-error`} message={errors.message} />
-      </div>
-
-      {errors.form && (
-        <p role="alert" className="border-destructive/40 bg-destructive/5 text-destructive border px-3 py-2 text-sm">
-          {errors.form}
-        </p>
-      )}
-
-      <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted-foreground max-w-md text-xs leading-5">
-          <Notice />
-        </p>
-        <Button type="submit" size="lg" disabled={form.processing} className="shrink-0 disabled:cursor-wait">
-          {form.processing ? copy.sending : copy.submit}
-          <Send aria-hidden="true" />
-        </Button>
-      </div>
-    </form>
+      </form>
+    </div>
   );
 }
 
@@ -292,13 +494,13 @@ function Form({ source }: { source?: string }) {
  * The button posts to the server, which answers with the wa.me link (an Inertia location
  * visit): the number never appears in the page for a scraper to collect.
  */
-function WhatsApp() {
+export function WhatsApp({ className }: { className?: string }) {
   const copy = useMessages().contact.form;
   const routes = useRoutes();
   const [opening, setOpening] = useState(false);
 
   return (
-    <div className={cn(cell, 'flex flex-col gap-6')}>
+    <div className={cn(cell, 'flex flex-col gap-6', className)}>
       <CellLabel>{copy.whatsappLabel}</CellLabel>
       <p className="text-muted-foreground text-sm/6 text-pretty">{copy.whatsappText}</p>
       <Button
@@ -328,7 +530,7 @@ export default function ContactForm({ whatsapp, source }: { whatsapp: boolean; s
   return (
     <HomeSection id="message" eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
       <Cells columns={whatsapp ? 3 : 1} from="lg">
-        <div className={cn(cell, whatsapp && 'lg:col-span-2')}>
+        <div className={cn(cell, letterCard, whatsapp && 'lg:col-span-2')}>
           <Form source={source} />
         </div>
         {whatsapp && <WhatsApp />}
