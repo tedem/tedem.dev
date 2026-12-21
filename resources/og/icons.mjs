@@ -12,6 +12,7 @@
  * The glyphs are turned into paths with opentype.js, so the icons need no font to show. The
  * header sets the mark at 14px in a 32px square; an icon is seen far smaller than that, so
  * the mark is drawn a step larger and bolder here, centred on its ink rather than its line.
+ * The square's corners are round as on the page, except on iOS, which rounds them itself.
  */
 import opentype from '@shuding/opentype.js';
 import { Resvg } from '@resvg/resvg-js';
@@ -29,6 +30,9 @@ export const MARK = {
 };
 
 const SIZE = 512;
+
+/** The corners' radius as a share of the square, as BrandMark rounds them. */
+const ROUNDING = 0.28;
 
 /** Share of the square the glyphs' height takes (the header's is about 0.3). */
 const INK_HEIGHT = 0.42;
@@ -72,14 +76,17 @@ export function markPath() {
   return font.getPath('//.', x, y, fontSize).toPathData(2);
 }
 
-/** The icon as SVG; with `themed`, it switches to the dark colours with the system. */
-export function markSvg({ themed = false, extra = '' } = {}) {
+/**
+ * The icon as SVG; with `themed`, it switches to the dark colours with the system, and
+ * without `rounded` it fills its square to the corners.
+ */
+export function markSvg({ themed = false, rounded = true, extra = '' } = {}) {
   const { light, dark } = MARK;
   const style = themed
     ? `<style>.bg{fill:${light.background}}.fg{fill:${light.foreground}}@media (prefers-color-scheme:dark){.bg{fill:${dark.background}}.fg{fill:${dark.foreground}}}</style>`
     : `<style>.bg{fill:${light.background}}.fg{fill:${light.foreground}}</style>`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}">${style}<rect class="bg" width="${SIZE}" height="${SIZE}"/><path class="fg" d="${markPath()}"/>${extra}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}">${style}<rect class="bg" width="${SIZE}" height="${SIZE}" rx="${rounded ? SIZE * ROUNDING : 0}"/><path class="fg" d="${markPath()}"/>${extra}</svg>\n`;
 }
 
 function png(svg, size) {
@@ -113,7 +120,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
 
   writeFileSync(out('favicon.svg'), markSvg({ themed: true }));
   writeFileSync(out('favicon.ico'), ico([16, 32, 48].map((size) => ({ size, data: png(plain, size) }))));
-  writeFileSync(out('apple-touch-icon.png'), png(plain, 180));
+  writeFileSync(out('apple-touch-icon.png'), png(markSvg({ rounded: false }), 180));
   writeFileSync(out('icon-192.png'), png(plain, 192));
   writeFileSync(out('icon-512.png'), png(plain, 512));
 
