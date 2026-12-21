@@ -160,6 +160,44 @@ const en = {
     /** The buttons under the screens beside the heading, in the order of `places` (home/screens.tsx). */
     screensLabel: 'Pick a screen',
     screens: { web: 'Web', mobile: 'Mobile', game: 'Game', desktop: 'Desktop' },
+    /**
+     * Quotes, one after another (components/site/home/quotes.tsx); `mark` is the part that is
+     * lit. Atatürk's are translated. Add only what has a known source.
+     */
+    quotes: {
+      label: 'Quotes',
+      previous: 'Previous quote',
+      next: 'Next quote',
+      pause: 'Pause the quotes',
+      play: 'Play the quotes',
+      go: (number: number) => `Quote ${number}`,
+      lines: [
+        {
+          lead: 'The truest guide is',
+          mark: 'knowledge and science.',
+          author: 'Mustafa Kemal Atatürk',
+          source: 'Samsun, September 22, 1924',
+        },
+        {
+          lead: 'In a short time, we have done',
+          mark: 'many great things.',
+          author: 'Mustafa Kemal Atatürk',
+          source: 'Tenth Anniversary Speech, October 29, 1933',
+        },
+        {
+          lead: 'We can never consider what we have done',
+          mark: 'to be enough.',
+          author: 'Mustafa Kemal Atatürk',
+          source: 'Tenth Anniversary Speech, October 29, 1933',
+        },
+        {
+          lead: 'The Republic asks of you generations free in thought,',
+          mark: 'conscience and learning.',
+          author: 'Mustafa Kemal Atatürk',
+          source: 'To teachers, Ankara, August 25, 1924',
+        },
+      ],
+    },
     eyebrow: 'From idea to product, on every screen.',
     // The heading draws a line under `mark` and runs through `places` once, then rests on the
     // first: the one written in `eyebrow` (components/site/home/hero.tsx).
