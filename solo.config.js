@@ -1,6 +1,6 @@
-// Git hooks, commit message rules and staged file checks, all run by Limon:
-// https://github.com/tedem/limon#configure. CONTRIBUTING.md explains the message rules.
-import { defineConfig } from '@tedem/limon';
+// Git hooks, commit message rules and staged file checks, all run by Solo:
+// https://github.com/tedem/solo#configure. The message rules are those CONTRIBUTING.md links to.
+import { defineConfig } from '@tedem/solo';
 
 export default defineConfig({
   commitMessage: {
@@ -18,6 +18,7 @@ export default defineConfig({
             'Zipure',
             'Netwend',
             'Limon',
+            'Solo',
             'Aven',
             'Bluesky',
             'WhatsApp',
@@ -26,8 +27,6 @@ export default defineConfig({
           ],
         },
       ],
-      // A breaking change is marked by `!` after the type, a `BREAKING CHANGE:` footer, or both.
-      'breaking-change-both': [0],
     },
   },
 
