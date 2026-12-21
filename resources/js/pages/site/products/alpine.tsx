@@ -75,7 +75,7 @@ function Shot({
         height={height}
         loading="lazy"
         decoding="async"
-        className="border-border h-auto w-full border shadow-sm"
+        className="border-border h-auto w-full rounded-2xl border shadow-sm"
       />
     </figure>
   );
@@ -265,7 +265,7 @@ export default function AlpinePage() {
             <h3 className="text-base font-medium tracking-[-0.015em]">{copy.customize.title}</h3>
             <p className="text-muted-foreground mt-1 text-sm/6 text-pretty">{copy.customize.text}</p>
           </div>
-          <pre className="border-border bg-muted/40 overflow-x-auto border p-4 font-mono text-xs/5">
+          <pre className="border-border bg-muted/40 overflow-x-auto rounded-2xl border p-4 font-mono text-xs/5">
             <code>{CUSTOM_CSS}</code>
           </pre>
         </div>

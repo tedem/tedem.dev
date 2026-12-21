@@ -257,7 +257,8 @@ export function DraggableMark({ className }: { className?: string }) {
         className,
       )}
     >
-      <BrandMark className="size-8 text-sm" />
+      {/* A circle here, to sit in the round end of the header's capsule. */}
+      <BrandMark className="size-8 rounded-full text-sm" />
     </span>
   );
 }

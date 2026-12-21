@@ -10,7 +10,6 @@ import BrandMark from '@/components/shared/brand-mark';
 import { GUTTER } from '@/components/site/container';
 import { Availability } from '@/components/site/home/hero';
 import { StatusDot } from '@/components/site/status-dot';
-import { DotField } from '@/components/site/ornaments';
 import { Button } from '@/ui/button';
 import { LEGAL_NAME, NAME } from '@/content/profile';
 import { useOwnerTime } from '@/hooks/use-owner-time';
@@ -217,7 +216,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
       ref={card}
       onPointerMove={follow}
       onPointerLeave={rest}
-      className="group/post bg-background border-border relative w-full max-w-md border p-5 shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--accent-color)_45%,transparent)] transition-transform duration-300 ease-out will-change-transform sm:p-6"
+      className="group/post bg-surface border-border relative w-full max-w-md overflow-hidden rounded-[1.75rem] border p-5 shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--accent-color)_45%,transparent)] transition-transform duration-300 ease-out will-change-transform sm:p-6"
       style={{ '--accent-color': look.accent } as CSSProperties}
     >
       {/* The light that follows the pointer. */}
@@ -238,7 +237,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
       <header className="relative flex items-center gap-3">
         <span
           className={cn(
-            'relative flex shrink-0 p-[2px]',
+            'relative flex shrink-0 rounded-[13px] p-[2px]',
             look.ring ? 'bg-[linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)]' : 'bg-transparent',
           )}
         >
@@ -261,7 +260,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
           href={look.profile}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-foreground text-background focus-visible:ring-ring shrink-0 px-3 py-1.5 text-xs font-medium transition-colors outline-none hover:bg-(--accent-color) focus-visible:ring-2 focus-visible:ring-offset-2"
+          className="bg-foreground text-background focus-visible:ring-ring shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors outline-none hover:bg-(--accent-color) focus-visible:ring-2 focus-visible:ring-offset-2"
         >
           {copy.follow}
           <span className="sr-only"> {t.common.opensInNewTab}</span>
@@ -297,7 +296,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
                 setLiked((value) => !value);
                 if (!liked) setBursts((count) => count + 1);
               }}
-              className="focus-visible:ring-ring relative flex items-center gap-1.5 text-xs font-medium transition-colors outline-none hover:text-(--accent-color) focus-visible:ring-2"
+              className="focus-visible:ring-ring touch-hit relative flex items-center gap-1.5 text-xs font-medium transition-colors outline-none hover:text-(--accent-color) focus-visible:ring-2"
             >
               {liked && <Burst key={bursts} />}
               <LikeIcon
@@ -407,7 +406,7 @@ function Now({ work }: { work: CurrentWork }) {
     </>
   );
 
-  const className = 'group border-border flex max-w-xl items-start justify-between gap-6 border p-5';
+  const className = 'group card flex max-w-xl items-start justify-between gap-6 rounded-3xl p-5';
 
   return work.url ? (
     <a
@@ -471,17 +470,16 @@ export default function WelcomePage({
         )}
         style={{ '--accent-color': look.accent } as CSSProperties}
       >
-        <DotField className="inset-y-0 right-0 -z-10 hidden w-1/2 lg:block" />
         {/* The platform's colour, as a glow behind the card. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-[-10%] -z-10 size-[42rem] rounded-full opacity-25 blur-3xl dark:opacity-20"
+          className="pointer-events-none absolute top-16 right-0 -z-10 size-[32rem] rounded-full opacity-30 max-lg:hidden dark:opacity-25"
           style={{ background: 'radial-gradient(closest-side, var(--accent-color), transparent)' }}
         />
 
         <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 flex flex-col gap-6 motion-safe:duration-700">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p className="border-border bg-background flex items-center gap-2 border px-2.5 py-1 text-sm font-medium">
+            <p className="glass flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium">
               <Icon className="size-3.5" aria-hidden="true" />
               {copy.from[platform]}
             </p>
@@ -544,7 +542,10 @@ export default function WelcomePage({
         </>
       )}
 
-      <ContactForm whatsapp={whatsapp} source={platform} />
+      {/* The same room above the footer as every other page. */}
+      <div className="pb-24 lg:pb-32">
+        <ContactForm whatsapp={whatsapp} source={platform} />
+      </div>
     </>
   );
 }

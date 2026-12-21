@@ -98,7 +98,7 @@ function LegalTableView({ table }: { table: LegalTable }) {
 
   return (
     <>
-      <div className="border-border hidden border @3xl:block">
+      <div className="border-border hidden overflow-hidden rounded-2xl border @3xl:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -131,7 +131,7 @@ function LegalTableView({ table }: { table: LegalTable }) {
 
       <ul className="grid gap-3 @xl:grid-cols-2 @3xl:hidden">
         {table.rows.map((row) => (
-          <li key={row[0]} className="border-border border p-4">
+          <li key={row[0]} className="border-border rounded-2xl border p-4">
             <p className="text-foreground text-sm leading-6 font-medium">{rich(row[0])}</p>
             <dl className="mt-3 flex flex-col gap-2.5">
               {row.slice(1).map((cell, index) => (
@@ -160,7 +160,7 @@ function Block({ block }: { block: LegalBlock }) {
       <ul className="flex max-w-[42rem] flex-col gap-2.5">
         {block.list.map((item) => (
           <li key={item} className="text-muted-foreground flex gap-3 leading-7">
-            <span className="bg-subtle mt-[0.7rem] size-1 shrink-0" aria-hidden="true" />
+            <span className="bg-subtle mt-[0.7rem] size-1 shrink-0 rounded-full" aria-hidden="true" />
             <span className="text-pretty">{rich(item)}</span>
           </li>
         ))}
@@ -228,7 +228,7 @@ function Summary({ points }: { points: readonly string[] }) {
         ))}
       </Cells>
 
-      <p className={cn('text-subtle border-border border-t py-4 text-xs/5', GUTTER)}>{t.legal.summaryNote}</p>
+      <p className={cn('text-subtle pt-4 text-xs/5', GUTTER)}>{t.legal.summaryNote}</p>
     </section>
   );
 }
@@ -238,27 +238,29 @@ function Contents({ sections }: { sections: readonly LegalSection[] }) {
   const t = useMessages();
 
   return (
-    <nav aria-labelledby="legal-contents" className={cn('border-border border-b py-10 xl:hidden', GUTTER)}>
-      <h2 id="legal-contents">
-        <CellLabel>{t.legal.contents}</CellLabel>
-      </h2>
+    <nav aria-labelledby="legal-contents" className={cn('pt-4 xl:hidden', GUTTER)}>
+      <div className="card p-6 md:p-8">
+        <h2 id="legal-contents">
+          <CellLabel>{t.legal.contents}</CellLabel>
+        </h2>
 
-      <ol className="mt-6 grid gap-x-8 gap-y-3 md:grid-cols-2">
-        {sections.map((section, index) => (
-          <li key={section.id}>
-            <a
-              href={`#${section.id}`}
-              className={cn(
-                'text-muted-foreground hover:text-foreground flex gap-3 text-sm/5 font-medium transition-colors',
-                focusRing,
-              )}
-            >
-              <span className="text-muted-foreground text-xs/5 font-medium tabular-nums">{number(index)}</span>
-              {section.title}
-            </a>
-          </li>
-        ))}
-      </ol>
+        <ol className="mt-3 grid gap-x-8 md:mt-6 md:grid-cols-2 md:gap-y-3">
+          {sections.map((section, index) => (
+            <li key={section.id}>
+              <a
+                href={`#${section.id}`}
+                className={cn(
+                  'text-muted-foreground hover:text-foreground flex gap-3 text-sm/5 font-medium transition-colors max-md:py-3',
+                  focusRing,
+                )}
+              >
+                <span className="text-muted-foreground text-xs/5 font-medium tabular-nums">{number(index)}</span>
+                {section.title}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
     </nav>
   );
 }
@@ -268,13 +270,16 @@ function Section({ section, index, total }: { section: LegalSection; index: numb
     <section
       id={section.id}
       aria-labelledby={`${section.id}-title`}
-      className={cn('border-border scroll-mt-16 border-t py-12 lg:py-16', GUTTER)}
+      className="border-border scroll-mt-24 border-t py-10 first:border-t-0 lg:py-14"
     >
-      <p className="text-muted-foreground flex gap-3 text-xs font-medium" aria-hidden="true">
+      <p
+        className="glass text-muted-foreground inline-flex gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
+        aria-hidden="true"
+      >
         <span className="text-foreground tabular-nums">{number(index)}</span>
         {`/ ${String(total).padStart(2, '0')}`}
       </p>
-      <h2 id={`${section.id}-title`} className="mt-4 text-xl/[1.35] font-medium tracking-[-0.02em] text-balance">
+      <h2 id={`${section.id}-title`} className="mt-5 text-2xl/[1.25] font-medium tracking-[-0.03em] text-balance">
         <a href={`#${section.id}`} className={cn('link-slide', focusRing)}>
           {section.title}
         </a>
@@ -295,10 +300,14 @@ function Footnote({ documentKey }: { documentKey: LegalDocumentKey }) {
   const otherKey = documentKey === 'terms' ? 'privacy' : 'terms';
   const other = useLegalDocument(otherKey);
 
-  const card = cn(cell, 'group hover:bg-muted/50 flex flex-col justify-between gap-10 transition-colors', focusRing);
+  const card = cn(
+    cell,
+    'group hover:bg-card flex flex-col justify-between gap-10 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
+    focusRing,
+  );
 
   return (
-    <Cells columns={2}>
+    <Cells columns={2} className="mt-3 md:mt-4">
       <Link href={routes[otherKey]().url} className={card}>
         <CellLabel>{t.legal.readAlso}</CellLabel>
         <span className="flex items-center justify-between gap-4 text-lg/[1.3] font-medium tracking-[-0.02em]">
@@ -348,13 +357,13 @@ export default function Legal({ document: documentKey }: LegalPageProps) {
 
       <Header documentKey={documentKey} />
 
-      <div className={cn('border-border border-t', SIDEBAR_GRID)}>
-        <aside className="border-border border-r px-8 py-16 max-xl:hidden">
+      <div className={cn(SIDEBAR_GRID, 'pb-24 lg:pb-32')}>
+        <aside className="pt-16 pl-8 max-xl:hidden">
           <SideNav
             key={documentKey}
             title={t.legal.contents}
             items={doc.sections.map(({ id, title }) => ({ id, label: title }))}
-            className="sticky top-32"
+            className="sticky top-28"
           />
         </aside>
 
@@ -362,9 +371,14 @@ export default function Legal({ document: documentKey }: LegalPageProps) {
           <Contents sections={doc.sections} />
           <Summary points={doc.summary} />
 
-          {doc.sections.map((section, index) => (
-            <Section key={section.id} section={section} index={index} total={doc.sections.length} />
-          ))}
+          {/* The document itself on one card, its sections ruled off inside it. */}
+          <div className={cn('mt-3 md:mt-4', GUTTER)}>
+            <div className="card px-6 md:px-12">
+              {doc.sections.map((section, index) => (
+                <Section key={section.id} section={section} index={index} total={doc.sections.length} />
+              ))}
+            </div>
+          </div>
 
           <Footnote documentKey={documentKey} />
         </div>

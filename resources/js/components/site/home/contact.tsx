@@ -32,7 +32,17 @@ function EmailCard() {
   };
 
   return (
-    <div className={cn(cell, 'flex flex-col gap-10 md:flex-row md:items-end md:justify-between')}>
+    <div
+      className={cn(
+        cell,
+        'relative isolate flex flex-col gap-10 overflow-hidden md:flex-row md:items-end md:justify-between',
+      )}
+    >
+      {/* A green light behind the address, the color of the status dot: the door is open. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -left-24 -z-10 size-72 rounded-full bg-emerald-500 opacity-[0.1] blur-3xl dark:opacity-[0.16]"
+      />
       <div>
         <AvailabilityStatus />
 
@@ -70,19 +80,26 @@ function EmailCard() {
 }
 
 /** One account as a cell: the icon at the top, the name and handle at the bottom. */
-function SocialCell({ href, label, handle, icon: Icon }: SocialLink) {
+function SocialCell({ social }: { social: SocialLink }) {
+  const { href, label, handle, icon: Icon } = social;
   const t = useMessages();
 
   return (
-    <li className="bg-background flex">
+    <li className="flex">
       <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(cell, 'group hover:bg-muted/50 flex flex-1 flex-col gap-10 transition-colors', focusRing)}
+        className={cn(
+          cell,
+          'group hover:bg-card relative isolate flex flex-1 flex-col gap-8 overflow-hidden transition-[background-color,translate] motion-safe:hover:-translate-y-0.5 max-sm:p-5',
+          focusRing,
+        )}
       >
         <span className="flex items-start justify-between">
-          <Icon className="size-5" aria-hidden="true" />
+          <span aria-hidden="true" className="glass flex size-11 items-center justify-center rounded-2xl">
+            <Icon className="size-5" />
+          </span>
           <ArrowUpRight
             className="text-subtle group-hover:text-foreground size-4 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
             aria-hidden="true"
@@ -109,9 +126,9 @@ export default function Contact() {
 
       {/* The accounts, one cell each, ruled from the address above. */}
       <h3 className="sr-only">{t.common.elsewhere}</h3>
-      <Cells as="ul" columns={SOCIALS.length} from="lg" className="sm:grid-cols-2">
+      <Cells as="ul" columns={SOCIALS.length} from="lg" className="grid-cols-2">
         {SOCIALS.map((social) => (
-          <SocialCell key={social.label} {...social} />
+          <SocialCell key={social.label} social={social} />
         ))}
       </Cells>
     </HomeSection>

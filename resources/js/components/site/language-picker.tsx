@@ -37,26 +37,22 @@ export function LanguageMenu() {
       <DropdownMenuTrigger
         aria-label={`${t.language.label}: ${LOCALES[locale].label}`}
         className={cn(
-          'text-muted-foreground hover:text-foreground data-[state=open]:text-foreground touch-hit flex h-8 items-center gap-1.5 px-2 text-sm font-medium transition-colors',
+          'text-muted-foreground hover:text-foreground hover:bg-foreground/5 data-[state=open]:text-foreground data-[state=open]:bg-foreground/5 touch-hit flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors',
           focusRing,
         )}
       >
         <Globe className="size-4" aria-hidden="true" />
-        <span className="max-sm:hidden">{LOCALES[locale].label}</span>
+        <span className="max-lg:hidden">{LOCALES[locale].label}</span>
         <ChevronDown className="size-3.5 transition-transform in-data-[state=open]:rotate-180" aria-hidden="true" />
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent
-        align="end"
-        sideOffset={12}
-        className="border-border bg-background w-56 rounded-none border p-0 shadow-none ring-0"
-      >
-        <p className="text-muted-foreground border-border border-b px-4 py-3 text-xs font-medium">{t.language.label}</p>
+      <DropdownMenuContent align="end" sideOffset={12} className="glass w-60 rounded-3xl p-1.5 ring-0">
+        <p className="text-muted-foreground px-3 pt-2 pb-1.5 text-xs font-medium">{t.language.label}</p>
         {languages.map(({ locale: code, label, href, current }) => (
           <DropdownMenuItem
             key={code}
             asChild
-            className="border-border focus:bg-muted flex items-center gap-3 rounded-none border-b px-4 py-3 text-sm last:border-b-0"
+            className="focus:bg-foreground/[0.07] flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm"
           >
             <Link href={href} hrefLang={code} lang={code} aria-current={current ? 'page' : undefined}>
               <span className={cn('flex-1 font-medium', !current && 'text-muted-foreground')}>{label}</span>
@@ -85,7 +81,7 @@ export function LanguageLinks({ className }: { className?: string }) {
 
   return (
     <nav aria-label={t.language.label} className={className}>
-      <ul className="border-border divide-border flex h-8 divide-x border">
+      <ul className="glass flex h-9 gap-0.5 rounded-full p-0.5">
         {languages.map(({ locale, label, href, current }) => (
           <li key={locale} className="flex">
             <Link
@@ -94,8 +90,8 @@ export function LanguageLinks({ className }: { className?: string }) {
               lang={locale}
               aria-current={current ? 'page' : undefined}
               className={cn(
-                'touch-hit flex items-center px-2.5 text-xs font-medium transition-colors',
-                current ? 'bg-muted text-foreground' : 'text-subtle hover:text-foreground',
+                'touch-hit flex items-center rounded-full px-3 text-xs font-medium transition-colors',
+                current ? 'bg-foreground/10 text-foreground' : 'text-muted-foreground hover:text-foreground',
                 focusRing,
               )}
             >

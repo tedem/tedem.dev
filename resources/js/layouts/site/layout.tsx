@@ -20,12 +20,15 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     document.documentElement.lang = locale;
   }, [locale]);
 
+  // On the public site buttons are capsules and the outlined ones glass, as Liquid Glass
+  // draws them (app.css); the admin keeps its own. The tab bar, terminal and cookie notice
+  // sit inside too, so their buttons match.
   return (
-    <>
-      {/* The page sits in one framed column with hairline sides, as on laravel.com/cloud;
-          the margin outside it stays empty. */}
-      <div className="lg:px-16">
-        <div className="border-border mx-auto flex min-h-lvh w-full max-w-7xl flex-col max-md:pb-[calc(90px+env(safe-area-inset-bottom))] lg:border-x">
+    // .site-root gives the public site its canvas, surfaces and rounder corners (app.css).
+    <div className="site-root [&_[data-slot=button][data-variant=outline]]:glass [&_[data-slot=button]]:rounded-full">
+      {/* One column on the canvas; cards and glass give the page its depth, not rules. */}
+      <div className="lg:px-10">
+        <div className="mx-auto flex min-h-lvh w-full max-w-7xl flex-col max-md:pb-[calc(90px+env(safe-area-inset-bottom))]">
           {/* Top of the page */}
           <div className="sr-only" id="top">
             {t.layout.topOfPage}
@@ -49,6 +52,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <TabBar />
       <Terminal />
       <CookieConsent />
-    </>
+    </div>
   );
 }

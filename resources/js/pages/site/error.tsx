@@ -29,15 +29,19 @@ export default function ErrorPage({ status }: { status: Status }) {
     <>
       <Head title={`${status} ${title}`} />
 
-      <section className={cn('flex min-h-[40.5rem] flex-col justify-center gap-6 py-[120px]', GUTTER)}>
-        <p className="text-muted-foreground text-xs font-medium tabular-nums">{t.errors.label(status)}</p>
-        <h1 className="text-[1.75rem]/[1.2] font-medium tracking-[-0.03em] text-pretty sm:text-[2rem]/[1.2]">
+      <section className={cn('flex min-h-[36rem] flex-col justify-center gap-6 pt-24 pb-16', GUTTER)}>
+        <p className="glass text-muted-foreground w-fit rounded-full px-2.5 py-1 text-xs font-medium tabular-nums">
+          {t.errors.label(status)}
+        </p>
+        <h1 className="text-[2.25rem]/[1.1] font-medium tracking-[-0.04em] text-pretty sm:text-[3rem]/[1.05]">
           {title}
         </h1>
         <p className="text-muted-foreground max-w-[37.25rem] text-[1.0625rem]/[1.5] tracking-[-0.01em] text-pretty">
           {status === 404 && (
             <>
-              <code className="bg-muted text-foreground px-1.5 py-0.5 font-mono text-[0.875em] break-all">{path}</code>
+              <code className="bg-muted text-foreground rounded-md px-1.5 py-0.5 font-mono text-[0.875em] break-all">
+                {path}
+              </code>
               <br />
             </>
           )}
@@ -68,10 +72,14 @@ export default function ErrorPage({ status }: { status: Status }) {
         </h2>
         <Cells columns={pages.length} from="lg" as="ul" className="sm:grid-cols-2">
           {pages.map(({ label, href }, index) => (
-            <li key={href} className="bg-background flex">
+            <li key={href} className="flex">
               <Link
                 href={href}
-                className={cn(cell, 'group hover:bg-muted/50 flex flex-1 flex-col gap-10 transition-colors', focusRing)}
+                className={cn(
+                  cell,
+                  'group hover:bg-card flex flex-1 flex-col gap-10 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
+                  focusRing,
+                )}
               >
                 <span className="text-muted-foreground text-xs font-medium tabular-nums" aria-hidden="true">
                   {String(index + 1).padStart(2, '0')}

@@ -9,10 +9,12 @@ const TONES: Record<OwnerPhase, string> = {
 };
 
 /**
- * The small square that marks a live state, the same everywhere on the site: green when
+ * The small round dot that marks a live state, the same everywhere on the site: green when
  * the owner is available or at the desk, blue while asleep, amber at the weekend, grey when
  * away. Decorative: the text next to it says the same thing.
  */
 export function StatusDot({ phase = 'atDesk', className }: { phase?: OwnerPhase; className?: string }) {
-  return <span aria-hidden="true" className={cn('inline-flex size-1.5 shrink-0', TONES[phase], className)} />;
+  return (
+    <span aria-hidden="true" className={cn('inline-flex size-1.5 shrink-0 rounded-full', TONES[phase], className)} />
+  );
 }
