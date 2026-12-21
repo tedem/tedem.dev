@@ -3,6 +3,7 @@ import { GUTTER, SIDEBAR_GRID } from '@/components/site/container';
 import PageIntro from '@/components/site/page-intro';
 import SideNav from '@/components/site/side-nav';
 import { Button } from '@/ui/button';
+import { SocialGlow } from '@/components/site/social-glow';
 import { CAREER_START, CURRENT_FOCUS, EMAIL, MAILTO, SOCIALS, STACK_GROUPS, yearsSince } from '@/content/profile';
 import { useOwnerTime } from '@/hooks/use-owner-time';
 import { type Messages, useMessages } from '@/i18n';
@@ -285,6 +286,7 @@ function Elsewhere() {
                   focusRing,
                 )}
               >
+                <SocialGlow social={social} />
                 <span
                   aria-hidden="true"
                   className="glass flex size-11 shrink-0 items-center justify-center rounded-2xl"

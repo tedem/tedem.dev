@@ -3,6 +3,7 @@ import { cell, CellLabel, Cells, HomeSection } from '@/components/site/home/sect
 import { Button } from '@/ui/button';
 import { cn } from '@/lib/utils';
 import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
+import { SocialGlow } from '@/components/site/social-glow';
 import { EMAIL, MAILTO, mailtoWithSubject, SOCIALS, type SocialLink } from '@/content/profile';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useMessages } from '@/i18n';
@@ -96,6 +97,7 @@ function SocialCell({ social }: { social: SocialLink }) {
           focusRing,
         )}
       >
+        <SocialGlow social={social} mark />
         <span className="flex items-start justify-between">
           <span aria-hidden="true" className="glass flex size-11 items-center justify-center rounded-2xl">
             <Icon className="size-5" />
