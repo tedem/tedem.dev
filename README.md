@@ -10,6 +10,7 @@ The personal website of [tedem](https://tedem.dev/), built with [Laravel](https:
 [![React Starter Kit](https://img.shields.io/badge/React_Starter_Kit-528c23b-61dafb?logo=react)](https://github.com/laravel/react-starter-kit)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.x-38bdf8?logo=tailwindcss)](https://tailwindcss.com/)
 [![Radix UI](https://img.shields.io/badge/Radix_UI-1.x-161618?logo=radixui)](https://www.radix-ui.com/)
+[![License](https://img.shields.io/badge/License-MIT-155dfc)](LICENSE)
 
 ## Features
 
@@ -67,3 +68,11 @@ php artisan deploy:update
 ## UI components
 
 The buttons, dialogs, menus, tabs and the rest live in `resources/js/ui`, one file per component. They are the site's own, built on [Radix UI](https://www.radix-ui.com/) primitives for keyboard and screen reader behavior and styled with Tailwind. A component's looks come from `variants()` in `resources/js/ui/variants.ts`, and `cn()` in `resources/js/lib/utils.ts` merges a caller's classes over its own.
+
+## License
+
+The code is open source under the [MIT License](LICENSE). It does not cover:
+
+- the site's texts and posts, the _tedem_ name and logo, and the names, icons and pictures of my products, which stay mine
+- the demos of my products in `public/showcase`, which come under each product's own license; the fonts in them keep theirs, in the file beside them
+- the names and logos of others, which belong to their owners
