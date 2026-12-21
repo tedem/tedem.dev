@@ -6,9 +6,8 @@ const focusRing =
   'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 /**
- * The menu in the 213px side column (SIDEBAR_GRID), as on laravel.com/cloud: plain links,
- * the section being read in ink with a bar on the frame's left rule. Place it in an
- * element with 32px side padding (px-8) so the bar meets the rule.
+ * The menu in the 213px side column (SIDEBAR_GRID): a card of links, the section being
+ * read lifted into a pill of its own, as a sidebar selection on Apple's platforms.
  */
 export default function SideNav({
   label,
@@ -32,19 +31,18 @@ export default function SideNav({
       className={className}
     >
       {title && (
-        <p id="side-nav-title" className="text-muted-foreground mb-6 text-xs font-medium">
+        <p id="side-nav-title" className="text-muted-foreground mb-3 px-3.5 text-xs font-medium">
           {title}
         </p>
       )}
-      <ul className="flex flex-col gap-4">
+      <ul className="card flex flex-col gap-0.5 rounded-[1.5rem] p-2">
         {items.map(({ id, label: text }) => (
           <li key={id}>
             <a
               href={`#${id}`}
               aria-current={active === id ? 'location' : undefined}
               className={cn(
-                'text-subtle hover:text-foreground aria-[current=location]:text-foreground relative block text-sm/5 font-medium text-pretty transition-colors',
-                'aria-[current=location]:before:bg-foreground before:absolute before:inset-y-0 before:-left-[calc(2rem+1px)] before:w-0.5',
+                'text-muted-foreground hover:text-foreground aria-[current=location]:text-foreground hover:bg-foreground/[0.04] aria-[current=location]:bg-foreground/[0.07] block rounded-2xl px-3.5 py-2.5 text-sm/5 font-medium text-pretty transition-colors',
                 focusRing,
               )}
             >

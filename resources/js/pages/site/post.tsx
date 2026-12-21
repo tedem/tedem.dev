@@ -1,8 +1,7 @@
 import BrandMark from '@/components/shared/brand-mark';
 import Comments from '@/components/site/comments';
-import { cell, CellLabel, Cells } from '@/components/site/cells';
+import { cell, Cells } from '@/components/site/cells';
 import { GUTTER } from '@/components/site/container';
-import { DotField } from '@/components/site/ornaments';
 import Metadata from '@/components/site/metadata';
 import { ReadingMeter } from '@/components/site/post-insights';
 import { QuoteSelection } from '@/components/site/quote-selection';
@@ -221,14 +220,10 @@ function PostHeader({ post, commentCount }: { post: Post; commentCount: number }
   );
 
   return (
-    <header
-      className={cn('border-border relative isolate border-b pt-[120px] pb-12 sm:pt-24 md:pt-[200px] lg:pb-16', GUTTER)}
-    >
-      <DotField className="inset-y-0 right-0 -z-10 hidden w-1/2 lg:block" />
-
+    <header className={cn('relative isolate pt-32 pb-10 md:pt-44 lg:pb-12', GUTTER)}>
       <div className="relative">
         <nav aria-label={t.posts.breadcrumb} className="absolute bottom-full left-0 mb-8 sm:mb-10">
-          <ol className="flex items-center gap-2 text-sm font-medium whitespace-nowrap">
+          <ol className="glass flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap">
             <li>
               <Link
                 href={routes.posts().url}
@@ -307,7 +302,7 @@ function OutlineLinks({
   marker?: boolean;
 }) {
   return (
-    <ol className="flex flex-col gap-4">
+    <ol className="flex flex-col gap-4 max-lg:gap-0">
       {outline.map((heading) => {
         const current = heading.id === active;
 
@@ -323,7 +318,7 @@ function OutlineLinks({
               href={`#${heading.id}`}
               aria-current={current ? 'location' : undefined}
               className={cn(
-                'block text-sm/5 font-medium tracking-[-0.01em] text-pretty transition-colors',
+                'block text-sm/5 font-medium tracking-[-0.01em] text-pretty transition-colors max-lg:py-3',
                 heading.level === 3 && 'pl-4',
                 current ? 'text-foreground' : 'text-subtle hover:text-foreground',
                 focusRing,
@@ -343,10 +338,10 @@ function OutlineDisclosure({ outline }: { outline: readonly PostHeading[] }) {
   const t = useMessages();
 
   return (
-    <details className="group border-border mb-12 border lg:hidden">
+    <details className="group card mb-6 overflow-hidden rounded-3xl lg:hidden">
       <summary
         className={cn(
-          'flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden',
+          'flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-medium [&::-webkit-details-marker]:hidden',
           focusRing,
         )}
       >
@@ -359,7 +354,7 @@ function OutlineDisclosure({ outline }: { outline: readonly PostHeading[] }) {
           <span className="ml-2 inline-block transition-transform group-open:rotate-45">+</span>
         </span>
       </summary>
-      <div className="border-border border-t px-4 py-3">
+      <div className="border-border border-t px-5 py-4">
         <OutlineLinks outline={outline} />
       </div>
     </details>
@@ -533,10 +528,10 @@ function Subscribe() {
   );
 }
 
-/** One part of the sidebar, ruled off from the next, with a mono label for a title. */
+/** One part of the sidebar, a card of its own, with a small label for a title. */
 function SidebarSection({ title, id, children }: { title: string; id: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="border-border border-b px-8 py-8 last:border-b-0">
+    <section aria-labelledby={id} className="card rounded-3xl p-6">
       <h2 id={id} className="text-muted-foreground mb-5 text-xs font-medium">
         {title}
       </h2>
@@ -557,8 +552,8 @@ function Sidebar({ post, article, url }: { post: Post; article: React.RefObject<
   const hasOutline = post.outline.length >= MIN_OUTLINE;
 
   return (
-    <aside aria-label={t.posts.aboutPost} className="border-border hidden border-l lg:block">
-      <div className="sticky top-16 max-h-[calc(100dvh-4rem)] [scrollbar-width:thin] overflow-y-auto">
+    <aside aria-label={t.posts.aboutPost} className="hidden pb-12 lg:block lg:pr-8 lg:pb-20">
+      <div className="sticky top-24 flex max-h-[calc(100dvh-7rem)] [scrollbar-width:thin] flex-col gap-3 overflow-y-auto pb-1">
         {hasOutline && (
           <SidebarSection title={t.posts.onThisPage} id="sidebar-outline">
             <nav aria-labelledby="sidebar-outline">
@@ -567,7 +562,7 @@ function Sidebar({ post, article, url }: { post: Post; article: React.RefObject<
           </SidebarSection>
         )}
 
-        <div className="border-border border-b px-8 py-8">
+        <div className="card rounded-3xl p-6">
           <ReadingMeter target={article} minutes={post.readingMinutes} />
         </div>
 
@@ -600,9 +595,13 @@ function PostCard({ post, label }: { post: PostSummary; label: string }) {
     <Link
       prefetch
       href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
-      className={cn(cell, 'group hover:bg-muted/40 flex h-full flex-1 flex-col gap-6 transition-colors', focusRing)}
+      className={cn(
+        cell,
+        'group hover:bg-card flex h-full flex-1 flex-col gap-6 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
+        focusRing,
+      )}
     >
-      <CellLabel>{label}</CellLabel>
+      <span className="glass text-muted-foreground w-fit rounded-full px-2.5 py-1 text-xs font-medium">{label}</span>
       <span className="text-[1.5rem]/[1.25] font-medium tracking-[-0.03em] text-balance">
         <span className="link-slide">{post.title}</span>
       </span>
@@ -633,8 +632,8 @@ function MorePosts({ newer, older }: { newer: PostSummary | null; older: PostSum
   );
 
   return (
-    <nav aria-labelledby="more-posts-title" className="border-border border-t">
-      <div className={cn('flex flex-wrap items-end justify-between gap-6 pt-16 pb-10 lg:pt-20', GUTTER)}>
+    <nav aria-labelledby="more-posts-title" className="pb-24 lg:pb-32">
+      <div className={cn('flex flex-wrap items-end justify-between gap-6 pt-16 pb-8 lg:pt-24', GUTTER)}>
         <h2
           id="more-posts-title"
           className="text-[2rem]/[1.1] font-medium tracking-[-0.04em] text-balance sm:text-[2.5rem]/[1.05]"
@@ -652,12 +651,12 @@ function MorePosts({ newer, older }: { newer: PostSummary | null; older: PostSum
       {posts.length > 0 && (
         <Cells as="ul" columns={2} from="sm">
           {posts.map(({ post, label }) => (
-            <li key={post.publicId} className="bg-background flex">
+            <li key={post.publicId} className="flex">
               <PostCard post={post} label={label} />
             </li>
           ))}
           {/* Keeps the row whole when there is only one neighbour. */}
-          {posts.length === 1 && <li aria-hidden="true" className="bg-background max-sm:hidden" />}
+          {posts.length === 1 && <li aria-hidden="true" className="max-sm:hidden" />}
         </Cells>
       )}
     </nav>
@@ -704,33 +703,38 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
           <PostHeader post={post} commentCount={commentCount} />
 
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
-            <div className={cn('min-w-0 py-12 lg:py-20', GUTTER)}>
+            <div className={cn('min-w-0 pb-3 lg:pb-20', GUTTER)}>
               {hasOutline && <OutlineDisclosure outline={post.outline} />}
 
-              <div
-                ref={body}
-                className="post-body max-w-[44rem]"
-                // Rendered on the server from Markdown that only admins can write.
-                dangerouslySetInnerHTML={{ __html: post.html }}
-              />
+              {/* The text on a card of its own, as a page of paper on the canvas. */}
+              <div className="card px-6 py-10 sm:px-10 md:px-14 md:py-14">
+                <div
+                  ref={body}
+                  className="post-body max-w-[44rem]"
+                  // Rendered on the server from Markdown that only admins can write.
+                  dangerouslySetInnerHTML={{ __html: post.html }}
+                />
 
-              {/* On wide screens the sidebar carries these. */}
-              <footer className="border-border mt-16 flex max-w-[44rem] flex-col gap-8 border-t pt-8 lg:hidden">
-                <ShareIcons title={post.title} url={url} />
-                <div className="flex flex-col gap-4">
-                  <AuthorCard />
-                  <p className="text-muted-foreground text-sm/6 text-pretty">{t.profile.lead}</p>
-                </div>
-              </footer>
+                {/* On wide screens the sidebar carries these. */}
+                <footer className="border-border mt-16 flex max-w-[44rem] flex-col gap-8 border-t pt-8 lg:hidden">
+                  <ShareIcons title={post.title} url={url} />
+                  <div className="flex flex-col gap-4">
+                    <AuthorCard />
+                    <p className="text-muted-foreground text-sm/6 text-pretty">{t.profile.lead}</p>
+                  </div>
+                </footer>
+              </div>
             </div>
 
             <Sidebar post={post} article={article} url={url} />
           </div>
         </article>
 
-        <div className={cn('border-border border-t py-12 lg:py-16', GUTTER)}>
-          <div className="max-w-[44rem]">
-            <Comments comments={comments} post={post} />
+        <div className={GUTTER}>
+          <div className="card px-6 py-10 sm:px-10 md:px-14 md:py-14 lg:mr-[20rem] xl:mr-[24rem]">
+            <div className="max-w-[44rem]">
+              <Comments comments={comments} post={post} />
+            </div>
           </div>
         </div>
 

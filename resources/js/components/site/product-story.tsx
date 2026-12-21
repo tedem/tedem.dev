@@ -69,25 +69,27 @@ export function StoryIntro({
   const routes = useRoutes();
 
   return (
-    <PageIntro title={title} lead={lead} className="pt-24 sm:pt-20 md:pt-32">
+    <PageIntro title={title} lead={lead} className="pt-20 md:pt-28">
       {/* Drawn above the title, but after the lead in the page, so the h1 still opens it for
           assistive tech; the way back comes first. */}
-      <div className="-order-1 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium">
+      <div className="-order-1 flex flex-wrap items-center gap-2 text-xs font-medium">
         <Link
           prefetch
           href={routes.projects().url}
-          className="text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors"
+          className="glass text-muted-foreground hover:text-foreground touch-hit flex h-8 items-center gap-1.5 rounded-full px-3 transition-colors"
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
           {t.productPages.back}
         </Link>
-        <span className="flex items-center gap-2">
+        <span className="glass flex h-8 items-center gap-2 rounded-full pr-3 pl-1.5">
           {project.icon && <img src={project.icon} alt="" width={24} height={24} className="size-6" />}
           <span className="text-foreground">{project.name}</span>
         </span>
-        <ProductStatus project={project} />
+        <span className="glass flex h-8 items-center rounded-full px-3">
+          <ProductStatus project={project} />
+        </span>
         {project.version && (
-          <span className={cn('border px-1.5 py-0.5 tabular-nums', tone.border, tone.text)}>
+          <span className={cn('flex h-8 items-center rounded-full border px-3 tabular-nums', tone.border, tone.text)}>
             {t.projects.version(project.version)}
           </span>
         )}
@@ -113,7 +115,7 @@ export function StoryProblem({
   tone: Tone;
 }) {
   return (
-    <section aria-label={label} className="border-border border-t">
+    <section aria-label={label} className="pt-4">
       <Cells as="dl" columns={figures.length} from="md">
         {figures.map(({ value, label: name }) => (
           <div key={name} className={cn(cell, 'flex flex-col-reverse justify-end gap-2')}>
@@ -159,10 +161,13 @@ export function StoryCraft({
       <Cells as="ol" columns={2} from="md">
         {copy.items.map((item, index) => (
           <li key={item} className={cn(cell, 'flex gap-5')}>
-            <span className="text-subtle text-xs font-medium tabular-nums" aria-hidden="true">
-              {String(index + 1).padStart(2, '0')}
+            <span
+              className="glass flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums"
+              aria-hidden="true"
+            >
+              {index + 1}
             </span>
-            <p className="text-sm/6 text-pretty">{item}</p>
+            <p className="self-center text-[0.9375rem]/6 text-pretty">{item}</p>
           </li>
         ))}
       </Cells>
@@ -172,7 +177,7 @@ export function StoryCraft({
           <h3 className="text-muted-foreground shrink-0 text-xs font-medium">{copy.stackLabel}</h3>
           <ul className="flex flex-wrap gap-2">
             {stack.map((tool) => (
-              <li key={tool} className="border-border border px-2.5 py-1 text-xs font-medium">
+              <li key={tool} className="bg-muted/70 rounded-full px-3 py-1 text-xs font-medium">
                 {tool}
               </li>
             ))}
@@ -189,7 +194,7 @@ export function StoryClose({ title, text, children }: { title: string; text: str
   const routes = useRoutes();
 
   return (
-    <section aria-labelledby="cta-title" className="border-border border-t">
+    <section aria-labelledby="cta-title" className="pt-24 pb-24 lg:pt-32 lg:pb-32">
       <Cells columns={2} from="lg">
         {children}
 

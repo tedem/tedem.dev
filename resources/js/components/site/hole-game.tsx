@@ -71,7 +71,7 @@ export function HoleGame({ href, hint }: { href: string; hint: string }) {
 
   return (
     <div aria-hidden="true" className="flex flex-col gap-3">
-      <div className="border-border relative flex h-40 max-w-xl items-center justify-between overflow-hidden border px-8 select-none">
+      <div className="card relative flex h-40 max-w-xl items-center justify-between overflow-hidden rounded-3xl px-8 select-none">
         <div
           ref={mark}
           onPointerDown={onPointerDown}

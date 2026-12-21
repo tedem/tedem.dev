@@ -24,8 +24,8 @@ function SectionMenu() {
   ];
 
   return (
-    <aside className="border-border border-r px-8 py-20 max-xl:hidden">
-      <SideNav label={t.hero.sections} items={items} className="sticky top-36" />
+    <aside className="pt-32 pl-8 max-xl:hidden">
+      <SideNav label={t.hero.sections} items={items} className="sticky top-28" />
     </aside>
   );
 }
@@ -46,7 +46,7 @@ export default function HomePage({
 
       <Hero />
 
-      <div className={cn('border-border xl:border-t', SIDEBAR_GRID, 'xl:[&>div>section:first-child]:border-t-0')}>
+      <div className={cn(SIDEBAR_GRID, 'pb-24 lg:pb-32')}>
         <SectionMenu />
 
         <div className="min-w-0">

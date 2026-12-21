@@ -7,6 +7,7 @@ import { WORDMARK } from '@/content/profile';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
 import DashboardController from '@/actions/App/Http/Controllers/Admin/DashboardController';
 import { Link, usePage } from '@inertiajs/react';
+import { useEffect, useRef } from 'react';
 import { ArrowRight, FolderGit2, House, type LucideIcon, Mail, Newspaper, UserRound } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -54,9 +55,9 @@ function LogoWithStatus() {
             onClick={start}
             aria-label={label}
             title={label}
-            className={`touch-hit relative flex size-9 shrink-0 items-center justify-center ${focusRing}`}
+            className={`touch-hit relative flex size-9 shrink-0 items-center justify-center rounded-full ${focusRing}`}
           >
-            <span aria-hidden="true" className="absolute inset-0 overflow-hidden">
+            <span aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-full">
               <span
                 className={cn(
                   'absolute inset-[-50%]',
@@ -65,7 +66,7 @@ function LogoWithStatus() {
                     : 'bg-border',
                 )}
               />
-              <span className="bg-background absolute inset-[2px]" />
+              <span className="bg-background absolute inset-[2px] rounded-full" />
             </span>
             <DraggableMark className="size-[1.875rem] [&>span]:size-full [&>span]:text-[0.8125rem]" />
           </button>
@@ -154,9 +155,9 @@ function Actions() {
       )}
 
       {/* The contact page, not a mailto: link, which does nothing without a mail app; the
-          page has the address to copy and the other ways to reach me. Below md the tab
-          bar's Contact tab does this job. */}
-      <Button asChild size="sm" className="max-md:hidden">
+          page has the address to copy and the other ways to reach me. Below lg there
+          is no room for it, and the menu's or the tab bar's Contact link does this job. */}
+      <Button asChild size="sm" className="max-lg:hidden">
         <Link href={routes.contact().url}>
           {t.nav.getInTouch}
           <ArrowRight aria-hidden="true" />
@@ -170,27 +171,80 @@ function Actions() {
 /* Header                                                                     */
 /* -------------------------------------------------------------------------- */
 
+/** How long (ms) after the last scroll event the page counts as still. */
+const STILL_AFTER = 260;
+
+/**
+ * Lights the header's rim while the page moves (`glass-light` in app.css): `--light` is how
+ * far down the page the visitor is, `data-moving` is set until the page comes to rest. Both
+ * are written to the element itself, so scrolling renders nothing in React.
+ */
+function useMovingLight() {
+  const bar = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = bar.current;
+    if (!element) return;
+    let rest: ReturnType<typeof setTimeout> | undefined;
+
+    const place = () => {
+      const room = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = room > 0 ? Math.min(1, Math.max(0, window.scrollY / room)) : 0;
+      element.style.setProperty('--light', `${(progress * 100).toFixed(2)}%`);
+    };
+    const onScroll = () => {
+      place();
+      element.dataset.moving = '';
+      clearTimeout(rest);
+      rest = setTimeout(() => delete element.dataset.moving, STILL_AFTER);
+    };
+
+    place();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    return () => {
+      clearTimeout(rest);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  return bar;
+}
+
+/** The current page's pill, inside the header's glass and the tab bar's: a lighter layer of its own. */
+const currentPill =
+  'aria-[current=page]:bg-foreground/10 aria-[current=page]:text-foreground aria-[current=page]:shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] dark:aria-[current=page]:shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]';
+
 export default function Header() {
   const t = useMessages();
   const { url } = usePage();
   const currentPath = url.split(/[?#]/)[0];
+  const bar = useMovingLight();
 
+  // A capsule of glass (Liquid Glass, app.css) that floats over the page, which scrolls
+  // under it. Its size never changes; while the page moves, a light runs along its rim.
   // Below md the pages are in the tab bar at the bottom of the screen (TabBar), as in a
-  // phone app, so the header keeps only the logo and the language. There the bottom rule
-  // gives way to a soft fade, as Apple's scroll edge effect lifts a bar off the content.
+  // phone app, so the header keeps only the logo and the language.
   return (
-    <header className="border-border bg-background/85 max-md:after:from-background/85 sticky top-0 z-50 border-b backdrop-blur-xl max-md:border-b-transparent max-md:after:pointer-events-none max-md:after:absolute max-md:after:inset-x-0 max-md:after:top-full max-md:after:h-4 max-md:after:bg-linear-to-b max-md:after:to-transparent">
+    <header className="pointer-events-none sticky top-0 z-50 pt-2 md:pt-3">
       <Container>
-        <div className="flex h-14 items-center gap-5 md:h-16">
+        <div
+          ref={bar}
+          className="glass group/bar pointer-events-auto relative flex h-13 items-center gap-3 rounded-full pr-2 pl-2.5 md:h-14 md:gap-5 md:pl-3"
+        >
+          <span
+            aria-hidden="true"
+            className="glass-light opacity-0 group-data-moving/bar:opacity-100 group-data-moving/bar:[transition-duration:150ms,180ms] motion-reduce:hidden"
+          />
           <Logo />
 
-          {/* Desktop navigation, next to the logo as on laravel.com/cloud */}
-          <nav aria-label={t.nav.main} className="hidden items-center gap-2 md:flex">
-            {/* Full bar height, so the current page's line sits on the header's bottom rule,
-                like the tabs on laravel.com/cloud. */}
+          <nav aria-label={t.nav.main} className="hidden items-center gap-1 md:flex">
             <NavigationLinks
               currentPath={currentPath}
-              className="aria-[current=page]:after:bg-foreground flex h-16 items-center px-2 after:absolute after:inset-x-2 after:-bottom-px after:h-0.5"
+              className={cn(
+                'hover:bg-foreground/5 flex h-9 items-center rounded-full px-3.5 whitespace-nowrap',
+                currentPill,
+              )}
             />
           </nav>
 
@@ -224,7 +278,7 @@ export function TabBar() {
   return (
     <nav
       aria-label={t.nav.main}
-      className="border-foreground/10 bg-background/60 fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-50 rounded-full border p-1 shadow-[0_10px_30px_-10px_rgb(0_0_0/0.25),inset_0_1px_0_rgb(255_255_255/0.08)] backdrop-blur-xl backdrop-saturate-150 md:hidden dark:shadow-[0_10px_30px_-8px_rgb(0_0_0/0.6),inset_0_1px_0_rgb(255_255_255/0.08)]"
+      className="glass fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-50 rounded-full p-1 md:hidden"
     >
       <ul className="grid grid-cols-5">
         {pages.map(({ label, href }, index) => {
@@ -238,7 +292,8 @@ export function TabBar() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'text-subtle aria-[current=page]:text-foreground aria-[current=page]:bg-foreground/10 flex h-[54px] flex-1 flex-col items-center justify-center gap-[3px] rounded-full text-[11px]/[13px] font-medium transition-colors [-webkit-tap-highlight-color:transparent] active:scale-95',
+                  currentPill,
+                  'text-subtle flex h-[54px] flex-1 flex-col items-center justify-center gap-[3px] rounded-full text-[11px]/[13px] font-medium transition-colors [-webkit-tap-highlight-color:transparent] active:scale-95',
                   focusRing,
                 )}
               >

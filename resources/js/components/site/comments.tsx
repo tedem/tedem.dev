@@ -162,7 +162,7 @@ function CommentItem({
               {comment.name}
             </h3>
             {comment.isOwner && (
-              <span className="border-foreground/30 inline-flex items-center gap-1 border px-1.5 py-0.5 text-[0.6875rem] font-medium">
+              <span className="border-foreground/30 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6875rem] font-medium">
                 <BadgeCheck className="size-3" aria-hidden="true" />
                 {t.comments.author}
               </span>
@@ -407,7 +407,10 @@ function CommentForm({
       </div>
 
       {errors.form && (
-        <p role="alert" className="border-destructive/40 bg-destructive/5 text-destructive border px-3 py-2 text-sm">
+        <p
+          role="alert"
+          className="border-destructive/40 bg-destructive/5 text-destructive rounded-2xl border px-4 py-3 text-sm"
+        >
           {errors.form}
         </p>
       )}
@@ -454,7 +457,7 @@ export default function Comments({ comments, post }: { comments: PostComment[]; 
       </header>
 
       {comments.length === 0 ? (
-        <div className="border-border mt-8 border border-dashed p-8 text-center">
+        <div className="border-border mt-8 rounded-3xl border border-dashed p-8 text-center">
           <MessageSquare className="text-muted-foreground mx-auto size-5" aria-hidden="true" />
           <p className="mt-3 font-medium">{t.comments.emptyTitle}</p>
           <p className="text-muted-foreground mt-1 text-sm">{t.comments.emptyText}</p>
@@ -469,7 +472,7 @@ export default function Comments({ comments, post }: { comments: PostComment[]; 
         </ol>
       )}
 
-      <div className="border-border relative mt-12 border p-6 sm:p-8">
+      <div className="border-border bg-muted/40 relative mt-12 rounded-3xl border p-6 sm:p-8 dark:bg-white/[0.02]">
         <CommentForm post={post} />
       </div>
     </section>

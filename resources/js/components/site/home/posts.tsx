@@ -26,28 +26,32 @@ function PostCell({ post }: { post: PostSummary }) {
   const routes = useRoutes();
 
   return (
-    <li className="bg-background flex">
+    <li className="flex">
       <Link
         prefetch
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
         className={cn(
           cell,
-          'group hover:bg-card focus-visible:ring-ring flex w-full flex-col gap-4 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset',
+          'group hover:bg-card focus-visible:ring-ring flex w-full flex-col gap-4 transition-[background-color,translate,box-shadow] outline-none focus-visible:ring-2 motion-safe:hover:-translate-y-0.5',
         )}
       >
         <span className="text-muted-foreground flex items-center justify-between gap-4 text-xs font-medium tabular-nums">
-          <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt, locale)}</time>
+          <time dateTime={post.publishedAt} className="glass text-foreground rounded-full px-2.5 py-1">
+            {formatPostDate(post.publishedAt, locale)}
+          </time>
           <span>
             {t.common.minutes(post.readingMinutes)}
             <span className="sr-only"> {t.common.read}</span>
           </span>
         </span>
-        <span className="mt-6 text-lg/[1.35] font-medium tracking-[-0.02em] text-balance">{post.title}</span>
+        <span className="mt-6 text-xl/[1.3] font-medium tracking-[-0.025em] text-balance">{post.title}</span>
         <span className="text-muted-foreground line-clamp-3 text-sm/6 text-pretty">{post.description}</span>
-        <ArrowUpRight
-          className="text-subtle group-hover:text-foreground mt-auto size-4 self-end transition-[color,translate] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+        <span
           aria-hidden="true"
-        />
+          className="glass group-hover:bg-foreground group-hover:text-background text-subtle mt-auto flex size-8 items-center justify-center self-end rounded-full transition-colors"
+        >
+          <ArrowUpRight className="size-4" />
+        </span>
       </Link>
     </li>
   );
@@ -72,11 +76,7 @@ export default function Posts({ latest }: { latest: readonly PostSummary[] }) {
           ))}
           {/* Fills the row when there are fewer than three posts, so no rule is left open. */}
           {latest.length < 3 && (
-            <li
-              aria-hidden="true"
-              className="bg-background max-md:hidden"
-              style={{ gridColumn: `span ${3 - latest.length}` }}
-            />
+            <li aria-hidden="true" className="max-md:hidden" style={{ gridColumn: `span ${3 - latest.length}` }} />
           )}
         </Cells>
       ) : (

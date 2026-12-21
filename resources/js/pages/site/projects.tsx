@@ -1,5 +1,4 @@
 import { CodeText } from '@/components/site/code-text';
-import { cell, Cells } from '@/components/site/cells';
 import { GUTTER } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
@@ -18,8 +17,8 @@ import type { ReactNode } from 'react';
 
 /*
  * /projects: the products the owner runs (content/projects.ts), each across the full width,
- * then every public GitHub repository as a one-line row, like the post list on /posts. The
- * repositories come from the server (App\Support\GitHubRepositories), cached.
+ * then every public GitHub repository as a card with a colored cover. The repositories
+ * come from the server (App\Support\GitHubRepositories), cached.
  */
 
 const focusRing =
@@ -28,12 +27,12 @@ const focusRing =
 /** A section with its heading in the gutter, as the chapters of /about are set. */
 function Section({ id, title, text, children }: { id: string; title: string; text: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="border-border scroll-mt-16 border-t">
-      <div className={cn('pt-12 pb-8 lg:pt-16', GUTTER)}>
-        <h2 id={`${id}-title`} className="text-xl/[1.35] font-medium tracking-[-0.02em]">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20">
+      <div className={cn('pt-16 pb-6 md:pb-8 lg:pt-24', GUTTER)}>
+        <h2 id={`${id}-title`} className="text-2xl/[1.25] font-medium tracking-[-0.03em] md:text-[1.75rem]/[1.2]">
           {title}
         </h2>
-        <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">{text}</p>
+        <p className="text-muted-foreground mt-3 max-w-2xl text-[0.9375rem]/6 text-pretty">{text}</p>
       </div>
       {children}
     </section>
@@ -86,7 +85,11 @@ function SiblingButton({ sibling }: { sibling: NonNullable<FeaturedProject['sibl
   );
 }
 
-/** A product in two cells: what it is on the left, where and what about on the right. */
+/**
+ * A product as one card: what it is on the left, lit from behind by its own icon's colors;
+ * where and what about on the right, on a panel inset in the card (corners 28px outside,
+ * 20px in, so they stay concentric).
+ */
 function Product({ project }: { project: FeaturedProject }) {
   const t = useMessages();
   const locale = useLocale();
@@ -94,173 +97,220 @@ function Product({ project }: { project: FeaturedProject }) {
   const story = useStoryUrl(project.key);
 
   return (
-    <Cells columns={2} from="lg">
-      <div className={cn(cell, 'flex flex-col gap-4')}>
-        <p className="text-xs font-medium">
-          <ProductStatus project={project} />
-        </p>
-        <h3 className="mt-6 flex items-center gap-3 text-2xl/[1.2] font-medium tracking-[-0.03em]">
-          {/* The product's own icon; decorative, as its name follows. The icons carry their own margin. */}
-          {project.icon && <img src={project.icon} alt="" width={56} height={56} className="-my-2 -ml-1.5 size-14" />}
-          {project.name}
-        </h3>
-        <p className="text-muted-foreground max-w-xl text-base/7 text-pretty">
-          <CodeText>{copy.summary}</CodeText>
-        </p>
-      </div>
-
-      {/* What there is to go on, kept together in the middle of the cell rather than spread to
-          its edges, under a picture of the product when there is one. */}
-      <div className={cn(cell, 'flex flex-col justify-center gap-6')}>
-        {project.image && (
+    <div data-cells="" className={cn(GUTTER, '[[data-cells]~&]:mt-3 md:[[data-cells]~&]:mt-4')}>
+      <article className="card relative isolate grid overflow-hidden lg:grid-cols-2">
+        {project.icon && (
           <img
-            src={project.image}
-            alt={'imageAlt' in copy ? copy.imageAlt : ''}
-            width={1200}
-            height={600}
-            loading="lazy"
-            decoding="async"
-            className="border-border aspect-[2/1] w-full border object-cover"
+            src={project.icon}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -left-20 -z-10 size-80 opacity-25 blur-3xl saturate-150 select-none dark:opacity-35"
           />
         )}
-        <ul className="flex flex-wrap gap-2" aria-label={project.name}>
-          {copy.tags.map((tag) => (
-            <li key={tag} className="border-border text-muted-foreground border px-2.5 py-1 text-xs font-medium">
-              {tag}
-            </li>
-          ))}
-        </ul>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <span className="text-muted-foreground text-sm">{project.platform ?? project.host}</span>
-          {/* Two groups that wrap as wholes: where to read and go, then what to buy. */}
-          <div className="flex flex-wrap gap-3">
-            <div className="flex flex-wrap gap-3">
-              {story && (
-                <Button variant="outline" asChild>
-                  <Link prefetch href={story}>
-                    {t.projects.readStory}
-                    <ArrowRight data-icon="inline-end" aria-hidden="true" />
-                  </Link>
-                </Button>
-              )}
-              {project.kind !== 'website' && project.url.startsWith('https://github.com/') ? (
-                <Button variant="outline" asChild>
-                  <a href={project.url} target="_blank" rel="noopener noreferrer">
-                    <GitHub data-icon="inline-start" aria-hidden="true" />
-                    {t.projects.onGitHub}
-                    <span className="sr-only"> {t.common.opensInNewTab}</span>
-                  </a>
-                </Button>
-              ) : project.kind === 'theme' ? (
-                <Button variant="outline" asChild>
-                  <a href={project.url} target="_blank" rel="noopener noreferrer">
-                    {t.projects.onMyBBMods}
-                    <span className="sr-only"> {t.common.opensInNewTab}</span>
-                    <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
-                  </a>
-                </Button>
-              ) : project.status === 'soon' ? (
-                <Button variant="outline" disabled>
-                  {t.projects.visit}
-                  <span className="text-xs opacity-80">· {t.projects.visitSoon}</span>
-                </Button>
-              ) : (
-                <Button variant="outline" asChild>
-                  <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer">
-                    {t.projects.visit}
-                    <span className="sr-only"> {t.common.opensInNewTab}</span>
-                    <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
-                  </a>
-                </Button>
-              )}
-              {project.marketplace && (
-                <Button asChild>
-                  <a href={project.marketplace} target="_blank" rel="noopener noreferrer">
-                    {t.projects.onMarketplace}
-                    <span className="sr-only"> {t.common.opensInNewTab}</span>
-                    <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
-                  </a>
-                </Button>
-              )}
-              {project.siblings?.map((sibling) => (
-                <SiblingButton key={sibling.platform} sibling={sibling} />
-              ))}
-              {project.download && <DownloadButton download={project.download} />}
-            </div>
-            {project.editions && (
-              <div className="flex flex-wrap gap-3">
-                {project.editions.map((edition) => (
-                  <Button key={edition.name} asChild>
-                    <a href={edition.url} target="_blank" rel="noopener noreferrer">
-                      <ShoppingBag data-icon="inline-start" aria-hidden="true" />
-                      {t.projects.buy(edition.name)}
-                      <span className="sr-only"> {t.common.opensInNewTab}</span>
-                    </a>
-                  </Button>
-                ))}
-              </div>
+        <div className="flex flex-col gap-4 p-6 md:p-8 xl:p-10">
+          <p className="glass w-fit rounded-full px-2.5 py-1 text-xs font-medium">
+            <ProductStatus project={project} />
+          </p>
+          <h3 className="mt-6 flex items-center gap-3 text-2xl/[1.2] font-medium tracking-[-0.03em]">
+            {/* The product's own icon; decorative, as its name follows. The icons carry their own margin. */}
+            {project.icon && <img src={project.icon} alt="" width={56} height={56} className="-my-2 -ml-1.5 size-14" />}
+            {project.name}
+          </h3>
+          <p className="text-muted-foreground max-w-xl text-base/7 text-pretty">
+            <CodeText>{copy.summary}</CodeText>
+          </p>
+        </div>
+
+        {/* What there is to go on, under a picture of the product when there is one. */}
+        <div className="bg-muted/55 relative isolate m-2 flex flex-col justify-center overflow-hidden rounded-[1.25rem] dark:bg-white/[0.03]">
+          <div className="flex flex-col gap-6 p-5 md:p-7 xl:p-8">
+            {project.image && (
+              <img
+                src={project.image}
+                alt={'imageAlt' in copy ? copy.imageAlt : ''}
+                width={1200}
+                height={600}
+                loading="lazy"
+                decoding="async"
+                className="border-border aspect-[2/1] w-full rounded-2xl border object-cover"
+              />
             )}
+            <ul className="flex flex-wrap gap-2" aria-label={project.name}>
+              {copy.tags.map((tag) => (
+                <li
+                  key={tag}
+                  className="bg-surface/70 text-muted-foreground rounded-full px-3 py-1 text-xs font-medium"
+                >
+                  {tag}
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <span className="text-muted-foreground text-sm">{project.platform ?? project.host}</span>
+              {/* Two groups that wrap as wholes: where to read and go, then what to buy. */}
+              <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-3">
+                  {story && (
+                    <Button variant="outline" asChild>
+                      <Link prefetch href={story}>
+                        {t.projects.readStory}
+                        <ArrowRight data-icon="inline-end" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  )}
+                  {project.kind !== 'website' && project.url.startsWith('https://github.com/') ? (
+                    <Button variant="outline" asChild>
+                      <a href={project.url} target="_blank" rel="noopener noreferrer">
+                        <GitHub data-icon="inline-start" aria-hidden="true" />
+                        {t.projects.onGitHub}
+                        <span className="sr-only"> {t.common.opensInNewTab}</span>
+                      </a>
+                    </Button>
+                  ) : project.kind === 'theme' ? (
+                    <Button variant="outline" asChild>
+                      <a href={project.url} target="_blank" rel="noopener noreferrer">
+                        {t.projects.onMyBBMods}
+                        <span className="sr-only"> {t.common.opensInNewTab}</span>
+                        <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
+                      </a>
+                    </Button>
+                  ) : project.status === 'soon' ? (
+                    <Button variant="outline" disabled>
+                      {t.projects.visit}
+                      <span className="text-xs opacity-80">· {t.projects.visitSoon}</span>
+                    </Button>
+                  ) : (
+                    <Button variant="outline" asChild>
+                      <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer">
+                        {t.projects.visit}
+                        <span className="sr-only"> {t.common.opensInNewTab}</span>
+                        <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
+                      </a>
+                    </Button>
+                  )}
+                  {project.marketplace && (
+                    <Button variant="outline" asChild>
+                      <a href={project.marketplace} target="_blank" rel="noopener noreferrer">
+                        {t.projects.onMarketplace}
+                        <span className="sr-only"> {t.common.opensInNewTab}</span>
+                        <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
+                      </a>
+                    </Button>
+                  )}
+                  {project.siblings?.map((sibling) => (
+                    <SiblingButton key={sibling.platform} sibling={sibling} />
+                  ))}
+                  {project.download && <DownloadButton download={project.download} />}
+                </div>
+                {project.editions && (
+                  <div className="flex flex-wrap gap-3">
+                    {project.editions.map((edition) => (
+                      <Button key={edition.name} asChild>
+                        <a href={edition.url} target="_blank" rel="noopener noreferrer">
+                          <ShoppingBag data-icon="inline-start" aria-hidden="true" />
+                          {t.projects.buy(edition.name)}
+                          <span className="sr-only"> {t.common.opensInNewTab}</span>
+                        </a>
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </Cells>
+      </article>
+    </div>
+  );
+}
+
+/** The cover's hues, far enough apart that neighbors differ. */
+const COVER_HUES = [165, 262, 25, 300, 215, 60, 345, 130];
+
+/** Always the same hue for the same name. */
+const coverHue = (name: string) =>
+  COVER_HUES[Array.from(name).reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7) % COVER_HUES.length];
+
+/**
+ * A repository's cover: its name on a color picked from the name.
+ */
+function RepositoryCover({ repository }: { repository: GitHubRepository }) {
+  const hue = coverHue(repository.name);
+
+  return (
+    <span
+      className="absolute inset-0 -z-10 flex flex-col justify-between p-6 text-white md:p-8"
+      style={{
+        background: [
+          `radial-gradient(90% 120% at 100% 0%, oklch(0.68 0.15 ${hue + 35}) 0%, transparent 60%)`,
+          `radial-gradient(80% 110% at 0% 100%, oklch(0.36 0.11 ${hue - 25}) 0%, transparent 65%)`,
+          `oklch(0.47 0.12 ${hue})`,
+        ].join(', '),
+      }}
+    >
+      <GitHub className="size-6" />
+      <span className="text-3xl/[1.1] font-medium tracking-[-0.04em] break-words md:text-4xl/[1.1]">
+        {repository.name}
+      </span>
+    </span>
   );
 }
 
 /**
- * One repository as a row: name and description, language, stars, last push, arrow. Below
- * md the name and description come first and the three details share the line under them.
+ * One repository as a card: its cover, then name and description, with language, stars and last push along the bottom.
  */
-function RepositoryRow({ repository }: { repository: GitHubRepository }) {
+function RepositoryCard({ repository }: { repository: GitHubRepository }) {
   const t = useMessages();
   const locale = useLocale();
-  const detail = 'text-muted-foreground text-sm/5 tracking-[-0.02em] tabular-nums';
-
   return (
-    <li className="border-border border-b">
+    <li className="flex">
       <a
         href={repository.url}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(
-          'group grid grid-cols-[auto_auto_minmax(0,1fr)] gap-x-4 gap-y-2 py-5 md:grid-cols-[minmax(0,1fr)_7rem_4rem_7rem_1rem] md:items-center md:gap-x-8',
-          focusRing,
-        )}
+        className={cn('group card flex w-full flex-col overflow-hidden p-2', focusRing)}
       >
-        <span className="col-span-3 flex min-w-0 flex-col gap-1 md:col-span-1">
-          <span className="text-base/6 font-medium tracking-[-0.025em] break-words">
-            <span className="link-slide">{repository.name}</span>
+        {/* The card's corner less its border and padding, so the two curves run side by side. */}
+        <span
+          className="glass-rim bg-muted relative isolate block aspect-[2/1] overflow-hidden rounded-[calc(1.75rem-9px)]"
+          aria-hidden="true"
+        >
+          <RepositoryCover repository={repository} />
+        </span>
+        <span className="flex flex-1 flex-col gap-2 p-4 md:p-5">
+          <span className="flex items-start justify-between gap-4 text-lg/[1.35] font-medium tracking-[-0.025em]">
+            <span className="min-w-0 break-words">{repository.name}</span>
+            <ArrowUpRight
+              className="text-subtle group-hover:text-foreground mt-1 size-4 shrink-0 transition-[color,translate] motion-safe:group-hover:translate-x-px motion-safe:group-hover:-translate-y-px"
+              aria-hidden="true"
+            />
           </span>
           <span className="text-muted-foreground text-sm/6 text-pretty">
             {repository.description ?? t.projects.noDescription}
           </span>
+          <span className="text-muted-foreground mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-3 text-xs font-medium tabular-nums">
+            {repository.language && (
+              <span>
+                <span className="sr-only">{t.projects.language}: </span>
+                {repository.language}
+              </span>
+            )}
+            {repository.stars > 0 && (
+              <span className="flex items-center gap-1">
+                <Star className="size-3" aria-hidden="true" />
+                <span className="sr-only">{t.projects.stars(repository.stars)}</span>
+                <span aria-hidden="true">{repository.stars}</span>
+              </span>
+            )}
+            {repository.pushedAt && (
+              <span className="ml-auto">
+                <span className="sr-only">{t.projects.updated}: </span>
+                <time dateTime={repository.pushedAt}>{formatPostDate(repository.pushedAt, locale)}</time>
+              </span>
+            )}
+          </span>
+          <span className="sr-only">{t.common.opensInNewTab}</span>
         </span>
-        <span className={cn(detail, 'truncate')}>
-          {repository.language && (
-            <>
-              <span className="sr-only">{t.projects.language}: </span>
-              {repository.language}
-            </>
-          )}
-        </span>
-        <span className={cn(detail, 'flex items-center gap-1')}>
-          <Star className="size-3.5" aria-hidden="true" />
-          <span className="sr-only">{t.projects.stars(repository.stars)}</span>
-          <span aria-hidden="true">{repository.stars}</span>
-        </span>
-        <span className={cn(detail, 'whitespace-nowrap')}>
-          {repository.pushedAt && (
-            <>
-              <span className="sr-only">{t.projects.updated}: </span>
-              <time dateTime={repository.pushedAt}>{formatPostDate(repository.pushedAt, locale)}</time>
-            </>
-          )}
-        </span>
-        <span className="sr-only">{t.common.opensInNewTab}</span>
-        <ArrowUpRight
-          className="text-subtle group-hover:text-foreground size-4 justify-self-end transition-[color,translate] group-hover:translate-x-px group-hover:-translate-y-px max-md:hidden"
-          aria-hidden="true"
-        />
       </a>
     </li>
   );
@@ -315,21 +365,28 @@ export default function ProjectsPage({
       </Section>
 
       <Section id="open-source" title={t.projects.openSource} text={t.projects.openSourceText}>
-        <div className={cn('border-border border-t pb-16 lg:pb-24', GUTTER)}>
-          {contributions && <GitHubActivity calendar={contributions} className="border-border border-b py-8" />}
+        <div className={cn('pb-24 lg:pb-32', GUTTER)}>
           {repositories.length > 0 ? (
             <>
-              <ul>
+              {contributions && (
+                <div className="card mb-3 p-6 md:mb-4 md:p-8">
+                  <GitHubActivity calendar={contributions} />
+                </div>
+              )}
+              <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
                 {repositories.map((repository) => (
-                  <RepositoryRow key={repository.name} repository={repository} />
+                  <RepositoryCard key={repository.name} repository={repository} />
                 ))}
               </ul>
-              <div className="mt-8">
+              <div className="mt-6">
                 <GitHubButton href={githubUrl} />
               </div>
             </>
           ) : (
-            <div className="flex flex-col items-start py-12">
+            <div className="card flex flex-col items-start p-6 md:p-8">
+              {contributions && (
+                <GitHubActivity calendar={contributions} className="border-border mb-8 w-full border-b pb-8" />
+              )}
               <p className="font-medium text-balance">{t.projects.emptyTitle}</p>
               <p className="text-muted-foreground mt-1 text-sm">{t.projects.emptyDetail}</p>
               <div className="mt-6">

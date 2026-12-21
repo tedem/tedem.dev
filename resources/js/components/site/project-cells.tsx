@@ -21,15 +21,15 @@ const body = cn(cell, 'group flex h-full w-full flex-col gap-4');
 
 const link = cn(
   body,
-  'hover:bg-card focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset',
+  'hover:bg-card focus-visible:ring-ring transition-[background-color,translate] outline-none focus-visible:ring-2 focus-visible:ring-inset motion-safe:hover:-translate-y-0.5',
 );
 
 const row = 'text-muted-foreground flex items-center justify-between gap-4 text-xs font-medium tabular-nums';
 
-/** The kind of project, framed, with its icon: "Website" or "Repository". */
+/** The kind of project, on a chip of glass, with its icon: "Website" or "Repository". */
 function KindBadge({ icon: Icon, label }: { icon: ComponentType<SVGProps<SVGSVGElement>>; label: string }) {
   return (
-    <span className="border-border text-foreground flex items-center gap-1.5 border px-2 py-1">
+    <span className="glass text-foreground flex items-center gap-1.5 rounded-full px-2.5 py-1">
       <Icon className="size-3" aria-hidden="true" />
       {label}
     </span>
@@ -75,10 +75,12 @@ function Footer({
     <span className={cn(row, 'mt-auto pt-2', className)}>
       <span className="flex items-center gap-3">{children}</span>
       {arrow && (
-        <Arrow
-          className="text-subtle group-hover:text-foreground size-4 transition-[color,translate] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+        <span
           aria-hidden="true"
-        />
+          className="glass group-hover:bg-foreground group-hover:text-background text-subtle flex size-8 shrink-0 items-center justify-center rounded-full transition-colors"
+        >
+          <Arrow className="size-4 transition-[translate] motion-safe:group-hover:translate-x-px motion-safe:group-hover:-translate-y-px" />
+        </span>
       )}
     </span>
   );
@@ -124,7 +126,11 @@ export function ProductCell({ project, wide = false }: { project: FeaturedProjec
   // repository even before its release; a site that is not open yet has nothing to link to.
   const story = useStoryUrl(project.key);
   const linked = story !== null || project.kind === 'app' || project.status !== 'soon';
-  const layout = wide && 'md:grid md:grid-cols-2 md:content-start md:gap-x-12';
+  // Clear, so the bloom behind it shows; the list item underneath is the card's surface.
+  const layout = cn(
+    'hover:bg-foreground/[0.03]! bg-transparent!',
+    wide && 'md:grid md:grid-cols-2 md:content-start md:gap-x-12',
+  );
 
   const content = (
     <>
@@ -167,8 +173,20 @@ export function ProductCell({ project, wide = false }: { project: FeaturedProjec
     </>
   );
 
+  // The product's own colors behind the cell, from its icon blurred far out of shape, the
+  // way Liquid Glass lets content color the glass above it (the chip and the arrow).
+  const bloom = project.icon && (
+    <img
+      src={project.icon}
+      alt=""
+      aria-hidden="true"
+      className="pointer-events-none absolute -top-20 -right-12 -z-10 size-60 opacity-30 blur-3xl saturate-150 select-none dark:opacity-35"
+    />
+  );
+
   return (
-    <li className={cn('bg-background flex', wide && 'col-span-full')}>
+    <li className={cn('bg-surface relative isolate flex overflow-hidden rounded-[1.75rem]', wide && 'col-span-full')}>
+      {bloom}
       {story ? (
         <Link prefetch href={story} className={cn(link, layout)}>
           {content}
@@ -189,7 +207,7 @@ export function RepositoryCell({ repository }: { repository: GitHubRepository })
   const locale = useLocale();
 
   return (
-    <li className="bg-background flex">
+    <li className="flex">
       <a href={repository.url} target="_blank" rel="noopener noreferrer" className={link}>
         <span className={row}>
           <KindBadge icon={GitHub} label={t.projects.kinds.repository} />

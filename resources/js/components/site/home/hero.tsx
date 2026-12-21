@@ -4,7 +4,6 @@ import { AnalogClock } from '@/components/site/analog-clock';
 import { RollingDigits } from '@/components/site/rolling-digits';
 import Container from '@/components/site/container';
 import { cell, CellLabel, Cells } from '@/components/site/cells';
-import { DotField } from '@/components/site/ornaments';
 import { Button } from '@/ui/button';
 import { formatUtcOffset, useOwnerTime } from '@/hooks/use-owner-time';
 import { useEffect, useState } from 'react';
@@ -311,16 +310,13 @@ export default function Hero() {
 
   return (
     <section id="hero" aria-labelledby="hero-title" className="relative isolate">
-      {/* The same dot field as the other pages' headers. */}
-      <DotField className="inset-y-0 right-0 -z-10 hidden w-1/2 lg:block" />
-
       {/* The inner pages' title scale (PageIntro): the title lands where theirs does, with
           the status line taking its share of the space above. */}
       <Container className="flex flex-col gap-6 pt-20 pb-12 sm:pt-14 md:pt-40 lg:pb-16">
         {celebrating ? <Birthday /> : <Availability />}
 
         {/* Capped so the second line breaks into two balanced lines on wide screens instead of
-            running across the page into the dot field. */}
+            running across the page. */}
         <h1
           id="hero-title"
           className="max-w-3xl text-[2.5rem]/[1.05] font-medium tracking-[-0.05em] text-balance sm:text-[3.5rem]/[1.02] lg:text-[4.5rem]/[1]"

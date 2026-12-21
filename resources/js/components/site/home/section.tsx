@@ -5,9 +5,8 @@ import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
 /**
- * A home page section, laid out like the ones on laravel.com/cloud: the heading in the
- * gutter, then a grid of cells that runs edge to edge, ruled by hairlines. The section
- * has no bottom padding, so the cells meet the next section's top rule.
+ * A home page section: the heading in the gutter, then its cards. The space above each
+ * section separates it from the one before; there are no rules between them.
  */
 export function HomeSection({
   id,
@@ -25,8 +24,8 @@ export function HomeSection({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="border-border scroll-mt-16 border-t">
-      <div className={cn('pt-16 pb-10 lg:pt-20', GUTTER)}>
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20">
+      <div className={cn('pt-24 pb-8 md:pb-10 lg:pt-32', GUTTER)}>
         <SectionHeader id={`${id}-title`} eyebrow={eyebrow} title={title} description={description} action={action} />
       </div>
 

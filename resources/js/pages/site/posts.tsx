@@ -57,7 +57,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   while (index !== -1 && needle) {
     parts.push(text.slice(from, index));
     parts.push(
-      <mark key={index} className="bg-muted text-foreground underline underline-offset-4">
+      <mark key={index} className="text-foreground rounded-sm bg-yellow-300/40 px-0.5 dark:bg-yellow-400/25">
         {text.slice(index, index + needle.length)}
       </mark>,
     );
@@ -111,7 +111,7 @@ function Toolbar({
   }, []);
 
   return (
-    <div className={cn('flex flex-wrap items-center justify-between gap-x-8', GUTTER)}>
+    <div className={cn('flex flex-wrap items-center justify-between gap-x-8 gap-y-3', GUTTER)}>
       <Tabs
         value={order}
         onValueChange={(value) => {
@@ -120,12 +120,12 @@ function Toolbar({
         }}
         className="gap-0"
       >
-        <TabsList variant="line" aria-label={t.posts.sort.label} className="h-12 gap-8 p-0">
+        <TabsList variant="line" aria-label={t.posts.sort.label} className="glass h-11! gap-0.5 rounded-full! p-1">
           {(['newest', 'oldest'] as const).map((value) => (
             <TabsTrigger
               key={value}
               value={value}
-              className="h-12 flex-none rounded-none border-0 px-0 group-data-horizontal/tabs:after:bottom-0"
+              className="data-active:bg-foreground/10! data-active:text-foreground h-9! flex-none rounded-full border-0 px-4 after:hidden"
             >
               {t.posts.sort[value]}
             </TabsTrigger>
@@ -133,10 +133,10 @@ function Toolbar({
         </TabsList>
       </Tabs>
 
-      <div className="flex min-w-0 items-center gap-6 max-sm:w-full">
-        {/* The field has no box of its own; while it has focus a bar on the rule marks it, as the active tab is marked. */}
-        <div className="has-[input:focus-visible]:after:bg-foreground relative flex h-12 min-w-0 items-center after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 max-sm:flex-1 sm:w-64">
-          <Search className="text-subtle pointer-events-none absolute left-0 size-4" aria-hidden="true" />
+      <div className="flex min-w-0 items-center gap-2 max-sm:w-full">
+        {/* A capsule on a card of its own, ringed while it has focus, like a search field on Apple's platforms. */}
+        <div className="card has-[input:focus-visible]:ring-ring flex h-11 min-w-0 items-center gap-2 rounded-full px-4 has-[input:focus-visible]:ring-2 max-sm:flex-1 sm:w-72">
+          <Search className="text-subtle pointer-events-none size-4 shrink-0" aria-hidden="true" />
           <label htmlFor="posts-search" className="sr-only">
             {t.posts.search.label}
           </label>
@@ -152,7 +152,7 @@ function Toolbar({
             placeholder={t.posts.search.label}
             aria-describedby="posts-search-shortcut posts-search-count"
             autoComplete="off"
-            className="placeholder:text-muted-foreground h-full w-full bg-transparent pr-8 pl-6 text-sm font-medium outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="placeholder:text-muted-foreground h-full w-full min-w-0 bg-transparent text-sm font-medium outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
             <Button
@@ -164,12 +164,12 @@ function Toolbar({
                 input.current?.focus();
               }}
               aria-label={t.posts.search.clear}
-              className="text-subtle absolute right-0 max-sm:size-8"
+              className="text-subtle shrink-0 max-sm:size-8"
             >
               <X aria-hidden="true" />
             </Button>
           ) : (
-            <Kbd aria-hidden="true" className="absolute right-0 max-sm:hidden">
+            <Kbd aria-hidden="true" className="shrink-0 max-sm:hidden">
               /
             </Kbd>
           )}
@@ -184,7 +184,7 @@ function Toolbar({
         <a
           href={routes.feed().url}
           className={cn(
-            'text-subtle hover:text-foreground flex h-12 shrink-0 items-center gap-2 text-sm font-medium transition-colors',
+            'glass text-muted-foreground hover:text-foreground flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors',
             focusRing,
           )}
         >
@@ -215,12 +215,12 @@ function PostRow({ post, query }: { post: PostListItem; query: string }) {
   const detail = 'text-muted-foreground text-sm/5 tracking-[-0.02em] tabular-nums';
 
   return (
-    <li className="border-border border-b">
+    <li className="border-border border-b last:border-b-0">
       <Link
         prefetch
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
         className={cn(
-          'group grid grid-cols-1 gap-x-8 gap-y-1 py-5 md:grid-cols-[8rem_minmax(0,1fr)_8rem_4rem_1rem] md:items-center',
+          'group hover:bg-foreground/[0.03] grid grid-cols-1 gap-x-8 gap-y-1 px-6 py-5 transition-colors md:grid-cols-[8rem_minmax(0,1fr)_8rem_4rem_1rem] md:items-center md:px-8',
           focusRing,
         )}
       >
@@ -272,7 +272,7 @@ function Pagination({
   return (
     <nav
       aria-label={t.posts.pagination.label}
-      className={cn('border-border flex min-h-12 items-center justify-between gap-6 border-t', GUTTER)}
+      className="border-border flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t px-6 py-2 md:px-8"
     >
       <p className="text-muted-foreground text-sm/5 tabular-nums">
         <span className="text-foreground font-medium">
@@ -316,7 +316,7 @@ function NoResults({ query, onClear }: { query: string; onClear: () => void }) {
   const t = useMessages();
 
   return (
-    <div className="flex flex-col items-start py-16">
+    <div className="card flex flex-col items-start p-6 md:p-10">
       <p className="font-medium text-balance">{t.posts.search.emptyTitle(query)}</p>
       <p className="text-muted-foreground mt-1 text-sm">{t.posts.search.emptyText}</p>
       <Button variant="outline" className="mt-6" onClick={onClear}>
@@ -336,23 +336,25 @@ function EmptyState() {
   const routes = useRoutes();
 
   return (
-    <section className={cn('border-border border-t py-16 lg:py-24', GUTTER)}>
-      <p className="text-xl font-medium tracking-[-0.02em]">{t.posts.emptyTitle}</p>
-      <p className="text-muted-foreground mt-2 max-w-sm text-sm/6 text-pretty">{t.posts.emptyDetail}</p>
+    <section className={cn('pb-24 lg:pb-32', GUTTER)}>
+      <div className="card p-6 md:p-10">
+        <p className="text-xl font-medium tracking-[-0.02em]">{t.posts.emptyTitle}</p>
+        <p className="text-muted-foreground mt-2 max-w-sm text-sm/6 text-pretty">{t.posts.emptyDetail}</p>
 
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Button variant="outline" size="lg" asChild>
-          <Link href={routes.home().url}>
-            <ArrowLeft aria-hidden="true" />
-            {t.common.backHome}
-          </Link>
-        </Button>
-        <Button variant="outline" size="lg" asChild>
-          <Link href={routes.about().url}>
-            {t.common.readAboutMe}
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </Button>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button variant="outline" size="lg" asChild>
+            <Link href={routes.home().url}>
+              <ArrowLeft aria-hidden="true" />
+              {t.common.backHome}
+            </Link>
+          </Button>
+          <Button variant="outline" size="lg" asChild>
+            <Link href={routes.about().url}>
+              {t.common.readAboutMe}
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
       </div>
     </section>
   );
@@ -455,29 +457,29 @@ export default function PostsPage({ posts }: { posts: PostListItem[] }) {
             total={posts.length}
           />
 
-          <section
-            ref={list}
-            aria-labelledby="posts-list-title"
-            className="border-border scroll-mt-16 border-t pb-16 lg:pb-24"
-          >
+          <section ref={list} aria-labelledby="posts-list-title" className="scroll-mt-24 pt-6 pb-24 lg:pb-32">
             <h2 id="posts-list-title" className="sr-only">
               {t.posts.listTitle}
             </h2>
             {results.length > 0 ? (
               <>
-                <ol role="list" className={cn('[&>li:last-child]:border-b-0', GUTTER)}>
-                  {shown.map((post) => (
-                    <PostRow key={post.publicId} post={post} query={deferredQuery} />
-                  ))}
-                </ol>
-                <Pagination
-                  page={current}
-                  pages={pages}
-                  from={(current - 1) * PAGE_SIZE + 1}
-                  to={(current - 1) * PAGE_SIZE + shown.length}
-                  total={results.length}
-                  onPage={goTo}
-                />
+                <div className={GUTTER}>
+                  <div className="card overflow-hidden">
+                    <ol role="list">
+                      {shown.map((post) => (
+                        <PostRow key={post.publicId} post={post} query={deferredQuery} />
+                      ))}
+                    </ol>
+                    <Pagination
+                      page={current}
+                      pages={pages}
+                      from={(current - 1) * PAGE_SIZE + 1}
+                      to={(current - 1) * PAGE_SIZE + shown.length}
+                      total={results.length}
+                      onPage={goTo}
+                    />
+                  </div>
+                </div>
               </>
             ) : (
               <div className={GUTTER}>

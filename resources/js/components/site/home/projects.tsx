@@ -28,9 +28,7 @@ const LONE_LAST = OTHERS.length % COLUMNS === 1;
 function Filler({ count }: { count: number }) {
   const open = (COLUMNS - (count % COLUMNS)) % COLUMNS;
 
-  return open > 0 ? (
-    <li aria-hidden="true" className="bg-background max-md:hidden" style={{ gridColumn: `span ${open}` }} />
-  ) : null;
+  return open > 0 ? <li aria-hidden="true" className="max-md:hidden" style={{ gridColumn: `span ${open}` }} /> : null;
 }
 
 /**
@@ -50,7 +48,7 @@ function Lead({ project }: { project: FeaturedProject }) {
         {/* A soft wash of Settiny's sage behind the copy, as on /projects. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_70%_at_0%_0%,color-mix(in_oklab,var(--settiny)_16%,transparent),transparent_70%)]"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_70%_at_0%_0%,color-mix(in_oklab,var(--settiny)_22%,transparent),transparent_70%)]"
         />
 
         <p className="flex items-center gap-4 text-xs font-medium">
@@ -92,7 +90,7 @@ function Lead({ project }: { project: FeaturedProject }) {
 
       {/* The figures, one per row, ruled like the cells around them. Each label comes first
           for assistive tech and is drawn under its number. */}
-      <dl className="bg-border grid gap-px">
+      <dl className="grid gap-3 md:gap-4">
         {copy.stats.map(({ value, label }) => (
           <div
             key={label}

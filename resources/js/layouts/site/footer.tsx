@@ -43,9 +43,8 @@ const THEMES: readonly ThemeOption[] = [
 const focusRing =
   'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
-// Each link is a 32px row, so the list needs no gap (laravel.com/cloud's footer rhythm).
-/** The look of the footer's square controls: one height, one hairline border. */
-const control = `border-border text-subtle hover:text-foreground touch-hit flex h-8 items-center border transition-colors ${focusRing}`;
+/** The look of the footer's controls: capsules of glass of one height. */
+const control = `glass text-muted-foreground hover:text-foreground touch-hit flex h-9 items-center rounded-full transition-colors ${focusRing}`;
 
 const link = `text-muted-foreground hover:text-foreground link-slide touch-hit block w-fit text-sm/6 font-medium tracking-[-0.01em] transition-colors ${focusRing}`;
 
@@ -79,10 +78,22 @@ function CallToAction() {
   const routes = useRoutes();
 
   return (
-    <section aria-labelledby="footer-cta-title" className={cn('border-border border-b py-24 md:py-32', GUTTER)}>
+    <section
+      aria-labelledby="footer-cta-title"
+      className="card relative isolate overflow-hidden px-6 py-14 md:px-12 md:py-20 lg:px-16"
+    >
+      {/* Two soft lights in the corners, so the invitation glows a little off the canvas. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 -left-24 -z-10 size-96 rounded-full bg-emerald-500 opacity-[0.1] blur-3xl dark:opacity-[0.14]"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 -bottom-40 -z-10 size-96 rounded-full bg-sky-500 opacity-[0.08] blur-3xl dark:opacity-[0.12]"
+      />
       <h2
         id="footer-cta-title"
-        className="text-[1.75rem]/[1.2] font-medium tracking-[-0.03em] text-balance sm:text-[2rem]/[1.2]"
+        className="max-w-2xl text-[2rem]/[1.1] font-medium tracking-[-0.04em] text-balance sm:text-[2.75rem]/[1.05]"
       >
         {t.contact.title}
       </h2>
@@ -128,7 +139,7 @@ function ThemeSwitch() {
         playSound('click');
       }}
       aria-label={t.footer.theme.label}
-      className="border-border divide-border h-8 gap-0 divide-x border"
+      className="glass h-9 gap-0.5 rounded-full p-0.5"
     >
       {THEMES.map(({ value, icon: Icon }) => (
         <ToggleGroupItem
@@ -136,7 +147,7 @@ function ThemeSwitch() {
           value={value}
           aria-label={t.footer.theme[value]}
           title={t.footer.theme[value]}
-          className="text-subtle hover:text-foreground data-[state=on]:text-foreground data-[state=on]:bg-muted touch-hit h-full w-8 min-w-8 px-0"
+          className="text-muted-foreground hover:text-foreground data-[state=on]:text-foreground data-[state=on]:bg-foreground/10 touch-hit h-full w-8 min-w-8 rounded-full! px-0"
         >
           <Icon aria-hidden="true" />
         </ToggleGroupItem>
@@ -158,7 +169,7 @@ function SoundSwitch() {
       aria-pressed={enabled}
       aria-label={t.footer.sounds.label}
       title={label}
-      className={cn(control, 'w-8 justify-center', enabled && 'bg-muted text-foreground')}
+      className={cn(control, 'w-9 justify-center', enabled && 'text-foreground bg-foreground/10')}
     >
       {enabled ? (
         <Volume2 className="size-4" aria-hidden="true" />
@@ -179,7 +190,7 @@ function TerminalButton() {
       onClick={() => window.dispatchEvent(new Event(OPEN_TERMINAL_EVENT))}
       aria-label={t.terminal.open}
       title={t.terminal.open}
-      className={cn(control, 'gap-2 px-2.5')}
+      className={cn(control, 'gap-2 px-3')}
     >
       <SquareTerminal className="size-4" aria-hidden="true" />
       <Kbd className="max-md:hidden">⌘K</Kbd>
@@ -219,86 +230,87 @@ export default function Footer() {
   // line with the copyright on the left and the accounts on the right. Contact details are in the
   // invitation above (or on the page itself), so they are not repeated here.
   return (
-    <footer className="border-border border-t">
+    <footer className={cn('flex flex-col gap-3 pb-6 md:gap-4 md:pb-8', GUTTER)}>
       {showInvitation && <CallToAction />}
 
-      {/* The brand, then two lines of links side by side: the pages on the left, the site's
-          own links (feed, legal, cookies) on the right. */}
-      <div className={cn('flex flex-col gap-8 py-10 lg:py-12', GUTTER)}>
-        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-          <Brand />
-          <Preferences />
-        </div>
+      {/* One card: the brand and the settings, two lines of links side by side (the pages on
+          the left, the site's own links on the right), then the copyright and the accounts. */}
+      <div className="card overflow-hidden">
+        <div className="flex flex-col gap-8 p-6 md:p-8 lg:p-10">
+          <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+            <Brand />
+            <Preferences />
+          </div>
 
-        <div className="flex flex-col gap-x-12 gap-y-6 md:flex-row md:items-center md:justify-between">
-          <nav aria-label={t.footer.columns.pages}>
-            <ul className="flex flex-wrap gap-x-6 gap-y-2">
-              {pages.map(({ label, href }) => (
-                <li key={href}>
-                  <Link href={href} prefetch className={cn(link, 'text-foreground')}>
-                    {label}
+          <div className="flex flex-col gap-x-12 gap-y-6 md:flex-row md:items-center md:justify-between">
+            <nav aria-label={t.footer.columns.pages}>
+              <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                {pages.map(({ label, href }) => (
+                  <li key={href}>
+                    <Link href={href} prefetch className={cn(link, 'text-foreground')}>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <nav aria-label={t.footer.columns.site}>
+              <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                <li>
+                  {/* A file, not a page: a plain link, so Inertia does not try to visit it. */}
+                  <a href={routes.feed().url} type="application/atom+xml" className={link}>
+                    {t.footer.feed}
+                  </a>
+                </li>
+                <li>
+                  <Link href={routes.privacy().url} className={link}>
+                    {legal.privacy}
                   </Link>
                 </li>
-              ))}
-            </ul>
-          </nav>
+                <li>
+                  <Link href={routes.terms().url} className={link}>
+                    {legal.terms}
+                  </Link>
+                </li>
+                <li>
+                  <button type="button" onClick={openCookieSettings} className={link}>
+                    {t.footer.cookieSettings}
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
 
-          <nav aria-label={t.footer.columns.site}>
-            <ul className="flex flex-wrap gap-x-6 gap-y-2">
-              <li>
-                {/* A file, not a page: a plain link, so Inertia does not try to visit it. */}
-                <a href={routes.feed().url} type="application/atom+xml" className={link}>
-                  {t.footer.feed}
+        <div
+          className={cn(
+            'border-border text-subtle flex flex-col gap-4 border-t px-6 py-5 text-[13px]/[normal] sm:flex-row sm:items-center sm:justify-between md:px-8 lg:px-10',
+          )}
+        >
+          {/* The year is computed in the browser, so a prerendered page never shows a stale one;
+            the full name, as the site's owner and the one the rights belong to. */}
+          <p className="max-sm:order-last">
+            © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {LEGAL_NAME}. {t.footer.rights}
+          </p>
+
+          <ul className="flex items-center gap-4 pointer-coarse:gap-7" aria-label={t.footer.columns.elsewhere}>
+            {SOCIALS.map(({ href, label, icon: Icon }) => (
+              <li key={label} className="flex">
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${label} ${t.common.opensInNewTab}`}
+                  title={label}
+                  className={`hover:text-foreground touch-hit flex transition-colors ${focusRing}`}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
                 </a>
               </li>
-              <li>
-                <Link href={routes.privacy().url} className={link}>
-                  {legal.privacy}
-                </Link>
-              </li>
-              <li>
-                <Link href={routes.terms().url} className={link}>
-                  {legal.terms}
-                </Link>
-              </li>
-              <li>
-                <button type="button" onClick={openCookieSettings} className={link}>
-                  {t.footer.cookieSettings}
-                </button>
-              </li>
-            </ul>
-          </nav>
+            ))}
+          </ul>
         </div>
-      </div>
-
-      <div
-        className={cn(
-          'border-border text-subtle flex flex-col gap-4 border-t py-5 text-[13px]/[normal] sm:flex-row sm:items-center sm:justify-between',
-          GUTTER,
-        )}
-      >
-        {/* The year is computed in the browser, so a prerendered page never shows a stale one;
-            the full name, as the site's owner and the one the rights belong to. */}
-        <p className="max-sm:order-last">
-          © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {LEGAL_NAME}. {t.footer.rights}
-        </p>
-
-        <ul className="flex items-center gap-4 pointer-coarse:gap-7" aria-label={t.footer.columns.elsewhere}>
-          {SOCIALS.map(({ href, label, icon: Icon }) => (
-            <li key={label} className="flex">
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${label} ${t.common.opensInNewTab}`}
-                title={label}
-                className={`hover:text-foreground touch-hit flex transition-colors ${focusRing}`}
-              >
-                <Icon className="size-4" aria-hidden="true" />
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
     </footer>
   );

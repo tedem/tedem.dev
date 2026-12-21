@@ -91,6 +91,146 @@
   }
 }
 
+/*
+ * Liquid Glass, as Apple's platforms draw their controls since 2025: a layer of frosted glass
+ * that floats over the content, lets its colors through and catches light on its top edge.
+ * Only for controls (the header, the tab bar, buttons, chips), never for the content itself.
+ * Readers who turn on Reduce Transparency, or browsers without backdrop-filter, get a solid
+ * surface instead; with Increase Contrast the edge turns solid.
+ */
+@utility glass {
+  background-color: color-mix(in oklab, var(--background) 62%, transparent);
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 10px 30px -14px rgb(0 0 0 / 0.3);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+
+  @variant dark {
+    background-color: color-mix(in oklab, var(--background) 55%, transparent);
+    border-color: rgb(255 255 255 / 0.12);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 10px 30px -10px rgb(0 0 0 / 0.65);
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--background);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--background);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @media (prefers-contrast: more) {
+    border-color: var(--foreground);
+  }
+}
+
+/* Where the light on the header's rim is, as a number, so it can glide between two values. */
+@property --light {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+/*
+ * A light on a piece of glass, at `--light` of its width: bright on the rim, a faint glow
+ * inside. Place it in a positioned parent with the `glass` utility and fade it in and out
+ * with opacity; it comes quickly and leaves slowly (header.tsx).
+ */
+@utility glass-light {
+  /* White light shows on dark glass only; on light glass it takes the shelf's indigo. */
+  --glow: #6366f1;
+
+  @variant dark {
+    --glow: #ffffff;
+  }
+
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 11rem at var(--light) 50%,
+    color-mix(in oklab, var(--glow) 9%, transparent),
+    transparent
+  );
+  transition:
+    opacity 700ms ease-out,
+    --light 180ms ease-out;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: radial-gradient(
+      circle 11rem at var(--light) 50%,
+      color-mix(in oklab, var(--glow) 75%, transparent),
+      transparent
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+}
+
+/*
+ * A picture's edge, drawn like the edge of `glass`: one fine line, see-through so it takes
+ * the picture's own colors, and light caught under it along the top. Goes on a box that
+ * holds the picture, is positioned and clips.
+ */
+@utility glass-rim {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 1px solid rgb(0 0 0 / 0.12);
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+    pointer-events: none;
+  }
+
+  .dark &::after {
+    border-color: rgb(255 255 255 / 0.16);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+
+  @media (prefers-contrast: more) {
+    &::after {
+      border-color: var(--foreground);
+    }
+  }
+}
+
+/*
+ * A card: content raised off the canvas, its corners concentric with the glass inside it
+ * (28px outside, 20px for a panel inset by 8px, full round for a control).
+ */
+@utility card {
+  background-color: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--foreground) 6%, transparent);
+  border-radius: 1.75rem;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.03),
+    0 12px 32px -18px rgb(0 0 0 / 0.12);
+
+  @variant dark {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  @media (prefers-contrast: more) {
+    border-color: var(--foreground);
+  }
+}
+
 /* Scrolls without showing a scrollbar: the admin sidebar's menu. */
 @utility no-scrollbar {
   -ms-overflow-style: none;
@@ -109,6 +249,7 @@
  * label already shows them. --ring, the focus outline, is held to 3:1 for the same reason.
  */
 :root {
+  --surface: oklch(1 0 0);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -165,6 +306,7 @@
 }
 
 .dark {
+  --surface: oklch(0.205 0 0);
   --background: oklch(0.145 0 0);
   /* A touch below white, so large text does not glare on the dark ground (NN/g, dark mode). */
   --foreground: oklch(0.95 0 0);
@@ -242,7 +384,33 @@
   }
 }
 
+/*
+ * The public site's surfaces, as Apple's platforms layer them: a soft canvas, content on
+ * raised cards of their own (--surface), controls of glass floating over both. Scoped with
+ * :has() to pages that render the site layout (.site-root), menus and dialogs included,
+ * so the admin keeps its own flat, square look.
+ */
+html:has(.site-root) {
+  --background: oklch(0.972 0.002 286);
+  --surface: oklch(1 0 0);
+  --card: oklch(1 0 0);
+  --popover: oklch(1 0 0);
+  --muted: oklch(0.955 0.002 286);
+  --border: oklch(0.91 0.003 286);
+  --radius: 1rem;
+}
+
+html.dark:has(.site-root) {
+  --background: oklch(0.125 0 0);
+  --surface: oklch(0.175 0 0);
+  --card: oklch(0.2 0 0);
+  --popover: oklch(0.2 0 0);
+  --muted: oklch(0.22 0 0);
+  --border: oklch(1 0 0 / 0.09);
+}
+
 @theme inline {
+  --color-surface: var(--surface);
   --font-heading: var(--font-sans);
   --font-sans: 'Google Sans Flex Variable', sans-serif;
   --font-mono: 'JetBrains Mono Variable', monospace;
@@ -481,8 +649,8 @@
    */
   .post-body :is(pre, .table-wrap) {
     --edge: color-mix(in srgb, var(--foreground) 12%, transparent);
-    /* The covers must match the box's own fill: the page, or the code theme's (below). */
-    --cover: var(--background);
+    /* The covers must match the box's own fill: the card a post lies on, or the code theme's (below). */
+    --cover: var(--surface);
     background:
       linear-gradient(to right, var(--cover) 40%, transparent) left / 2.5rem 100% no-repeat local,
       linear-gradient(to left, var(--cover) 40%, transparent) right / 2.5rem 100% no-repeat local,

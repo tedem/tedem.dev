@@ -8,7 +8,18 @@ import { Link } from '@inertiajs/react';
 import { AppWindow, ArrowRight, Gamepad2, Globe, Monitor, Smartphone, type LucideIcon } from 'lucide-react';
 
 /** One icon per platform, in the order of profile.focusAreas: web, mobile, games, desktop. */
-const ICONS: readonly LucideIcon[] = [Globe, Smartphone, Gamepad2, Monitor];
+export const ICONS: readonly LucideIcon[] = [Globe, Smartphone, Gamepad2, Monitor];
+
+/**
+ * A color per platform, for its icon's tile and the light behind the card: color in the
+ * content, as Liquid Glass asks, and told apart by lightness too, not hue alone.
+ */
+export const TINTS = [
+  'text-sky-600 bg-sky-500/12 dark:text-sky-300 [--glow:var(--color-sky-500)]',
+  'text-emerald-600 bg-emerald-500/12 dark:text-emerald-300 [--glow:var(--color-emerald-500)]',
+  'text-orange-600 bg-orange-500/12 dark:text-orange-300 [--glow:var(--color-orange-500)]',
+  'text-violet-600 bg-violet-500/12 dark:text-violet-300 [--glow:var(--color-violet-500)]',
+];
 
 /**
  * What the owner builds, one cell per platform, set like the approach steps further down,
@@ -41,18 +52,31 @@ export default function About() {
       <Cells as="ul" columns={areas.length}>
         {areas.map(({ label, value }, index) => {
           const Icon = ICONS[index] ?? AppWindow;
+          const tint = TINTS[index] ?? TINTS[0];
 
           return (
-            <li key={label} className={cell}>
-              <Icon className="text-subtle size-5" aria-hidden="true" />
-              <h4 className="mt-10 text-base font-medium tracking-[-0.015em]">{label}</h4>
+            <li key={label} className={cn(cell, 'relative isolate overflow-hidden')}>
+              {/* The platform's color, as a soft light in the card's corner. */}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  tint,
+                  'pointer-events-none absolute -top-16 -right-16 -z-10 size-40 rounded-full bg-(--glow) opacity-[0.12] blur-3xl dark:opacity-20',
+                )}
+              />
+              <span aria-hidden="true" className={cn(tint, 'flex size-11 items-center justify-center rounded-2xl')}>
+                <Icon className="size-5" />
+              </span>
+              <h4 className="mt-10 text-lg font-medium tracking-[-0.02em]">{label}</h4>
               <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">{value}</p>
             </li>
           );
         })}
       </Cells>
       <Cells columns={1}>
-        <p className={cn(cell, 'text-muted-foreground py-5 text-sm/6 text-pretty')}>{t.aboutSection.foundation}</p>
+        <p className={cn(cell, 'text-muted-foreground py-5 text-sm/6 text-pretty md:py-6')}>
+          {t.aboutSection.foundation}
+        </p>
       </Cells>
     </HomeSection>
   );
