@@ -1150,6 +1150,69 @@ html.dark:has(.admin-root) {
   }
 }
 
+/*
+ * The products' line drawings (components/site/projects/drawings.tsx): a ring around today,
+ * the shadow that makes the sun a moon, a line over an archive that clears its clutter, and a
+ * terminal's cursor.
+ */
+@keyframes drawing-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  70%,
+  100% {
+    transform: scale(3.5);
+    opacity: 0;
+  }
+}
+
+@keyframes drawing-wane {
+  0%,
+  35% {
+    transform: translate(26px, -18px);
+  }
+  65%,
+  100% {
+    transform: translate(-2px, 0);
+  }
+}
+
+@keyframes drawing-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes drawing-sweep {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  4%,
+  46% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    transform: translateX(340px);
+    opacity: 0;
+  }
+}
+
+@keyframes drawing-clear {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  6%,
+  88% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+}
+
 /* One jump over a pair of spikes, then a run. */
 @keyframes screen-jump {
   0%,

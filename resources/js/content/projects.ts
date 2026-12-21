@@ -1,6 +1,5 @@
 import alpineIcon from '@/../images/projects/alpine.svg';
 import avenIcon from '@/../images/projects/aven.png';
-import avenPreview from '@/../images/projects/aven-preview.jpg';
 import defterIcon from '@/../images/projects/defter.svg';
 import limonIcon from '@/../images/projects/limon.svg';
 import netwendIcon from '@/../images/projects/netwend.png';
@@ -43,11 +42,6 @@ export type FeaturedProject = {
    * imported, so Vite fingerprints it.
    */
   icon?: string;
-  /**
-   * A picture of the product at work (2:1, 1200 px wide), shown on /projects beside its
-   * summary. Its description for screen readers is `imageAlt` in the product's copy.
-   */
-  image?: string;
   /** What an app runs on, as the platform names it ("macOS 15+"). */
   platform?: string;
   /**
@@ -61,7 +55,7 @@ export type FeaturedProject = {
   /** The site's own terminal wears it, so it can be tried there ("Try Aven"). */
   inTerminal?: boolean;
   /**
-   * A live scene on its panel (components/site/projects): Netwend's fiber-optic cable (FiberCable), or
+   * Drawn live where others have a line drawing (components/site/projects/drawings.tsx): Netwend's fiber-optic cable (FiberCable), or
    * Limon checking a commit in a terminal (LimonCheck).
    */
   scene?: 'fiber-cable' | 'limon-check';
@@ -190,7 +184,6 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     url: 'https://github.com/tedem/aven',
     host: 'github.com/tedem/aven',
     icon: avenIcon,
-    image: avenPreview,
     platform: 'Apple Terminal, VS Code',
     marketplace: 'https://marketplace.visualstudio.com/items?itemName=tedem.aven',
     inTerminal: true,

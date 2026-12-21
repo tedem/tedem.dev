@@ -4,6 +4,7 @@ import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
 import { ProductStatus } from '@/components/site/project-cells';
 import { tryAven } from '@/components/site/terminal';
+import { ProductDrawing } from '@/components/site/projects/drawings';
 import { FiberCable } from '@/components/site/projects/fiber-cable';
 import { LimonCheck } from '@/components/site/projects/limon-check';
 import { Settiny } from '@/components/site/projects/settiny';
@@ -127,32 +128,23 @@ function Product({ project }: { project: FeaturedProject }) {
 
         {/* Where there is a live scene, it is the panel: it fills it to the edges, and what there is
           to go on stands on a shelf at its foot (`shelf` in app.css). Netwend's cable is dark in
-          both themes, so its shelf is too. */}
+          both themes, so its shelf is too. The others have a line drawing over it instead
+          (ProductDrawing). */}
         <div
           className={cn(
             'relative isolate m-2 flex flex-col overflow-hidden rounded-[1.25rem]',
             showcase
               ? 'glass-rim justify-end [clip-path:inset(0_round_1.25rem)]'
-              : 'bg-muted/55 justify-center dark:bg-white/[0.03]',
+              : 'bg-muted/55 justify-between dark:bg-white/[0.03]',
           )}
         >
           {project.scene === 'fiber-cable' && <FiberCable className="absolute inset-0 -z-10" />}
           {project.scene === 'limon-check' && <LimonCheck />}
+          {!showcase && <ProductDrawing product={project.key} />}
           {/* The part of the scene that nothing stands on. */}
           {showcase && project.scene !== 'limon-check' && <div className="h-52 sm:h-68" />}
           <div className={cn(project.scene === 'fiber-cable' && 'dark text-foreground [&>.shelf]:[--shelf:#0a0e15]')}>
             <div className={cn('flex flex-col gap-6 p-5 md:p-7 xl:p-8', showcase && 'shelf')}>
-              {project.image && (
-                <img
-                  src={project.image}
-                  alt={'imageAlt' in copy ? copy.imageAlt : ''}
-                  width={1200}
-                  height={600}
-                  loading="lazy"
-                  decoding="async"
-                  className="border-border aspect-[2/1] w-full rounded-2xl border object-cover"
-                />
-              )}
               <ul className="flex flex-wrap gap-2" aria-label={project.name}>
                 {copy.tags.map((tag) => (
                   <li
