@@ -238,6 +238,9 @@ const en = {
     visit: 'Visit site',
     onGitHub: 'View on GitHub',
     onMyBBMods: 'View on MyBB Mods',
+    /** The terminal on Limon's card (components/site/projects/limon-check.tsx), for screen readers. */
+    limonCheck:
+      'Limon checks a commit in a terminal: the files pass, the message “feat: add a dark theme.” is refused for its period and its article, and the commit goes through once both are gone.',
     tryAven: 'Try Aven',
     onMarketplace: 'Install in VS Code',
     /** A button to the same product for other software ("Flarum 2 version"). */

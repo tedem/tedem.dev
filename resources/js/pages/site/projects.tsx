@@ -5,6 +5,7 @@ import PageIntro from '@/components/site/page-intro';
 import { ProductStatus } from '@/components/site/project-cells';
 import { tryAven } from '@/components/site/terminal';
 import { FiberCable } from '@/components/site/projects/fiber-cable';
+import { LimonCheck } from '@/components/site/projects/limon-check';
 import { Settiny } from '@/components/site/projects/settiny';
 import { Button } from '@/ui/button';
 import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
@@ -136,8 +137,9 @@ function Product({ project }: { project: FeaturedProject }) {
           )}
         >
           {project.scene === 'fiber-cable' && <FiberCable className="absolute inset-0 -z-10" />}
+          {project.scene === 'limon-check' && <LimonCheck />}
           {/* The part of the scene that nothing stands on. */}
-          {showcase && <div className="h-52 sm:h-68" />}
+          {showcase && project.scene !== 'limon-check' && <div className="h-52 sm:h-68" />}
           <div className={cn(project.scene === 'fiber-cable' && 'dark text-foreground [&>.shelf]:[--shelf:#0a0e15]')}>
             <div className={cn('flex flex-col gap-6 p-5 md:p-7 xl:p-8', showcase && 'shelf')}>
               {project.image && (
