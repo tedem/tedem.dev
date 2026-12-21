@@ -38,9 +38,9 @@ export function AdminSidebar() {
   const mainNavItems = auth.user.is_admin ? [dashboardItem, postsItem, statusesItem, commentsItem] : [dashboardItem];
 
   return (
-    <Sidebar collapsible="icon" variant="sidebar">
-      {/* Same height and rule as the page header next to it, so the two read as one bar. */}
-      <SidebarHeader className="border-sidebar-border h-16 justify-center border-b group-data-[collapsible=icon]:h-12">
+    <Sidebar collapsible="icon" variant="floating">
+      {/* A floating panel on the canvas, as a sidebar is in Liquid Glass. */}
+      <SidebarHeader className="h-14 justify-center px-3 pt-3 group-data-[collapsible=icon]:px-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
@@ -52,7 +52,7 @@ export function AdminSidebar() {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="pt-3">
+      <SidebarContent className="pt-2">
         <NavMain items={mainNavItems} />
       </SidebarContent>
 

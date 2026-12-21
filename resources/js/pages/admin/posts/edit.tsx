@@ -19,7 +19,7 @@ export default function EditPost({ post }: { post: EditablePost }) {
         <Form
           {...PostController.destroy.form(post.id)}
           onBefore={() => window.confirm(`Delete "${post.title}"? This cannot be undone.`)}
-          className="border-border mt-2 flex items-center justify-between gap-4 border-t pt-6"
+          className="border-destructive/25 bg-destructive/[0.03] mt-2 flex items-center justify-between gap-4 rounded-3xl border p-5"
         >
           {({ processing }) => (
             <>

@@ -12,8 +12,20 @@ export function AdminShell({ children, variant = 'sidebar' }: Props) {
   const isOpen = usePage().props.sidebarOpen;
 
   if (variant === 'header') {
-    return <div className="flex min-h-screen w-full flex-col">{children}</div>;
+    return (
+      <div className="admin-root [&_[data-slot=button][data-variant=outline]]:glass flex min-h-screen w-full flex-col [&_[data-slot=button]]:rounded-full">
+        {children}
+      </div>
+    );
   }
 
-  return <SidebarProvider defaultOpen={isOpen}>{children}</SidebarProvider>;
+  // `admin-root` takes the site's Liquid Glass tokens (app.css): capsule buttons, glass outlines.
+  return (
+    <SidebarProvider
+      defaultOpen={isOpen}
+      className="admin-root [&_[data-slot=button][data-variant=outline]]:glass [&_[data-slot=button]]:rounded-full"
+    >
+      {children}
+    </SidebarProvider>
+  );
 }
