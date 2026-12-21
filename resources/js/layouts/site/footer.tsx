@@ -1,3 +1,4 @@
+import { GitHub } from '@/components/shared/icons/brands';
 import BrandMark from '@/components/shared/brand-mark';
 import { GUTTER } from '@/components/site/container';
 import { LanguageLinks } from '@/components/site/language-picker';
@@ -6,6 +7,7 @@ import { Kbd } from '@/ui/kbd';
 import { Button } from '@/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { LEGAL_NAME, mailtoWithSubject, SOCIALS, WORDMARK } from '@/content/profile';
+import { LARAVEL_PARTS, REPOSITORY, sourceUrl, STACK } from '@/content/source';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
 import { useLegalTitles } from '@/i18n/legal/titles';
@@ -15,6 +17,7 @@ import { playSound, setSoundsEnabled, useSoundsEnabled } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import {
   ArrowRight,
+  ArrowUpRight,
   Mail,
   SquareTerminal,
   Monitor,
@@ -24,6 +27,7 @@ import {
   VolumeOff,
   type LucideIcon,
 } from 'lucide-react';
+import { useState } from 'react';
 
 /* -------------------------------------------------------------------------- */
 /* Content                                                                    */
@@ -213,6 +217,82 @@ function Preferences() {
   );
 }
 
+/**
+ * How the site is made, small: that its code is open, what it is built with, and the parts of
+ * Laravel it uses, each a link to the file that shows it. Pointing at a part says what it does
+ * here, on the line that otherwise invites to pick one.
+ */
+function Source() {
+  const t = useMessages();
+  const copy = t.footer.source;
+  const [part, setPart] = useState<(typeof LARAVEL_PARTS)[number]['key'] | null>(null);
+
+  return (
+    <div className="border-border relative isolate grid gap-x-12 gap-y-5 overflow-hidden border-t px-6 py-6 text-xs/5 md:px-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:px-10">
+      {/* Laravel's red, faint, from the corner its parts are in. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_120%_at_100%_100%,color-mix(in_oklab,#ff2d20_9%,transparent),transparent)]"
+      />
+
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="glass text-foreground flex size-9 shrink-0 items-center justify-center rounded-full"
+        >
+          <GitHub className="size-4" />
+        </span>
+        <div>
+          <p className="text-muted-foreground">
+            <span className="text-foreground font-medium">{copy.title}</span>{' '}
+            <a
+              href={REPOSITORY}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn('link-slide touch-hit hover:text-foreground font-medium transition-colors', focusRing)}
+            >
+              {copy.link}
+              <span className="sr-only"> {t.common.opensInNewTab}</span>
+              <ArrowUpRight className="ml-0.5 inline size-3 align-[-0.1em]" aria-hidden="true" />
+            </a>
+          </p>
+          <p className="text-subtle">{STACK.join(' · ')}</p>
+        </div>
+      </div>
+
+      <div className="lg:text-right">
+        <ul className="flex flex-wrap gap-1.5 lg:justify-end" aria-label={copy.parts}>
+          {LARAVEL_PARTS.map(({ key, name, file }) => (
+            <li key={key}>
+              <a
+                href={sourceUrl(file)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onPointerEnter={() => setPart(key)}
+                onPointerLeave={() => setPart(null)}
+                onFocus={() => setPart(key)}
+                onBlur={() => setPart(null)}
+                className={cn(
+                  'border-border text-muted-foreground block rounded-full border px-2 py-0.5 font-mono text-[0.6875rem]/4 transition-colors hover:border-[#ff2d20]/40 hover:text-[#d3170b] dark:hover:text-[#ff8078]',
+                  focusRing,
+                )}
+              >
+                {name}
+                <span className="sr-only">
+                  : {copy.about[key]} {t.common.opensInNewTab}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="text-subtle mt-2" aria-hidden="true">
+          {part ? copy.about[part] : copy.hint}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /* -------------------------------------------------------------------------- */
 /* Footer                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -234,7 +314,8 @@ export default function Footer() {
       {showInvitation && <CallToAction />}
 
       {/* One card: the brand and the settings, two lines of links side by side (the pages on
-          the left, the site's own links on the right), then the copyright and the accounts. */}
+          the left, the site's own links on the right), how the site is made, then the copyright and
+          the accounts. */}
       <div className="card overflow-hidden">
         <div className="flex flex-col gap-8 p-6 md:p-8 lg:p-10">
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
@@ -282,6 +363,8 @@ export default function Footer() {
             </nav>
           </div>
         </div>
+
+        <Source />
 
         <div
           className={cn(
