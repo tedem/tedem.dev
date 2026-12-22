@@ -72,8 +72,9 @@ function CategoryRow({
   const copy = t.cookies.categories[category];
 
   return (
-    <li className="flex gap-6 px-6 py-5">
-      <div className="min-w-0 flex-1">
+    <li className="px-gutter flex flex-wrap gap-4 py-5 sm:gap-6">
+      {/* The switch goes under the text only where enlarged text needs the whole width. */}
+      <div className="min-w-0 flex-[1_1_9rem]">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h3 id={`${id}-title`} className="text-sm font-medium">
             {copy.title}
@@ -87,14 +88,14 @@ function CategoryRow({
 
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {COOKIES[category].map((name) => (
-            <li key={name} className="border-border bg-card border px-2 py-0.5 text-xs font-medium">
+            <li key={name} className="border-border rounded-full border px-2.5 py-0.5 text-xs font-medium">
               {name}
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="flex flex-col items-end gap-2 pt-0.5">
+      <div className="ml-auto flex flex-col items-end gap-2 pt-0.5">
         <Switch
           checked={locked || checked}
           disabled={locked}
@@ -125,9 +126,10 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
     <Dialog open={open} onOpenChange={setCookieSettingsOpen}>
       <DialogContent
         closeLabel={t.common.close}
-        className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-lg"
+        // Outside .site-root, so the capsule and glass buttons and the cards' corners are set here.
+        className="[&_[data-slot=button][data-variant=outline]]:glass max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] gap-0 overflow-y-auto rounded-[1.75rem] p-0 break-words sm:max-w-lg [&_[data-slot=button]]:rounded-full"
       >
-        <div className="border-border border-b p-6">
+        <div className="border-border p-gutter border-b">
           <Eyebrow />
           <DialogTitle className="mt-4 text-lg/[1.3] font-medium tracking-[-0.02em]">
             {t.cookies.settingsTitle}
@@ -163,8 +165,8 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
           ))}
         </ul>
 
-        <div className="border-border flex flex-col-reverse gap-2 border-t p-6 sm:flex-row sm:items-center">
-          <Button type="button" variant="ghost" className="sm:mr-auto" onClick={rejectAll}>
+        <div className="border-border p-gutter flex flex-col-reverse gap-2 border-t sm:flex-row sm:items-center max-sm:[&>button]:h-auto max-sm:[&>button]:min-h-11 max-sm:[&>button]:py-1.5 max-sm:[&>button]:whitespace-normal">
+          <Button type="button" variant="outline" className="sm:mr-auto" onClick={rejectAll}>
             {t.cookies.rejectAll}
           </Button>
           <Button type="button" variant="outline" onClick={() => saveConsent(draft)}>
