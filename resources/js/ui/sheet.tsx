@@ -4,9 +4,14 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
 
-/** A panel that slides in from an edge of the screen; the admin's menu on a phone. */
+/** A panel that slides in from an edge of the screen: the admin's menu on a phone, a post's contents. */
 export function Sheet(props: ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
+}
+
+/** The control that opens the panel; it gets the focus back when the panel closes. */
+export function SheetTrigger(props: ComponentProps<typeof SheetPrimitive.Trigger>) {
+  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
 }
 
 /** The panel itself, over a dimmed page, sliding in from `side`. */
@@ -15,10 +20,13 @@ export function SheetContent({
   children,
   side = 'right',
   showCloseButton = true,
+  closeLabel = 'Close',
   ...props
 }: ComponentProps<typeof SheetPrimitive.Content> & {
   side?: 'top' | 'right' | 'bottom' | 'left';
   showCloseButton?: boolean;
+  /** The close button's accessible name; pass a translated one on the public site. */
+  closeLabel?: string;
 }) {
   return (
     <SheetPrimitive.Portal data-slot="sheet-portal">
@@ -40,7 +48,7 @@ export function SheetContent({
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
             <Button variant="ghost" className="absolute top-4 right-4" size="icon-sm">
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{closeLabel}</span>
             </Button>
           </SheetPrimitive.Close>
         )}

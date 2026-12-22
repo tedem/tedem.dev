@@ -627,6 +627,7 @@ const en = {
     readingTime: 'Read time',
     author: 'Author',
     onThisPage: 'On this page',
+    openContents: (section: string) => `${section}, open contents`,
     aboutPost: 'About this post',
     subscribe: {
       title: 'Never miss a post',
