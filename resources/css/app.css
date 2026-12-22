@@ -219,6 +219,86 @@
 }
 
 /*
+ * The soft edge behind a floating bar: what scrolls under it blurs step by step before the
+ * glass covers it, so no line of text is cut in half. Two thin layers of blur, the stronger
+ * one nearer the edge of the screen, and a fade so light that it leaves no band over a white
+ * card. Fixed strips only as tall as the bars, below them and the notices (z-index 40); they
+ * take no clicks. Next to the bars, not inside: glass does not blur what lies in glass.
+ */
+@utility scroll-edge {
+  position: fixed;
+  inset-inline: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: linear-gradient(
+    to var(--edge-side),
+    color-mix(in oklab, var(--background) 35%, transparent),
+    transparent
+  );
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    -webkit-mask-image: linear-gradient(to var(--edge-side), #000 var(--edge-solid), transparent var(--edge-end));
+    mask-image: linear-gradient(to var(--edge-side), #000 var(--edge-solid), transparent var(--edge-end));
+  }
+
+  &::before {
+    --edge-solid: 76%;
+    --edge-end: 100%;
+    -webkit-backdrop-filter: blur(1.25px);
+    backdrop-filter: blur(1.25px);
+  }
+
+  &::after {
+    --edge-solid: 58%;
+    --edge-end: 88%;
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    display: none;
+  }
+}
+
+/* Behind the header: its height and a little more. */
+@utility scroll-edge-top {
+  --edge-side: bottom;
+  top: 0;
+  height: 5.75rem;
+
+  @variant md {
+    height: 6.5rem;
+  }
+
+  /* At the top of the page nothing is under the bar yet: the blur comes with the first scroll. */
+  @supports (animation-timeline: scroll()) {
+    &::before,
+    &::after {
+      animation: scroll-edge-in linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 32px;
+    }
+  }
+}
+
+@keyframes scroll-edge-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Behind the phone's tab bar, down to the home indicator. */
+@utility scroll-edge-bottom {
+  --edge-side: top;
+  bottom: 0;
+  height: calc(env(safe-area-inset-bottom) + 108px);
+}
+
+/*
  * A picture's edge, drawn like the edge of `glass`: one fine line, see-through so it takes
  * the picture's own colors, and light caught under it along the top. Goes on a box that
  * holds the picture, is positioned and clips.
