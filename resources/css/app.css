@@ -1258,140 +1258,509 @@ html.dark:has(.admin-root) {
 }
 
 /*
- * The screens beside the heading (components/site/home/screens.tsx). Each is placed by its
- * own variables, so going to the front is one glide of `transform`; `--lean-x` and `--lean-y`
- * (-0.5 to 0.5) follow the pointer.
+ * The words over the five screens (components/site/home/hero.tsx), and what is behind them: the
+ * light of the screens and the lines of their edges. Both have the grid of the screens, so that a
+ * light stands behind its screen and a line meets its edge. On a phone only the two screens of
+ * the first row show theirs.
  */
-@utility screens {
-  transition: --tint 900ms ease-out;
+@utility opening {
+  position: relative;
+  --a: 17%;
+  /* On white, lighter shades: where two lights meet they stay clear and do not turn grey. */
+  --web: var(--color-sky-400);
+  --game: var(--color-orange-400);
+  --desktop: var(--color-indigo-400);
+  --mobile: var(--color-emerald-400);
+  --cad: var(--color-pink-400);
+
+  @variant dark {
+    --a: 22%;
+    --web: var(--color-sky-500);
+    --game: var(--color-orange-500);
+    --desktop: var(--color-indigo-500);
+    --mobile: var(--color-emerald-500);
+    --cad: var(--color-pink-500);
+  }
 }
 
-/* Around the stage, which is under the words on small screens and beside them from lg. */
-@utility screens-glow {
-  --glow-at: 50% 74%;
-  background:
-    radial-gradient(60% 70% at 100% 0%, color-mix(in oklab, var(--tint) 16%, transparent), transparent),
-    radial-gradient(70% 36% at var(--glow-at), color-mix(in oklab, var(--tint) 26%, transparent), transparent),
-    radial-gradient(circle, color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1.5px) 0 0 / 22px
-      22px;
-  mask: radial-gradient(90% 55% at var(--glow-at), #000 25%, transparent);
+@utility opening-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  grid-template-columns: 114fr 216fr;
+  column-gap: 0.75rem;
+  padding-inline: inherit;
+  pointer-events: none;
+
+  @variant md {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+
+  & > span {
+    position: relative;
+    grid-row: 1;
+  }
+
+  & > [data-of='web'] {
+    --tone: var(--web);
+    grid-column: 2;
+
+    @variant md {
+      grid-column: 1 / 3;
+    }
+  }
+
+  & > [data-of='mobile'] {
+    --tone: var(--mobile);
+    grid-column: 1;
+
+    @variant md {
+      grid-column: 6;
+    }
+  }
+
+  & > [data-of='game'] {
+    --tone: var(--game);
+    grid-column: 1 / 3;
+  }
+
+  & > [data-of='desktop'] {
+    --tone: var(--desktop);
+    grid-column: 3 / 6;
+  }
+
+  & > [data-of='cad'] {
+    --tone: var(--cad);
+    grid-column: 7;
+  }
+
+  & > :is([data-of='game'], [data-of='desktop'], [data-of='cad']) {
+    @variant max-md {
+      display: none;
+    }
+  }
+}
+
+@utility opening-light {
+  @apply opening-layer;
+  /* The light ends before the page's own edges do, and just under the tops of the screens. */
+  inset: -4rem 0 -3rem;
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      rgb(0 0 0 / 0.1) 3%,
+      rgb(0 0 0 / 0.5) 8%,
+      rgb(0 0 0 / 0.9) 13%,
+      #000 16%,
+      #000 84%,
+      rgb(0 0 0 / 0.9) 87%,
+      rgb(0 0 0 / 0.5) 92%,
+      rgb(0 0 0 / 0.1) 97%,
+      transparent
+    ),
+    linear-gradient(to top, transparent, rgb(0 0 0 / 0.5) 1.5rem, #000 3.25rem);
+  mask-composite: intersect;
+
+  & > span::before {
+    content: '';
+    position: absolute;
+    bottom: 3rem;
+    left: var(--x, 50%);
+    width: var(--w);
+    height: var(--h, 34rem);
+    translate: -50% 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--tone) var(--a), transparent),
+      color-mix(in oklab, var(--tone) calc(var(--a) * 0.8), transparent) 16%,
+      color-mix(in oklab, var(--tone) calc(var(--a) * 0.5), transparent) 34%,
+      color-mix(in oklab, var(--tone) calc(var(--a) * 0.24), transparent) 54%,
+      color-mix(in oklab, var(--tone) calc(var(--a) * 0.07), transparent) 76%,
+      transparent
+    );
+    opacity: 0.8;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 700ms ease-out;
+    }
+  }
+
+  & > [data-of='web'] {
+    --w: 210%;
+    --h: 28rem;
+    --x: 55%;
+
+    @variant md {
+      --w: 180%;
+      --h: 34rem;
+      --x: 80%;
+    }
+  }
+
+  & > [data-of='mobile'] {
+    --w: 330%;
+    --h: 28rem;
+    --x: 55%;
+
+    @variant md {
+      --w: 300%;
+      --h: 34rem;
+      --x: 40%;
+    }
+  }
+
+  & > [data-of='game'] {
+    --w: 120%;
+    --h: 26rem;
+    --x: 20%;
+  }
+
+  & > [data-of='desktop'] {
+    --w: 190%;
+    --h: 38rem;
+  }
+
+  & > [data-of='cad'] {
+    --w: 300%;
+    --x: 56%;
+  }
+
+  /* A grain too fine to see: it breaks the steps of so faint a gradient. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 22rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.6 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='192' height='192' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask-image: linear-gradient(to top, #000 30%, transparent);
+    opacity: 0.04;
+
+    @variant dark {
+      opacity: 0.022;
+    }
+  }
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+    display: none;
+  }
+}
+
+@utility opening-lines {
+  @apply opening-layer;
+
+  /* Down to where a card's round corner starts. */
+  & > span {
+    margin-bottom: -1.75rem;
+    border-inline: 1px solid color-mix(in oklab, var(--foreground) 11%, transparent);
+    mask-image: linear-gradient(to top, #000 1.75rem, transparent 8rem);
+
+    @variant lg {
+      mask-image: linear-gradient(to top, #000 1.75rem, rgb(0 0 0 / 0.6) 5rem, transparent 9.5rem);
+    }
+
+    @variant dark {
+      border-color: color-mix(in oklab, var(--foreground) 15%, transparent);
+    }
+  }
+}
+
+/* The quiet half of the sentence is matte: the feet of its letters take the light under them. */
+@utility opening-matte {
+  color: var(--subtle);
+
+  @media (prefers-contrast: no-preference) and (forced-colors: none) {
+    --from: var(--color-sky-600);
+    --to: var(--color-indigo-500);
+    box-decoration-break: clone;
+    padding-bottom: 0.08em;
+    background-image:
+      linear-gradient(to top, transparent 12%, var(--subtle) 74%),
+      linear-gradient(
+        to right,
+        color-mix(in oklab, var(--subtle), var(--from) 32%),
+        color-mix(in oklab, var(--subtle), var(--to) 32%)
+      );
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    @variant dark {
+      --from: var(--color-sky-400);
+      --to: var(--color-indigo-400);
+    }
+  }
+}
+
+/* The second button lets the light through. */
+@utility opening-glass {
+  &&& {
+    border-color: color-mix(in oklab, var(--foreground) 12%, transparent);
+    background-color: color-mix(in oklab, var(--background) 55%, transparent);
+  }
+
+  @media (hover: hover) {
+    &&&:hover {
+      background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+    }
+  }
+}
+
+/* A screen under the pointer turns its light up. */
+@media (hover: hover) {
+  #hero:has([data-screen='web']:hover) .opening-light > [data-of='web']::before,
+  #hero:has([data-screen='game']:hover) .opening-light > [data-of='game']::before,
+  #hero:has([data-screen='desktop']:hover) .opening-light > [data-of='desktop']::before,
+  #hero:has([data-screen='mobile']:hover) .opening-light > [data-of='mobile']::before,
+  #hero:has([data-screen='cad']:hover) .opening-light > [data-of='cad']::before {
+    opacity: 1;
+  }
+}
+
+/*
+ * The five screens under the heading (components/site/home/every-screen.tsx). They draw
+ * themselves once, one after another, then the dot has its turn on each, `--turn` by `--turn`,
+ * and all is still within five seconds. A pointer over a card adds the turn a second time, so
+ * that leaving it starts nothing; under names of its own (`-again`), as browsers do not agree on
+ * which of two animations with one name is the new one.
+ */
+@utility screens {
+  /* On phones and between md and lg the drawings are about half their size; their lines keep
+     their weight. */
+  stroke-width: 2.5;
+
+  @variant sm {
+    stroke-width: 1.5;
+  }
+
+  @variant md {
+    stroke-width: 2.5;
+  }
 
   @variant lg {
-    --glow-at: 76% 48%;
-    background:
-      radial-gradient(60% 90% at 100% 0%, color-mix(in oklab, var(--tint) 16%, transparent), transparent),
-      radial-gradient(34% 56% at var(--glow-at), color-mix(in oklab, var(--tint) 26%, transparent), transparent),
-      radial-gradient(circle, color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1.5px) 0 0 / 22px
-        22px;
-    mask: radial-gradient(52% 90% at var(--glow-at), #000 30%, transparent);
+    stroke-width: 1.5;
   }
 }
 
 @utility screen {
-  transform: translate(-50%, -50%)
-    translate(
-      calc(var(--at-x) + var(--lean-x, 0) * var(--depth) * 0.9cqw),
-      calc(var(--at-y) + var(--lean-y, 0) * var(--depth) * 0.9cqw)
-    )
-    perspective(70cqw) rotateY(calc(var(--turn) + var(--lean-x, 0) * 9deg)) rotateX(calc(var(--lean-y, 0) * -7deg))
-    scale(var(--scale));
+  --round: calc(1.5s + var(--turn) * 0.4s);
 
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      transform 1000ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 700ms ease-out,
-      filter 700ms ease-out;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(var(--reach, 70% 120%) at 100% 0%, var(--glow), transparent 70%);
+    opacity: 0.14;
+    transition: opacity 400ms ease-out;
   }
-}
 
-@utility screen-float {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: screen-float 7s ease-in-out var(--wait) infinite alternate;
+  @variant dark {
+    &::before {
+      opacity: 0.22;
+    }
   }
-}
 
-@utility screen-product {
-  filter: drop-shadow(0 18px 26px rgb(0 0 0 / 0.28));
+  @media (hover: hover) {
+    &:hover::before {
+      opacity: 0.32;
+    }
+  }
+
+  /* What a card this narrow has no room for next to its label. */
+  @container (max-width: 130px) {
+    [data-island] {
+      display: none;
+    }
+  }
+
+  @container (max-width: 440px) {
+    [data-menu] {
+      display: none;
+    }
+  }
+
+  [data-ring] {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
 
   @media (prefers-reduced-motion: no-preference) {
-    animation: screen-fill 1100ms cubic-bezier(0.65, 0, 0.35, 1) calc(1100ms + var(--wait)) both;
+    [data-line] {
+      animation: drawing-line 900ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--turn) * 120ms + var(--at)) backwards;
+    }
 
-    [data-drawn] & {
-      animation: none;
+    [data-fade] {
+      animation: drawing-fade 600ms ease-out calc(var(--turn) * 120ms + var(--at)) backwards;
+    }
+
+    [data-ring] {
+      --go: screen-ring 1.4s ease-out;
+      --again: screen-ring-again 1.4s ease-out;
+      animation: var(--go) var(--round);
+    }
+
+    [data-ball-x] {
+      --go: screen-ball-x 2.6s linear;
+      --again: screen-ball-x-again 2.6s linear;
+      animation: var(--go) var(--round);
+    }
+
+    [data-ball-y] {
+      --go: screen-ball-y 2.6s linear;
+      --again: screen-ball-y-again 2.6s linear;
+      animation: var(--go) var(--round);
+    }
+
+    @media (hover: hover) {
+      &:hover :is([data-ring], [data-ball-x], [data-ball-y]) {
+        animation:
+          var(--go) var(--round),
+          var(--again);
+      }
     }
   }
 }
 
-@utility screen-sketch {
-  opacity: 0;
-  stroke: color-mix(in oklab, var(--foreground) 60%, transparent);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-
-  @media (prefers-reduced-motion: no-preference) {
-    animation: screen-sketch 2200ms ease-in-out var(--wait) both;
-
-    & > * {
-      stroke-dasharray: 1;
-      animation: draw-underline 1300ms ease-in-out var(--wait) both;
-    }
-
-    [data-drawn] & {
-      animation: none;
-    }
-  }
-}
-
-@keyframes screen-float {
+@keyframes screen-ring {
   from {
-    transform: translateY(-0.7cqw);
+    transform: scale(1);
+    opacity: 0.5;
   }
   to {
-    transform: translateY(0.7cqw);
-  }
-}
-
-@keyframes screen-fill {
-  from {
-    clip-path: inset(-15% 115% -15% -15%);
-  }
-  to {
-    clip-path: inset(-15%);
-  }
-}
-
-@keyframes screen-sketch {
-  0%,
-  55% {
-    opacity: 1;
-  }
-  100% {
+    transform: scale(4.5);
     opacity: 0;
   }
 }
 
-@keyframes screen-run {
+@keyframes screen-ring-again {
+  from {
+    transform: scale(1);
+    opacity: 0.5;
+  }
   to {
-    transform: translateX(-440px);
+    transform: scale(4.5);
+    opacity: 0;
   }
 }
 
-@keyframes screen-wave {
-  to {
-    transform: translateX(-504px);
+/* Two jumps to the flag, then back at the start: evenly across, up and down as things fall. */
+@keyframes screen-ball-x {
+  0% {
+    transform: none;
+  }
+  26% {
+    transform: translateX(120px);
+  }
+  34% {
+    transform: translateX(120px);
+  }
+  60%,
+  76% {
+    transform: translateX(236px);
+    opacity: 1;
+  }
+  84% {
+    transform: translateX(236px);
+    opacity: 0;
+  }
+  84.1% {
+    transform: none;
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
   }
 }
 
-@keyframes screen-dash {
-  to {
-    stroke-dashoffset: -22;
+@keyframes screen-ball-x-again {
+  0% {
+    transform: none;
+  }
+  26% {
+    transform: translateX(120px);
+  }
+  34% {
+    transform: translateX(120px);
+  }
+  60%,
+  76% {
+    transform: translateX(236px);
+    opacity: 1;
+  }
+  84% {
+    transform: translateX(236px);
+    opacity: 0;
+  }
+  84.1% {
+    transform: none;
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
   }
 }
 
-@keyframes screen-bob {
-  50% {
-    transform: translateY(-5px);
+@keyframes screen-ball-y {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+  14.7% {
+    transform: translateY(-65px);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+  26% {
+    transform: translateY(-26px);
+  }
+  34% {
+    transform: translateY(-26px);
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+  45.3% {
+    transform: translateY(-65px);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+  60%,
+  84% {
+    transform: translateY(0);
+  }
+  84.1%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes screen-ball-y-again {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+  14.7% {
+    transform: translateY(-65px);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+  26% {
+    transform: translateY(-26px);
+  }
+  34% {
+    transform: translateY(-26px);
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+  45.3% {
+    transform: translateY(-65px);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+  60%,
+  84% {
+    transform: translateY(0);
+  }
+  84.1%,
+  100% {
+    transform: none;
   }
 }
 
@@ -1400,6 +1769,18 @@ html.dark:has(.admin-root) {
  * the shadow that makes the sun a moon, a line over an archive that clears its clutter, and a
  * terminal's cursor.
  */
+@keyframes drawing-dash {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+@keyframes drawing-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
 @keyframes drawing-ring {
   from {
     transform: scale(1);
@@ -1506,23 +1887,6 @@ html.dark:has(.admin-root) {
 @keyframes drawing-fade {
   from {
     opacity: 0;
-  }
-}
-
-/* One jump over a pair of spikes, then a run. */
-@keyframes screen-jump {
-  0%,
-  38% {
-    transform: translateY(0);
-    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-  }
-  54% {
-    transform: translateY(-46px);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
-  }
-  70%,
-  100% {
-    transform: translateY(0);
   }
 }
 

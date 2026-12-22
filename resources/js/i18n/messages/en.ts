@@ -176,9 +176,8 @@ const en = {
     status: 'Status',
     hours: 'Working hours',
     sections: 'On this page',
-    /** The buttons under the screens beside the heading, in the order of `places` (home/screens.tsx). */
-    screensLabel: 'Pick a screen',
-    screens: { web: 'Web', mobile: 'Mobile', game: 'Game', desktop: 'Desktop' },
+    /** The five cards under the heading (components/site/home/every-screen.tsx). */
+    screens: { label: 'What I do', web: 'Web', mobile: 'Mobile', game: 'Games', desktop: 'Desktop', cad: '3D' },
     /**
      * Quotes, one after another (components/site/home/quotes.tsx); `mark` is the part that is
      * lit. Atatürk's are translated. Add only what has a known source.
@@ -218,13 +217,12 @@ const en = {
       ],
     },
     eyebrow: 'From idea to product, on every screen.',
-    // The heading draws a line under `mark` and runs through `places` once, then rests on the
-    // first: the one written in `eyebrow` (components/site/home/hero.tsx).
-    mark: 'product',
-    places: ['on every screen', 'on the web', 'on mobile', 'in games', 'on the desktop'],
+    // The end of `eyebrow` that is lit; the five cards below show it (components/site/home/hero.tsx).
+    mark: 'on every screen.',
     greeting: "Hi, I'm",
-    intro:
-      'I design and build software for the web, mobile, games and the desktop. From the first sketch to the version in the store, all in one pair of hands.',
+    intro: 'I build software for the web, mobile, games and the desktop, and make CAD drawings and 3D models.',
+    /** Follows `intro`, and is lit as the end of the heading is. */
+    introEnd: 'From the first sketch to the finished thing, all in one pair of hands.',
     talkProject: 'Let’s talk about your project',
     seeProducts: 'See my products',
     /** On the owner's birthday only (components/site/home/birthday.tsx). */

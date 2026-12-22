@@ -125,10 +125,10 @@ function Fields() {
         d="M262 58L410 34 398 120 250 146Z"
         strokeWidth="2"
         strokeDasharray="6 5"
-        className="motion-safe:animate-[screen-dash_2.4s_linear_infinite]"
+        className="motion-safe:animate-[drawing-dash_2.4s_linear_infinite]"
         {...fade(200)}
       />
-      <g className="motion-safe:animate-[screen-bob_3s_ease-in-out_infinite]" {...fade(900)}>
+      <g className="motion-safe:animate-[drawing-bob_3s_ease-in-out_infinite]" {...fade(900)}>
         <path d="M330 92c-9-12-14-18-14-25a14 14 0 0 1 28 0c0 7-5 13-14 25Z" fill="currentColor" stroke="none" />
         <circle cx="330" cy="67" r="5" fill="var(--surface)" stroke="none" />
       </g>
