@@ -784,7 +784,7 @@ export function Terminal() {
           type="button"
           onClick={restore}
           style={{ ...AVEN_COLORS, colorScheme: scheme }}
-          className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 fixed right-4 bottom-4 z-50 flex h-9 items-center gap-2 rounded-full border border-(color:--term-border) bg-(color:--term-bg) px-3 font-mono text-xs text-(color:--term-fg) shadow-lg transition-colors outline-none hover:border-(color:--term-accent) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) max-md:bottom-[calc(84px+env(safe-area-inset-bottom))]"
+          className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 fixed right-4 bottom-4 z-50 flex h-9 items-center gap-2 rounded-full border border-(color:--term-border) bg-(color:--term-bg) pr-4 pl-3 font-mono text-sm text-(color:--term-fg) shadow-lg transition-colors outline-none hover:border-(color:--term-accent) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) max-md:bottom-[calc(84px+env(safe-area-inset-bottom))]"
         >
           <SquareTerminal className="size-4 text-(color:--term-accent)" aria-hidden="true" />
           {USER}@{HOST}

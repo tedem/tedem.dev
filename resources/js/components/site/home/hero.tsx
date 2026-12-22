@@ -48,7 +48,7 @@ export function Availability() {
   return (
     <p
       data-phase={state}
-      className="glass status-pill flex w-fit items-center gap-2.5 rounded-full px-3 py-1.5 text-xs font-medium text-balance max-sm:gap-2 max-sm:px-2.5 max-sm:text-[0.6875rem]"
+      className="glass status-pill chip min-h-8 text-balance max-[22.5rem]:px-2"
       suppressHydrationWarning
     >
       <span className="status-pulse relative flex shrink-0">
@@ -115,13 +115,13 @@ function Actions() {
       <Button asChild size="lg" className="max-sm:h-12">
         <Link href={routes.contact().url}>
           {t.hero.talkProject}
-          <ArrowRight aria-hidden="true" />
+          <ArrowRight data-icon="inline-end" aria-hidden="true" />
         </Link>
       </Button>
       <Button asChild size="lg" variant="outline" className="opening-glass max-sm:h-12">
         <a href="#projects">
           {t.hero.seeProducts}
-          <ArrowDown aria-hidden="true" />
+          <ArrowDown data-icon="inline-end" aria-hidden="true" />
         </a>
       </Button>
     </div>
@@ -146,11 +146,11 @@ function DayStrip({ currentHour, weekend }: { currentHour: number | null; weeken
     <div aria-hidden="true">
       <div className="relative flex h-12 items-end gap-0.5 sm:gap-1">
         <Moon
-          className="absolute top-1.5 size-3.5 -translate-x-1/2 text-sky-500"
+          className="absolute top-1.5 size-3 -translate-x-1/2 text-sky-500"
           style={{ left: middleOf(SLEEP_HOURS.start, SLEEP_HOURS.end) }}
         />
         <Coffee
-          className="absolute top-1.5 size-3.5 -translate-x-1/2 text-amber-500"
+          className="absolute top-1.5 size-3 -translate-x-1/2 text-amber-500"
           style={{ left: middleOf(WORKING_HOURS.end, 24) }}
         />
         {HOURS.map((hour) => {
@@ -272,7 +272,7 @@ function Day() {
 
         {/* min-h reserves each line so nothing shifts when the clock mounts. */}
         <div className="mt-auto">
-          <p className="flex min-h-6 items-center gap-2.5 font-medium">
+          <p className="flex min-h-6 items-center gap-3 font-medium">
             {ready && (
               <>
                 <StatusDot phase={phase ?? 'away'} />
@@ -286,7 +286,7 @@ function Day() {
               </>
             )}
           </p>
-          <p className="text-muted-foreground mt-1 min-h-6 text-sm">{differenceLabel}</p>
+          <p className="text-muted-foreground mt-2 min-h-6 text-sm">{differenceLabel}</p>
         </div>
       </section>
 
@@ -322,10 +322,7 @@ export default function Hero() {
       {/* Open on the canvas, as every other page starts (page-intro.tsx), on the columns of the
           cards that follow: from lg the status stands over the first, the words over the second. */}
       <Container
-        className={cn(
-          'opening flex flex-col gap-6 pb-8 md:pb-10 lg:grid lg:grid-cols-7 lg:gap-x-4 lg:gap-y-9 lg:pb-12',
-          PAGE_TOP,
-        )}
+        className={cn('opening flex flex-col gap-6 pb-10 lg:grid lg:grid-cols-7 lg:gap-x-4 lg:pb-12', PAGE_TOP)}
       >
         <Light />
 
@@ -341,8 +338,8 @@ export default function Hero() {
           <Eyebrow />
         </h1>
 
-        <div className="flex flex-col gap-7 lg:col-span-5">
-          <p className="text-muted-foreground max-w-[37.25rem] text-[1.0625rem]/[1.5] font-medium tracking-[-0.01em] text-pretty lg:max-w-[47rem] lg:text-[1.1875rem]/[1.5] lg:tracking-[-0.015em]">
+        <div className="flex flex-col gap-6 lg:col-span-5">
+          <p className="text-muted-foreground text-lead max-w-[37.25rem] font-medium tracking-[-0.01em] text-pretty lg:max-w-[47rem]">
             {t.hero.intro} <span className="text-foreground">{t.hero.introEnd}</span>
           </p>
           <Actions />

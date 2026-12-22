@@ -50,7 +50,7 @@ function TrackingStatus() {
   const t = useMessages();
 
   return (
-    <p className="text-muted-foreground flex items-center gap-2 text-xs font-medium">
+    <p className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
       <StatusDot />
       {t.cookies.noTracking}
     </p>
@@ -72,23 +72,23 @@ function CategoryRow({
   const copy = t.cookies.categories[category];
 
   return (
-    <li className="px-gutter flex flex-wrap gap-4 py-5 sm:gap-6">
+    <li className="px-gutter flex flex-wrap gap-4 py-6 sm:gap-6">
       {/* The switch goes under the text only where enlarged text needs the whole width. */}
       <div className="min-w-0 flex-[1_1_9rem]">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h3 id={`${id}-title`} className="text-sm font-medium">
             {copy.title}
           </h3>
-          {locked && <span className="text-muted-foreground text-[0.6875rem] font-medium">{t.cookies.alwaysOn}</span>}
+          {locked && <span className="text-muted-foreground text-xs font-medium">{t.cookies.alwaysOn}</span>}
         </div>
 
-        <p id={`${id}-text`} className="text-muted-foreground mt-1.5 text-sm/6 text-pretty">
+        <p id={`${id}-text`} className="text-muted-foreground mt-2 text-sm/6 text-pretty">
           {copy.text}
         </p>
 
-        <ul className="mt-3 flex flex-wrap gap-1.5">
+        <ul className="mt-6 flex flex-wrap gap-2">
           {COOKIES[category].map((name) => (
-            <li key={name} className="border-border rounded-full border px-2.5 py-0.5 text-xs font-medium">
+            <li key={name} className="chip border-border border">
               {name}
             </li>
           ))}
@@ -103,7 +103,7 @@ function CategoryRow({
           aria-labelledby={`${id}-title`}
           aria-describedby={`${id}-text`}
         />
-        <span className="text-muted-foreground text-[0.6875rem] font-medium" aria-hidden="true">
+        <span className="text-muted-foreground text-xs font-medium" aria-hidden="true">
           {locked || checked ? t.cookies.on : t.cookies.off}
         </span>
       </div>
@@ -127,7 +127,7 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
       <DialogContent
         closeLabel={t.common.close}
         // Outside .site-root, so the capsule and glass buttons and the cards' corners are set here.
-        className="[&_[data-slot=button][data-variant=outline]]:glass max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] gap-0 overflow-y-auto rounded-[1.75rem] p-0 break-words sm:max-w-lg [&_[data-slot=button]]:rounded-full"
+        className="[&_[data-slot=button][data-variant=outline]]:glass max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] gap-0 overflow-y-auto rounded-2xl p-0 break-words sm:max-w-lg [&_[data-slot=button]]:rounded-full"
       >
         <div className="border-border p-gutter border-b">
           <Eyebrow />
@@ -141,13 +141,13 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
             href={`${routes.privacy().url}#cookies`}
             onClick={() => setCookieSettingsOpen(false)}
             className={cn(
-              'group text-foreground mt-3 inline-flex items-center gap-1.5 text-sm font-medium transition-colors',
+              'group text-foreground mt-6 inline-flex items-center gap-2 text-sm font-medium transition-colors',
               focusRing,
             )}
           >
             <span className="link-slide">{t.cookies.policyLink}</span>
             <ArrowRight
-              className="size-3.5 transition-transform motion-safe:group-hover:translate-x-0.5"
+              className="size-4 transition-transform motion-safe:group-hover:translate-x-0.5"
               aria-hidden="true"
             />
           </Link>
@@ -165,7 +165,7 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
           ))}
         </ul>
 
-        <div className="border-border p-gutter flex flex-col-reverse gap-2 border-t sm:flex-row sm:items-center max-sm:[&>button]:h-auto max-sm:[&>button]:min-h-11 max-sm:[&>button]:py-1.5 max-sm:[&>button]:whitespace-normal">
+        <div className="border-border p-gutter flex flex-col-reverse gap-3 border-t sm:flex-row sm:items-center sm:gap-2 max-sm:[&>button]:h-auto max-sm:[&>button]:min-h-11 max-sm:[&>button]:py-1.5 max-sm:[&>button]:whitespace-normal">
           <Button type="button" variant="outline" className="sm:mr-auto" onClick={rejectAll}>
             {t.cookies.rejectAll}
           </Button>
@@ -198,31 +198,28 @@ function Banner() {
       className={cn(
         'fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 sm:inset-x-auto sm:left-6 sm:w-[25rem] md:bottom-6',
         // Never over the header: on a short screen or with large text the text scrolls, the answers stay.
-        'glass glass-thick flex max-h-[calc(100dvh-84px-4.75rem)] flex-col overflow-hidden rounded-3xl md:max-h-[calc(100dvh-6.5rem)]',
+        'glass glass-thick flex max-h-[calc(100dvh-84px-4.75rem)] flex-col overflow-hidden rounded-2xl max-sm:overflow-y-auto md:max-h-[calc(100dvh-6.5rem)]',
         'sideways:left-[max(0.75rem,env(safe-area-inset-left))] sideways:right-[max(0.75rem,env(safe-area-inset-right))] sideways:mx-auto sideways:w-auto sideways:max-w-4xl sideways:flex-row sideways:md:bottom-[max(0.75rem,env(safe-area-inset-bottom))]',
         'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300',
       )}
     >
-      <div className="sideways:flex sideways:flex-1 sideways:flex-col sideways:[justify-content:safe_center] sideways:py-3 sideways:pr-2 sideways:pl-5 min-h-0 overflow-y-auto p-4 sm:p-6">
+      <div className="sideways:flex sideways:flex-1 sideways:flex-col sideways:[justify-content:safe_center] sideways:py-3 sideways:pr-2 sideways:pl-6 min-h-0 overflow-y-auto p-4 sm:p-6">
         <div className="sideways:hidden mb-4 flex items-center justify-between gap-4 max-sm:hidden">
           <Eyebrow />
           <TrackingStatus />
         </div>
 
-        <h2
-          id={titleId}
-          className="text-base/[1.3] font-medium tracking-[-0.02em] text-balance sm:text-[1.0625rem]/[1.3]"
-        >
+        <h2 id={titleId} className="text-base/[1.3] font-medium tracking-[-0.02em] text-balance sm:text-lg/[1.3]">
           {t.cookies.title}
         </h2>
-        <p className="text-muted-foreground sideways:mt-1 sideways:text-[0.8125rem]/[1.4] mt-1.5 text-sm/5 text-pretty sm:mt-2 sm:text-sm/6">
+        <p className="text-muted-foreground sideways:mt-1 sideways:text-sm/5 mt-2 text-sm/5 text-pretty sm:text-sm/6">
           {t.cookies.text}
         </p>
       </div>
 
       {/* Accept and reject at the same size: neither answer is nudged. */}
-      <div className="border-border sideways:w-[min(50%,19rem)] sideways:justify-center sideways:gap-[4px] sideways:border-t-0 sideways:py-[min(0.75rem,8px)] sideways:pr-4 sideways:pl-3 flex shrink-0 flex-col gap-1 border-t p-4 pt-3 sm:gap-2 sm:p-6 sm:pt-5">
-        <div className="sideways:gap-y-[4px] grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.75rem),1fr))] gap-2">
+      <div className="border-border sideways:w-[min(50%,19rem)] sideways:justify-center sideways:gap-1 sideways:border-t-0 sideways:px-4 sideways:py-1 flex shrink-0 flex-col gap-3 border-t p-4 sm:p-6">
+        <div className="sideways:gap-y-1 grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.75rem),1fr))] gap-2">
           <Button
             type="button"
             variant="outline"
@@ -242,7 +239,7 @@ function Banner() {
         <Button
           type="button"
           variant="ghost"
-          className="text-muted-foreground sideways:h-[min(2rem,38px)] sideways:leading-none w-full max-sm:h-8"
+          className="text-muted-foreground sideways:h-[min(2rem,38px)] sideways:leading-none w-full"
           onClick={() => setCookieSettingsOpen(true)}
         >
           {t.cookies.customize}

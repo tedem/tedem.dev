@@ -13,10 +13,7 @@ export function BreadcrumbList({ className, ...props }: ComponentProps<'ol'>) {
   return (
     <ol
       data-slot="breadcrumb-list"
-      className={cn(
-        'text-muted-foreground flex min-w-0 items-center gap-1.5 text-sm whitespace-nowrap sm:gap-2.5',
-        className,
-      )}
+      className={cn('text-muted-foreground flex min-w-0 items-center gap-2 text-sm whitespace-nowrap', className)}
       {...props}
     />
   );
@@ -27,7 +24,7 @@ export function BreadcrumbItem({ className, ...props }: ComponentProps<'li'>) {
   return (
     <li
       data-slot="breadcrumb-item"
-      className={cn('inline-flex shrink-0 items-center gap-1.5 last:min-w-0 last:shrink', className)}
+      className={cn('inline-flex shrink-0 items-center gap-2 last:min-w-0 last:shrink', className)}
       {...props}
     />
   );
@@ -63,7 +60,7 @@ export function BreadcrumbSeparator({ children, className, ...props }: Component
       data-slot="breadcrumb-separator"
       role="presentation"
       aria-hidden="true"
-      className={cn('shrink-0 [&>svg]:size-3.5', className)}
+      className={cn('shrink-0 [&>svg]:size-4', className)}
       {...props}
     >
       {children ?? <ChevronRightIcon />}

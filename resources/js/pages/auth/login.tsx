@@ -64,13 +64,13 @@ export default function Login({ status, canResetPassword, registerUrl }: Props) 
                 <InputError message={errors.password} />
               </div>
 
-              <div className="flex items-center space-x-3">
+              <div className="flex items-center gap-2">
                 <Checkbox id="remember" name="remember" tabIndex={3} />
                 <Label htmlFor="remember">Remember me</Label>
               </div>
 
-              <Button type="submit" className="mt-4 w-full" tabIndex={4} disabled={processing} data-test="login-button">
-                {processing && <Spinner />}
+              <Button type="submit" className="w-full" tabIndex={4} disabled={processing} data-test="login-button">
+                {processing && <Spinner data-icon="inline-start" />}
                 Log in
               </Button>
             </div>
@@ -87,7 +87,7 @@ export default function Login({ status, canResetPassword, registerUrl }: Props) 
         )}
       </Form>
 
-      {status && <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>}
+      {status && <div className="text-center text-sm font-medium text-green-600">{status}</div>}
     </>
   );
 }

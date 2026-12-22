@@ -265,7 +265,7 @@ export function LimonCheck({ className }: { className?: string }) {
         ref={screen}
         className={cn(
           moment.stage === 'clearing' && 'opacity-0',
-          'relative h-[calc(13lh+1.75rem)] overflow-hidden px-5 pt-7 transition-opacity duration-400 max-sm:h-[calc(19lh+1.25rem)] max-sm:pt-5 md:px-7 xl:px-8',
+          'px-gutter relative h-[calc(13lh+2rem)] overflow-hidden pt-8 transition-opacity duration-400 max-sm:h-[calc(19lh+1.5rem)] max-sm:pt-6 md:px-8 lg:max-xl:pr-6',
         )}
       >
         <div ref={lines}>

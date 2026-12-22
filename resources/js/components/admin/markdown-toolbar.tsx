@@ -262,7 +262,7 @@ export function MarkdownToolbar({
       className={cn('flex [scrollbar-width:none] items-center overflow-x-auto', className)}
     >
       {GROUPS.map((group, groupIndex) => (
-        <div key={groupIndex} className="flex items-center">
+        <div key={groupIndex} className="flex items-center gap-0.5">
           {groupIndex > 0 && <span aria-hidden="true" className="bg-border mx-1 h-4 w-px" />}
           {group.map((action) => {
             index += 1;
@@ -293,7 +293,7 @@ export function MarkdownToolbar({
                 </TooltipTrigger>
                 <TooltipContent side="bottom" sideOffset={6}>
                   {action.label}
-                  {action.keys && <Kbd className="ml-1">{action.keys.map(keyLabel).join(isApple ? '' : '+')}</Kbd>}
+                  {action.keys && <Kbd>{action.keys.map(keyLabel).join(isApple ? '' : '+')}</Kbd>}
                 </TooltipContent>
               </Tooltip>
             );

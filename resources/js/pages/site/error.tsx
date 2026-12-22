@@ -1,5 +1,5 @@
 import { cell, Cells } from '@/components/site/cells';
-import { GUTTER, PAGE_TOP } from '@/components/site/container';
+import { GUTTER, PAGE_BOTTOM, PAGE_TOP } from '@/components/site/container';
 import { HoleGame } from '@/components/site/hole-game';
 import { Button } from '@/ui/button';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
@@ -43,7 +43,7 @@ export default function ErrorPage({ status }: { status: Status }) {
 
       <section
         className={cn(
-          'grid min-h-[36rem] content-start items-start gap-x-4 gap-y-10 pb-16',
+          'grid min-h-[36rem] content-start items-start gap-x-4 gap-y-10 pb-10 lg:pb-12',
           PAGE_TOP,
           // On the same columns as the four cards below, so the game stands over the last two.
           status === 404 && 'lg:grid-cols-2',
@@ -51,32 +51,30 @@ export default function ErrorPage({ status }: { status: Status }) {
         )}
       >
         <div className="flex min-w-0 flex-col gap-6">
-          <p className="glass text-muted-foreground w-fit rounded-full px-2.5 py-1 text-xs font-medium tabular-nums">
-            {t.errors.label(status)}
-          </p>
-          <h1 className="text-[2.25rem]/[1.1] font-medium tracking-[-0.04em] text-pretty sm:text-[3rem]/[1.05]">
+          <p className="glass chip text-muted-foreground min-h-8 tabular-nums">{t.errors.label(status)}</p>
+          <h1 className="text-[min(2.5rem,11.5vw)]/[1.05] font-medium tracking-[-0.05em] text-pretty sm:text-[3.5rem]/[1.02]">
             {title}
           </h1>
-          <div className="flex max-w-[37.25rem] flex-col gap-3 text-[1.0625rem]/[1.5] tracking-[-0.01em]">
+          <div className="text-lead flex max-w-[37.25rem] flex-col gap-3 tracking-[-0.01em]">
             {status === 404 && (
-              <code className="bg-muted line-clamp-2 w-fit rounded-md px-1.5 py-0.5 font-mono text-[0.875em] break-all">
+              <code className="bg-muted line-clamp-2 w-fit rounded-sm px-1.5 py-0.5 font-mono text-sm break-all">
                 {path}
               </code>
             )}
             <p className="text-muted-foreground text-pretty">{message}</p>
           </div>
 
-          <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col gap-3 sm:flex-row sm:gap-2">
             <Button size="lg" className="max-sm:h-12" asChild>
               <Link href={home}>
-                <ArrowLeft aria-hidden="true" />
+                <ArrowLeft data-icon="inline-start" aria-hidden="true" />
                 {t.common.backHome}
               </Link>
             </Button>
             <Button size="lg" variant="outline" className="max-sm:h-12" asChild>
               <Link href={routes.contact().url}>
                 {t.errors.reportProblem}
-                <ArrowRight aria-hidden="true" />
+                <ArrowRight data-icon="inline-end" aria-hidden="true" />
               </Link>
             </Button>
           </div>
@@ -92,7 +90,7 @@ export default function ErrorPage({ status }: { status: Status }) {
         )}
       </section>
 
-      <nav aria-labelledby="error-nav-title" className="pb-24 lg:pb-32">
+      <nav aria-labelledby="error-nav-title" className={PAGE_BOTTOM}>
         <h2 id="error-nav-title" className="sr-only">
           {t.errors.tryThese}
         </h2>
@@ -103,17 +101,17 @@ export default function ErrorPage({ status }: { status: Status }) {
                 href={href}
                 className={cn(
                   cell,
-                  'group hover:bg-card flex flex-1 flex-col gap-10 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
+                  'group hover:bg-card flex flex-1 flex-col gap-8 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
                   focusRing,
                 )}
               >
                 <span className="text-muted-foreground text-xs font-medium tabular-nums" aria-hidden="true">
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                <span className="flex items-center justify-between gap-4 text-lg/[1.3] font-medium tracking-[-0.02em]">
+                <span className="flex items-center justify-between gap-3 text-lg/[1.3] font-medium tracking-[-0.02em]">
                   {label}
                   <ArrowRight
-                    className="text-subtle group-hover:text-foreground size-4 transition-transform motion-safe:group-hover:translate-x-0.5"
+                    className="text-subtle group-hover:text-foreground size-5 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5"
                     aria-hidden="true"
                   />
                 </span>

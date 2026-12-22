@@ -12,7 +12,7 @@ export default function BrandMark({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        'bg-accent-foreground text-accent flex shrink-0 items-center justify-center rounded-[28%] text-sm select-none',
+        'bg-accent-foreground text-accent flex shrink-0 items-center justify-center rounded-[calc(100%*0.28)] text-sm select-none',
         className,
       )}
     >

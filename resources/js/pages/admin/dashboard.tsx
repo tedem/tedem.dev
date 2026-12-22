@@ -60,7 +60,7 @@ function Stat({
         <span className={eyebrow}>{label}</span>
         <Icon className="text-subtle size-4" aria-hidden="true" />
       </span>
-      <span className="mt-8 flex items-center gap-2.5 text-[2rem] leading-none font-medium tracking-[-0.04em] tabular-nums">
+      <span className="mt-6 flex items-center gap-2 text-[2rem] leading-none font-medium tracking-[-0.04em] tabular-nums">
         {number.format(value)}
         {attention && <span className="bg-brand size-2 rounded-full" aria-hidden="true" />}
       </span>
@@ -68,7 +68,7 @@ function Stat({
     </>
   );
 
-  const className = 'card flex h-full flex-col gap-2 rounded-3xl p-6';
+  const className = 'card p-gutter flex h-full flex-col gap-2';
 
   return (
     <li className="flex flex-col">
@@ -119,9 +119,11 @@ function Overview({ overview }: { overview: Overview }) {
           Most read
         </h2>
 
-        <div className="card overflow-hidden rounded-3xl">
+        <div className="card overflow-hidden">
           {topPosts.length === 0 ? (
-            <p className="text-muted-foreground p-6 text-sm">No reads yet. Posts show up here once people read them.</p>
+            <p className="text-muted-foreground p-gutter text-sm">
+              No reads yet. Posts show up here once people read them.
+            </p>
           ) : (
             <ol className="divide-border divide-y">
               {topPosts.map((post) => (
@@ -130,7 +132,7 @@ function Overview({ overview }: { overview: Overview }) {
                     href={post.url}
                     target="_blank"
                     rel="noreferrer"
-                    className={cn(cardLink, 'group flex items-center gap-4 px-6 py-3.5 text-sm')}
+                    className={cn(cardLink, 'group px-gutter flex items-center gap-4 py-4 text-sm')}
                   >
                     <span className="min-w-0 flex-1 truncate font-medium">{post.title}</span>
                     <span className="text-muted-foreground shrink-0 text-xs font-medium tabular-nums">
@@ -166,7 +168,7 @@ export default function Dashboard({ overview }: { overview: Overview | null }) {
           overview && (
             <Button asChild>
               <Link href={createPost()}>
-                <Plus aria-hidden="true" />
+                <Plus data-icon="inline-start" aria-hidden="true" />
                 New post
               </Link>
             </Button>
@@ -183,12 +185,12 @@ export default function Dashboard({ overview }: { overview: Overview | null }) {
           <ul className={cn(cells, 'md:grid-cols-3')}>
             {SHORTCUTS.map(({ title, description, href, icon: Icon }) => (
               <li key={title} className="flex flex-col">
-                <Link href={href} className={cn(cardLink, 'card flex h-full flex-col gap-1 rounded-3xl p-6')}>
+                <Link href={href} className={cn(cardLink, 'card p-gutter flex h-full flex-col gap-2')}>
                   <span
                     aria-hidden="true"
-                    className="bg-foreground/[0.06] mb-6 flex size-10 items-center justify-center rounded-2xl"
+                    className="bg-foreground/[0.06] mb-6 flex size-10 items-center justify-center rounded-full"
                   >
-                    <Icon className="size-4" />
+                    <Icon className="size-5" />
                   </span>
                   <span className="text-sm font-medium">{title}</span>
                   <span className="text-muted-foreground text-sm">{description}</span>

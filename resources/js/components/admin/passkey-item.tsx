@@ -6,16 +6,16 @@ import type { Passkey } from '@/types/auth';
 
 export default function PasskeyItem({ passkey }: { passkey: Passkey }) {
   return (
-    <div className="flex items-center justify-between border-b p-4 last:border-b-0">
-      <div className="flex items-center gap-4">
-        <div className="bg-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
-          <KeyRound className="text-muted-foreground h-5 w-5" />
+    <div className="flex items-center justify-between gap-4 border-b p-4 last:border-b-0">
+      <div className="flex items-center gap-3">
+        <div className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+          <KeyRound className="text-muted-foreground size-5" />
         </div>
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2">
             <p className="font-medium tracking-tight">{passkey.name}</p>
             {passkey.authenticator && (
-              <span className="bg-muted text-muted-foreground ring-border inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset">
+              <span className="bg-muted text-muted-foreground ring-border chip ring-1 ring-inset">
                 {passkey.authenticator}
               </span>
             )}
@@ -38,8 +38,12 @@ export default function PasskeyItem({ passkey }: { passkey: Passkey }) {
         description="You will no longer be able to sign in with this passkey. You can add a new one at any time."
         confirmLabel="Remove passkey"
         trigger={
-          <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10 hover:text-destructive">
-            <Trash2 className="h-4 w-4" />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+          >
+            <Trash2 />
             <span className="sr-only">Remove {passkey.name}</span>
           </Button>
         }

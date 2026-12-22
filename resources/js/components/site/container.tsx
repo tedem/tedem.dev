@@ -15,6 +15,12 @@ export const GUTTER = 'px-gutter md:px-12 lg:px-8';
  */
 export const PAGE_TOP = 'pt-20 md:pt-32';
 
+/** The space over a section, between it and the one before: 96px, 128px from lg. */
+export const SECTION_TOP = 'pt-24 lg:pt-32';
+
+/** The same space between the last section of a page and the footer. */
+export const PAGE_BOTTOM = 'pb-24 lg:pb-32';
+
 /** Two columns from xl: the 213px side menu column of laravel.com/cloud, then the content. */
 export const SIDEBAR_GRID = 'xl:grid xl:grid-cols-[213px_minmax(0,1fr)]';
 

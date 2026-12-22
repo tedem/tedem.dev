@@ -64,7 +64,7 @@ export function ConfirmDialog({
         role="alertdialog"
         showCloseButton={false}
         aria-busy={busy}
-        className="p-gutter max-h-[calc(100dvh-2rem)] overflow-y-auto sm:p-6"
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           if (!trigger) opener.current = document.activeElement;
@@ -100,7 +100,7 @@ export function ConfirmDialog({
             className="aria-disabled:cursor-wait aria-disabled:opacity-60"
             onClick={() => !busy && onConfirm()}
           >
-            {busy && <Spinner />}
+            {busy && <Spinner data-icon="inline-start" />}
             {confirmLabel}
           </Button>
         </DialogFooter>

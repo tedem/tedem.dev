@@ -46,8 +46,8 @@ export function Birthday() {
 
   return (
     <p className="motion-safe:animate-in motion-safe:fade-in-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium">
-      <span className="flex items-center gap-2">
-        <Cake className="size-4" aria-hidden="true" />
+      <span className="flex items-center gap-1.5">
+        <Cake className="size-3" aria-hidden="true" />
         {t.hero.birthday}
       </span>
       <button

@@ -15,7 +15,7 @@ function AvailabilityStatus() {
   const t = useMessages();
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1.5">
       <StatusDot />
       <CellLabel>{t.contact.availability}</CellLabel>
     </div>
@@ -36,7 +36,7 @@ function EmailCard() {
     <div
       className={cn(
         cell,
-        'relative isolate flex flex-col gap-10 overflow-hidden md:flex-row md:items-end md:justify-between',
+        'relative isolate flex flex-col gap-6 overflow-hidden md:flex-row md:items-end md:justify-between',
       )}
     >
       {/* A green light behind the address, the color of the status dot: the door is open. */}
@@ -56,18 +56,22 @@ function EmailCard() {
         >
           {EMAIL}
         </a>
-        <p className="text-muted-foreground mt-2 text-sm">{t.contact.replyTime}</p>
+        <p className="text-muted-foreground mt-3 text-sm">{t.contact.replyTime}</p>
       </div>
 
       <div className="flex shrink-0 flex-wrap gap-2">
         <Button size="lg" asChild>
           <a href={mailtoWithSubject(t.contact.emailSubject)}>
-            <Mail aria-hidden="true" />
+            <Mail data-icon="inline-start" aria-hidden="true" />
             {t.contact.getInTouch}
           </a>
         </Button>
         <Button size="lg" variant="outline" type="button" onClick={() => copy(EMAIL)}>
-          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          {copied ? (
+            <Check data-icon="inline-start" aria-hidden="true" />
+          ) : (
+            <Copy data-icon="inline-start" aria-hidden="true" />
+          )}
           {copied ? t.contact.copied : t.contact.copyEmail}
         </Button>
 
@@ -93,13 +97,13 @@ function SocialCell({ social }: { social: SocialLink }) {
         rel="noopener noreferrer"
         className={cn(
           cell,
-          'group hover:bg-card relative isolate flex flex-1 flex-col gap-8 overflow-hidden transition-[background-color,translate] motion-safe:hover:-translate-y-0.5 max-sm:p-5',
+          'group hover:bg-card relative isolate flex flex-1 flex-col gap-8 overflow-hidden transition-[background-color,translate] motion-safe:hover:-translate-y-0.5 max-sm:p-4',
           focusRing,
         )}
       >
         <SocialGlow social={social} mark />
         <span className="flex items-start justify-between">
-          <span aria-hidden="true" className="glass flex size-11 items-center justify-center rounded-2xl">
+          <span aria-hidden="true" className="glass flex size-10 items-center justify-center rounded-full">
             <Icon className="size-5" />
           </span>
           <ArrowUpRight
@@ -109,7 +113,7 @@ function SocialCell({ social }: { social: SocialLink }) {
         </span>
         <span>
           <span className="block text-sm font-medium">{label}</span>
-          <span className="text-muted-foreground block truncate text-sm">{handle}</span>
+          <span className="text-muted-foreground mt-0.5 block truncate text-sm">{handle}</span>
           <span className="sr-only">{t.common.opensInNewTab}</span>
         </span>
       </a>

@@ -47,7 +47,7 @@ export default function ManageTwoFactor(props: Props) {
   return (
     <SettingsSection title="Two-factor authentication" description="Manage your two-factor authentication settings">
       {twoFactorEnabled ? (
-        <div className="flex flex-col items-start justify-start space-y-4">
+        <div className="flex flex-col items-start justify-start gap-6">
           <p className="text-muted-foreground text-sm">
             You will be prompted for a secure, random pin during login, which you can retrieve from the TOTP-supported
             application on your phone.
@@ -70,7 +70,7 @@ export default function ManageTwoFactor(props: Props) {
           />
         </div>
       ) : (
-        <div className="flex flex-col items-start justify-start space-y-4">
+        <div className="flex flex-col items-start justify-start gap-6">
           <p className="text-muted-foreground text-sm">
             When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin can
             be retrieved from a TOTP-supported application on your phone.
@@ -79,7 +79,7 @@ export default function ManageTwoFactor(props: Props) {
           <div>
             {hasSetupData ? (
               <Button onClick={() => setShowSetupModal(true)}>
-                <ShieldCheck />
+                <ShieldCheck data-icon="inline-start" />
                 Continue setup
               </Button>
             ) : (

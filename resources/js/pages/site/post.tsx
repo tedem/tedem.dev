@@ -1,7 +1,7 @@
 import BrandMark from '@/components/shared/brand-mark';
 import Comments from '@/components/site/comments';
 import { cell, Cells } from '@/components/site/cells';
-import { GUTTER, PAGE_TOP } from '@/components/site/container';
+import { GUTTER, PAGE_BOTTOM, PAGE_TOP, SECTION_TOP } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
 import { readingProgress, ReadingMeter, useReadingPercent } from '@/components/site/post-insights';
 import { QuoteSelection } from '@/components/site/quote-selection';
@@ -156,7 +156,7 @@ function ReadingProgress({
         className="pointer-events-none fixed inset-x-0 top-[calc(3.75rem-2px)] z-50 md:top-[calc(4.25rem-2px)] lg:px-10"
       >
         <div className={cn('mx-auto max-w-7xl', GUTTER)}>
-          <div className="mx-7 h-0.5">
+          <div className="mx-8 h-0.5">
             {/* Scaled from the script alone: a scale-x-* class would multiply with it. */}
             <div
               ref={bar}
@@ -175,7 +175,7 @@ function ReadingProgress({
         className="pointer-events-none fixed inset-x-0 top-[calc(3.5rem+0.75rem)] z-[60] flex justify-center px-4 md:top-[calc(4rem+0.75rem)]"
       >
         {finished && (
-          <p className="glass glass-thick motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 rounded-full px-4 py-2 text-xs font-medium">
+          <p className="glass glass-thick chip motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 min-h-8">
             {t.posts.tab.finished}
           </p>
         )}
@@ -231,12 +231,12 @@ function PostHeader({ post, commentCount }: { post: Post; commentCount: number }
   return (
     <header className={cn('relative isolate pb-10 lg:pb-12', PAGE_TOP, GUTTER)}>
       <div className="relative">
-        <nav aria-label={t.posts.breadcrumb} className="mb-8 flex sm:mb-10">
-          <ol className="glass flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap">
+        <nav aria-label={t.posts.breadcrumb} className="mb-6 flex">
+          <ol className="glass chip min-h-8 whitespace-nowrap">
             <li>
               <Link
                 href={routes.posts().url}
-                className={cn('text-muted-foreground hover:text-foreground transition-colors', focusRing)}
+                className={cn('touch-hit text-muted-foreground hover:text-foreground transition-colors', focusRing)}
               >
                 {t.nav.posts}
               </Link>
@@ -244,7 +244,7 @@ function PostHeader({ post, commentCount }: { post: Post; commentCount: number }
             <li aria-hidden="true" className="text-subtle">
               /
             </li>
-            <li className="text-foreground text-xs font-medium tabular-nums" aria-current="page">
+            <li className="text-foreground tabular-nums" aria-current="page">
               <span className="sr-only">{t.posts.postCode} </span>#{post.publicId}
             </li>
           </ol>
@@ -252,19 +252,19 @@ function PostHeader({ post, commentCount }: { post: Post; commentCount: number }
 
         <h1
           id="post-title"
-          className="max-w-4xl text-[2.25rem]/[1.08] font-medium tracking-[-0.045em] text-balance sm:text-[3rem]/[1.05] lg:text-[3.5rem]/[1.02]"
+          className="max-w-4xl text-[min(2.5rem,11.5vw)]/[1.05] font-medium tracking-[-0.045em] text-balance sm:text-[3.5rem]/[1.02]"
         >
           {post.title}
         </h1>
       </div>
 
       {post.description && (
-        <p className="text-muted-foreground mt-6 max-w-3xl text-[1.125rem]/[1.55] tracking-[-0.01em] text-pretty">
+        <p className="text-muted-foreground text-lead mt-6 max-w-3xl tracking-[-0.01em] text-pretty">
           <Lead text={post.description} />
         </p>
       )}
 
-      <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-16">
+      <dl className="mt-6 grid grid-cols-2 gap-6 sm:flex sm:flex-wrap sm:gap-x-16">
         <Detail label={t.posts.published}>
           <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt, locale)}</time>
         </Detail>
@@ -344,10 +344,10 @@ function OutlineDisclosure({ outline }: { outline: readonly PostHeading[] }) {
   const t = useMessages();
 
   return (
-    <details className="group card mb-6 overflow-hidden lg:hidden">
+    <details className="group card mb-3 overflow-hidden md:mb-4 lg:hidden">
       <summary
         className={cn(
-          'flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-medium [&::-webkit-details-marker]:hidden',
+          'px-gutter flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-medium [&::-webkit-details-marker]:hidden',
           focusRing,
         )}
       >
@@ -360,7 +360,7 @@ function OutlineDisclosure({ outline }: { outline: readonly PostHeading[] }) {
           <span className="ml-2 inline-block transition-transform group-open:rotate-45">+</span>
         </span>
       </summary>
-      <div className="border-border border-t px-5 py-4">
+      <div className="border-border px-gutter border-t py-3">
         <OutlineLinks outline={outline} />
       </div>
     </details>
@@ -508,7 +508,7 @@ function AuthorCard() {
   return (
     <Link href={routes.about().url} className={cn('group flex items-center gap-3', focusRing)}>
       <BrandMark className="size-10 text-sm" />
-      <span className="flex min-w-0 flex-col">
+      <span className="flex min-w-0 flex-col gap-0.5">
         <span className="group-hover:text-primary text-sm font-medium transition-colors">{NAME}</span>
         <span className="text-muted-foreground truncate text-xs">{t.profile.role}</span>
       </span>
@@ -522,11 +522,11 @@ function Subscribe() {
 
   return (
     <>
-      <p className="text-muted-foreground text-sm leading-relaxed text-pretty">{t.posts.subscribe.text}</p>
-      <Button asChild className="mt-4 w-full">
+      <p className="text-muted-foreground text-sm/6 text-pretty">{t.posts.subscribe.text}</p>
+      <Button asChild className="mt-6 w-full">
         {/* Plain anchor: the feed is XML, not an Inertia page. */}
         <a href={routes.feed().url}>
-          <Rss aria-hidden="true" />
+          <Rss data-icon="inline-start" aria-hidden="true" />
           {t.posts.subscribe.action}
         </a>
       </Button>
@@ -538,7 +538,7 @@ function Subscribe() {
 function SidebarSection({ title, id, children }: { title: string; id: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="card p-6">
-      <h2 id={id} className="text-muted-foreground mb-5 text-xs font-medium">
+      <h2 id={id} className="text-muted-foreground mb-4 text-xs font-medium">
         {title}
       </h2>
       {children}
@@ -595,25 +595,25 @@ function Sidebar({ post, text, url }: { post: Post; text: React.RefObject<HTMLEl
   useEdgeFades(box);
 
   return (
-    <aside aria-label={t.posts.aboutPost} className="hidden pb-12 lg:block lg:pr-8 lg:pb-20">
+    <aside aria-label={t.posts.aboutPost} className="hidden lg:block lg:pr-8">
       {/* The side padding leaves room for the cards' shadows, which the box would cut off. */}
       <div
         ref={box}
-        className="no-scrollbar sticky top-24 -mx-4 max-h-[calc(100dvh-7rem)] scroll-py-16 overflow-y-auto [mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-top,0px),#000_calc(100%-var(--fade-bottom,0px)),transparent)] px-4 pb-4"
+        className="no-scrollbar sticky top-28 -mx-4 max-h-[calc(100dvh-7rem)] scroll-py-16 overflow-y-auto [mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-top,0px),#000_calc(100%-var(--fade-bottom,0px)),transparent)] px-4 pb-4"
       >
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           {(hasOutline || percent !== null) && (
             <div className="card p-6">
               {hasOutline && (
                 <nav aria-labelledby="sidebar-outline">
-                  <h2 id="sidebar-outline" className="text-muted-foreground mb-5 text-xs font-medium">
+                  <h2 id="sidebar-outline" className="text-muted-foreground mb-4 text-xs font-medium">
                     {t.posts.onThisPage}
                   </h2>
                   <OutlineLinks outline={post.outline} active={active} marker />
                 </nav>
               )}
               {percent !== null && (
-                <div className={cn(hasOutline && 'border-border mt-6 border-t pt-5')}>
+                <div className={cn(hasOutline && 'border-border mt-6 border-t pt-6')}>
                   <ReadingMeter percent={percent} minutes={post.readingMinutes} />
                 </div>
               )}
@@ -627,8 +627,9 @@ function Sidebar({ post, text, url }: { post: Post; text: React.RefObject<HTMLEl
               </h2>
               <AuthorCard />
             </section>
-            <section aria-labelledby="sidebar-share" className="border-border mt-5 border-t pt-5">
-              <h2 id="sidebar-share" className="text-muted-foreground mb-3 text-xs font-medium">
+            <section aria-labelledby="sidebar-share" className="border-border mt-6 border-t pt-6">
+              {/* The icons bring room of their own, so 8px here looks like the 16px under the other labels. */}
+              <h2 id="sidebar-share" className="text-muted-foreground mb-2 text-xs font-medium">
                 {t.posts.share.title}
               </h2>
               <ShareIcons title={post.title} url={url} />
@@ -659,21 +660,19 @@ function PostCard({ post, label }: { post: PostSummary; label: string }) {
       href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
       className={cn(
         cell,
-        'group hover:bg-card flex h-full flex-1 flex-col gap-6 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
+        'group hover:bg-card flex h-full flex-1 flex-col transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
         focusRing,
-        'rounded-[1.75rem]',
+        'rounded-2xl',
       )}
     >
-      <span className="glass text-muted-foreground w-fit rounded-full px-2.5 py-1 text-xs font-medium">{label}</span>
-      <span className="text-[1.5rem]/[1.25] font-medium tracking-[-0.03em] text-balance">
+      <span className="glass chip text-muted-foreground">{label}</span>
+      <span className="mt-8 text-2xl/[1.25] font-medium tracking-[-0.03em] text-balance">
         <span className="link-slide">{post.title}</span>
       </span>
       {post.description && (
-        <span className="text-muted-foreground -mt-3 line-clamp-2 text-[0.9375rem]/6 text-pretty">
-          {post.description}
-        </span>
+        <span className="text-muted-foreground mt-3 line-clamp-2 text-base/6 text-pretty">{post.description}</span>
       )}
-      <span className="text-muted-foreground mt-auto flex items-center justify-between gap-4 text-sm tabular-nums">
+      <span className="text-muted-foreground mt-auto flex items-center justify-between gap-4 pt-6 text-sm tabular-nums">
         <span>
           <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt, locale)}</time> ·{' '}
           {t.common.minutesRead(post.readingMinutes)}
@@ -695,8 +694,10 @@ function MorePosts({ newer, older }: { newer: PostSummary | null; older: PostSum
   );
 
   return (
-    <nav aria-labelledby="more-posts-title" className="pb-24 lg:pb-32">
-      <div className={cn('flex flex-wrap items-end justify-between gap-6 pt-16 pb-8 lg:pt-24', GUTTER)}>
+    <nav aria-labelledby="more-posts-title" className={PAGE_BOTTOM}>
+      <div
+        className={cn('flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pb-8 md:pb-10', SECTION_TOP, GUTTER)}
+      >
         <h2 id="more-posts-title" className={sectionTitle}>
           {t.posts.morePosts}
         </h2>
@@ -763,11 +764,11 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
           <PostHeader post={post} commentCount={commentCount} />
 
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
-            <div className={cn('min-w-0 pb-3 lg:pb-20', GUTTER)}>
+            <div className={cn('min-w-0 pb-3 md:pb-4', GUTTER)}>
               {hasOutline && <OutlineDisclosure outline={post.outline} />}
 
               {/* The text on a card of its own, as a page of paper on the canvas. */}
-              <div className="card px-gutter py-10 sm:px-10 md:px-14 md:py-14">
+              <div className="card p-gutter md:p-12">
                 <div
                   ref={body}
                   className="post-body max-w-[44rem]"
@@ -791,7 +792,7 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
         </article>
 
         <div className={GUTTER}>
-          <div className="card px-gutter py-10 sm:px-10 md:px-14 md:py-14 lg:mr-[20rem] xl:mr-[24rem]">
+          <div className="card p-gutter md:p-12 lg:w-[calc(100%-20rem)] xl:w-[calc(100%-24rem)]">
             <div className="max-w-[44rem]">
               <Comments comments={comments} post={post} />
             </div>

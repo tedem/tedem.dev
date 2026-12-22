@@ -121,19 +121,19 @@ export function QuoteSelection({ container, url }: { container: RefObject<HTMLEl
   const share = `https://x.com/intent/post?text=${encodeURIComponent(`“${selected.text}”`)}&url=${encodeURIComponent(link)}`;
   const copied = status === 'copied';
   const button =
-    'flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium whitespace-nowrap transition-colors outline-none hover:bg-foreground/8 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset pointer-coarse:h-[max(2.25rem,44px)] pointer-coarse:px-4';
+    'flex h-9 items-center gap-2 rounded-full pr-4 pl-3 text-sm font-medium whitespace-nowrap transition-colors outline-none hover:bg-foreground/8 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset pointer-coarse:h-[max(2.25rem,44px)] max-[22.5rem]:gap-1.5 max-[22.5rem]:pr-3 max-[22.5rem]:text-xs max-[22.5rem]:[&_svg]:size-3';
 
   return (
     // The insets clear the header and the tab bar (header.tsx) by 8px.
     <div
       ref={frameRef}
-      className="pointer-events-none fixed inset-x-2 top-[4.25rem] bottom-[calc(env(safe-area-inset-bottom)+74px+0.5rem)] z-40 md:top-[4.75rem] md:bottom-2"
+      className="pointer-events-none fixed inset-x-2 top-[4.25rem] bottom-[calc(env(safe-area-inset-bottom)+76px+0.5rem)] z-40 md:top-[4.75rem] md:bottom-2"
     >
       <div
         ref={barRef}
         role="toolbar"
         aria-label={t.posts.quote.label}
-        className="glass glass-thick motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 pointer-events-auto absolute flex w-max max-w-full flex-wrap justify-center rounded-[1.75rem] p-1 select-none"
+        className="glass glass-thick motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 pointer-events-auto absolute flex w-max max-w-full flex-wrap justify-center gap-1 rounded-2xl p-1 select-none"
       >
         <button
           type="button"
@@ -141,11 +141,7 @@ export function QuoteSelection({ container, url }: { container: RefObject<HTMLEl
           onClick={() => copy(link)}
           className={button}
         >
-          {copied ? (
-            <Check className="size-3.5" aria-hidden="true" />
-          ) : (
-            <Link2 className="size-3.5" aria-hidden="true" />
-          )}
+          {copied ? <Check className="size-4" aria-hidden="true" /> : <Link2 className="size-4" aria-hidden="true" />}
           {copied ? t.posts.quote.copied : t.posts.quote.copyLink}
         </button>
         <a
@@ -155,7 +151,7 @@ export function QuoteSelection({ container, url }: { container: RefObject<HTMLEl
           onMouseDown={(event) => event.preventDefault()}
           className={button}
         >
-          <XLogo className="size-3" aria-hidden="true" />
+          <XLogo className="size-4" aria-hidden="true" />
           {t.posts.quote.onX}
           <span className="sr-only"> {t.common.opensInNewTab}</span>
         </a>

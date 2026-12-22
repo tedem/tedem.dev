@@ -1,5 +1,5 @@
 import { Form, letterCard, WhatsApp } from '@/components/site/contact-form';
-import { GUTTER } from '@/components/site/container';
+import { GUTTER, PAGE_BOTTOM } from '@/components/site/container';
 import { Sky } from '@/components/site/home/day-scenes';
 import { RollingDigits } from '@/components/site/rolling-digits';
 import { StatusDot } from '@/components/site/status-dot';
@@ -24,6 +24,9 @@ import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
  * a number. The other accounts follow in one row, and how a project goes closes the page. All copy comes from i18n/messages.
  */
 
+/** A card of the narrow column beside the form, with the room of a small card. */
+const sideCard = 'card min-w-0 p-gutter';
+
 const focusRing =
   'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
@@ -36,7 +39,7 @@ function Intro() {
 
   return (
     <PageIntro title={t.contact.title} lead={t.contact.description}>
-      <p className="glass flex w-fit items-center gap-2.5 rounded-full py-2 pr-4 pl-3.5 text-sm font-medium">
+      <p className="chip glass min-h-8">
         <StatusDot />
         {t.contact.availability}
         <span className="text-muted-foreground font-normal">· {t.contact.replyWithin}</span>
@@ -61,7 +64,7 @@ function Message() {
       <Form>
         <CellLabel>{copy.eyebrow}</CellLabel>
         <p className={cn('mt-4', sectionTitle)}>{copy.title}</p>
-        <p className="text-muted-foreground mt-3 text-base/7">{copy.description}</p>
+        <p className="text-muted-foreground text-lead mt-4">{copy.description}</p>
       </Form>
     </section>
   );
@@ -83,28 +86,28 @@ function Email() {
   };
 
   return (
-    <section id="email" aria-labelledby="email-title" className={cn(cell, 'scroll-mt-24 lg:p-7 xl:p-7')}>
+    <section id="email" aria-labelledby="email-title" className={cn(sideCard, 'scroll-mt-24')}>
       <CellLabel id="email-title">{page.emailEyebrow}</CellLabel>
       <a
         href={MAILTO}
         className={cn(
-          'hover:text-muted-foreground mt-4 inline-block text-[1.75rem]/[1.1] font-medium tracking-[-0.04em] break-all transition-colors',
+          'hover:text-muted-foreground mt-8 inline-block text-2xl/[1.1] font-medium tracking-[-0.04em] break-all transition-colors',
           focusRing,
         )}
       >
         {EMAIL}
       </a>
-      <p className="text-muted-foreground mt-2 text-sm/6">{page.emailDescription}</p>
+      <p className="text-muted-foreground mt-3 text-sm/6">{page.emailDescription}</p>
 
       {/* Side by side where both labels fit on one line, stacked on the narrowest phones. */}
-      <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.3rem),1fr))] gap-2">
-        <Button className="h-11 max-sm:gap-1 max-sm:px-1.5" asChild>
+      <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.55rem),1fr))] gap-2">
+        <Button className="h-11 max-sm:px-1.5" asChild>
           <a href={mailtoWithSubject(t.contact.emailSubject)}>
             <Mail aria-hidden="true" />
             {t.contact.startEmail}
           </a>
         </Button>
-        <Button variant="outline" type="button" className="h-11 max-sm:gap-1 max-sm:px-1.5" onClick={() => copy(EMAIL)}>
+        <Button variant="outline" type="button" className="h-11 max-sm:px-1.5" onClick={() => copy(EMAIL)}>
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {copied ? t.contact.copied : t.contact.copyAddress}
         </Button>
@@ -161,21 +164,15 @@ function Status() {
   };
 
   return (
-    <section
-      aria-labelledby="status-title"
-      className={cn(cell, 'relative isolate flex flex-col overflow-hidden lg:p-7 xl:p-7')}
-    >
+    <section aria-labelledby="status-title" className={cn(sideCard, 'relative isolate flex flex-col overflow-hidden')}>
       <CellLabel id="status-title">{page.statusLabel}</CellLabel>
 
       {/* The room for the sky: at least the arc's own height, and all that is left over. */}
-      <div className="flex min-h-76 flex-1 flex-col">
+      <div className="flex min-h-80 flex-1 flex-col">
         {time && (
-          <Sky
-            time={time}
-            className="top-44 right-1/2 w-[min(78%,20rem)] translate-x-1/2 md:right-1/2 lg:top-46 xl:right-1/2"
-          />
+          <Sky time={time} className="top-48 right-1/2 w-[min(78%,20rem)] translate-x-1/2 md:right-1/2 xl:right-1/2" />
         )}
-        <p className="mt-3 text-6xl/none font-medium tracking-[-0.05em]">
+        <p className="mt-8 text-[3.5rem]/none font-medium tracking-[-0.05em]">
           <span className="sr-only">{t.time.localTimeIn(city)}: </span>
           {time ? (
             <time dateTime={time}>
@@ -185,23 +182,23 @@ function Status() {
             '--:--'
           )}
         </p>
-        <p className="text-muted-foreground mt-2.5 min-h-5 text-sm">
+        <p className="text-muted-foreground mt-3 min-h-5 text-sm">
           {city} · {offsetLabel}
           {differenceLabel && ` · ${differenceLabel}`}
         </p>
       </div>
 
       {/* Two lines are kept for the status, so nothing shifts when the clock mounts. */}
-      <p className="flex min-h-14 items-end gap-2.5 text-lg/7 font-medium tracking-[-0.02em] text-balance">
+      <p className="flex min-h-14 items-end text-lg/7 font-medium tracking-[-0.02em] text-balance">
         {phase && (
           <span>
-            <StatusDot phase={phase} className="mr-2.5 size-2 align-middle" />
+            <StatusDot phase={phase} className="mr-3 size-2 align-middle" />
             {statuses[phase]}
           </span>
         )}
       </p>
 
-      <div className="border-border mt-5 border-t pt-5">
+      <div className="border-border mt-6 border-t pt-6">
         <p className="flex items-baseline justify-between gap-4 text-sm">
           <span className="text-muted-foreground">{t.contact.workingHoursLabel}</span>
           <span className="font-medium tabular-nums">
@@ -209,7 +206,7 @@ function Status() {
           </span>
         </p>
         <DayBar hour={hour} minutes={Number(clock?.minutes ?? 0)} resting={isWeekend ?? false} />
-        <p className="mt-5 flex items-baseline justify-between gap-4 text-sm">
+        <p className="mt-6 flex items-baseline justify-between gap-4 text-sm">
           <span className="text-muted-foreground">{t.contact.replyTimeLabel}</span>
           <span className="font-medium tabular-nums">{t.contact.replyWithin}</span>
         </p>
@@ -242,17 +239,20 @@ function Elsewhere() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(
-                  'card group hover:bg-card relative isolate flex min-w-0 flex-1 items-center gap-3 overflow-hidden p-4 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5 md:p-5',
+                  'card group hover:bg-card relative isolate flex min-w-0 flex-1 items-center gap-2 overflow-hidden p-4 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
                   focusRing,
                 )}
               >
                 <SocialGlow social={social} />
-                <span aria-hidden="true" className="glass flex size-10 shrink-0 items-center justify-center rounded-xl">
-                  <Icon className="size-[1.125rem]" />
+                <span
+                  aria-hidden="true"
+                  className="glass flex size-10 shrink-0 items-center justify-center rounded-full"
+                >
+                  <Icon className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium">{name}</span>
-                  <span className="text-muted-foreground block truncate text-sm">{handle}</span>
+                  <span className="text-muted-foreground mt-0.5 block truncate text-sm">{handle}</span>
                   <span className="sr-only">{t.common.opensInNewTab}</span>
                 </span>
                 <ArrowUpRight
@@ -277,7 +277,7 @@ function Contact({ whatsapp }: { whatsapp: boolean }) {
         <aside className="flex flex-col gap-3 md:gap-4 [&>:last-child]:flex-1">
           <Email />
           <Status />
-          {whatsapp && <WhatsApp className="lg:p-7 xl:p-7" />}
+          {whatsapp && <WhatsApp className="md:p-gutter" />}
         </aside>
       </div>
       <Elsewhere />
@@ -301,7 +301,7 @@ function Process() {
     >
       <Cells columns={page.steps.length} from="lg" as="ol">
         {page.steps.map(({ title, text }, index) => (
-          <li key={title} className={cn(cell, 'flex flex-col gap-12')}>
+          <li key={title} className={cn(cell, 'flex flex-col gap-8')}>
             <span
               className="glass flex size-10 items-center justify-center rounded-full text-sm font-medium tabular-nums"
               aria-hidden="true"
@@ -333,7 +333,7 @@ export default function ContactPage({ whatsapp }: { whatsapp: boolean }) {
       <Intro />
       <Contact whatsapp={whatsapp} />
       {/* The same room above the footer as every other page. */}
-      <div className="pb-24 lg:pb-32">
+      <div className={PAGE_BOTTOM}>
         <Process />
       </div>
     </>

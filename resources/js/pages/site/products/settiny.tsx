@@ -51,7 +51,7 @@ function MoreTools() {
     >
       {t.projects.settiny.calculator.moreTools}
       <span className="sr-only"> {t.common.opensInNewTab}</span>
-      <ArrowUpRight className="ml-0.5 inline size-3.5 align-[-0.125em]" aria-hidden="true" />
+      <ArrowUpRight className="ml-1 inline size-3 align-[-0.125em] lg:size-4" aria-hidden="true" />
     </a>
   );
 }
@@ -68,7 +68,7 @@ function Release() {
           return (
             <li key={title} className={cell}>
               <Icon className="text-settiny size-5" aria-hidden="true" />
-              <h3 className="mt-8 text-sm font-medium">{title}</h3>
+              <h3 className="mt-8 text-lg/[1.35] font-medium tracking-[-0.02em]">{title}</h3>
               <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">{text}</p>
             </li>
           );

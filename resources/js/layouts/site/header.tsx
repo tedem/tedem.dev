@@ -38,7 +38,7 @@ const focusRing =
 
 /**
  * A home page ("/", "/en") only matches itself; other items also match their
- * sub-pages ("/posts/my-post"). Route helpers may return absolute URLs, so only
+ * sub-pages ("/posts/a-post"). Route helpers may return absolute URLs, so only
  * the path is compared.
  */
 function isActive(href: string, path: string, isHome: boolean) {
@@ -115,7 +115,7 @@ function LogoWithStatus({ reading }: { reading: boolean }) {
               />
               <span className="bg-background absolute inset-[2px] rounded-full" />
             </span>
-            <DraggableMark className="size-[1.875rem] [&>span]:size-full [&>span]:text-[0.8125rem]" />
+            <DraggableMark className="size-7 [&>span]:size-full [&>span]:text-xs" />
           </button>
         )}
       </StatusStory>
@@ -169,7 +169,7 @@ function NavigationLinks({ className }: { className?: string }) {
           href={href}
           aria-current={index === current ? 'page' : undefined}
           className={cn(
-            'group/glide relative flex h-9 items-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors',
+            'group/glide relative flex h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors lg:px-4',
             index === current
               ? 'text-foreground'
               : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5 active:bg-foreground/10',
@@ -212,7 +212,7 @@ function Actions() {
       <Button asChild size="sm" className="max-lg:hidden">
         <Link href={routes.contact().url}>
           {t.nav.getInTouch}
-          <ArrowRight aria-hidden="true" />
+          <ArrowRight data-icon="inline-end" aria-hidden="true" />
         </Link>
       </Button>
     </>
@@ -308,29 +308,32 @@ export default function Header() {
   // under it. Its size never changes; while the page moves, a light runs along its rim.
   // Below md the pages are in the tab bar at the bottom of the screen (TabBar), as in a
   // phone app, so the header keeps only the logo and the language. While a post is read
-  // below lg, the section's name takes the wordmark's place and opens the contents.
+  // below lg, the section's name takes the wordmark's place and opens the contents. What it
+  // holds stands 8px from its ends, 12px from md. The gaps are half a gutter, 12px, so they
+  // give way with enlarged text.
   return (
     <header className="pointer-events-none sticky top-0 z-50 pt-2 md:pt-3">
       <Container>
         <div
           ref={bar}
-          className="glass glass-thick group/bar pointer-events-auto relative flex h-13 items-center gap-[min(0.75rem,3vw)] rounded-full pr-2 pl-2.5 md:h-14 md:gap-5 md:pl-3"
+          className="glass glass-thick group/bar pointer-events-auto relative flex h-13 items-center gap-[calc(var(--spacing-gutter)/2)] rounded-full px-2 md:h-14 md:gap-4 md:px-3"
         >
           <span
             aria-hidden="true"
             className="glass-light opacity-0 group-data-moving/bar:opacity-100 group-data-moving/bar:[transition-duration:150ms,180ms] motion-reduce:hidden"
           />
-          <div className={cn('relative flex min-w-0 items-center gap-[min(0.75rem,3vw)]', reading && 'flex-1')}>
+          <div
+            className={cn(
+              'relative flex min-w-0 items-center gap-[calc(var(--spacing-gutter)/2)]',
+              reading && 'flex-1',
+            )}
+          >
             <Logo reading={reading} />
             {post && <PostContents key={post.publicId} post={post} section={section} reading={reading} />}
           </div>
 
-          <nav
-            ref={links}
-            aria-label={t.nav.main}
-            className={cn('isolate hidden items-center gap-1 md:flex', reading && 'gap-0.5')}
-          >
-            <NavigationLinks className={cn(reading && 'px-2.5')} />
+          <nav ref={links} aria-label={t.nav.main} className="isolate hidden items-center gap-1 md:flex">
+            <NavigationLinks className={cn(reading && 'px-2')} />
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -353,6 +356,7 @@ const TAB_ICONS: readonly LucideIcon[] = [House, UserRound, FolderGit2, Newspape
  * content above the home indicator (safe-area inset), as in iOS 26, an icon over each label,
  * the current tab dark in a pill of its own. Sized in px, not rem: like a native tab bar it
  * keeps its size when the reader enlarges text (app.css), where the labels would not fit.
+ * It is 64px high and 12px from the edges of the screen; what floats over it counts with both.
  */
 export function TabBar() {
   const t = useMessages();
@@ -363,7 +367,7 @@ export function TabBar() {
   return (
     <nav
       aria-label={t.nav.main}
-      className="glass glass-thick fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-50 rounded-full p-1 md:hidden"
+      className="glass glass-thick fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-50 rounded-full p-1 md:hidden"
     >
       <ul className="isolate grid grid-cols-5">
         {pages.map(({ label, href }, index) => {
@@ -377,12 +381,12 @@ export function TabBar() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'group/glide text-muted-foreground aria-[current=page]:text-foreground relative flex h-[54px] flex-1 flex-col items-center justify-center gap-[3px] rounded-full text-[11px]/[13px] font-medium transition-colors [-webkit-tap-highlight-color:transparent]',
+                  'group/glide text-muted-foreground aria-[current=page]:text-foreground relative flex h-[54px] flex-1 flex-col items-center justify-center gap-1 rounded-full [font-size:min(12px,3.4vw)] leading-[16px] font-medium transition-colors [-webkit-tap-highlight-color:transparent]',
                   focusRing,
                 )}
               >
                 {active && <GlidingPill ref={pill} className={pillRim} />}
-                <span className="flex flex-col items-center gap-[inherit] whitespace-nowrap transition-[scale] duration-200 ease-out motion-safe:group-active/glide:scale-95">
+                <span className="flex flex-col items-center gap-1 whitespace-nowrap transition-[scale] duration-200 ease-out motion-safe:group-active/glide:scale-95">
                   <Icon className="size-[20px]" strokeWidth={active ? 2.25 : 1.75} aria-hidden="true" />
                   {label}
                 </span>

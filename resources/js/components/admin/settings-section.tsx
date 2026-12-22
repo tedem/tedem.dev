@@ -16,15 +16,18 @@ export default function SettingsSection({
   const id = useId();
 
   return (
-    <section aria-labelledby={id} className="card grid gap-6 p-6 md:p-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16">
-      <header className="space-y-1">
+    <section
+      aria-labelledby={id}
+      className="card p-gutter grid gap-6 md:p-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16"
+    >
+      <header className="flex flex-col gap-2">
         <h2 id={id} className="text-base font-medium tracking-[-0.015em]">
           {title}
         </h2>
         <p className="text-muted-foreground text-sm/6 text-pretty">{description}</p>
       </header>
 
-      <div className="max-w-xl min-w-0 space-y-6">{children}</div>
+      <div className="flex max-w-xl min-w-0 flex-col gap-6">{children}</div>
     </section>
   );
 }

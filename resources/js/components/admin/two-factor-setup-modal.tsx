@@ -15,8 +15,8 @@ import { confirm } from '@/routes/two-factor';
 
 function GridScanIcon() {
   return (
-    <div className="border-border bg-card mb-3 rounded-full border p-0.5 shadow-sm">
-      <div className="border-border bg-muted relative overflow-hidden rounded-full border p-2.5">
+    <div className="border-border bg-card mb-6 rounded-full border p-0.5 shadow-sm">
+      <div className="border-border bg-muted relative overflow-hidden rounded-full border p-2">
         <div className="absolute inset-0 grid grid-cols-5 opacity-50">
           {Array.from({ length: 5 }, (_, i) => (
             <div key={`col-${i + 1}`} className="border-border border-r last:border-r-0" />
@@ -58,10 +58,10 @@ function TwoFactorSetupStep({
         <>
           <div className="mx-auto flex max-w-md overflow-hidden">
             <div className="border-border mx-auto aspect-square w-64 rounded-lg border">
-              <div className="z-10 flex h-full w-full items-center justify-center p-5">
+              <div className="z-10 flex h-full w-full items-center justify-center p-4">
                 {qrCodeSvg ? (
                   <div
-                    className="aspect-square w-full rounded-lg bg-white p-2 [&_svg]:size-full"
+                    className="aspect-square w-full rounded-sm bg-white p-2 [&_svg]:size-full"
                     dangerouslySetInnerHTML={{
                       __html: qrCodeSvg,
                     }}
@@ -76,7 +76,7 @@ function TwoFactorSetupStep({
             </div>
           </div>
 
-          <div className="flex w-full space-x-5">
+          <div className="flex w-full">
             <Button className="w-full" onClick={onNextStep}>
               {buttonText}
             </Button>
@@ -89,7 +89,7 @@ function TwoFactorSetupStep({
 
           <div className="flex w-full gap-2">
             {!manualSetupKey ? (
-              <div className="bg-muted flex h-9 w-full items-center justify-center">
+              <div className="bg-muted flex h-9 w-full items-center justify-center rounded-md">
                 <Spinner />
               </div>
             ) : (
@@ -139,8 +139,8 @@ function TwoFactorVerificationStep({ onClose, onBack }: { onClose: () => void; o
         errors?: { confirmTwoFactorAuthentication?: { code?: string } };
       }) => (
         <>
-          <div ref={pinInputContainerRef} className="relative w-full space-y-3">
-            <div className="flex w-full flex-col items-center space-y-3 py-2">
+          <div ref={pinInputContainerRef} className="relative flex w-full flex-col gap-6">
+            <div className="flex w-full flex-col items-center gap-2">
               <OtpField
                 id="otp"
                 name="code"
@@ -152,7 +152,7 @@ function TwoFactorVerificationStep({ onClose, onBack }: { onClose: () => void; o
               <InputError message={errors?.confirmTwoFactorAuthentication?.code} />
             </div>
 
-            <div className="flex w-full space-x-5">
+            <div className="flex w-full gap-2">
               <Button type="button" variant="outline" className="flex-1" onClick={onBack} disabled={processing}>
                 Back
               </Button>
@@ -260,14 +260,14 @@ export default function TwoFactorSetupModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader className="flex items-center justify-center">
           <GridScanIcon />
           <DialogTitle>{modalConfig.title}</DialogTitle>
           <DialogDescription className="text-center">{modalConfig.description}</DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col items-center space-y-5">
+        <div className="flex flex-col items-center gap-6">
           {showVerificationStep ? (
             <TwoFactorVerificationStep onClose={handleClose} onBack={() => setShowVerificationStep(false)} />
           ) : (

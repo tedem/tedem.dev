@@ -152,8 +152,8 @@ function CommentItem({
   const open = replyingTo === comment.id;
 
   return (
-    <article id={`comment-${comment.id}`} aria-labelledby={`comment-${comment.id}-author`} className="scroll-mt-28">
-      <div className="flex gap-4">
+    <article id={`comment-${comment.id}`} aria-labelledby={`comment-${comment.id}-author`} className="scroll-mt-24">
+      <div className="flex gap-3">
         <Avatar name={comment.name} owner={comment.isOwner} />
 
         <div className="min-w-0 flex-1">
@@ -162,7 +162,7 @@ function CommentItem({
               {comment.name}
             </h3>
             {comment.isOwner && (
-              <span className="border-foreground/30 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6875rem] font-medium">
+              <span className="chip border-foreground/30 border">
                 <BadgeCheck className="size-3" aria-hidden="true" />
                 {t.comments.author}
               </span>
@@ -187,9 +187,9 @@ function CommentItem({
               onClick={() => onReply(open ? null : comment.id)}
               aria-expanded={open}
               aria-label={t.comments.replyTo(comment.name)}
-              className="text-muted-foreground mt-2 -ml-2"
+              className="text-muted-foreground mt-2 -ml-1.5"
             >
-              <CornerDownRight aria-hidden="true" />
+              <CornerDownRight data-icon="inline-start" aria-hidden="true" />
               {t.comments.reply}
             </Button>
           )}
@@ -197,7 +197,8 @@ function CommentItem({
       </div>
 
       {!isReply && (comment.replies.length > 0 || open) && (
-        <div className="border-border mt-6 ml-[1.125rem] flex flex-col gap-6 border-l pl-6 sm:pl-8">
+        // Half of the avatar to the side, so the line comes down from its center.
+        <div className="border-border mt-6 ml-[calc(2.25rem/2)] flex flex-col gap-6 border-l pl-6 sm:pl-8">
           {comment.replies.map((reply) => (
             <CommentItem key={reply.id} comment={reply} post={post} />
           ))}
@@ -219,7 +220,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
 
   return (
-    <p id={id} className="text-destructive mt-1.5 text-xs">
+    <p id={id} className="text-destructive text-xs">
       {message}
     </p>
   );
@@ -238,16 +239,16 @@ function Sent({ action, onAction }: { action: string; onAction: () => void }) {
     <div
       ref={ref}
       role="status"
-      className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 scroll-mt-28 scroll-mb-8"
+      className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 scroll-mt-24 scroll-mb-8"
     >
-      <p className="flex items-center gap-2 font-medium">
+      <p className="flex items-center gap-3 font-medium">
         <StatusDot />
         {t.comments.sent.title}
       </p>
       <p className="text-muted-foreground mt-2 text-sm leading-6">{t.comments.sent.text}</p>
-      <Button type="button" variant="outline" size="sm" onClick={onAction} className="mt-4">
+      <Button type="button" variant="outline" size="sm" onClick={onAction} className="mt-6">
         {action}
-        <ArrowRight aria-hidden="true" />
+        <ArrowRight data-icon="inline-end" aria-hidden="true" />
       </Button>
     </div>
   );
@@ -313,7 +314,7 @@ function CommentForm({
   const title = parent ? t.comments.form.replyTitle(parent.name) : t.comments.form.title;
 
   return (
-    <form onSubmit={submit} aria-labelledby={`${id}-title`} noValidate className="flex flex-col gap-5">
+    <form onSubmit={submit} aria-labelledby={`${id}-title`} noValidate className="flex flex-col gap-6">
       <h3 id={`${id}-title`} className={parent ? 'sr-only' : 'text-lg font-medium tracking-tight'}>
         {title}
       </h3>
@@ -336,8 +337,8 @@ function CommentForm({
         />
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div className="flex flex-col gap-2">
           <Label htmlFor={`${id}-name`}>{t.comments.form.name}</Label>
           <Input
             id={`${id}-name`}
@@ -350,12 +351,12 @@ function CommentForm({
             onChange={(event) => form.setData('author_name', event.target.value)}
             aria-invalid={errors.name ? true : undefined}
             aria-describedby={errors.name ? `${id}-name-error` : undefined}
-            className="mt-2 h-10"
+            className="h-11 px-4"
           />
           <FieldError id={`${id}-name-error`} message={errors.name} />
         </div>
 
-        <div>
+        <div className="flex flex-col gap-2">
           <Label htmlFor={`${id}-email`}>{t.comments.form.email}</Label>
           <Input
             id={`${id}-email`}
@@ -368,21 +369,21 @@ function CommentForm({
             onChange={(event) => form.setData('author_email', event.target.value)}
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={cn(`${id}-email-hint`, errors.email && `${id}-email-error`)}
-            className="mt-2 h-10"
+            className="h-11 px-4"
           />
-          <p id={`${id}-email-hint`} className="text-muted-foreground mt-1.5 text-xs leading-5">
+          <p id={`${id}-email-hint`} className="text-muted-foreground text-xs leading-5">
             {t.comments.form.emailHint}
           </p>
           <FieldError id={`${id}-email-error`} message={errors.email} />
         </div>
       </div>
 
-      <div>
+      <div className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-4">
           <Label htmlFor={`${id}-body`}>{t.comments.form.body}</Label>
           <span
             className={cn(
-              'text-[0.6875rem] font-medium tabular-nums',
+              'text-xs font-medium tabular-nums',
               form.data.body.length > MAX_LENGTH ? 'text-destructive' : 'text-muted-foreground',
             )}
             aria-hidden="true"
@@ -401,7 +402,7 @@ function CommentForm({
           onChange={(event) => form.setData('body', event.target.value)}
           aria-invalid={errors.body ? true : undefined}
           aria-describedby={errors.body ? `${id}-body-error` : undefined}
-          className="mt-2 min-h-24 resize-y py-2.5 leading-6"
+          className="min-h-24 resize-y rounded-lg px-4 py-3 leading-6"
         />
         <FieldError id={`${id}-body-error`} message={errors.body} />
       </div>
@@ -409,13 +410,13 @@ function CommentForm({
       {errors.form && (
         <p
           role="alert"
-          className="border-destructive/40 bg-destructive/5 text-destructive rounded-2xl border px-4 py-3 text-sm"
+          className="border-destructive/40 bg-destructive/5 text-destructive rounded-lg border px-4 py-3 text-sm"
         >
           {errors.form}
         </p>
       )}
 
-      <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted-foreground max-w-md text-xs leading-5">{notice}</p>
 
         <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
@@ -426,7 +427,7 @@ function CommentForm({
           )}
           <Button type="submit" size="lg" disabled={form.processing} className="disabled:cursor-wait">
             {form.processing ? t.comments.form.sending : parent ? t.comments.form.submitReply : t.comments.form.submit}
-            <Send aria-hidden="true" />
+            <Send data-icon="inline-end" aria-hidden="true" />
           </Button>
         </div>
       </div>
@@ -444,7 +445,7 @@ export default function Comments({ comments, post }: { comments: PostComment[]; 
   const total = countAll(comments);
 
   return (
-    <section id="comments" aria-labelledby="comments-title" className="scroll-mt-28">
+    <section id="comments" aria-labelledby="comments-title" className="scroll-mt-24">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 id="comments-title" className="text-2xl/[1.3] font-medium tracking-[-0.02em]">
@@ -457,10 +458,10 @@ export default function Comments({ comments, post }: { comments: PostComment[]; 
       </header>
 
       {comments.length === 0 ? (
-        <div className="border-border mt-8 rounded-[1.25rem] border border-dashed p-8 text-center">
+        <div className="border-border p-gutter mt-8 rounded-xl border border-dashed text-center md:p-8">
           <MessageSquare className="text-muted-foreground mx-auto size-5" aria-hidden="true" />
-          <p className="mt-3 font-medium">{t.comments.emptyTitle}</p>
-          <p className="text-muted-foreground mt-1 text-sm">{t.comments.emptyText}</p>
+          <p className="mt-8 font-medium">{t.comments.emptyTitle}</p>
+          <p className="text-muted-foreground mt-2 text-sm">{t.comments.emptyText}</p>
         </div>
       ) : (
         <ol className="divide-border border-border mt-8 divide-y border-y">
@@ -472,7 +473,7 @@ export default function Comments({ comments, post }: { comments: PostComment[]; 
         </ol>
       )}
 
-      <div className="border-border bg-muted/40 p-gutter relative mt-12 rounded-[1.25rem] border sm:p-8 dark:bg-white/[0.02]">
+      <div className="border-border bg-muted/40 p-gutter relative mt-12 rounded-xl border md:p-8 dark:bg-white/[0.02]">
         <CommentForm post={post} />
       </div>
     </section>

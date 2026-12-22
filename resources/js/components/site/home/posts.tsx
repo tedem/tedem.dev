@@ -32,11 +32,11 @@ function PostCell({ post, className }: { post: PostSummary; className?: string }
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
         className={cn(
           cell,
-          'group hover:bg-card focus-visible:ring-ring flex w-full flex-col gap-4 transition-[background-color,translate,box-shadow] outline-none focus-visible:ring-2 motion-safe:hover:-translate-y-0.5',
+          'group hover:bg-card focus-visible:ring-ring flex w-full flex-col transition-[background-color,translate,box-shadow] outline-none focus-visible:ring-2 motion-safe:hover:-translate-y-0.5',
         )}
       >
         <span className="text-muted-foreground flex items-center justify-between gap-4 text-xs font-medium tabular-nums">
-          <time dateTime={post.publishedAt} className="glass text-foreground rounded-full px-2.5 py-1">
+          <time dateTime={post.publishedAt} className="glass text-foreground chip">
             {formatPostDate(post.publishedAt, locale)}
           </time>
           <span>
@@ -44,8 +44,8 @@ function PostCell({ post, className }: { post: PostSummary; className?: string }
             <span className="sr-only"> {t.common.read}</span>
           </span>
         </span>
-        <span className="mt-6 text-xl/[1.3] font-medium tracking-[-0.025em] text-balance">{post.title}</span>
-        <span className="text-muted-foreground line-clamp-3 text-sm/6 text-pretty">{post.description}</span>
+        <span className="mt-8 text-xl/[1.3] font-medium tracking-[-0.025em] text-balance">{post.title}</span>
+        <span className="text-muted-foreground mt-2 mb-6 line-clamp-3 text-sm/6 text-pretty">{post.description}</span>
         <span
           aria-hidden="true"
           className="glass group-hover:bg-foreground group-hover:text-background text-subtle mt-auto flex size-8 items-center justify-center self-end rounded-full transition-colors"

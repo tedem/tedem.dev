@@ -101,7 +101,7 @@ export function Stamp({ topic, ready }: { topic: Topic | ''; ready: boolean }) {
 
 /** What stands around every field: its edge, which takes the letter's color while in use, or the error's. */
 export const fieldBox =
-  'relative rounded-2xl border border-field bg-background/50 transition-[border-color,box-shadow] duration-300 focus-within:border-(--tint) focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--tint)_22%,transparent),0_12px_36px_-12px_color-mix(in_oklab,var(--tint)_60%,transparent)] has-aria-invalid:border-destructive has-aria-invalid:focus-within:border-destructive has-aria-invalid:focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--destructive)_20%,transparent)]';
+  'relative rounded-lg border border-field bg-background/50 transition-[border-color,box-shadow] duration-300 focus-within:border-(--tint) focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--tint)_22%,transparent),0_12px_36px_-12px_color-mix(in_oklab,var(--tint)_60%,transparent)] has-aria-invalid:border-destructive has-aria-invalid:focus-within:border-destructive has-aria-invalid:focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--destructive)_20%,transparent)]';
 
 /** A tick that is drawn once what it stands by is right. */
 export function Tick({ shown }: { shown: boolean }) {
@@ -130,7 +130,7 @@ export function LetterField({
     <div className={cn(fieldBox, 'group/field flex h-15 items-center gap-3 px-4')}>
       <Icon
         aria-hidden="true"
-        className="text-muted-foreground group-focus-within/field:text-foreground size-4.5 shrink-0 transition-colors"
+        className="text-muted-foreground group-focus-within/field:text-foreground size-5 shrink-0 transition-colors"
       />
       <span className="relative h-full min-w-0 flex-1">
         <input
@@ -154,7 +154,7 @@ export function LetterField({
 /** How much of the message's room is used, as a ring; the number is said beside it. */
 export function RoomRing({ used }: { used: number }) {
   return (
-    <svg viewBox="0 0 20 20" fill="none" strokeWidth="2.5" className="size-4 -rotate-90" aria-hidden="true">
+    <svg viewBox="0 0 20 20" fill="none" strokeWidth="2.5" className="size-3 -rotate-90" aria-hidden="true">
       <circle cx="10" cy="10" r="8" className="stroke-foreground/15" />
       <circle
         cx="10"
@@ -199,7 +199,7 @@ const FLIGHT = 'M-40 250C90 262 190 236 268 172C330 120 330 48 274 46C216 44 214
 /** The sky a sent letter crosses, its trail behind it; `children` stand under it. */
 export function Flight({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
       <svg viewBox="0 0 600 280" fill="none" className="-mt-6 w-full max-w-xl overflow-visible" aria-hidden="true">
         <defs>
           <mask id="flight-trail" maskUnits="userSpaceOnUse" x="-60" y="-60" width="760" height="380">

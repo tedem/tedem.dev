@@ -76,29 +76,31 @@ function ReplyForm({ comment, onDone }: { comment: AdminComment; onDone: () => v
       options={{ preserveScroll: true }}
       onSuccess={onDone}
       resetOnSuccess
-      className="mt-4 flex flex-col gap-3"
+      className="mt-6 flex flex-col gap-6"
     >
       {({ processing, errors }) => (
         <>
           <label htmlFor={`reply-${comment.id}`} className="sr-only">
             Reply to {comment.name}
           </label>
-          <Textarea
-            id={`reply-${comment.id}`}
-            name="body"
-            rows={3}
-            required
-            autoFocus
-            placeholder={`Reply to ${comment.name}…`}
-            className="min-h-20 resize-y"
-          />
-          <InputError message={errors.body} />
+          <div className="grid gap-2">
+            <Textarea
+              id={`reply-${comment.id}`}
+              name="body"
+              rows={3}
+              required
+              autoFocus
+              placeholder={`Reply to ${comment.name}…`}
+              className="min-h-20 resize-y"
+            />
+            <InputError message={errors.body} />
+          </div>
           <div className="flex items-center justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={onDone}>
               Cancel
             </Button>
             <Button type="submit" size="sm" disabled={processing}>
-              <Reply aria-hidden="true" />
+              <Reply data-icon="inline-start" aria-hidden="true" />
               Publish reply
             </Button>
           </div>
@@ -116,11 +118,11 @@ function EditForm({ comment, onDone }: { comment: AdminComment; onDone: () => vo
       {...update.form(comment.id)}
       options={{ preserveScroll: true }}
       onSuccess={onDone}
-      className="mt-4 flex flex-col gap-4"
+      className="mt-6 flex flex-col gap-6"
     >
       {({ processing, errors }) => (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-6 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor={id('name')}>Name</Label>
               <Input id={id('name')} name="author_name" defaultValue={comment.name} required maxLength={80} />
@@ -149,7 +151,7 @@ function EditForm({ comment, onDone }: { comment: AdminComment; onDone: () => vo
               Cancel
             </Button>
             <Button type="submit" size="sm" disabled={processing}>
-              <Check aria-hidden="true" />
+              <Check data-icon="inline-start" aria-hidden="true" />
               Save changes
             </Button>
           </div>
@@ -165,7 +167,7 @@ function CommentCard({ comment }: { comment: AdminComment }) {
   const isReply = comment.parent !== null;
 
   return (
-    <li className={cn('card relative overflow-hidden rounded-3xl p-5 md:p-6', pending && 'ring-brand/40 ring-1')}>
+    <li className={cn('card p-gutter relative overflow-hidden', pending && 'ring-brand/40 ring-1')}>
       {/* A pending comment carries a bar in the brand color on its leading edge. */}
       {pending && <span aria-hidden="true" className="bg-brand absolute inset-y-0 left-0 w-1" />}
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
@@ -197,7 +199,7 @@ function CommentCard({ comment }: { comment: AdminComment }) {
             href={comment.post.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-foreground mt-1 flex items-center justify-end gap-1"
+            className="hover:text-foreground mt-1 flex items-center justify-end gap-1.5"
           >
             {comment.post.title}
             <ExternalLink className="size-3" aria-hidden="true" />
@@ -207,8 +209,8 @@ function CommentCard({ comment }: { comment: AdminComment }) {
       </div>
 
       {comment.parent && (
-        <p className="text-muted-foreground bg-muted/60 mt-4 flex gap-2 rounded-2xl px-3.5 py-2.5 text-xs leading-5">
-          <CornerDownRight className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+        <p className="text-muted-foreground bg-muted/60 mt-4 flex gap-1.5 rounded-lg px-4 py-3 text-xs leading-5">
+          <CornerDownRight className="mt-1 size-3 shrink-0" aria-hidden="true" />
           <span>
             Reply to <span className="text-foreground font-medium">{comment.parent.name}</span>: “
             {comment.parent.excerpt}”
@@ -225,12 +227,12 @@ function CommentCard({ comment }: { comment: AdminComment }) {
       {mode === 'reply' && <ReplyForm comment={comment} onDone={() => setMode('view')} />}
 
       {mode === 'view' && (
-        <div className="mt-5 flex flex-wrap items-center gap-2">
+        <div className="mt-6 flex flex-wrap items-center gap-2">
           {pending && (
             <Form {...approve.form(comment.id)} options={{ preserveScroll: true }}>
               {({ processing }) => (
                 <Button type="submit" size="sm" disabled={processing}>
-                  <Check aria-hidden="true" />
+                  <Check data-icon="inline-start" aria-hidden="true" />
                   Approve
                 </Button>
               )}
@@ -238,12 +240,12 @@ function CommentCard({ comment }: { comment: AdminComment }) {
           )}
 
           <Button type="button" variant="outline" size="sm" onClick={() => setMode('reply')}>
-            <Reply aria-hidden="true" />
+            <Reply data-icon="inline-start" aria-hidden="true" />
             {pending ? 'Approve & reply' : 'Reply'}
           </Button>
 
           <Button type="button" variant="ghost" size="sm" onClick={() => setMode('edit')}>
-            <Pencil aria-hidden="true" />
+            <Pencil data-icon="inline-start" aria-hidden="true" />
             Edit
           </Button>
 
@@ -262,7 +264,7 @@ function CommentCard({ comment }: { comment: AdminComment }) {
             confirmLabel={isReply ? 'Delete reply' : 'Delete comment'}
             trigger={
               <Button type="button" variant="ghost" size="sm" className="text-destructive ml-auto">
-                <Trash2 aria-hidden="true" />
+                <Trash2 data-icon="inline-start" aria-hidden="true" />
                 Delete
               </Button>
             }
@@ -283,13 +285,13 @@ export default function CommentsIndex({ comments, pagination, filter, counts }: 
           <Filters filter={filter} counts={counts} />
 
           {comments.length === 0 ? (
-            <div className="border-border text-muted-foreground flex flex-col items-center gap-2 rounded-3xl border border-dashed p-10 text-center text-sm">
-              <MessageSquare className="size-5" aria-hidden="true" />
+            <div className="border-border text-muted-foreground p-gutter flex flex-col items-center gap-2 rounded-2xl border border-dashed text-center text-sm md:p-8">
+              <MessageSquare className="size-4" aria-hidden="true" />
               {filter === 'pending' ? 'Nothing waiting for review.' : 'No comments yet.'}
             </div>
           ) : (
             <>
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-3 md:gap-4">
                 {comments.map((comment) => (
                   <CommentCard key={comment.id} comment={comment} />
                 ))}

@@ -1,5 +1,5 @@
 import { cell, CellLabel, Cells } from '@/components/site/cells';
-import { GUTTER, SIDEBAR_GRID } from '@/components/site/container';
+import { GUTTER, PAGE_BOTTOM, SECTION_TOP, SIDEBAR_GRID } from '@/components/site/container';
 import PageIntro from '@/components/site/page-intro';
 import SectionHeader from '@/components/site/section-header';
 import SideNav from '@/components/site/side-nav';
@@ -48,7 +48,7 @@ function Intro() {
 
   return (
     <PageIntro title={t.aboutSection.title} lead={t.profile.lead}>
-      <p className="text-muted-foreground max-w-[37.25rem] text-[1.0625rem]/[1.5] tracking-[-0.01em] text-pretty">
+      <p className="text-muted-foreground text-lead max-w-[37.25rem] tracking-[-0.01em] text-pretty">
         {t.profile.body}
       </p>
     </PageIntro>
@@ -91,12 +91,12 @@ function AtAGlance() {
   ];
 
   return (
-    <section aria-labelledby="glance-title" className="card p-gutter md:p-8 xl:p-6">
+    <section aria-labelledby="glance-title" className="card p-gutter">
       <h2 id="glance-title">
         <CellLabel>{t.aboutPage.atAGlance}</CellLabel>
       </h2>
 
-      <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-5 xl:flex xl:flex-col xl:gap-4">
+      <dl className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-5 xl:flex xl:flex-col xl:gap-4">
         {facts.map(({ label, value }) => (
           <div key={label}>
             <dt className="text-muted-foreground text-xs">{label}</dt>
@@ -118,7 +118,7 @@ function OnThisPage() {
     <SideNav
       title={t.aboutPage.onThisPage}
       items={CHAPTERS.map(({ id, key }) => ({ id, label: t.aboutPage.chapters[key] }))}
-      className="mt-3 max-xl:hidden"
+      className="mt-4 max-xl:hidden"
     />
   );
 }
@@ -129,7 +129,8 @@ function OnThisPage() {
 
 /**
  * A numbered chapter, laid out like a home page section: the heading in the gutter, then
- * its cards. scroll-mt clears the floating site header when jumping from the menu.
+ * its cards. scroll-mt clears the floating site header when jumping from the menu. From xl the
+ * first one starts level with the card beside it.
  */
 function ChapterSection({
   index,
@@ -147,15 +148,12 @@ function ChapterSection({
   const title = useMessages().aboutPage.chapters[key];
 
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 pt-6 first:pt-0 xl:first:pt-0">
-      <div className={cn('pt-12 pb-6 md:pb-8 lg:pt-16', GUTTER)}>
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20">
+      <div className={cn('pb-8 md:pb-10', SECTION_TOP, index === 0 && 'xl:pt-16', GUTTER)}>
         <SectionHeader
           id={`${id}-title`}
           eyebrow={
-            <p
-              className="glass text-muted-foreground inline-flex gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
-              aria-hidden="true"
-            >
+            <p className="chip glass text-muted-foreground" aria-hidden="true">
               <span className="text-foreground tabular-nums">{pad(index + 1)}</span>
               {`/ ${pad(CHAPTERS.length)}`}
             </p>
@@ -185,21 +183,21 @@ function WhatIDo() {
               className={cn(
                 cell,
                 isApart(index)
-                  ? 'flex flex-col gap-3 lg:col-span-full lg:grid lg:grid-cols-[2.75rem_minmax(0,1fr)] lg:items-center lg:gap-x-5 lg:gap-y-0.5'
-                  : 'flex flex-col gap-3',
+                  ? 'flex flex-col gap-2 lg:col-span-full lg:grid lg:grid-cols-[2.5rem_minmax(0,1fr)] lg:items-center lg:gap-x-3 lg:gap-y-2'
+                  : 'flex flex-col gap-2',
               )}
             >
               <span
                 aria-hidden="true"
                 className={cn(
                   TINTS[index] ?? TINTS[0],
-                  'mb-5 flex size-11 items-center justify-center rounded-2xl',
+                  'mb-6 flex size-10 items-center justify-center rounded-full',
                   isApart(index) && 'lg:row-span-2 lg:mb-0',
                 )}
               >
                 <Icon className="size-5" />
               </span>
-              <dt className="text-base font-medium tracking-[-0.015em]">{label}</dt>
+              <dt className="text-lg font-medium tracking-[-0.02em]">{label}</dt>
               <dd className="text-muted-foreground text-sm/6 text-pretty">{value}</dd>
             </div>
           );
@@ -217,10 +215,7 @@ function HowIWork() {
       <Cells columns={3} from="lg" as="ol">
         {t.profile.principles.map(({ title, detail }, index) => (
           <li key={title} className={cell}>
-            <p
-              className="glass text-muted-foreground inline-flex rounded-full px-2.5 py-1 text-xs font-medium tabular-nums"
-              aria-hidden="true"
-            >
+            <p className="chip glass text-muted-foreground tabular-nums" aria-hidden="true">
               {t.aboutPage.step(index + 1)}
             </p>
             <p className="mt-8 text-lg font-medium tracking-[-0.02em] text-balance">{title}</p>
@@ -244,8 +239,8 @@ function Stack() {
             <dt>
               <CellLabel>{labels[key]}</CellLabel>
             </dt>
-            <dd className="mt-5">
-              <ul className="flex flex-wrap gap-1.5" aria-label={labels[key]}>
+            <dd className="mt-6">
+              <ul className="flex flex-wrap gap-2" aria-label={labels[key]}>
                 {items.map((item) => {
                   const focus = CURRENT_FOCUS.includes(item);
 
@@ -253,7 +248,7 @@ function Stack() {
                     <li
                       key={item}
                       className={cn(
-                        'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium',
+                        'chip border',
                         focus ? 'border-foreground bg-foreground text-background' : 'border-border bg-muted/60',
                       )}
                     >
@@ -285,9 +280,9 @@ function Elsewhere() {
       index={3}
       description={t.aboutPage.elsewhereText}
       action={
-        <Button size="lg" className="mt-8 max-sm:h-12 max-sm:w-full" asChild>
+        <Button size="lg" className="mt-6 max-sm:h-12 max-sm:w-full" asChild>
           <a href={MAILTO}>
-            <Mail aria-hidden="true" />
+            <Mail data-icon="inline-start" aria-hidden="true" />
             {EMAIL}
           </a>
         </Button>
@@ -305,14 +300,14 @@ function Elsewhere() {
                 rel="noopener noreferrer"
                 className={cn(
                   cell,
-                  'group hover:bg-card relative isolate flex flex-1 items-center gap-4 overflow-hidden transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
+                  'group hover:bg-card relative isolate flex flex-1 items-center gap-3 overflow-hidden transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
                   focusRing,
                 )}
               >
                 <SocialGlow social={social} />
                 <span
                   aria-hidden="true"
-                  className="glass flex size-11 shrink-0 items-center justify-center rounded-2xl"
+                  className="glass flex size-10 shrink-0 items-center justify-center rounded-full"
                 >
                   <Icon className="size-5" />
                 </span>
@@ -345,10 +340,10 @@ export default function AboutPage() {
 
       <Intro />
 
-      <div className={cn(SIDEBAR_GRID, 'pt-4 pb-24 lg:pb-32')}>
+      <div className={cn(SIDEBAR_GRID, PAGE_BOTTOM)}>
         {/* A card that stays in view beside the chapters on wide screens; above them below that. */}
-        <aside className="max-xl:pb-4 xl:pt-16 xl:pl-8">
-          <div className={cn(GUTTER, 'xl:sticky xl:top-24 xl:px-0')}>
+        <aside className="xl:pt-16 xl:pl-8">
+          <div className={cn(GUTTER, 'xl:sticky xl:top-28 xl:px-0')}>
             <AtAGlance />
             <OnThisPage />
           </div>
