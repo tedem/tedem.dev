@@ -1,6 +1,9 @@
 import { cn } from '@/lib/utils';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 
+/** How large a cropped picture is drawn: its 16px text comes out at about 11px. */
+const CROP_SCALE = 0.7;
+
 const COLUMNS = 8;
 const ROWS = 4;
 
@@ -33,26 +36,33 @@ const PIECES = Array.from({ length: COLUMNS * ROWS }, (_, index) => {
  * drift in from around their places, each sharpening as it lands, while the blur behind them
  * clears (`image-piece` and `image-sharpen` in app.css). It plays once, after the file has
  * loaded. Without JavaScript, or for those who prefer less motion, it is a plain picture.
+ *
+ * `crop`: below md a wide picture would shrink past reading, so a 4:3 frame shows the part
+ * that starts at this point instead, at a fixed scale. A wider phone shows more of it.
  */
 export function AssemblingImage({
   src,
   alt,
   width,
   height,
+  crop,
   className,
 }: {
   src: string;
   alt: string;
   width: number;
   height: number;
+  /** The top left corner of the part, in the picture's own pixels. */
+  crop?: { x: number; y: number };
   className?: string;
 }) {
   const [state, setState] = useState<'waiting' | 'assembling' | 'done'>('waiting');
+  const frame = useRef<HTMLDivElement>(null);
   const image = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     const element = image.current;
-    if (!element) return;
+    if (!element || !frame.current) return;
     let gone = false;
 
     const observer = new IntersectionObserver(
@@ -68,7 +78,8 @@ export function AssemblingImage({
       },
       { threshold: 0.35 },
     );
-    observer.observe(element);
+    // The frame, not the picture: a cropped one never has enough of itself in view.
+    observer.observe(frame.current);
 
     return () => {
       gone = true;
@@ -77,34 +88,56 @@ export function AssemblingImage({
   }, []);
 
   return (
-    <div className={cn('glass-rim relative isolate overflow-hidden rounded-2xl', className)}>
-      <img
-        ref={image}
-        src={src}
-        alt={alt}
-        width={width}
-        height={height}
-        loading="lazy"
-        decoding="async"
-        onAnimationEnd={() => setState('done')}
-        className={cn(
-          'block h-auto w-full',
-          state === 'waiting' &&
-            'motion-safe:[@media(scripting:enabled)]:scale-110 motion-safe:[@media(scripting:enabled)]:opacity-60 motion-safe:[@media(scripting:enabled)]:blur-xl',
-          state === 'assembling' && 'animate-[image-sharpen_1.9s_ease-in-out_both]',
-        )}
-      />
-      {state === 'assembling' && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          {PIECES.map((piece, index) => (
-            <span
-              key={index}
-              style={{ ...piece, backgroundImage: `url("${src}")` }}
-              className="absolute animate-[image-piece_1.1s_cubic-bezier(0.2,0.8,0.2,1)_both]"
-            />
-          ))}
-        </div>
+    <div
+      ref={frame}
+      className={cn(
+        'glass-rim relative isolate overflow-hidden rounded-2xl',
+        crop && 'max-md:aspect-[4/3] max-md:w-full',
+        className,
       )}
+    >
+      <div
+        className={cn('relative', crop && 'max-md:absolute max-md:top-(--top) max-md:left-(--left) max-md:w-(--width)')}
+        style={
+          crop &&
+          ({
+            '--top': `${-crop.y * CROP_SCALE}px`,
+            '--left': `${-crop.x * CROP_SCALE}px`,
+            '--width': `${width * CROP_SCALE}px`,
+            '--origin': `${crop.x * CROP_SCALE}px ${crop.y * CROP_SCALE}px`,
+          } as CSSProperties)
+        }
+      >
+        <img
+          ref={image}
+          src={src}
+          alt={alt}
+          width={width}
+          height={height}
+          loading="lazy"
+          decoding="async"
+          onAnimationEnd={() => setState('done')}
+          className={cn(
+            'block h-auto w-full',
+            // Grow and settle around the part in view, not the middle of the whole picture.
+            crop && 'max-md:origin-(--origin)',
+            state === 'waiting' &&
+              'motion-safe:[@media(scripting:enabled)]:scale-110 motion-safe:[@media(scripting:enabled)]:opacity-60 motion-safe:[@media(scripting:enabled)]:blur-xl',
+            state === 'assembling' && 'animate-[image-sharpen_1.9s_ease-in-out_both]',
+          )}
+        />
+        {state === 'assembling' && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            {PIECES.map((piece, index) => (
+              <span
+                key={index}
+                style={{ ...piece, backgroundImage: `url("${src}")` }}
+                className="absolute animate-[image-piece_1.1s_cubic-bezier(0.2,0.8,0.2,1)_both]"
+              />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

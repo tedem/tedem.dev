@@ -53,23 +53,35 @@ const CUSTOM_CSS = `:root {
   --background: #000;
 }`;
 
-/** A screenshot in a cell, framed by a hairline, loaded when it comes near. */
+/**
+ * A screenshot in a cell, framed by a hairline, loaded when it comes near. A cropped one
+ * (AssemblingImage) nearly fills its card on a phone, the two corners concentric.
+ */
 function Shot({
   src,
   alt,
   width,
   height,
+  crop,
   className,
 }: {
   src: string;
   alt: string;
   width: number;
   height: number;
+  crop?: { x: number; y: number };
   className?: string;
 }) {
   return (
-    <figure className={cn(cell, 'flex items-start justify-center', className)}>
-      <AssemblingImage src={src} alt={alt} width={width} height={height} className="shadow-sm" />
+    <figure className={cn(cell, 'flex items-start justify-center', crop && 'max-md:p-2', className)}>
+      <AssemblingImage
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        crop={crop}
+        className={cn('w-full shadow-sm', crop && 'max-md:rounded-[calc(1.75rem-9px)]')}
+      />
     </figure>
   );
 }
@@ -86,15 +98,30 @@ function Gallery() {
       action={<ShowcaseButton forum="mybb" platform="MyBB" />}
     >
       <Cells columns={3} from="lg">
-        <Shot src={indexLight} alt={copy.light} width={1440} height={900} className="lg:col-span-2" />
+        {/* On a phone the light one shows the latest threads, the dark one the header. */}
+        <Shot
+          src={indexLight}
+          alt={copy.light}
+          width={1440}
+          height={900}
+          crop={{ x: 80, y: 154 }}
+          className="lg:col-span-2"
+        />
         <Shot
           src={phoneDark}
           alt={copy.phone}
           width={640}
           height={1385}
-          className="lg:row-span-2 lg:items-center [&_img]:max-w-64"
+          className="lg:row-span-2 lg:items-center [&>div]:max-w-64"
         />
-        <Shot src={indexDark} alt={copy.dark} width={1440} height={900} className="lg:col-span-2" />
+        <Shot
+          src={indexDark}
+          alt={copy.dark}
+          width={1440}
+          height={900}
+          crop={{ x: 80, y: 0 }}
+          className="lg:col-span-2"
+        />
       </Cells>
     </HomeSection>
   );
@@ -185,13 +212,20 @@ function Flarum() {
       action={<ShowcaseButton forum="flarum" platform="Flarum" />}
     >
       <Cells columns={3} from="lg">
-        <Shot src={flarumIndex} alt={copy.shot} width={1600} height={1011} className="lg:col-span-2" />
+        <Shot
+          src={flarumIndex}
+          alt={copy.shot}
+          width={1600}
+          height={1011}
+          crop={{ x: 480, y: 258 }}
+          className="lg:col-span-2"
+        />
         <Shot
           src={flarumPhone}
           alt={copy.phone}
           width={780}
           height={1688}
-          className="lg:row-span-2 lg:items-center [&_img]:max-w-64"
+          className="lg:row-span-2 lg:items-center [&>div]:max-w-64"
         />
         <ul className="contents">
           {copy.tiers.map(({ name, items }, index) => (
