@@ -9,6 +9,12 @@ import { cn } from '@/lib/utils';
  */
 export const GUTTER = 'px-gutter md:px-12 lg:px-8';
 
+/**
+ * The space between the site header and the first thing on a page, the same on every page: 80px,
+ * 128px from md.
+ */
+export const PAGE_TOP = 'pt-20 md:pt-32';
+
 /** Two columns from xl: the 213px side menu column of laravel.com/cloud, then the content. */
 export const SIDEBAR_GRID = 'xl:grid xl:grid-cols-[213px_minmax(0,1fr)]';
 

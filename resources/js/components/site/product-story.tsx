@@ -76,7 +76,7 @@ export function StoryIntro({
 
   return (
     <>
-      <PageIntro title={title} lead={lead} className="pt-20 md:pt-28">
+      <PageIntro title={title} lead={lead}>
         {/* Drawn above the title, but after the lead in the page, so the h1 still opens it for
           assistive tech; the way back comes first. */}
         <div className="-order-1 flex flex-wrap items-center gap-2 text-xs font-medium">

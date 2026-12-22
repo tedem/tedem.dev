@@ -1,7 +1,7 @@
 import BrandMark from '@/components/shared/brand-mark';
 import Comments from '@/components/site/comments';
 import { cell, Cells } from '@/components/site/cells';
-import { GUTTER } from '@/components/site/container';
+import { GUTTER, PAGE_TOP } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
 import { readingProgress, ReadingMeter, useReadingPercent } from '@/components/site/post-insights';
 import { QuoteSelection } from '@/components/site/quote-selection';
@@ -229,9 +229,9 @@ function PostHeader({ post, commentCount }: { post: Post; commentCount: number }
   );
 
   return (
-    <header className={cn('relative isolate pt-32 pb-10 md:pt-44 lg:pb-12', GUTTER)}>
+    <header className={cn('relative isolate pb-10 lg:pb-12', PAGE_TOP, GUTTER)}>
       <div className="relative">
-        <nav aria-label={t.posts.breadcrumb} className="absolute bottom-full left-0 mb-8 sm:mb-10">
+        <nav aria-label={t.posts.breadcrumb} className="mb-8 flex sm:mb-10">
           <ol className="glass flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap">
             <li>
               <Link
