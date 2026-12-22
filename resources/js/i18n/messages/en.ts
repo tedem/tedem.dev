@@ -490,12 +490,17 @@ const en = {
         title: 'One install, one consistent forum.',
         text: 'Alpine comes as a theme and a plugin that work together. From forum lists to private messages, from profiles to moderation tools, every page speaks the same design language, with the features members expect inside.',
       },
+      /** The forum's index at the top of the page, light and dark on the two sides of a handle. */
+      split: {
+        alt: 'The forum index with Alpine, light on the left of a handle and dark on the right',
+        label: 'Compare light and dark mode',
+        value: (light: number) => `${light}% light, ${100 - light}% dark`,
+      },
       gallery: {
         eyebrow: 'Screens',
         title: 'Light, dark, on every screen.',
         description: 'The theme itself, on a test forum set up with sample members and threads.',
         light: 'The forum index with Alpine in light mode: the latest threads and the categories',
-        dark: 'The same page in dark mode',
         phone: 'Dark mode on a phone, with the navigation bar at the bottom',
       },
       editions: {

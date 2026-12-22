@@ -477,12 +477,17 @@ const tr: Messages = {
         title: 'Tek kurulum, tutarlı bir forum.',
         text: 'Alpine bir tema ve onunla birlikte çalışan bir eklenti olarak geliyor. Forum listelerinden özel mesajlara, profillerden moderasyon araçlarına kadar her sayfa aynı tasarım dilinde; üyelerin beklediği özellikler de içinde.',
       },
+      /** The forum's index at the top of the page, light and dark on the two sides of a handle. */
+      split: {
+        alt: 'Alpine ile forum ana sayfası: tutamacın solu açık, sağı koyu modda',
+        label: 'Açık ve koyu modu karşılaştır',
+        value: (light: number) => `Yüzde ${light} açık, yüzde ${100 - light} koyu`,
+      },
       gallery: {
         eyebrow: 'Ekranlar',
         title: 'Açık, koyu, her ekranda.',
         description: 'Örnek üyeler ve konularla kurulmuş bir deneme forumundan, temanın kendisi.',
         light: 'Alpine ile forum ana sayfası, açık modda: son konular listesi ve kategoriler',
-        dark: 'Aynı sayfa koyu modda',
         phone: 'Telefonda koyu mod, alttaki gezinme çubuğuyla',
       },
       editions: {

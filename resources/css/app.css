@@ -487,6 +487,54 @@
   }
 }
 
+/*
+ * The range input over a picture in two halves (alpine-split.tsx): unseen, as the handle is
+ * drawn under it. Its thumb is a column over the whole height; under a finger only that is
+ * grabbed, so the page still scrolls from anywhere else on the picture. It reaches half a thumb
+ * past both sides, as a thumb stops at the ends: so its middle is always where the handle is.
+ */
+@utility split-range {
+  position: absolute;
+  inset: 0 -2.25rem;
+  z-index: 20;
+  width: calc(100% + 4.5rem);
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+  opacity: 0;
+  touch-action: pan-y;
+
+  &::-webkit-slider-runnable-track {
+    height: 100%;
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 4.5rem;
+    height: 100%;
+  }
+
+  &::-moz-range-thumb {
+    width: 4.5rem;
+    height: 100%;
+    border: 0;
+  }
+
+  @media (pointer: coarse) {
+    pointer-events: none;
+
+    &::-webkit-slider-thumb {
+      pointer-events: auto;
+    }
+
+    &::-moz-range-thumb {
+      pointer-events: auto;
+    }
+  }
+}
+
 /* Scrolls without showing a scrollbar: the admin sidebar's menu. */
 @utility no-scrollbar {
   -ms-overflow-style: none;
