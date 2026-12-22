@@ -17,7 +17,7 @@ import { ArrowUpRight, Globe, ShieldCheck, UserRound, Users, type LucideIcon } f
 
 /*
  * /projects/settiny: Settiny's story, for someone deciding whether to hire its maker. What
- * it is, a piece of it to try and how far it has come, the problem it answers, what 2.0
+ * it is, a piece of it to try and how far it has come, the problem it answers, what 2.x
  * brought, how the move to 2.0 was done, then the way to the next story. Every claim
  * is one settiny.com or its repository bears out; the copy is in i18n/messages (productPages).
  */
