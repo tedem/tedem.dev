@@ -230,7 +230,7 @@ export default function Header() {
       <Container>
         <div
           ref={bar}
-          className="glass group/bar pointer-events-auto relative flex h-13 items-center gap-3 rounded-full pr-2 pl-2.5 md:h-14 md:gap-5 md:pl-3"
+          className="glass glass-thick group/bar pointer-events-auto relative flex h-13 items-center gap-3 rounded-full pr-2 pl-2.5 md:h-14 md:gap-5 md:pl-3"
         >
           <span
             aria-hidden="true"
@@ -278,7 +278,7 @@ export function TabBar() {
   return (
     <nav
       aria-label={t.nav.main}
-      className="glass fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-50 rounded-full p-1 md:hidden"
+      className="glass glass-thick fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-50 rounded-full p-1 md:hidden"
     >
       <ul className="grid grid-cols-5">
         {pages.map(({ label, href }, index) => {
@@ -293,7 +293,7 @@ export function TabBar() {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   currentPill,
-                  'text-subtle flex h-[54px] flex-1 flex-col items-center justify-center gap-[3px] rounded-full text-[11px]/[13px] font-medium transition-colors [-webkit-tap-highlight-color:transparent] active:scale-95',
+                  'text-muted-foreground flex h-[54px] flex-1 flex-col items-center justify-center gap-[3px] rounded-full text-[11px]/[13px] font-medium transition-colors [-webkit-tap-highlight-color:transparent] active:scale-95',
                   focusRing,
                 )}
               >
