@@ -316,6 +316,7 @@ const en = {
         moreTools: 'More tools on Settiny',
       },
     },
+    /** `short` is the one sentence on the home page; `summary` is for /projects. */
     items: {
       settiny: {
         summary:
@@ -323,36 +324,43 @@ const en = {
         tags: ['Esports', 'Game settings', 'Team finder'],
       },
       defter: {
+        short: 'Brings CRM, bookkeeping and stock together in one panel for small businesses.',
         summary:
           'CRM, bookkeeping and stock for small businesses in one panel: customers, quotes, invoices and what is in the warehouse, with e-Invoice, e-Archive and e-Despatch built in.',
         tags: ['CRM', 'Bookkeeping', 'e-Invoicing'],
       },
       alpine: {
+        short: 'Gives MyBB and Flarum forums a modern theme, free of charge.',
         summary:
           'A modern, all-in-one theme for MyBB 1.8 and Flarum 2: every page redesigned, light and dark mode, a phone-friendly layout and community features built in. Free, with more in the Pro editions.',
         tags: ['MyBB', 'Flarum', 'Dark mode'],
       },
       verim: {
+        short: 'Keeps the crops, yields and costs of your fields in one digital ledger.',
         summary:
           'A digital ledger for farm fields: fields taken from the land registry by block and parcel, crop history and yield per season, every job with its inputs and cost, shared with your team.',
         tags: ['Farming', 'Land registry', 'Cost tracking'],
       },
       zipure: {
+        short: 'Clears macOS and Windows clutter out of ZIP archives on your Mac.',
         summary:
           'A Mac app that clears `__MACOSX`, `.DS_Store`, `Thumbs.db` and other macOS and Windows clutter out of ZIP archives: it recompresses nothing, never touches the original and verifies every result.',
         tags: ['macOS', 'Swift', 'SwiftUI'],
       },
       netwend: {
+        short: 'Measures and explains network latency and loss on macOS and Windows.',
         summary:
           'Network diagnostics for macOS and Windows: latency, jitter, loss, bufferbloat, the route and DNS, measured and explained, with Cloudflare WARP or a local proxy for chosen apps or the whole computer.',
         tags: ['Rust', 'Tauri', 'Network diagnostics'],
       },
       limon: {
+        short: 'Catches bad commit messages and leaked keys before they get into Git.',
         summary:
           'Git hooks, commit message rules and staged file checks in one package with one config file: it catches badly written messages, leaked keys and conflict markers before they are committed. This site uses it too.',
         tags: ['Git', 'npm', 'JavaScript'],
       },
       aven: {
+        short: 'Brings a quiet aqua theme to Apple Terminal and VS Code.',
         summary:
           'A quiet aqua theme for Apple Terminal and VS Code, with light and dark modes. In Terminal the colors come with a simple zsh prompt and short Git commands, and the look changes together with macOS. Free and open source.',
         tags: ['Terminal', 'VS Code', 'Dark mode'],

@@ -1,3 +1,4 @@
+import { Group, groupItem, groupRow } from '@/components/site/home/group';
 import { cell, Cells, HomeSection } from '@/components/site/home/section';
 import { Button } from '@/ui/button';
 import { CAREER_START, yearsSince } from '@/content/profile';
@@ -49,30 +50,40 @@ export default function About() {
       }
     >
       <h3 className="sr-only">{t.aboutSection.whatIDo}</h3>
-      <Cells as="ul" columns={areas.length}>
+      <Group className="md:[--columns:2] min-[90rem]:[--columns:4]">
         {areas.map(({ label, value }, index) => {
           const Icon = ICONS[index] ?? AppWindow;
           const tint = TINTS[index] ?? TINTS[0];
 
           return (
-            <li key={label} className={cn(cell, 'relative isolate overflow-hidden')}>
+            <li key={label} className={cn(groupItem, groupRow, 'md:block')}>
               {/* The platform's color, as a soft light in the card's corner. */}
               <span
                 aria-hidden="true"
                 className={cn(
                   tint,
-                  'pointer-events-none absolute -top-16 -right-16 -z-10 size-40 rounded-full bg-(--glow) opacity-[0.12] blur-3xl dark:opacity-20',
+                  'pointer-events-none absolute -top-16 -right-16 -z-10 size-40 rounded-full bg-(--glow) opacity-[0.12] blur-3xl max-md:hidden dark:opacity-20',
                 )}
               />
-              <span aria-hidden="true" className={cn(tint, 'flex size-11 items-center justify-center rounded-2xl')}>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  tint,
+                  'flex size-10 items-center justify-center rounded-xl max-md:row-span-2 max-md:self-start md:size-11 md:rounded-2xl',
+                )}
+              >
                 <Icon className="size-5" />
               </span>
-              <h4 className="mt-10 text-lg font-medium tracking-[-0.02em]">{label}</h4>
-              <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">{value}</p>
+              <h4 className="text-base/6 font-medium tracking-[-0.02em] max-md:col-span-2 md:mt-10 md:text-lg">
+                {label}
+              </h4>
+              <p className="text-muted-foreground text-sm/5 text-pretty max-md:col-span-2 max-md:mt-0.5 md:mt-2 md:text-sm/6">
+                {value}
+              </p>
             </li>
           );
         })}
-      </Cells>
+      </Group>
       <Cells columns={1}>
         <p className={cn(cell, 'text-muted-foreground py-5 text-sm/6 text-pretty md:py-6')}>
           {t.aboutSection.foundation}

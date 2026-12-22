@@ -20,13 +20,13 @@ function AllPostsButton() {
   );
 }
 
-function PostCell({ post }: { post: PostSummary }) {
+function PostCell({ post, className }: { post: PostSummary; className?: string }) {
   const locale = useLocale();
   const t = useMessages();
   const routes = useRoutes();
 
   return (
-    <li className="flex">
+    <li className={cn('flex', className)}>
       <Link
         prefetch
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
@@ -70,13 +70,18 @@ export default function Posts({ latest }: { latest: readonly PostSummary[] }) {
       action={latest.length > 0 && <AllPostsButton />}
     >
       {latest.length > 0 ? (
-        <Cells as="ol" columns={3}>
-          {latest.map((post) => (
-            <PostCell key={post.publicId} post={post} />
+        <Cells as="ol" columns={3} from="lg" className="md:grid-cols-2">
+          {/* On a tablet, two in a row; the newest takes a row of its own when their number is odd. */}
+          {latest.map((post, index) => (
+            <PostCell
+              key={post.publicId}
+              post={post}
+              className={cn(index === 0 && latest.length % 2 === 1 && 'md:max-lg:col-span-full')}
+            />
           ))}
           {/* Fills the row when there are fewer than three posts, so no rule is left open. */}
           {latest.length < 3 && (
-            <li aria-hidden="true" className="max-md:hidden" style={{ gridColumn: `span ${3 - latest.length}` }} />
+            <li aria-hidden="true" className="max-lg:hidden" style={{ gridColumn: `span ${3 - latest.length}` }} />
           )}
         </Cells>
       ) : (
