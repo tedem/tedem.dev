@@ -11,6 +11,7 @@ import { NAME } from '@/content/profile';
 import { useActiveSection } from '@/hooks/use-active-section';
 import { useReadTracker } from '@/hooks/use-read-tracker';
 import { formatPostDate, useLocale, useMessages, useRoutes } from '@/i18n';
+import { sectionTitle } from '@/components/site/section-header';
 import { cn } from '@/lib/utils';
 import type { Post, PostComment, PostHeading, PostSummary } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
@@ -642,10 +643,7 @@ function MorePosts({ newer, older }: { newer: PostSummary | null; older: PostSum
   return (
     <nav aria-labelledby="more-posts-title" className="pb-24 lg:pb-32">
       <div className={cn('flex flex-wrap items-end justify-between gap-6 pt-16 pb-8 lg:pt-24', GUTTER)}>
-        <h2
-          id="more-posts-title"
-          className="text-[min(2rem,9.5vw)]/[1.1] font-medium tracking-[-0.04em] text-balance sm:text-[2.5rem]/[1.05]"
-        >
+        <h2 id="more-posts-title" className={sectionTitle}>
           {t.posts.morePosts}
         </h2>
         <Button variant="outline" asChild>

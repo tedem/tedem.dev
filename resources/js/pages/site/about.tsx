@@ -1,6 +1,7 @@
 import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { GUTTER, SIDEBAR_GRID } from '@/components/site/container';
 import PageIntro from '@/components/site/page-intro';
+import SectionHeader from '@/components/site/section-header';
 import SideNav from '@/components/site/side-nav';
 import { Button } from '@/ui/button';
 import { SocialGlow } from '@/components/site/social-glow';
@@ -130,24 +131,39 @@ function OnThisPage() {
  * A numbered chapter, laid out like a home page section: the heading in the gutter, then
  * its cards. scroll-mt clears the floating site header when jumping from the menu.
  */
-function ChapterSection({ index, intro, children }: { index: number; intro?: ReactNode; children: ReactNode }) {
+function ChapterSection({
+  index,
+  description,
+  action,
+  children,
+}: {
+  index: number;
+  description?: ReactNode;
+  /** Something under the heading, such as a button. */
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   const { id, key } = CHAPTERS[index];
   const title = useMessages().aboutPage.chapters[key];
 
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 pt-6 first:pt-0 xl:first:pt-0">
       <div className={cn('pt-12 pb-6 md:pb-8 lg:pt-16', GUTTER)}>
-        <p
-          className="glass text-muted-foreground inline-flex gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
-          aria-hidden="true"
-        >
-          <span className="text-foreground tabular-nums">{pad(index + 1)}</span>
-          {`/ ${pad(CHAPTERS.length)}`}
-        </p>
-        <h2 id={`${id}-title`} className="mt-5 text-2xl/[1.25] font-medium tracking-[-0.03em] md:text-[1.75rem]/[1.2]">
-          {title}
-        </h2>
-        {intro}
+        <SectionHeader
+          id={`${id}-title`}
+          eyebrow={
+            <p
+              className="glass text-muted-foreground inline-flex gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
+              aria-hidden="true"
+            >
+              <span className="text-foreground tabular-nums">{pad(index + 1)}</span>
+              {`/ ${pad(CHAPTERS.length)}`}
+            </p>
+          }
+          title={title}
+          description={description}
+        />
+        {action}
       </div>
       {children}
     </section>
@@ -209,10 +225,7 @@ function Stack() {
   const labels = t.profile.stackGroups;
 
   return (
-    <ChapterSection
-      index={2}
-      intro={<p className="text-muted-foreground mt-4 max-w-xl text-sm/6 text-pretty">{t.aboutPage.stackText}</p>}
-    >
+    <ChapterSection index={2} description={t.aboutPage.stackText}>
       <Cells columns={2} as="dl">
         {STACK_GROUPS.map(({ key, items }) => (
           <div key={key} className={cell}>
@@ -258,16 +271,14 @@ function Elsewhere() {
   return (
     <ChapterSection
       index={3}
-      intro={
-        <>
-          <p className="text-muted-foreground mt-4 max-w-xl text-sm/6 text-pretty">{t.aboutPage.elsewhereText}</p>
-          <Button size="lg" className="mt-8 max-sm:h-12 max-sm:w-full" asChild>
-            <a href={MAILTO}>
-              <Mail aria-hidden="true" />
-              {EMAIL}
-            </a>
-          </Button>
-        </>
+      description={t.aboutPage.elsewhereText}
+      action={
+        <Button size="lg" className="mt-8 max-sm:h-12 max-sm:w-full" asChild>
+          <a href={MAILTO}>
+            <Mail aria-hidden="true" />
+            {EMAIL}
+          </a>
+        </Button>
       }
     >
       <Cells columns={2} as="ul">

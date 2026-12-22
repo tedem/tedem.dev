@@ -14,6 +14,7 @@ import { useLegalTitles } from '@/i18n/legal/titles';
 import { Link, usePage } from '@inertiajs/react';
 import { openCookieSettings } from '@/lib/cookie-consent';
 import { playSound, setSoundsEnabled, useSoundsEnabled } from '@/lib/sounds';
+import { sectionTitle } from '@/components/site/section-header';
 import { cn } from '@/lib/utils';
 import {
   ArrowRight,
@@ -95,10 +96,7 @@ function CallToAction() {
         aria-hidden="true"
         className="pointer-events-none absolute -right-24 -bottom-40 -z-10 size-96 rounded-full bg-sky-500 opacity-[0.08] blur-3xl dark:opacity-[0.12]"
       />
-      <h2
-        id="footer-cta-title"
-        className="max-w-2xl text-[min(2rem,9.5vw)]/[1.1] font-medium tracking-[-0.04em] text-balance sm:text-[2.75rem]/[1.05]"
-      >
+      <h2 id="footer-cta-title" className={cn('max-w-2xl', sectionTitle)}>
         {t.contact.title}
       </h2>
       <p className="text-muted-foreground mt-6 max-w-[37.25rem] text-[1.0625rem]/[1.5] tracking-[-0.01em] text-pretty">
