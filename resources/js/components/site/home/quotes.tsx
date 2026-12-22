@@ -23,7 +23,7 @@ function Word({ text, index, shown }: { text: string; index: number; shown: bool
   return (
     <span
       className={cn(
-        'inline-block transition-[opacity,translate,filter] ease-out motion-reduce:transition-none',
+        'inline-block max-w-full break-words transition-[opacity,translate,filter] ease-out motion-reduce:transition-none',
         shown ? 'duration-700' : '-translate-y-2 opacity-0 blur-[3px] duration-300',
       )}
       style={{ transitionDelay: shown ? `${250 + index * 90}ms` : '0ms' }}
@@ -66,7 +66,7 @@ function Slide({ line, shown }: { line: Line; shown: boolean }) {
         <span className="text-muted-foreground text-xs font-medium">{line.source}</span>
       </figcaption>
       {/* The heading's two tones: the last words are lit. Clear of the buttons from lg. */}
-      <blockquote className="text-subtle max-w-3xl text-2xl/[1.2] font-medium tracking-[-0.035em] text-balance md:text-[2rem]/[1.15] lg:mr-64">
+      <blockquote className="text-subtle max-w-3xl text-2xl/[1.2] font-medium tracking-[-0.035em] text-balance md:text-[2rem]/[1.15] lg:mr-64 lg:pointer-coarse:mr-96">
         <p>
           {words([`“${lead[0]}`, ...lead.slice(1)], 0)}{' '}
           <span className="text-foreground">
@@ -78,6 +78,30 @@ function Slide({ line, shown }: { line: Line; shown: boolean }) {
   );
 }
 
+/** The bar of one line: a dot, or while the line is on show the clock that fills up. */
+function Bar({ current, paused, onEnd }: { current: boolean; paused: boolean; onEnd: () => void }) {
+  return (
+    <span
+      className={cn(
+        'bg-foreground/15 block h-[6px] overflow-hidden rounded-full transition-[width] duration-500 motion-reduce:transition-none',
+        current ? 'w-[36px]' : 'w-[6px]',
+      )}
+    >
+      {current && (
+        <span
+          onAnimationEnd={onEnd}
+          className={cn(
+            'bg-foreground block size-full origin-left rounded-full motion-safe:animate-[story-progress_8s_linear_both]',
+            // Important, as the `animation` shorthand above would set it running again.
+            'group-hover/quotes:[animation-play-state:paused]! group-has-focus-visible/quotes:[animation-play-state:paused]!',
+            paused && '[animation-play-state:paused]!',
+          )}
+        />
+      )}
+    </span>
+  );
+}
+
 export function Quotes() {
   const { label, previous, next, pause, play, go, lines } = useMessages().hero.quotes;
   const [shown, setShown] = useState(0);
@@ -85,7 +109,7 @@ export function Quotes() {
   const start = useRef<number | null>(null);
   const turn = (by: number) => setShown((index) => (index + by + lines.length) % lines.length);
   const control = cn(
-    'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.07] flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors',
+    'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.07] flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors pointer-coarse:size-[44px]',
     focusRing,
   );
 
@@ -109,16 +133,23 @@ export function Quotes() {
       />
 
       {/* All of them in one cell, so it is as tall as the longest and nothing below moves. */}
-      <div className="grid w-full">
+      <div className="grid w-full grid-cols-[minmax(0,1fr)]">
         {lines.map((line, index) => (
           <Slide key={line.lead} line={line} shown={index === shown} />
         ))}
       </div>
 
-      <div className="-mx-2 -mb-2 flex items-center gap-1 lg:absolute lg:right-8 lg:bottom-8 lg:m-0 xl:right-9">
+      <div className="-mx-2 -mb-2 flex flex-wrap items-center gap-1 lg:absolute lg:right-8 lg:bottom-8 lg:m-0 xl:right-9 pointer-coarse:-mx-[calc(22px-0.5rem)] pointer-coarse:-mb-[calc(22px-0.5rem)] pointer-coarse:gap-0">
         <button type="button" aria-label={previous} onClick={() => turn(-1)} className={control}>
           <ChevronLeft className="size-4" aria-hidden="true" />
         </button>
+        {/* A phone has no room for a 44 px button per line: there the bars only show the place, and
+            the arrows and a swipe turn the lines. Only the set on show runs its clock. */}
+        <span aria-hidden="true" className="flex items-center gap-[12px] px-[8px] md:hidden">
+          {lines.map((line, index) => (
+            <Bar key={line.lead} current={index === shown} paused={paused} onEnd={() => turn(1)} />
+          ))}
+        </span>
         {lines.map((line, index) => (
           <button
             key={line.lead}
@@ -126,26 +157,12 @@ export function Quotes() {
             aria-label={go(index + 1)}
             aria-current={index === shown || undefined}
             onClick={() => setShown(index)}
-            className={cn('flex h-8 cursor-pointer items-center rounded-full px-[9px]', focusRing)}
+            className={cn(
+              'flex h-8 cursor-pointer items-center justify-center rounded-full px-[9px] max-md:hidden pointer-coarse:h-[44px] pointer-coarse:min-w-[44px]',
+              focusRing,
+            )}
           >
-            <span
-              className={cn(
-                'bg-foreground/15 block h-1.5 overflow-hidden rounded-full transition-[width] duration-500 motion-reduce:transition-none',
-                index === shown ? 'w-9' : 'w-1.5',
-              )}
-            >
-              {index === shown && (
-                <span
-                  onAnimationEnd={() => turn(1)}
-                  className={cn(
-                    'bg-foreground block size-full origin-left rounded-full motion-safe:animate-[story-progress_8s_linear_both]',
-                    // Important, as the `animation` shorthand above would set it running again.
-                    'group-hover/quotes:[animation-play-state:paused]! group-has-focus-visible/quotes:[animation-play-state:paused]!',
-                    paused && '[animation-play-state:paused]!',
-                  )}
-                />
-              )}
-            </span>
+            <Bar current={index === shown} paused={paused} onEnd={() => turn(1)} />
           </button>
         ))}
         <button type="button" aria-label={next} onClick={() => turn(1)} className={control}>
