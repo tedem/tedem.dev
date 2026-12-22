@@ -6,7 +6,7 @@ import { readPreference, writePreference } from '@/lib/preference-storage';
 import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import type { SiteStatus } from '@/types';
-import { Reply, X } from 'lucide-react';
+import { Pause, Play, Reply, X } from 'lucide-react';
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
 /** How long a status stays: a moment to take it in, then about 200 words a minute, within limits. */
@@ -21,6 +21,9 @@ function readingTime(text: string) {
 
   return Math.round(Math.min(MAX_MS, Math.max(MIN_MS, SETTLE_MS + words * WORD_MS)));
 }
+
+/** Keeps the focus on the card when a side of it is pressed, so the keys go on working for it. */
+const keepFocus = (event: React.MouseEvent) => event.preventDefault();
 
 /** A press longer than this pauses the story instead of moving on. */
 const HOLD_MS = 220;
@@ -54,6 +57,9 @@ function ago(iso: string | null, locale: Locale, now: number) {
   return Math.abs(minutes) < 60 ? format.format(minutes, 'minute') : format.format(Math.round(minutes / 60), 'hour');
 }
 
+const control =
+  'flex size-11 items-center justify-center rounded-full text-white/70 transition-colors outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60';
+
 /** What the trigger gets: how to start the story and whether there is something new. */
 export type StoryTrigger = { start: () => void; hasNew: boolean; label: string };
 
@@ -75,7 +81,9 @@ export function StatusStory({
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const [held, setHeld] = useState(false);
+  const paused = stopped || held;
   const [seen, setSeen] = useState<number[] | null>(null);
   const [now, setNow] = useState<number | null>(null);
   const pressedAt = useRef(0);
@@ -108,7 +116,8 @@ export function StatusStory({
   const start = () => {
     const first = statuses.findIndex((status) => unseen.includes(status));
     setIndex(first === -1 ? 0 : first);
-    setPaused(false);
+    setStopped(false);
+    setHeld(false);
     setNow(Date.now());
     setOpen(true);
     playSound('click');
@@ -124,12 +133,12 @@ export function StatusStory({
 
   const onPress = () => {
     pressedAt.current = performance.now();
-    setPaused(true);
+    setHeld(true);
   };
 
   const onRelease = (step: number) => (event: PointerEvent<HTMLButtonElement>) => {
     event.preventDefault();
-    setPaused(false);
+    setHeld(false);
     if (performance.now() - pressedAt.current < HOLD_MS) go(step);
   };
 
@@ -144,12 +153,18 @@ export function StatusStory({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
+          // The card itself, not its first button, where space would press that button.
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            (event.currentTarget as HTMLElement).focus();
+          }}
           onKeyDown={(event) => {
             if (event.key === 'ArrowRight') go(1);
             if (event.key === 'ArrowLeft') go(-1);
-            if (event.key === ' ') {
+            // On a button, space presses that button.
+            if (event.key === ' ' && event.target === event.currentTarget) {
               event.preventDefault();
-              setPaused((value) => !value);
+              setStopped((value) => !value);
             }
           }}
           // Holding pauses, so a long press must not also select text or open the copy menu.
@@ -189,14 +204,23 @@ export function StatusStory({
                 {ago(current.createdAt, locale, now)}
               </time>
             )}
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label={t.status.close}
-              className="relative z-10 ml-auto flex size-8 items-center justify-center text-white/70 transition-colors outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white/60"
-            >
-              <X className="size-5" aria-hidden="true" />
-            </button>
+            <div className="relative z-10 -mr-2 ml-auto flex">
+              <button
+                type="button"
+                onClick={() => setStopped((value) => !value)}
+                aria-label={stopped ? t.status.play : t.status.pause}
+                className={control}
+              >
+                {stopped ? (
+                  <Play className="size-5" aria-hidden="true" />
+                ) : (
+                  <Pause className="size-5" aria-hidden="true" />
+                )}
+              </button>
+              <button type="button" onClick={() => setOpen(false)} aria-label={t.status.close} className={control}>
+                <X className="size-5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           <div className="relative flex flex-1 items-center px-8">
@@ -216,10 +240,11 @@ export function StatusStory({
             <button
               type="button"
               aria-label={t.status.previous}
+              onMouseDown={keepFocus}
               onPointerDown={onPress}
               onPointerUp={onRelease(-1)}
-              onPointerLeave={() => setPaused(false)}
-              onPointerCancel={() => setPaused(false)}
+              onPointerLeave={() => setHeld(false)}
+              onPointerCancel={() => setHeld(false)}
               onContextMenu={(event) => event.preventDefault()}
               onClick={(event) => event.detail === 0 && go(-1)}
               className="absolute inset-y-0 left-0 w-1/3 touch-none outline-none focus-visible:bg-white/5"
@@ -227,10 +252,11 @@ export function StatusStory({
             <button
               type="button"
               aria-label={t.status.next}
+              onMouseDown={keepFocus}
               onPointerDown={onPress}
               onPointerUp={onRelease(1)}
-              onPointerLeave={() => setPaused(false)}
-              onPointerCancel={() => setPaused(false)}
+              onPointerLeave={() => setHeld(false)}
+              onPointerCancel={() => setHeld(false)}
               onContextMenu={(event) => event.preventDefault()}
               onClick={(event) => event.detail === 0 && go(1)}
               className="absolute inset-y-0 right-0 w-2/3 touch-none outline-none focus-visible:bg-white/5"
@@ -238,7 +264,7 @@ export function StatusStory({
           </div>
 
           <div className="flex items-center justify-between gap-4 px-4 pb-4">
-            <p className="text-xs text-white/60">{paused ? t.status.paused : t.status.hint}</p>
+            <p className="text-xs text-white/60">{stopped ? t.status.paused : t.status.hint}</p>
             <a
               href={mailtoWithSubject(t.status.replySubject)}
               className="relative z-10 flex h-9 items-center gap-2 rounded-full border border-white/20 px-3.5 text-sm font-medium text-white/85 transition-colors outline-none hover:border-white/40 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60"

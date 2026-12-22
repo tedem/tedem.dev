@@ -812,6 +812,8 @@ const tr: Messages = {
     close: 'Kapat',
     hint: 'Durdurmak için basılı tut',
     paused: 'Durduruldu',
+    pause: 'Durdur',
+    play: 'Oynat',
     reply: 'Yanıtla',
     replySubject: 'Durumuna yanıt',
   },
