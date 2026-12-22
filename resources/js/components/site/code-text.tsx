@@ -6,7 +6,10 @@ export function CodeText({ children }: { children: string }) {
   // The capturing group keeps the terms: every odd part was between backticks.
   return children.split(/`([^`]+)`/).map((part, index) =>
     index % 2 === 1 ? (
-      <code key={index} className="bg-muted text-foreground px-1 py-0.5 font-mono text-[0.875em]">
+      <code
+        key={index}
+        className="bg-muted text-foreground rounded-[0.4em] box-decoration-clone px-1 py-0.5 font-mono text-[0.875em]"
+      >
         {part}
       </code>
     ) : (
