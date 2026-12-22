@@ -7,7 +7,7 @@ import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import type { SiteStatus } from '@/types';
 import { Pause, Play, Reply, X } from 'lucide-react';
-import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type PointerEvent, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 /** How long a status stays: a moment to take it in, then about 200 words a minute, within limits. */
 const SETTLE_MS = 2500;
@@ -20,6 +20,17 @@ function readingTime(text: string) {
   const words = Math.max(text.trim().split(/\s+/).length, text.length / 7);
 
   return Math.round(Math.min(MAX_MS, Math.max(MIN_MS, SETTLE_MS + words * WORD_MS)));
+}
+
+function useHiddenTab() {
+  return useSyncExternalStore(
+    (listener) => {
+      document.addEventListener('visibilitychange', listener);
+      return () => document.removeEventListener('visibilitychange', listener);
+    },
+    () => document.hidden,
+    () => false,
+  );
 }
 
 /** Keeps the focus on the card when a side of it is pressed, so the keys go on working for it. */
@@ -67,8 +78,9 @@ export type StoryTrigger = { start: () => void; hasNew: boolean; label: string }
  * The owner's statuses, played like a story: the caller draws the trigger (the header's
  * logo in a ring), this draws a full-height card that moves on by itself. Tap the right
  * side for the next one and the left for the previous, hold to pause, arrow keys and Esc
- * work too. The time follows the length of the text. Which ones were seen is remembered as a
- * preference (lib/preference-storage.ts). Nothing renders without statuses.
+ * work too. The time follows the length of the text, and stands still while the tab is hidden.
+ * Which ones were seen is remembered as a preference (lib/preference-storage.ts). Nothing
+ * renders without statuses.
  */
 export function StatusStory({
   statuses,
@@ -83,7 +95,8 @@ export function StatusStory({
   const [index, setIndex] = useState(0);
   const [stopped, setStopped] = useState(false);
   const [held, setHeld] = useState(false);
-  const paused = stopped || held;
+  const hidden = useHiddenTab();
+  const paused = stopped || held || hidden;
   const [seen, setSeen] = useState<number[] | null>(null);
   const [now, setNow] = useState<number | null>(null);
   const pressedAt = useRef(0);
