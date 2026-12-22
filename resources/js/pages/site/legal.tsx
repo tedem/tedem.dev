@@ -129,7 +129,7 @@ function LegalTableView({ table }: { table: LegalTable }) {
         </Table>
       </div>
 
-      <ul className="grid gap-3 @xl:grid-cols-2 @3xl:hidden">
+      <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @3xl:hidden">
         {table.rows.map((row) => (
           <li key={row[0]} className="border-border rounded-2xl border p-4">
             <p className="text-foreground text-sm leading-6 font-medium">{rich(row[0])}</p>
@@ -161,7 +161,7 @@ function Block({ block }: { block: LegalBlock }) {
         {block.list.map((item) => (
           <li key={item} className="text-muted-foreground flex gap-3 leading-7">
             <span className="bg-subtle mt-[0.7rem] size-1 shrink-0 rounded-full" aria-hidden="true" />
-            <span className="text-pretty">{rich(item)}</span>
+            <span className="min-w-0 text-pretty">{rich(item)}</span>
           </li>
         ))}
       </ul>
@@ -239,7 +239,7 @@ function Contents({ sections }: { sections: readonly LegalSection[] }) {
 
   return (
     <nav aria-labelledby="legal-contents" className={cn('pt-4 xl:hidden', GUTTER)}>
-      <div className="card p-6 md:p-8">
+      <div className="card p-gutter md:p-8">
         <h2 id="legal-contents">
           <CellLabel>{t.legal.contents}</CellLabel>
         </h2>
@@ -373,7 +373,7 @@ export default function Legal({ document: documentKey }: LegalPageProps) {
 
           {/* The document itself on one card, its sections ruled off inside it. */}
           <div className={cn('mt-3 md:mt-4', GUTTER)}>
-            <div className="card px-6 md:px-12">
+            <div className="card px-gutter md:px-12">
               {doc.sections.map((section, index) => (
                 <Section key={section.id} section={section} index={index} total={doc.sections.length} />
               ))}

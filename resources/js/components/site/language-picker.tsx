@@ -37,13 +37,16 @@ export function LanguageMenu() {
       <DropdownMenuTrigger
         aria-label={`${t.language.label}: ${LOCALES[locale].label}`}
         className={cn(
-          'text-muted-foreground hover:text-foreground hover:bg-foreground/5 data-[state=open]:text-foreground data-[state=open]:bg-foreground/5 touch-hit flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors',
+          'text-muted-foreground hover:text-foreground hover:bg-foreground/5 data-[state=open]:text-foreground data-[state=open]:bg-foreground/5 touch-hit flex h-9 items-center gap-1.5 rounded-full px-[min(0.75rem,3.25vw)] text-sm font-medium transition-colors',
           focusRing,
         )}
       >
-        <Globe className="size-4" aria-hidden="true" />
+        <Globe className="size-[min(1rem,5vw)]" aria-hidden="true" />
         <span className="max-lg:hidden">{LOCALES[locale].label}</span>
-        <ChevronDown className="size-3.5 transition-transform in-data-[state=open]:rotate-180" aria-hidden="true" />
+        <ChevronDown
+          className="size-[min(0.875rem,4.5vw)] transition-transform in-data-[state=open]:rotate-180"
+          aria-hidden="true"
+        />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" sideOffset={12} className="glass w-60 rounded-3xl p-1.5 ring-0">

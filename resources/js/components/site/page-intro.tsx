@@ -20,7 +20,7 @@ export default function PageIntro({
 }) {
   return (
     <header className={cn('relative isolate flex flex-col gap-6 pt-20 pb-10 md:pt-32 lg:pb-12', GUTTER, className)}>
-      <h1 className="text-[2.5rem]/[1.05] font-medium tracking-[-0.05em] text-balance sm:text-[3.5rem]/[1.02] lg:text-[4.5rem]/[1]">
+      <h1 className="text-[min(2.5rem,11.5vw)]/[1.05] font-medium tracking-[-0.05em] text-balance sm:text-[3.5rem]/[1.02] lg:text-[4.5rem]/[1]">
         {title}
       </h1>
 

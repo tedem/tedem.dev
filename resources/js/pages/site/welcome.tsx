@@ -467,7 +467,7 @@ export default function WelcomePage({
 
       <header
         className={cn(
-          'relative isolate grid items-center gap-12 overflow-clip pt-[120px] pb-12 sm:pt-24 md:pt-40 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:pb-16',
+          'relative isolate grid grid-cols-[minmax(0,1fr)] items-center gap-12 overflow-clip pt-[120px] pb-12 sm:pt-24 md:pt-40 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:pb-16',
           GUTTER,
         )}
         style={{ '--accent-color': look.accent } as CSSProperties}
@@ -488,7 +488,7 @@ export default function WelcomePage({
             <Availability />
           </div>
 
-          <h1 className="text-[2.75rem]/[1.02] font-medium tracking-[-0.05em] text-balance sm:text-[4rem]/[1] lg:text-[5rem]/[0.95]">
+          <h1 className="text-[min(2.75rem,12.5vw)]/[1.02] font-medium tracking-[-0.05em] text-balance sm:text-[4rem]/[1] lg:text-[5rem]/[0.95]">
             <Title title={title} />
           </h1>
           <p className="text-muted-foreground max-w-xl text-[1.0625rem]/[1.5] font-medium tracking-[-0.01em] text-pretty">

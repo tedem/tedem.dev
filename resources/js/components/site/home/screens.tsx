@@ -524,7 +524,7 @@ export function Screens({ shown, onPick }: { shown: number; onPick: (index: numb
       <div
         role="group"
         aria-label={copy.screensLabel}
-        className="glass relative z-10 flex self-center rounded-full p-1 lg:self-end"
+        className="glass relative z-10 flex max-w-full flex-wrap justify-center self-center rounded-[1.5rem] p-1 lg:self-end"
       >
         {SCREENS.map(({ key, icon: Icon }, index) => {
           const active = shown === index + 1;

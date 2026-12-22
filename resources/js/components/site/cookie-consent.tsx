@@ -194,11 +194,12 @@ function Banner() {
       aria-labelledby={titleId}
       className={cn(
         'fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 sm:inset-x-auto sm:left-6 sm:w-[25rem] md:bottom-6',
-        'glass glass-thick overflow-hidden rounded-3xl',
+        // Never over the header: on a short screen or with large text the text scrolls, the answers stay.
+        'glass glass-thick flex max-h-[calc(100dvh-84px-4.75rem)] flex-col overflow-hidden rounded-3xl md:max-h-[calc(100dvh-6.5rem)]',
         'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300',
       )}
     >
-      <div className="p-4 sm:p-6">
+      <div className="min-h-0 overflow-y-auto p-4 sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-4 max-sm:hidden">
           <Eyebrow />
           <TrackingStatus />
@@ -214,12 +215,12 @@ function Banner() {
       </div>
 
       {/* Accept and reject at the same size: neither answer is nudged. */}
-      <div className="border-border flex flex-col gap-1 border-t p-4 pt-3 sm:gap-2 sm:p-6 sm:pt-5">
-        <div className="grid grid-cols-2 gap-2">
-          <Button type="button" variant="outline" onClick={rejectAll}>
+      <div className="border-border flex shrink-0 flex-col gap-1 border-t p-4 pt-3 sm:gap-2 sm:p-6 sm:pt-5">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.75rem),1fr))] gap-2">
+          <Button type="button" variant="outline" className="max-sm:px-2" onClick={rejectAll}>
             {t.cookies.rejectAll}
           </Button>
-          <Button type="button" onClick={acceptAll}>
+          <Button type="button" className="max-sm:px-2" onClick={acceptAll}>
             {t.cookies.acceptAll}
           </Button>
         </div>

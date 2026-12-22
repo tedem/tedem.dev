@@ -62,7 +62,7 @@ function Lead({ project }: { project: FeaturedProject }) {
             {project.icon && <img src={project.icon} alt="" width={40} height={40} className="-my-1 -ml-1 size-10" />}
             {project.name}
           </h3>
-          <p className="mt-3 text-[2rem]/[1.1] font-medium tracking-[-0.04em] text-balance sm:text-[2.5rem]/[1.05]">
+          <p className="mt-3 text-[min(2rem,9.5vw)]/[1.1] font-medium tracking-[-0.04em] text-balance sm:text-[2.5rem]/[1.05]">
             {copy.tagline}
           </p>
         </div>

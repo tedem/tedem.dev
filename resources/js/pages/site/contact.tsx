@@ -59,7 +59,7 @@ function Message() {
       </h2>
       <Form>
         <CellLabel>{copy.eyebrow}</CellLabel>
-        <p className="mt-4 text-[2rem]/[1.1] font-medium tracking-[-0.04em] text-balance md:text-[2.75rem]/[1.05]">
+        <p className="mt-4 text-[min(2rem,9.5vw)]/[1.1] font-medium tracking-[-0.04em] text-balance md:text-[2.75rem]/[1.05]">
           {copy.title}
         </p>
         <p className="text-muted-foreground mt-3 text-base/7">{copy.description}</p>
@@ -97,14 +97,15 @@ function Email() {
       </a>
       <p className="text-muted-foreground mt-2 text-sm/6">{page.emailDescription}</p>
 
-      <div className="mt-6 grid grid-cols-2 gap-2">
-        <Button className="h-11" asChild>
+      {/* Side by side where both labels fit on one line, stacked on the narrowest phones. */}
+      <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.3rem),1fr))] gap-2">
+        <Button className="h-11 max-sm:gap-1 max-sm:px-1.5" asChild>
           <a href={mailtoWithSubject(t.contact.emailSubject)}>
             <Mail aria-hidden="true" />
             {t.contact.startEmail}
           </a>
         </Button>
-        <Button variant="outline" type="button" className="h-11" onClick={() => copy(EMAIL)}>
+        <Button variant="outline" type="button" className="h-11 max-sm:gap-1 max-sm:px-1.5" onClick={() => copy(EMAIL)}>
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {copied ? t.contact.copied : t.contact.copyAddress}
         </Button>
@@ -228,7 +229,10 @@ function Elsewhere() {
       <h2 id="elsewhere-title" className="sr-only">
         {page.elsewhereTitle}
       </h2>
-      <ul role="list" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+      <ul
+        role="list"
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(8rem,34%)),1fr))] gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-4"
+      >
         {SOCIALS.map((social) => {
           const { href, label: name, handle, icon: Icon } = social;
 
@@ -269,7 +273,7 @@ function Elsewhere() {
 function Contact({ whatsapp }: { whatsapp: boolean }) {
   return (
     <div className={cn('flex flex-col gap-3 md:gap-4', GUTTER)}>
-      <div className="grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+      <div className="grid grid-cols-1 gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
         <Message />
         <aside className="flex flex-col gap-3 md:gap-4 [&>:last-child]:flex-1">
           <Email />
