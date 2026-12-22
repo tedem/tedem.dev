@@ -93,7 +93,8 @@ function ReadingProgress({
       const { top, height } = element.getBoundingClientRect();
       const distance = height - window.innerHeight;
       progress = distance <= 0 ? 1 : Math.min(1, Math.max(0, -top / distance));
-      bar.current.style.transform = `scaleX(${progress})`;
+      // Nothing to scroll, nothing to show: the whole post is in the window.
+      bar.current.style.transform = `scaleX(${distance > 0 ? progress : 0})`;
 
       if (!document.hidden && !welcoming) setTitle(titleFor());
 
@@ -146,19 +147,26 @@ function ReadingProgress({
 
   return (
     <>
-      {/* On the header's bottom rule, across the page's framed column (the layout's lg:px-16
-          and max-w-7xl), so the header itself fills up as the post is read. */}
+      {/* On the lower rim of the header's capsule, between its round ends, so the header itself
+          fills up as the post is read. The boxes repeat the layout's frame and the header's
+          place in it (layout.tsx, header.tsx). */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-[calc(3.5rem-1px)] z-[60] mx-auto h-0.5 max-w-7xl md:top-[calc(4rem-1px)] lg:inset-x-[calc(4rem+1px)] lg:max-w-[calc(80rem-2px)]"
+        className="pointer-events-none fixed inset-x-0 top-[calc(3.75rem-2px)] z-[60] md:top-[calc(4.25rem-2px)] lg:px-10"
       >
-        <div
-          ref={bar}
-          className={cn(
-            'bg-foreground h-full origin-left scale-x-0',
-            finished && 'motion-safe:animate-[reading-done_1.1s_ease-out]',
-          )}
-        />
+        <div className={cn('mx-auto max-w-7xl', GUTTER)}>
+          <div className="mx-7 h-0.5">
+            {/* Scaled from the script alone: a scale-x-* class would multiply with it. */}
+            <div
+              ref={bar}
+              style={{ transform: 'scaleX(0)' }}
+              className={cn(
+                'bg-foreground h-full origin-left rounded-full',
+                finished && 'motion-safe:animate-[reading-done_1.1s_ease-out]',
+              )}
+            />
+          </div>
+        </div>
       </div>
 
       <div
