@@ -165,9 +165,15 @@ const tr: Messages = {
     status: 'Durum',
     hours: 'Çalışma saatleri',
     sections: 'Bu sayfada',
-    /** The buttons under the screens beside the heading, in the order of `places` (home/screens.tsx). */
-    screensLabel: 'Ekranı seç',
-    screens: { web: 'Web', mobile: 'Mobil', game: 'Oyun', desktop: 'Masaüstü' },
+    /** The five cards under the heading (components/site/home/every-screen.tsx). */
+    screens: {
+      label: 'Neler yapıyorum',
+      web: 'Web',
+      mobile: 'Mobil',
+      game: 'Oyun',
+      desktop: 'Masaüstü',
+      cad: '3D',
+    },
     /**
      * Quotes, one after another (components/site/home/quotes.tsx); `mark` is the part that is
      * lit. Add only what has a known source.
@@ -207,14 +213,13 @@ const tr: Messages = {
       ],
     },
     eyebrow: 'Fikirden ürüne, her ekranda.',
-    // The heading draws a line under `mark` and runs through `places` once, then rests on the
-    // first: the one written in `eyebrow` (components/site/home/hero.tsx).
-    mark: 'ürüne',
-    places: ['her ekranda', 'webde', 'telefonda', 'oyunda', 'masaüstünde'],
+    // The end of `eyebrow` that is lit; the five cards below show it (components/site/home/hero.tsx).
+    mark: 'her ekranda.',
     // Short on purpose: "Merhaba, ben" wraps the hero heading onto three lines.
     greeting: 'Ben',
-    intro:
-      'Web, mobil, oyun ve masaüstü için yazılım tasarlayıp geliştiriyorum. İlk taslaktan mağazadaki sürüme kadar, tek elden.',
+    intro: 'Web, mobil, oyun ve masaüstü için yazılım geliştiriyor, CAD çizimleri ve 3D modeller hazırlıyorum.',
+    /** Follows `intro`, and is lit as the end of the heading is. */
+    introEnd: 'İlk taslaktan son hâline kadar, tek elden.',
     talkProject: 'Projeni konuşalım',
     seeProducts: 'Ürünlerime göz at',
     /** On the owner's birthday only (components/site/home/birthday.tsx). */

@@ -5,11 +5,11 @@ import { AnalogClock } from '@/components/site/analog-clock';
 import { RollingDigits } from '@/components/site/rolling-digits';
 import Container from '@/components/site/container';
 import { cell, CellLabel, Cells } from '@/components/site/cells';
+import { EveryScreen } from '@/components/site/home/every-screen';
 import { Quotes } from '@/components/site/home/quotes';
-import { Screens } from '@/components/site/home/screens';
 import { Button } from '@/ui/button';
 import { formatUtcOffset, useOwnerTime } from '@/hooks/use-owner-time';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { formatHour, NAME, SLEEP_HOURS, WORKING_HOURS } from '@/content/profile';
@@ -59,103 +59,47 @@ export function Availability() {
   );
 }
 
-/** Milliseconds until the first screen comes forward, once the drawings are filled in; then for each. */
-const FIRST = 3600;
-const EACH = 2600;
-
 /**
- * Which of `hero.places` the heading and the stage show: it runs once through the screens
- * (the web, mobile, games, the desktop) and comes to rest on the first, all of them. A
- * visitor's own pick ends the run. Those who prefer less motion get no run.
+ * The heading's second line, with its last words lit: they name what the cards below show. Its
+ * full stop is the dot that is on each of them (home/every-screen.tsx). The quiet half takes
+ * a little of the light of the cards (`opening-matte` in app.css).
  */
-function useScreen(count: number) {
-  const [shown, setShown] = useState(0);
-  const [picked, setPicked] = useState(false);
+function Eyebrow() {
+  const { eyebrow, mark } = useMessages().hero;
 
-  useEffect(() => {
-    if (picked || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let index = 0;
-    let timer = 0;
-    const next = () => {
-      index += 1;
-      setShown(index % count);
-      if (index < count) timer = window.setTimeout(next, EACH);
-    };
-    timer = window.setTimeout(next, FIRST);
+  // A translation whose sentence does not end in its mark is shown as written.
+  if (!eyebrow.endsWith(mark)) return <span className="text-subtle block">{eyebrow}</span>;
 
-    return () => window.clearTimeout(timer);
-  }, [count, picked]);
-
-  const pick = (index: number) => {
-    setPicked(true);
-    setShown(index);
-  };
-
-  return [shown, pick] as const;
+  return (
+    <span className="block">
+      <span className="opening-matte">{eyebrow.slice(0, -mark.length).trimEnd()}</span>{' '}
+      <span className="text-foreground whitespace-nowrap">
+        {mark.slice(0, -1)}
+        <span className="text-indigo-500 dark:text-indigo-400">{mark.slice(-1)}</span>
+      </span>
+    </span>
+  );
 }
 
 /**
- * The heading's second line: a line is drawn under the product as the page opens, and the
- * last words name the screen at the front of the stage (`shown`, see useScreen). They share one grid cell, so the line keeps the width of the
- * longest and nothing around it moves. Screen readers get the sentence as written; those
- * who prefer less motion see it as written, with the line already drawn.
+ * The light the cards below throw up behind the words, each in its own color, and the lines of
+ * their edges, drawn on upwards: the canvas and the cards are one drawing. A card under the
+ * pointer turns its light up (`opening` in app.css).
  */
-function Eyebrow({ shown }: { shown: number }) {
-  const t = useMessages();
-  const { eyebrow, mark, places } = t.hero;
-  const [before, rest = ''] = eyebrow.split(mark);
-  const [between, end = ''] = rest.split(places[0]);
-  // The comma right after the product stays on its line.
-  const [, stuck = '', gap = ''] = /^(\S*)([\s\S]*)$/.exec(between) ?? [];
-
-  // A translation whose sentence lacks its mark or first place is shown as written.
-  if (before === eyebrow || between === rest) return <span className="text-subtle block">{eyebrow}</span>;
-
+function Light() {
   return (
-    <span className="text-subtle block">
-      <span className="sr-only">{eyebrow}</span>
-      <span aria-hidden="true">
-        {before}
-        <span className="whitespace-nowrap">
-          <span className="text-foreground relative inline-block">
-            {mark}
-            <svg
-              viewBox="0 0 200 12"
-              preserveAspectRatio="none"
-              className="absolute -bottom-[0.1em] left-0 h-[0.14em] w-full overflow-visible"
-            >
-              <path
-                d="M2 9 C 50 3, 120 2, 198 6"
-                pathLength={1}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="4"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-                strokeDasharray="1"
-                className="motion-safe:animate-[draw-underline_900ms_ease-out_600ms_both]"
-              />
-            </svg>
-          </span>
-          {stuck}
-        </span>
-        {gap}
-        <span className="inline-grid justify-items-start align-bottom">
-          {places.map((place, index) => (
-            <span
-              key={place}
-              className={cn(
-                'col-start-1 row-start-1 whitespace-nowrap transition-[opacity,translate,filter] duration-500 ease-out',
-                index === shown ? 'translate-y-0 opacity-100' : 'translate-y-[0.25em] opacity-0 blur-[2px]',
-              )}
-            >
-              {place}
-              {end}
-            </span>
-          ))}
-        </span>
-      </span>
-    </span>
+    <>
+      <div aria-hidden="true" className="opening-light">
+        {(['web', 'game', 'desktop', 'mobile', 'cad'] as const).map((key) => (
+          <span key={key} data-of={key} />
+        ))}
+      </div>
+      <div aria-hidden="true" className="opening-lines">
+        {(['web', 'desktop', 'mobile', 'cad'] as const).map((key) => (
+          <span key={key} data-of={key} />
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -174,7 +118,7 @@ function Actions() {
           <ArrowRight aria-hidden="true" />
         </Link>
       </Button>
-      <Button asChild size="lg" variant="outline" className="max-sm:h-12">
+      <Button asChild size="lg" variant="outline" className="opening-glass max-sm:h-12">
         <a href="#projects">
           {t.hero.seeProducts}
           <ArrowDown aria-hidden="true" />
@@ -372,41 +316,36 @@ function Day() {
 export default function Hero() {
   const t = useMessages();
   const celebrating = useCelebration();
-  const [shown, pick] = useScreen(t.hero.places.length);
 
   return (
     <section id="hero" aria-labelledby="hero-title" className="relative isolate overflow-x-clip">
-      {/* One card like all the others on the page: the intro on the left, the screens on the
-          right from lg, stacked below. The status starts it and the buttons end it, level with
-          the name and the switch of the stage. */}
-      <Container className="pt-4 pb-3 md:pt-6 md:pb-4">
-        <div className="card p-gutter relative isolate grid grid-cols-[minmax(0,1fr)] gap-10 overflow-hidden md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-8 xl:p-9">
-          <div className="flex flex-col gap-10">
-            {celebrating ? <Birthday /> : <Availability />}
+      {/* Open on the canvas, as every other page starts (page-intro.tsx), on the columns of the
+          cards that follow: from lg the status stands over the first, the words over the second. */}
+      <Container className="opening flex flex-col gap-6 pt-12 pb-8 md:pt-14 md:pb-10 lg:grid lg:grid-cols-7 lg:gap-x-4 lg:gap-y-9 lg:pb-12">
+        <Light />
 
-            <div className="my-auto flex flex-col gap-5">
-              {/* Capped so the second line breaks into two balanced lines on wide screens instead
-                  of running into the stage. */}
-              <h1
-                id="hero-title"
-                className="max-w-3xl text-[min(2.5rem,11.5vw)]/[1.05] font-medium tracking-[-0.05em] text-balance sm:text-[3.5rem]/[1.02] xl:text-[4.25rem]/[1]"
-              >
-                <span className="block">
-                  {t.hero.greeting} {NAME}.
-                </span>
-                <Eyebrow shown={shown} />
-              </h1>
+        <div className="lg:col-span-2 lg:row-start-2">{celebrating ? <Birthday /> : <Availability />}</div>
 
-              <p className="text-muted-foreground max-w-[31rem] text-[1.0625rem]/[1.5] font-medium tracking-[-0.01em] text-pretty">
-                {t.hero.intro}
-              </p>
-            </div>
+        <h1
+          id="hero-title"
+          className="text-[min(2.5rem,11.5vw)]/[1.05] font-medium tracking-[-0.05em] text-balance sm:text-[3.5rem]/[1.02] lg:col-span-full lg:row-start-1 lg:text-[4.5rem]/[1]"
+        >
+          <span className="block">
+            {t.hero.greeting} {NAME}.
+          </span>
+          <Eyebrow />
+        </h1>
 
-            <Actions />
-          </div>
-
-          <Screens shown={shown} onPick={pick} />
+        <div className="flex flex-col gap-7 lg:col-span-5">
+          <p className="text-muted-foreground max-w-[37.25rem] text-[1.0625rem]/[1.5] font-medium tracking-[-0.01em] text-pretty lg:max-w-[47rem] lg:text-[1.1875rem]/[1.5] lg:tracking-[-0.015em]">
+            {t.hero.intro} <span className="text-foreground">{t.hero.introEnd}</span>
+          </p>
+          <Actions />
         </div>
+      </Container>
+
+      <Container className="pb-3 md:pb-4">
+        <EveryScreen />
       </Container>
 
       <Container className="pb-3 md:pb-4">
