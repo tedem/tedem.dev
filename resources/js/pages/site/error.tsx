@@ -17,9 +17,18 @@ type Status = 403 | 404 | 500 | 503;
 
 const focusRing = 'outline-none focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-ring';
 
+/** The path as the address bar shows it: letters readable, spaces and invisible characters still as codes. */
+function readable(path: string) {
+  try {
+    return decodeURI(path).replace(/[\p{Cc}\p{Cf}\p{Z}]/gu, encodeURIComponent);
+  } catch {
+    return path; // Not valid UTF-8 behind its percent signs.
+  }
+}
+
 export default function ErrorPage({ status }: { status: Status }) {
   const { url } = usePage();
-  const path = url.split(/[?#]/)[0];
+  const path = readable(url.split(/[?#]/)[0]);
   const t = useMessages();
   const routes = useRoutes();
   const home = routes.home().url;
