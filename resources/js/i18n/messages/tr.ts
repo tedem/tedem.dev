@@ -750,6 +750,12 @@ const tr: Messages = {
         message: (min: number, max: number) => `Mesajın ${min} ile ${max} karakter arasında olmalı.`,
         throttled: 'Biraz hızlı gittin. Birkaç dakika sonra tekrar dener misin?',
         failed: (email: string) => `Mesajın şu an gönderilemedi. ${email} adresine doğrudan yazar mısın?`,
+        /** No answer from the server, then one that was not expected. */
+        unreachable: 'Siteye ulaşılamadı. Yazdıkların duruyor; bağlantını kontrol edip tekrar dene.',
+        unexpected: (email: string) =>
+          `Mesajın gönderilemedi. Yazdıkların duruyor; tekrar dene ya da ${email} adresine yaz.`,
+        retry: 'Tekrar dene',
+        whatsapp: 'WhatsApp açılamadı. Bağlantını kontrol edip tekrar dene.',
       },
     },
     page: {

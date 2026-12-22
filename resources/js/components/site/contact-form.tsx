@@ -22,7 +22,7 @@ import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import { Link, router, useForm } from '@inertiajs/react';
 import { WhatsApp as WhatsAppIcon } from '@/components/shared/icons/brands';
-import { ArrowRight, AtSign, Plus, Send, UserRound } from 'lucide-react';
+import { ArrowRight, AtSign, CircleAlert, Plus, RotateCw, Send, UserRound } from 'lucide-react';
 import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 /*
@@ -44,14 +44,28 @@ const MAX_LENGTH = 5000;
 
 /** Close to what the server accepts; it has the last word. */
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Something was written, but not yet what the server takes. Empty fields wait for sending. */
+function isUnfinished(field: 'email' | 'message', value: string) {
+  const text = value.trim();
+
+  return text !== '' && (field === 'email' ? !EMAIL_SHAPE.test(text) : text.length < MIN_LENGTH);
+}
+
+/**
+ * Keeps the focus where it is while a button is pressed. Leaving a field can put an error under
+ * it, which would move the button away between the press and the release.
+ */
+const keepFocus = (event: React.MouseEvent) => event.preventDefault();
+
 /** Milliseconds the letter takes to fold (`letter-fold` in app.css). */
 const FOLD = 900;
 
 /** Keep in step with ContactController::HONEYPOT; meaningless on purpose, see comments.tsx. */
 const HONEYPOT = 'hp_field';
 
-/** What the card around the form needs for its light. */
-export const letterCard = 'relative isolate overflow-hidden';
+/** What the card around the form needs for its light. Clip, not hidden: a hidden overflow can still
+ * be scrolled, and moving the focus to a field would push the letter out of its card. */
+export const letterCard = 'relative isolate overflow-clip';
 
 const focusRing =
   'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
@@ -60,7 +74,8 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
 
   return (
-    <p id={id} className="text-destructive mt-1.5 px-4 text-xs leading-5">
+    <p id={id} className="text-destructive mt-1.5 flex gap-1.5 px-4 text-xs leading-5 font-medium">
+      <CircleAlert className="mt-[0.1875rem] size-3.5 shrink-0" aria-hidden="true" />
       {message}
     </p>
   );
@@ -138,9 +153,14 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
   const [sent, setSent] = useState<{ name: string; topic: Topic | '' }>({ name: '', topic: '' });
   const [height, setHeight] = useState(0);
   const [refusals, setRefusals] = useState(0);
+  // Fields left with something in them that is not right yet; said so until it is.
+  const [unfinished, setUnfinished] = useState({ email: false, message: false });
+  // The message did not arrive, and not for something in it: no answer, or not one we know.
+  const [trouble, setTrouble] = useState<'unreachable' | 'unexpected' | null>(null);
   const letter = useRef<HTMLFormElement>(null);
   const light = useRef<HTMLDivElement>(null);
   const message = useRef<HTMLTextAreaElement>(null);
+  const sender = useRef<HTMLButtonElement>(null);
 
   const form = useForm<{
     topic: Topic | '';
@@ -163,10 +183,13 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
   const errors = {
     topic: form.errors.topic && copy.errors.topic,
     name: form.errors.name && copy.errors.name,
-    email: form.errors.email && copy.errors.email,
-    message: form.errors.message && copy.errors.message(MIN_LENGTH, MAX_LENGTH),
-    form:
-      formError === 'throttled'
+    email: form.errors.email || unfinished.email ? copy.errors.email : undefined,
+    message: form.errors.message || unfinished.message ? copy.errors.message(MIN_LENGTH, MAX_LENGTH) : undefined,
+    form: trouble
+      ? trouble === 'unreachable'
+        ? copy.errors.unreachable
+        : copy.errors.unexpected(EMAIL)
+      : formError === 'throttled'
         ? copy.errors.throttled
         : formError === 'failed'
           ? copy.errors.failed(EMAIL)
@@ -188,6 +211,16 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
     if (ready) playSound('thud');
   }, [ready]);
 
+  // The button shakes its head again for every refusal after the first.
+  useEffect(() => {
+    const button = sender.current;
+    if (!button || refusals < 2) return;
+    button.style.animation = 'none';
+    // Measuring makes the browser take the change in, so the animation starts anew.
+    button.getBoundingClientRect();
+    button.style.animation = '';
+  }, [refusals]);
+
   // The letter folds, and once it has gone, the plane takes off.
   useEffect(() => {
     if (stage !== 'folding') return;
@@ -205,16 +238,28 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Inertia's form is a new object each time.
   }, [stage]);
 
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
+  /** Says what went wrong on the way. False keeps Inertia from showing the answer itself. */
+  const fail = (what: 'unreachable' | 'unexpected') => {
+    setTrouble(what);
+    setRefusals((count) => count + 1);
+    return false;
+  };
+
+  const send = () => {
+    if (form.processing) return;
     form.post(routes.contactStore().url, {
       preserveScroll: true,
       onSuccess: () => {
+        setTrouble(null);
         setSent({ name: name.trim(), topic });
         setHeight(letter.current?.offsetHeight ?? 0);
         setStage('folding');
       },
+      onNetworkError: () => fail('unreachable'),
+      onHttpException: () => fail('unexpected'),
       onError: () => {
+        setTrouble(null);
+        setUnfinished({ email: isUnfinished('email', email), message: isUnfinished('message', text) });
         setRefusals((count) => count + 1);
         // Once the errors are on the page: the first field that needs another look.
         requestAnimationFrame(() =>
@@ -224,10 +269,23 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
     });
   };
 
-  /** Changes a field and takes back what was said about it. */
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    send();
+  };
+
+  /** Changes a field and takes back what was said about it, once it is right or empty. */
   const write = (field: 'topic' | 'name' | 'email' | 'message', value: string) => {
     form.setData(field, value);
     form.clearErrors(field);
+    if ((field === 'email' || field === 'message') && !isUnfinished(field, value)) {
+      setUnfinished((fields) => ({ ...fields, [field]: false }));
+    }
+  };
+
+  /** Looks at a field as the visitor leaves it, never while it is being typed. */
+  const leave = (field: 'email' | 'message', value: string) => {
+    if (isUnfinished(field, value)) setUnfinished((fields) => ({ ...fields, [field]: true }));
   };
 
   /** Starts a line of the message, for those who do not know where to begin. */
@@ -331,6 +389,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
                         'before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-(--tint-deep) before:to-[color-mix(in_oklab,var(--tint-deep)_72%,var(--tint))] before:opacity-0 before:transition-opacity before:duration-300',
                         'group-hover/topic:border-(--tint) group-hover/topic:shadow-[0_14px_30px_-14px_var(--tint)] motion-safe:group-hover/topic:-translate-y-1',
                         'peer-checked:border-transparent peer-checked:text-white peer-checked:shadow-[0_16px_36px_-14px_var(--tint)] peer-checked:before:opacity-100',
+                        'peer-aria-invalid:border-destructive',
                         'peer-focus-visible:ring-ring peer-focus-visible:ring-offset-background peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2',
                       )}
                     >
@@ -386,13 +445,21 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
               maxLength={255}
               value={email}
               onChange={(event) => write('email', event.target.value)}
+              onBlur={(event) => leave('email', event.target.value)}
               aria-invalid={errors.email ? true : undefined}
-              aria-describedby={cn(`${id}-email-hint`, errors.email && `${id}-email-error`)}
+              aria-describedby={errors.email ? `${id}-email-error` : `${id}-email-hint`}
             />
-            <p id={`${id}-email-hint`} className="text-muted-foreground mt-1.5 px-4 text-xs leading-5">
-              {copy.emailHint}
-            </p>
-            <FieldError id={`${id}-email-error`} message={errors.email} />
+            {/* One in the other's place, so the page stays still as the error comes and goes. */}
+            {/* Room for two lines where the fields are narrow, so the longer error moves nothing. */}
+            <div aria-live="polite" className="lg:max-xl:min-h-[2.875rem]">
+              {errors.email ? (
+                <FieldError id={`${id}-email-error`} message={errors.email} />
+              ) : (
+                <p id={`${id}-email-hint`} className="text-muted-foreground mt-1.5 px-4 text-xs leading-5">
+                  {copy.emailHint}
+                </p>
+              )}
+            </div>
           </div>
         </div>
 
@@ -414,6 +481,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
               placeholder={copy.messagePlaceholder}
               value={text}
               onChange={(event) => write('message', event.target.value)}
+              onBlur={(event) => leave('message', event.target.value)}
               aria-invalid={errors.message ? true : undefined}
               aria-describedby={errors.message ? `${id}-message-error` : undefined}
               className="placeholder:text-muted-foreground block field-sizing-content max-h-120 min-h-36 w-full resize-none bg-transparent px-4 pt-1.5 pb-3 text-base/7 outline-none"
@@ -424,6 +492,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
                   <li key={label}>
                     <button
                       type="button"
+                      onMouseDown={keepFocus}
                       onClick={() => begin(line)}
                       className={cn(
                         'bg-foreground/[0.06] hover:bg-foreground/[0.12] touch-hit flex h-7 items-center gap-1 rounded-full pr-3 pl-2 text-xs font-medium transition-colors',
@@ -448,16 +517,29 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
               </span>
             </div>
           </div>
-          <FieldError id={`${id}-message-error`} message={errors.message} />
+          <div aria-live="polite">
+            <FieldError id={`${id}-message-error`} message={errors.message} />
+          </div>
         </div>
 
         {errors.form && (
-          <p
-            role="alert"
-            className="border-destructive/40 bg-destructive/5 text-destructive rounded-2xl border px-4 py-3 text-sm"
-          >
-            {errors.form}
-          </p>
+          <div className="border-destructive/40 bg-destructive/5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border p-[min(1rem,4vw)] text-sm/6">
+            {/* The key has it read out again when another try ends the same way. */}
+            <p key={refusals} role="alert" className="flex min-w-0 flex-[1_1_16rem] gap-[10px]">
+              <CircleAlert className="text-destructive mt-1 size-[16px] shrink-0" aria-hidden="true" />
+              <span className="min-w-0 text-pretty">{errors.form}</span>
+            </p>
+            {trouble && (
+              <Button type="button" variant="outline" aria-disabled={form.processing} onClick={send}>
+                <RotateCw
+                  className={cn(form.processing && 'motion-safe:animate-spin')}
+                  data-icon="inline-start"
+                  aria-hidden="true"
+                />
+                {form.processing ? copy.sending : copy.errors.retry}
+              </Button>
+            )}
+          </div>
         )}
 
         <div className="flex flex-col gap-5">
@@ -468,11 +550,13 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
             </p>
             {/* Shakes its head once for every refusal. */}
             <button
-              key={refusals}
+              ref={sender}
               type="submit"
-              disabled={form.processing}
+              // Not disabled, which would drop the keyboard focus; send() ignores a second press.
+              aria-disabled={form.processing}
+              onMouseDown={keepFocus}
               className={cn(
-                'letter-send group/send relative isolate flex h-14 shrink-0 items-center justify-center gap-3 overflow-hidden rounded-full px-9 text-base font-semibold tracking-[-0.01em] text-white transition-[scale,box-shadow] duration-300 active:scale-97 disabled:cursor-wait motion-safe:hover:scale-103',
+                'letter-send group/send relative isolate flex h-14 shrink-0 items-center justify-center gap-3 overflow-hidden rounded-full px-9 text-base font-semibold tracking-[-0.01em] text-white transition-[scale,box-shadow] duration-300 active:scale-97 aria-disabled:cursor-wait motion-safe:hover:scale-103',
                 refusals > 0 && 'motion-safe:animate-[letter-refuse_420ms_ease-in-out]',
                 focusRing,
               )}
@@ -502,24 +586,43 @@ export function WhatsApp({ className }: { className?: string }) {
   const copy = useMessages().contact.form;
   const routes = useRoutes();
   const [opening, setOpening] = useState(false);
+  const [failures, setFailures] = useState(0);
+
+  const fail = () => {
+    setFailures((count) => count + 1);
+    return false;
+  };
+
+  const open = () =>
+    router.post(
+      routes.contactWhatsapp().url,
+      {},
+      {
+        onStart: () => setOpening(true),
+        onFinish: () => setOpening(false),
+        onSuccess: () => setFailures(0),
+        onNetworkError: fail,
+        onHttpException: fail,
+      },
+    );
 
   return (
     <div className={cn(cell, 'flex flex-col gap-6', className)}>
       <CellLabel>{copy.whatsappLabel}</CellLabel>
       <p className="text-muted-foreground text-sm/6 text-pretty">{copy.whatsappText}</p>
+      {failures > 0 && (
+        <p key={failures} role="alert" className="text-destructive flex gap-2 text-sm/6 text-pretty">
+          <CircleAlert className="mt-1 size-4 shrink-0" aria-hidden="true" />
+          {copy.errors.whatsapp}
+        </p>
+      )}
       <Button
         type="button"
         size="lg"
         disabled={opening}
         // WhatsApp's own green, with dark text: white on it is too faint to read.
         className="mt-auto self-start bg-[#25D366] text-[#0b141a] hover:bg-[#25D366]/85 disabled:cursor-wait"
-        onClick={() =>
-          router.post(
-            routes.contactWhatsapp().url,
-            {},
-            { onStart: () => setOpening(true), onFinish: () => setOpening(false) },
-          )
-        }
+        onClick={open}
       >
         <WhatsAppIcon data-icon="inline-start" className="size-4" />
         {copy.whatsapp}
