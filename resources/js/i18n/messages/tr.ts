@@ -240,6 +240,8 @@ const tr: Messages = {
     productsText: 'Kendim kurup yürüttüğüm ürünler.',
     productsDetail: 'Web siteleri, uygulamalar, temalar ve geliştiriciler için bir araç: kimi yayında, kimi yolda.',
     openSource: 'Açık kaynak',
+    /** Names the row of links to the products and the repositories, for screen readers. */
+    jump: 'Bir projeye git',
     openSourceText: 'GitHub’daki açık depolarım, en son güncellenen önce.',
     openSourceTitle: 'Açıkta tuttuğum kodlar.',
     openSourceDetail: 'GitHub’daki açık depolarım: öne çıkan ikisi, ardından son güncellenme sırasıyla diğerleri.',

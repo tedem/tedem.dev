@@ -250,6 +250,8 @@ const en = {
     productsText: 'Built and run by me.',
     productsDetail: 'Websites, apps, themes and a developer tool: some live, some on the way.',
     openSource: 'Open source',
+    /** Names the row of links to the products and the repositories, for screen readers. */
+    jump: 'Jump to a project',
     openSourceText: 'My public repositories on GitHub, most recently updated first.',
     openSourceTitle: 'Code I keep in the open.',
     openSourceDetail: 'My public repositories on GitHub: two highlights, then the rest by latest update.',
