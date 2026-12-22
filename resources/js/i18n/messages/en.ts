@@ -830,6 +830,8 @@ const en = {
     close: 'Close',
     hint: 'Hold to pause',
     paused: 'Paused',
+    pause: 'Pause',
+    play: 'Play',
     reply: 'Reply',
     replySubject: 'Re: your status',
   },
