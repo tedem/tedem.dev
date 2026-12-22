@@ -13,10 +13,10 @@ import { Textarea } from '@/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { preview as previewRoute } from '@/routes/admin/posts';
 import { type Locale, LOCALES } from '@/i18n';
-import type { EditablePost } from '@/types';
+import type { EditablePost, PostStatus } from '@/types';
 import { type GlobalEvent } from '@inertiajs/core';
 import { Form, router, usePage } from '@inertiajs/react';
-import { Eye, ExternalLink, FileText, PenLine } from 'lucide-react';
+import { ArrowRight, Eye, ExternalLink, FileText, PenLine } from 'lucide-react';
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { xsrfToken } from '@/lib/xsrf';
@@ -61,6 +61,82 @@ function nowIn(timeZone: string) {
   }).format(new Date());
 
   return parts.replace(' ', 'T');
+}
+
+/** The status a publish date gives, by the same rules as PostController::status on the server. */
+function statusFor(publishedAt: string, now: string): PostStatus {
+  if (!publishedAt) return 'draft';
+
+  // Both are "2026-11-27T18:30" in the app's timezone, so they compare as text.
+  return publishedAt <= now ? 'published' : 'scheduled';
+}
+
+const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+
+/** "27 Nov 2026, 18:30" from the field's value, which already is in the app's timezone. */
+function formatLocal(value: string) {
+  const date = new Date(`${value}Z`);
+
+  return Number.isNaN(date.getTime()) ? value : DATE_FORMAT.format(date);
+}
+
+/**
+ * What saving does, from the date in the field and the date that is saved: the word on the
+ * button and the sentence that explains it.
+ */
+function describeSave({
+  publishedAt,
+  savedAt,
+  now,
+  timeZone,
+}: {
+  publishedAt: string;
+  savedAt: string;
+  now: string;
+  timeZone: string;
+}) {
+  const from = statusFor(savedAt, now);
+  const to = statusFor(publishedAt, now);
+  const at = `${formatLocal(publishedAt)} (${timeZone})`;
+
+  if (to === 'draft') {
+    return from === 'draft'
+      ? { from, to, label: 'Save draft', effect: 'No date, so it stays a draft that only you can see.' }
+      : from === 'published'
+        ? {
+            from,
+            to,
+            label: 'Unpublish',
+            effect: 'No date: saving takes the post off the site and keeps it as a draft.',
+          }
+        : { from, to, label: 'Save as draft', effect: 'No date: saving cancels the schedule and keeps it as a draft.' };
+  }
+
+  if (to === 'scheduled') {
+    if (from === 'published') {
+      return { from, to, label: 'Schedule', effect: `Saving takes the post off the site until ${at}.` };
+    }
+
+    return from === 'scheduled' && publishedAt === savedAt
+      ? { from, to, label: 'Save changes', effect: `Goes live on ${at}.` }
+      : { from, to, label: 'Schedule', effect: `Saving schedules it to go live on ${at}.` };
+  }
+
+  return from === 'published'
+    ? { from, to, label: 'Save changes', effect: `On the site, dated ${at}. Saved changes show at once.` }
+    : { from, to, label: 'Publish now', effect: `Saving puts it on the site at once, dated ${at}.` };
+}
+
+/** The current minute in the app's timezone, so a date that passes while the page is open counts. */
+function useNowIn(timeZone: string) {
+  const [now, setNow] = useState(() => nowIn(timeZone));
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(nowIn(timeZone)), 5_000);
+    return () => clearInterval(timer);
+  }, [timeZone]);
+
+  return [now, setNow] as const;
 }
 
 /**
@@ -383,7 +459,12 @@ function SaveBar({
       ) : (
         <span className="text-muted-foreground text-xs">No unsaved changes</span>
       )}
-      <Button type="submit" disabled={processing} className="ml-auto h-11 max-w-full px-5">
+      <Button
+        type="submit"
+        disabled={processing}
+        aria-describedby="save-effect"
+        className="ml-auto h-11 max-w-full px-5"
+      >
         {processing && <Spinner />}
         {label}
       </Button>
@@ -399,7 +480,8 @@ export default function PostForm({ post }: { post?: EditablePost }) {
   const [locale, setLocale] = useState<Locale>(post?.locale ?? 'tr');
 
   const action = post ? PostController.update.form(post.id) : PostController.store.form();
-  const saveLabel = post ? 'Save' : 'Create post';
+  const [now, setNow] = useNowIn(time.timezone);
+  const saving = describeSave({ publishedAt, savedAt: post?.publishedAt ?? '', now, timeZone: time.timezone });
   const save = useRef<HTMLButtonElement>(null);
 
   // Mod+S saves, as in any editor, instead of the browser's "Save page as".
@@ -453,7 +535,17 @@ export default function PostForm({ post }: { post?: EditablePost }) {
             <div className="card grid gap-4 rounded-3xl p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium">Status</span>
-                <PostStatusBadge status={post?.status ?? 'draft'} />
+                {/* The saved status, and the next one while saving would change it. */}
+                <span className="flex items-center gap-1.5">
+                  <PostStatusBadge status={saving.from} />
+                  {saving.to !== saving.from && (
+                    <>
+                      <ArrowRight className="text-muted-foreground size-3.5" aria-hidden="true" />
+                      <span className="sr-only">becomes, once saved,</span>
+                      <PostStatusBadge status={saving.to} />
+                    </>
+                  )}
+                </span>
               </div>
 
               <div className="grid gap-2">
@@ -462,6 +554,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                   id="published_at"
                   name="published_at"
                   type="datetime-local"
+                  aria-describedby="save-effect"
                   value={publishedAt}
                   onChange={(event) => setPublishedAt(event.target.value)}
                 />
@@ -470,7 +563,12 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => setPublishedAt(nowIn(time.timezone))}
+                    onClick={() => {
+                      const current = nowIn(time.timezone);
+                      // Together, or the new date would count as future until the next tick.
+                      setNow(current);
+                      setPublishedAt(current);
+                    }}
                   >
                     Now
                   </Button>
@@ -484,8 +582,8 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                     Clear
                   </Button>
                 </div>
-                <p className="text-muted-foreground text-xs leading-5">
-                  Empty keeps it a draft; a future date schedules it. Times are {time.timezone}.
+                <p id="save-effect" role="status" className="text-muted-foreground text-xs leading-5 text-pretty">
+                  {saving.effect}
                 </p>
                 <InputError message={errors.published_at} />
               </div>
@@ -494,12 +592,13 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                 ref={save}
                 type="submit"
                 disabled={processing}
+                aria-describedby="save-effect"
                 aria-keyshortcuts={isApple ? 'Meta+S' : 'Control+S'}
                 // Still there for Mod+S below xl, where SaveBar shows the button.
                 className="max-xl:hidden"
               >
                 {processing && <Spinner />}
-                {saveLabel}
+                {saving.label}
                 <Kbd className="bg-primary-foreground/15 text-primary-foreground/80 ml-auto">
                   {isApple ? '⌘S' : 'Ctrl+S'}
                 </Kbd>
@@ -553,7 +652,12 @@ export default function PostForm({ post }: { post?: EditablePost }) {
             </div>
           </aside>
 
-          <SaveBar label={saveLabel} processing={processing} dirty={isDirty} failed={Object.keys(errors).length > 0} />
+          <SaveBar
+            label={saving.label}
+            processing={processing}
+            dirty={isDirty}
+            failed={Object.keys(errors).length > 0}
+          />
         </>
       )}
     </Form>
