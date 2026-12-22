@@ -2,7 +2,7 @@ import { X as XLogo } from '@/components/shared/icons/brands';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useMessages } from '@/i18n';
 import { Check, Link2 } from 'lucide-react';
-import { type RefObject, useEffect, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const MIN_LENGTH = 3;
 const MAX_LENGTH = 280;
@@ -20,18 +20,43 @@ function fragmentUrl(url: string, text: string) {
   return `${url.split('#')[0]}#:~:text=${fragment}`;
 }
 
-type Selected = { text: string; x: number; y: number };
+/** Where the selected words are in the window. */
+type Selected = { text: string; left: number; right: number; top: number; bottom: number };
+
+/** Space between the bar and the words, in px. */
+const GAP = 8;
+/** On touch screens the bar goes under the words, clear of the selection's drag handles. */
+const TOUCH_GAP = 24;
+
+/** The box around a range. Empty boxes are left out: a triple click ends at the next paragraph's start. */
+function boxOf(range: Range) {
+  const rects = [...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0);
+  if (rects.length === 0) return null;
+
+  return {
+    left: Math.min(...rects.map((rect) => rect.left)),
+    right: Math.max(...rects.map((rect) => rect.right)),
+    top: Math.min(...rects.map((rect) => rect.top)),
+    bottom: Math.max(...rects.map((rect) => rect.bottom)),
+  };
+}
 
 /**
  * Select a sentence in a post and a small bar rises above it: copy a link that opens the
  * post at that very sentence, or quote it on X. It follows the selection while the page
  * scrolls and goes away when the selection does. The buttons keep the selection (they do
  * not take focus on press).
+ *
+ * The bar stays inside a frame: the window less a margin, the header and the phone tab bar.
+ * It moves under the words when there is no room above, and starts there on touch screens,
+ * where the system shows its own menu above them.
  */
 export function QuoteSelection({ container, url }: { container: RefObject<HTMLElement | null>; url: string }) {
   const t = useMessages();
   const { status, copy } = useCopyToClipboard(1600);
   const [selected, setSelected] = useState<Selected | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let frame = 0;
@@ -48,8 +73,8 @@ export function QuoteSelection({ container, url }: { container: RefObject<HTMLEl
         return setSelected(null);
       }
 
-      const box = range.getBoundingClientRect();
-      setSelected({ text, x: box.left + box.width / 2, y: box.top });
+      const box = boxOf(range);
+      setSelected(box && { text, ...box });
     };
 
     const schedule = () => {
@@ -67,47 +92,74 @@ export function QuoteSelection({ container, url }: { container: RefObject<HTMLEl
     };
   }, [container]);
 
+  // After every render, since the bar's own width changes too ("Copied").
+  useLayoutEffect(() => {
+    const frame = frameRef.current?.getBoundingClientRect();
+    const bar = barRef.current;
+    if (!selected || !frame || !bar) return;
+
+    const { offsetWidth: width, offsetHeight: height } = bar;
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const gap = touch ? TOUCH_GAP : GAP;
+    const above = selected.top - gap - height;
+    const below = selected.bottom + gap;
+    const fitsAbove = above >= frame.top;
+    const fitsBelow = below + height <= frame.bottom;
+    const top = touch ? (fitsBelow || !fitsAbove ? below : above) : fitsAbove || !fitsBelow ? above : below;
+    const left = (selected.left + selected.right - width) / 2;
+    const within = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+
+    bar.style.left = `${within(left, frame.left, frame.right - width) - frame.left}px`;
+    bar.style.top = `${within(top, frame.top, frame.bottom - height) - frame.top}px`;
+    // Words scrolled out of the frame take the bar with them, rather than leave it at the edge.
+    bar.style.visibility = selected.bottom <= frame.top || selected.top >= frame.bottom ? 'hidden' : 'visible';
+  });
+
   if (!selected) return null;
 
   const link = fragmentUrl(url, selected.text);
   const share = `https://x.com/intent/post?text=${encodeURIComponent(`“${selected.text}”`)}&url=${encodeURIComponent(link)}`;
   const copied = status === 'copied';
   const button =
-    'flex h-8 items-center gap-1.5 px-2.5 text-xs font-medium text-background/80 transition-colors hover:text-background hover:bg-background/10';
+    'flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium whitespace-nowrap transition-colors outline-none hover:bg-foreground/8 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset pointer-coarse:h-[max(2.25rem,44px)] pointer-coarse:px-4';
 
   return (
+    // The insets clear the header and the tab bar (header.tsx) by 8px.
     <div
-      role="toolbar"
-      aria-label={t.posts.quote.label}
-      style={{ left: selected.x, top: selected.y }}
-      className="bg-foreground motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 fixed z-40 flex -translate-x-1/2 -translate-y-[calc(100%+0.5rem)] items-center"
+      ref={frameRef}
+      className="pointer-events-none fixed inset-x-2 top-[4.25rem] bottom-[calc(env(safe-area-inset-bottom)+74px+0.5rem)] z-40 md:top-[4.75rem] md:bottom-2"
     >
-      <button
-        type="button"
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={() => copy(link)}
-        className={button}
+      <div
+        ref={barRef}
+        role="toolbar"
+        aria-label={t.posts.quote.label}
+        className="glass glass-thick motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 pointer-events-auto absolute flex w-max max-w-full flex-wrap justify-center rounded-[1.75rem] p-1 select-none"
       >
-        {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Link2 className="size-3.5" aria-hidden="true" />}
-        {copied ? t.posts.quote.copied : t.posts.quote.copyLink}
-      </button>
-      <span className="bg-background/15 h-4 w-px" aria-hidden="true" />
-      <a
-        href={share}
-        target="_blank"
-        rel="noopener noreferrer"
-        onMouseDown={(event) => event.preventDefault()}
-        className={button}
-      >
-        <XLogo className="size-3" aria-hidden="true" />
-        {t.posts.quote.onX}
-        <span className="sr-only"> {t.common.opensInNewTab}</span>
-      </a>
-      {/* The little notch pointing at the selection. */}
-      <span
-        aria-hidden="true"
-        className="bg-foreground absolute top-full left-1/2 size-2 -translate-x-1/2 -translate-y-1 rotate-45"
-      />
+        <button
+          type="button"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => copy(link)}
+          className={button}
+        >
+          {copied ? (
+            <Check className="size-3.5" aria-hidden="true" />
+          ) : (
+            <Link2 className="size-3.5" aria-hidden="true" />
+          )}
+          {copied ? t.posts.quote.copied : t.posts.quote.copyLink}
+        </button>
+        <a
+          href={share}
+          target="_blank"
+          rel="noopener noreferrer"
+          onMouseDown={(event) => event.preventDefault()}
+          className={button}
+        >
+          <XLogo className="size-3" aria-hidden="true" />
+          {t.posts.quote.onX}
+          <span className="sr-only"> {t.common.opensInNewTab}</span>
+        </a>
+      </div>
     </div>
   );
 }
