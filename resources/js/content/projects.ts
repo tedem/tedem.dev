@@ -96,7 +96,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     url: 'https://settiny.com',
     host: 'settiny.com',
     icon: settinyIcon,
-    version: '2.0',
+    version: '2.4',
     browsePath: '/players',
     localized: true,
   },

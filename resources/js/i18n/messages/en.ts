@@ -300,9 +300,9 @@ const en = {
        * Rounded down, so they stay true as the site grows; update them now and then.
        */
       stats: [
-        { value: '1,100+', label: 'player profiles' },
+        { value: '1,200+', label: 'player profiles' },
         { value: '15+', label: 'games in the sensitivity converter' },
-        { value: '10', label: 'languages' },
+        { value: '11', label: 'languages' },
       ],
       calculator: {
         title: 'A taste: your eDPI',
@@ -319,8 +319,8 @@ const en = {
       settiny: {
         short: 'Brings the settings, crosshairs and gear of professional players together.',
         summary:
-          'The settings and gear of professional esports players, a profile of your own and a team finder: see what the pros play with, and carry your sensitivity from one game to another.',
-        tags: ['Esports', 'Game settings', 'Team finder'],
+          'The settings, crosshairs and gear of the pros in Counter-Strike 2, VALORANT and other shooters, with a profile of your own, a community forum and a team finder, in eleven languages.',
+        tags: ['Esports', 'Game settings', 'Community'],
       },
       defter: {
         short: 'Brings CRM, bookkeeping and stock together in one panel for small businesses.',
@@ -412,9 +412,9 @@ const en = {
     settiny: {
       eyebrow: 'Product story',
       title: 'The pros’ settings, in one place.',
-      lead: 'Settiny keeps the settings and gear of esports players together. With 2.0 it opened up to everyone: set up a profile of your own, find a team, carry your settings from one game to another. I make it on my own, from the idea and the design to the code and the server.',
+      lead: 'Settiny keeps the settings and gear of esports players together. With 2.0 it opened up to everyone: set up a profile of your own, ask the community, find a team, carry your settings from one game to another. I make it on my own, from the idea and the design to the code and the server.',
       description:
-        'The story of Settiny: pro players’ settings and gear, the player profiles and team finder of 2.0, and a move that lost no address on the way.',
+        'The story of Settiny: pro players’ settings and gear, the player profiles, community and team finder of 2.x, and a move that lost no address on the way.',
       figuresLabel: 'In figures',
       problem: {
         label: 'The problem',
@@ -427,21 +427,21 @@ const en = {
         text: 'Settiny shows each player’s sensitivity, crosshair code, video settings and gear on one page, with the date of the last update. Put two players side by side, or copy a crosshair code in one click.',
       },
       release: {
-        eyebrow: 'Version 2.0',
+        eyebrow: 'Version 2.x',
         title: 'From watching to playing.',
         description: '1.x showed the pros. With 2.0, everyone who comes to the site can have a place of their own.',
         items: [
           {
             title: 'Your player profile',
-            text: 'Your Counter-Strike and VALORANT settings and gear, laid out like the pros’ pages.',
+            text: 'Your settings in seven games and your gear, laid out like the pros’ pages.',
           },
           {
-            title: 'Team finder',
-            text: 'Ads of teams looking for players and players looking for a team; set up as many as three teams of your own.',
+            title: 'Community and team finder',
+            text: 'A forum to talk settings; ads of teams looking for players and players looking for a team.',
           },
           {
-            title: 'Ten languages',
-            text: 'English and Turkish, plus German, French, Spanish, Portuguese, Polish, Russian, Ukrainian and Azerbaijani.',
+            title: 'Eleven languages',
+            text: 'English and Turkish, plus German, French, Spanish, Portuguese, Polish, Russian, Ukrainian, Azerbaijani and Japanese.',
           },
           { title: 'A safe account', text: 'Sign-in with a passkey, and two-factor authentication.' },
         ],

@@ -294,9 +294,9 @@ const tr: Messages = {
        * Rounded down, so they stay true as the site grows; update them now and then.
        */
       stats: [
-        { value: '1.100+', label: 'oyuncu profili' },
+        { value: '1.200+', label: 'oyuncu profili' },
         { value: '15+', label: 'oyun için hassasiyet dönüştürücü' },
-        { value: '10', label: 'dil' },
+        { value: '11', label: 'dil' },
       ],
       calculator: {
         title: 'Küçük bir tadımlık: eDPI',
@@ -313,8 +313,8 @@ const tr: Messages = {
       settiny: {
         short: 'Profesyonel oyuncuların ayarlarını, nişangâhlarını ve ekipmanlarını bir araya getirir.',
         summary:
-          'Profesyonel e-spor oyuncularının ayarları ve ekipmanları, kendi profilin ve takım bulucu: profesyonellerin neyle oynadığını gör, hassasiyetini bir oyundan diğerine taşı.',
-        tags: ['E-spor', 'Oyun ayarları', 'Takım bulucu'],
+          'Counter-Strike 2, VALORANT ve diğer nişancı oyunlarında profesyonellerin ayarları, nişangâhları ve ekipmanları; kendi profilin, topluluk forumu ve takım bulucu da dahil, on bir dilde.',
+        tags: ['E-spor', 'Oyun ayarları', 'Topluluk'],
       },
       defter: {
         short: 'KOBİ’ler için CRM, ön muhasebe ve stoku tek panelde toplar.',
@@ -406,36 +406,36 @@ const tr: Messages = {
     settiny: {
       eyebrow: 'Ürün hikâyesi',
       title: 'Profesyonellerin ayarları, tek yerde.',
-      lead: 'Settiny, e-spor oyuncularının ayarlarını ve ekipmanlarını bir arada tutan bir site. 2.0 ile herkese açıldı: kendi profilini kurabilir, takım bulabilir, ayarlarını bir oyundan diğerine taşıyabilirsin. Fikrinden tasarımına, kodundan sunucusuna tek başıma yapıyorum.',
+      lead: 'Settiny, e-spor oyuncularının ayarlarını ve ekipmanlarını bir arada tutan bir site. 2.0 ile herkese açıldı: kendi profilini kurabilir, toplulukta soru sorabilir, takım bulabilir, ayarlarını bir oyundan diğerine taşıyabilirsin. Fikrinden tasarımına, kodundan sunucusuna tek başıma yapıyorum.',
       description:
-        'Settiny’nin hikâyesi: profesyonel oyuncuların ayarları ve ekipmanları, 2.0 ile gelen oyuncu profilleri ve takım bulucu, ve hiçbir adresi kaybetmeden yapılan geçiş.',
+        'Settiny’nin hikâyesi: profesyonel oyuncuların ayarları ve ekipmanları, 2.x ile gelen oyuncu profilleri, topluluk ve takım bulucu, ve hiçbir adresi kaybetmeden yapılan geçiş.',
       figuresLabel: 'Rakamlarla',
       problem: {
         label: 'Sorun',
         title: 'Ayarlar her yere dağılmıştı.',
-        text: 'Bir profesyonelin hassasiyetini ya da nişangahını öğrenmek için videoları, yayın kayıtlarını ve forum başlıklarını tek tek gezmek gerekiyordu. Bulduğun değerin güncel olup olmadığını da bilemiyordun.',
+        text: 'Bir profesyonelin hassasiyetini ya da nişangâhını öğrenmek için videoları, yayın kayıtlarını ve forum başlıklarını tek tek gezmek gerekiyordu. Bulduğun değerin güncel olup olmadığını da bilemiyordun.',
       },
       solution: {
         label: 'Çözüm',
         title: 'Her oyuncu için tek bir sayfa.',
-        text: 'Settiny her oyuncunun hassasiyetini, nişangah kodunu, görüntü ayarlarını ve ekipmanını tek sayfada, son güncelleme tarihiyle gösteriyor. İki oyuncuyu yan yana koyabilir, nişangah kodunu tek tıkla kopyalayabilirsin.',
+        text: 'Settiny her oyuncunun hassasiyetini, nişangâh kodunu, görüntü ayarlarını ve ekipmanını tek sayfada, son güncelleme tarihiyle gösteriyor. İki oyuncuyu yan yana koyabilir, nişangâh kodunu tek tıkla kopyalayabilirsin.',
       },
       release: {
-        eyebrow: 'Sürüm 2.0',
+        eyebrow: 'Sürüm 2.x',
         title: 'İzleyiciden oyuncuya.',
         description: '1.x profesyonelleri gösteriyordu. 2.0 ile siteye gelen herkes kendi yerini açabiliyor.',
         items: [
           {
             title: 'Oyuncu profilin',
-            text: 'Counter-Strike ve VALORANT ayarların ve ekipmanın, profesyonellerinkiyle aynı sayfa düzeninde.',
+            text: 'Yedi oyundaki ayarların ve ekipmanın, profesyonellerinkiyle aynı sayfa düzeninde.',
           },
           {
-            title: 'Takım bulucu',
-            text: 'Oyuncu arayan takımların ve takım arayan oyuncuların ilanları; üç takıma kadar kendi takımını kur.',
+            title: 'Topluluk ve takım bulucu',
+            text: 'Ayarların konuşulduğu bir forum; oyuncu arayan takımların ve takım arayan oyuncuların ilanları.',
           },
           {
-            title: 'On dil',
-            text: 'Türkçe ve İngilizcenin yanında Almanca, Fransızca, İspanyolca, Portekizce, Lehçe, Rusça, Ukraynaca ve Azerbaycanca.',
+            title: 'On bir dil',
+            text: 'Türkçe ve İngilizcenin yanında Almanca, Fransızca, İspanyolca, Portekizce, Lehçe, Rusça, Ukraynaca, Azerbaycanca ve Japonca.',
           },
           { title: 'Hesabın güvende', text: 'Passkey ile giriş ve iki adımlı doğrulama.' },
         ],
