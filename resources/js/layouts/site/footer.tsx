@@ -34,6 +34,8 @@ import { useState } from 'react';
 /* Content                                                                    */
 /* -------------------------------------------------------------------------- */
 
+type LaravelPart = (typeof LARAVEL_PARTS)[number];
+
 type ThemeOption = {
   value: Appearance;
   icon: LucideIcon;
@@ -217,13 +219,15 @@ function Preferences() {
 
 /**
  * How the site is made, small: that its code is open, what it is built with, and the parts of
- * Laravel it uses, each a link to the file that shows it. Pointing at a part says what it does
- * here, on the line that otherwise invites to pick one.
+ * Laravel it uses. Picking a part, by tap, click or keyboard, says what it does here on the line
+ * under them, with a link to the file that shows it; pointing at one gives a first look.
  */
 function Source() {
   const t = useMessages();
   const copy = t.footer.source;
-  const [part, setPart] = useState<(typeof LARAVEL_PARTS)[number]['key'] | null>(null);
+  const [picked, setPicked] = useState<LaravelPart | null>(null);
+  const [pointed, setPointed] = useState<LaravelPart | null>(null);
+  const part = pointed ?? picked;
 
   return (
     <div className="border-border px-gutter relative isolate grid gap-x-12 gap-y-5 overflow-hidden border-t py-6 text-xs/5 md:px-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:px-10">
@@ -259,32 +263,54 @@ function Source() {
       </div>
 
       <div className="lg:text-right">
-        <ul className="flex flex-wrap gap-1.5 lg:justify-end" aria-label={copy.parts}>
-          {LARAVEL_PARTS.map(({ key, name, file }) => (
-            <li key={key}>
-              <a
-                href={sourceUrl(file)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onPointerEnter={() => setPart(key)}
-                onPointerLeave={() => setPart(null)}
-                onFocus={() => setPart(key)}
-                onBlur={() => setPart(null)}
+        {/* On a touch screen the rows stand 44px apart, so the areas under a finger do not overlap. */}
+        <ul className="flex flex-wrap gap-1.5 lg:justify-end pointer-coarse:gap-2" aria-label={copy.parts}>
+          {LARAVEL_PARTS.map((item) => (
+            <li key={item.key}>
+              <button
+                type="button"
+                aria-pressed={picked?.key === item.key}
+                onClick={() => setPicked(picked?.key === item.key ? null : item)}
+                onPointerEnter={(event) => event.pointerType === 'mouse' && setPointed(item)}
+                onPointerLeave={() => setPointed(null)}
                 className={cn(
-                  'border-border text-muted-foreground block rounded-full border px-2 py-0.5 font-mono text-[0.6875rem]/4 transition-colors hover:border-[#ff2d20]/40 hover:text-[#d3170b] dark:hover:text-[#ff8078]',
+                  'border-border text-muted-foreground touch-hit flex h-7 items-center rounded-full border px-2.5 font-mono text-[0.6875rem]/4 transition-colors hover:border-[#ff2d20]/40 hover:text-[#d3170b] aria-pressed:border-[#d3170b] aria-pressed:text-[#d3170b] dark:hover:text-[#ff8078] dark:aria-pressed:border-[#ff8078] dark:aria-pressed:text-[#ff8078] pointer-coarse:h-9 pointer-coarse:px-3 pointer-coarse:text-xs',
                   focusRing,
                 )}
               >
-                {name}
-                <span className="sr-only">
-                  : {copy.about[key]} {t.common.opensInNewTab}
-                </span>
-              </a>
+                {item.name}
+              </button>
             </li>
           ))}
         </ul>
-        <p className="text-muted-foreground mt-2" aria-hidden="true">
-          {part ? copy.about[part] : copy.hint}
+        {/* Two lines are kept where the line is short, so nothing moves when a longer text is picked. */}
+        <p className="text-muted-foreground mt-3 max-md:min-h-10 lg:max-xl:min-h-10">
+          <span aria-live="polite">
+            {part ? (
+              <>
+                <span className="text-foreground font-mono text-[0.6875rem]">{part.name}</span> {copy.about[part.key]}
+              </>
+            ) : (
+              copy.hint
+            )}
+          </span>
+          {part && part === picked && (
+            <>
+              {' '}
+              <a
+                href={sourceUrl(part.file)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn('link-slide touch-hit text-foreground font-medium whitespace-nowrap', focusRing)}
+              >
+                {copy.code}
+                <span className="sr-only">
+                  : {part.name} {t.common.opensInNewTab}
+                </span>
+                <ArrowUpRight className="ml-0.5 inline size-3 align-[-0.1em]" aria-hidden="true" />
+              </a>
+            </>
+          )}
         </p>
       </div>
     </div>

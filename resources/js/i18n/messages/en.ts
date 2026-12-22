@@ -56,7 +56,8 @@ const en = {
       title: 'This site is open source.',
       link: 'See its code on GitHub',
       parts: 'What it uses from Laravel',
-      hint: 'Pick one to open its code.',
+      hint: 'Pick one to see what it does here.',
+      code: 'See the code',
       about: {
         flexible: 'GitHub data is refreshed in the background.',
         pool: 'Repository images are fetched all at once.',
