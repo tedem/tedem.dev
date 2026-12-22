@@ -391,7 +391,9 @@ function Now({ work }: { work: CurrentWork }) {
         <span className="text-base font-medium tracking-[-0.02em] break-words">{work.title}</span>
         {work.description && <span className="text-muted-foreground text-sm/6 text-pretty">{work.description}</span>}
         {work.updatedAt && (
-          <span className="text-subtle mt-1 text-xs">{t.welcome.updated(formatPostDate(work.updatedAt, locale))}</span>
+          <span className="text-muted-foreground mt-1 text-xs">
+            {t.welcome.updated(formatPostDate(work.updatedAt, locale))}
+          </span>
         )}
       </span>
       {work.url && (

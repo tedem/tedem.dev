@@ -93,7 +93,7 @@ export function HoleGame({ href, hint }: { href: string; hint: string }) {
           )}
         />
       </div>
-      <p className="text-subtle text-xs font-medium">{hint}</p>
+      <p className="text-muted-foreground text-xs font-medium">{hint}</p>
     </div>
   );
 }

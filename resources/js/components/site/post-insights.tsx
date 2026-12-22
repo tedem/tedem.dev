@@ -69,7 +69,7 @@ export function ReadingMeter({ target, minutes }: { target: RefObject<HTMLElemen
           <RollingDigits value={String(percent)} />
           <span className="text-subtle ml-0.5 text-base tracking-normal">%</span>
         </p>
-        <p className="text-subtle text-sm/5 whitespace-nowrap">{status}</p>
+        <p className="text-muted-foreground text-sm/5 whitespace-nowrap">{status}</p>
       </div>
 
       {/* The number above carries the value; the line only shows it. */}

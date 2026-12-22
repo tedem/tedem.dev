@@ -320,7 +320,7 @@ function OutlineLinks({
               className={cn(
                 'block text-sm/5 font-medium tracking-[-0.01em] text-pretty transition-colors max-lg:py-3',
                 heading.level === 3 && 'pl-4',
-                current ? 'text-foreground' : 'text-subtle hover:text-foreground',
+                current ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
                 focusRing,
               )}
             >
@@ -610,7 +610,7 @@ function PostCard({ post, label }: { post: PostSummary; label: string }) {
           {post.description}
         </span>
       )}
-      <span className="text-subtle mt-auto flex items-center justify-between gap-4 text-sm tabular-nums">
+      <span className="text-muted-foreground mt-auto flex items-center justify-between gap-4 text-sm tabular-nums">
         <span>
           <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt, locale)}</time> ·{' '}
           {t.common.minutesRead(post.readingMinutes)}

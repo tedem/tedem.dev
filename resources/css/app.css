@@ -409,15 +409,15 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --subtle: oklch(0.65 0 0);
+  --muted-foreground: oklch(0.52 0 0);
+  --subtle: oklch(0.62 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --brand: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --field: oklch(0.66 0 0);
+  --field: oklch(0.62 0 0);
   /* Settiny's own colours, for its showcase on /projects (components/site/projects/settiny.tsx)
      and its story page, as settiny.com's app.css sets them: sage for figures and marks, its
      graphite main button, and a tone per game for the tags. */
@@ -503,6 +503,19 @@
   --sidebar-accent-foreground: oklch(0.95 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* Increase Contrast: the quiet text steps move toward the main color. */
+@media (prefers-contrast: more) {
+  :root {
+    --muted-foreground: oklch(0.4 0 0);
+    --subtle: oklch(0.48 0 0);
+  }
+
+  .dark {
+    --muted-foreground: oklch(0.84 0 0);
+    --subtle: oklch(0.76 0 0);
+  }
 }
 
 @layer base {
