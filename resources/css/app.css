@@ -556,7 +556,7 @@
   }
 
   html {
-    @apply scroll-smooth font-sans;
+    @apply scroll-smooth font-sans motion-reduce:scroll-auto;
   }
 
   /*
