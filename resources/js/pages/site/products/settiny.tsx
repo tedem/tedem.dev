@@ -7,17 +7,19 @@ import {
   StoryCraft,
   StoryIntro,
   StoryProblem,
+  StoryScene,
   type Tone,
 } from '@/components/site/product-story';
-import { Calculator } from '@/components/site/projects/settiny';
+import { MoreTools } from '@/components/site/projects/settiny';
+import { AimPreview } from '@/components/site/projects/settiny-aim';
 import { FEATURED_PROJECTS, projectUrl } from '@/content/projects';
 import { useLocale, useMessages } from '@/i18n';
 import { ArrowUpRight, Globe, ShieldCheck, UserRound, Users, type LucideIcon } from 'lucide-react';
 
 /*
  * /projects/settiny: Settiny's story, for someone deciding whether to hire its maker. What
- * it is and how far it has come, the problem it answers, what 2.0 brought, how the move to
- * 2.0 was done, then a piece of it to try and the way to the next story. Every claim
+ * it is, a piece of it to try and how far it has come, the problem it answers, what 2.0
+ * brought, how the move to 2.0 was done, then the way to the next story. Every claim
  * is one settiny.com or its repository bears out; the copy is in i18n/messages (productPages).
  */
 
@@ -87,6 +89,11 @@ export default function SettinyPage() {
             )}
           </>
         }
+        scene={
+          <StoryScene>
+            <AimPreview wide tools={<MoreTools project={PROJECT} className="text-foreground" />} />
+          </StoryScene>
+        }
       />
       <StoryProblem
         label={copy.figuresLabel}
@@ -97,9 +104,7 @@ export default function SettinyPage() {
       />
       <Release />
       <StoryCraft copy={copy.craft} stack={STACK} />
-      <StoryClose next={NEXT}>
-        <Calculator project={PROJECT} />
-      </StoryClose>
+      <StoryClose next={NEXT} />
     </>
   );
 }

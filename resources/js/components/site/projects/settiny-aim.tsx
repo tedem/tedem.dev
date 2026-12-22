@@ -4,7 +4,7 @@ import { Slider } from '@/ui/slider';
 import { type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 /*
- * What a sensitivity means, played out on Settiny's card: what a player sees while the mouse
+ * What a sensitivity means, played out on Settiny's card and at the top of its story: what a player sees while the mouse
  * moves. The view turns as far as CS2 would turn it for that many centimeters, so a low
  * sensitivity takes swipe after swipe and a high one hardly any hand. It aims by itself from
  * target to target; a mouse over it takes over. Fills the positioned box it is put in, with
@@ -16,13 +16,13 @@ import { type PointerEvent, type ReactNode, useEffect, useId, useRef, useState }
 const CS2_YAW = 0.022;
 
 /** "1,25" or "1.25" -> 1.25; anything that is not a positive number -> null. */
-export function parseNumber(value: string) {
+function parseNumber(value: string) {
   const number = Number(value.trim().replace(',', '.'));
   return Number.isFinite(number) && number > 0 ? number : null;
 }
 
 /** Centimeters the mouse travels for a full turn in CS2: inches of travel, then centimeters. */
-export const turnLength = (edpi: number) => (360 / (edpi * CS2_YAW)) * 2.54;
+const turnLength = (edpi: number) => (360 / (edpi * CS2_YAW)) * 2.54;
 
 /** The width of the pad the hand moves on, in centimeters: a common large one. */
 const PAD = 50;
@@ -52,8 +52,9 @@ const around = (degrees: number) => ((((degrees + 180) % 360) + 360) % 360) - 18
 /** One stretch of the hand: a swipe, or lifting the mouse to set it back. */
 type Move = { from: number; to: number; lifted: boolean; at: number; seconds: number };
 
-function Aim({ cm360 }: { cm360: number }) {
+function Aim({ cm360, className }: { cm360: number; className: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const view = useRef<HTMLDivElement>(null);
   // Read by the running scene, so that a new value does not start it over.
   const turn = useRef(cm360);
   const redraw = useRef<() => void>(undefined);
@@ -68,7 +69,8 @@ function Aim({ cm360 }: { cm360: number }) {
   useEffect(() => {
     const element = canvas.current;
     const context = element?.getContext('2d');
-    if (!element || !context) return;
+    const free = view.current;
+    if (!element || !context || !free) return;
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     const hits = TARGETS.map(() => Infinity); // seconds since each was hit
@@ -97,8 +99,8 @@ function Aim({ cm360 }: { cm360: number }) {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       width = element.clientWidth;
       height = element.clientHeight;
-      // The eye's height on the screen: the middle of the part nothing stands on (h-68).
-      level = 156;
+      // The eye's height on the screen: just under the middle of the part nothing stands on.
+      level = free.offsetTop + free.clientHeight * 0.57;
       element.width = Math.round(width * ratio);
       element.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -106,7 +108,9 @@ function Aim({ cm360 }: { cm360: number }) {
 
     const draw = () => {
       const x0 = width / 2;
-      const focal = clamp(width * 0.8, 260, 560);
+      const focal = clamp(width * 0.8, 260, 760);
+      // How far the floor lies below the eye; less on a wide view, where the shelf would hide it.
+      const below = Math.min(focal * 0.95, 520);
       context.clearRect(0, 0, width, height);
 
       // The floor: points on a grid, as far as they can be told apart.
@@ -120,7 +124,7 @@ function Aim({ cm360 }: { cm360: number }) {
           const z = (i + 0.5) * sin + (j + 0.5) * cos;
           if (z < 0.9 || z > 13) continue;
           const sx = x0 + (focal * x) / z;
-          const sy = level + (focal * 0.95) / z;
+          const sy = level + below / z;
           if (sx < -4 || sx > width + 4 || sy > height) continue;
           context.globalAlpha = 0.75 * (1 - z / 13) ** 0.8;
           context.beginPath();
@@ -162,7 +166,7 @@ function Aim({ cm360 }: { cm360: number }) {
           // Its shadow on the floor, its glow, the ball and the light on it.
           context.globalAlpha = 0.16;
           context.beginPath();
-          context.ellipse(x, level + (focal * 0.95) / distance, r * 0.9, r * 0.22, 0, 0, Math.PI * 2);
+          context.ellipse(x, level + below / distance, r * 0.9, r * 0.22, 0, 0, Math.PI * 2);
           context.fill();
           context.globalAlpha = 0.14;
           context.beginPath();
@@ -275,11 +279,13 @@ function Aim({ cm360 }: { cm360: number }) {
       draw();
     });
     size.observe(element);
-    const view = new IntersectionObserver(([entry]) => {
+    // Its own size too: the shelf under it grows with the text while the canvas stays as it is.
+    size.observe(free);
+    const sight = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
       start();
     });
-    view.observe(element);
+    sight.observe(element);
     // The colors are the theme's, which the canvas cannot follow by itself.
     const theme = new MutationObserver(() => {
       dress();
@@ -291,7 +297,7 @@ function Aim({ cm360 }: { cm360: number }) {
     return () => {
       cancelAnimationFrame(frame);
       size.disconnect();
-      view.disconnect();
+      sight.disconnect();
       theme.disconnect();
       still.removeEventListener('change', start);
     };
@@ -306,10 +312,11 @@ function Aim({ cm360 }: { cm360: number }) {
   };
 
   return (
-    <div aria-hidden="true">
+    <div aria-hidden="true" className="flex grow flex-col">
       <canvas ref={canvas} className="absolute inset-0 -z-10 size-full" />
       <div
-        className="relative z-10 h-68 cursor-crosshair"
+        ref={view}
+        className={cn('relative z-10 grow cursor-crosshair', className)}
         onPointerMove={aim}
         onPointerLeave={() => {
           hand.current = null;
@@ -375,8 +382,11 @@ function Dial({
   );
 }
 
-/** The scene, the two values over it, and the controls; `children` stand on the same shelf. */
-export function AimPreview({ children, tools }: { children: ReactNode; tools: ReactNode }) {
+/**
+ * The scene, the two values over it, and the controls; `children` stand on the same shelf.
+ * `wide`: at the top of Settiny's story, across the page, where it also says what eDPI is.
+ */
+export function AimPreview({ children, tools, wide }: { children?: ReactNode; tools: ReactNode; wide?: boolean }) {
   const t = useMessages();
   const copy = t.projects.settiny.calculator;
   const { intl } = LOCALES[useLocale()];
@@ -390,7 +400,8 @@ export function AimPreview({ children, tools }: { children: ReactNode; tools: Re
   const format = (value: number | null, digits: number) =>
     value === null ? '–' : new Intl.NumberFormat(intl, { maximumFractionDigits: digits }).format(value);
 
-  const figure = 'text-3xl/none font-medium tracking-[-0.04em] tabular-nums';
+  const Title = wide ? 'h2' : 'h4';
+  const figure = cn('text-3xl/none font-medium tracking-[-0.04em] tabular-nums', wide && 'md:text-5xl/none');
   const name = 'text-muted-foreground text-xs font-medium';
 
   return (
@@ -399,9 +410,9 @@ export function AimPreview({ children, tools }: { children: ReactNode; tools: Re
         aria-hidden="true"
         className="absolute inset-0 -z-20 bg-[radial-gradient(90%_60%_at_50%_30%,color-mix(in_oklab,var(--settiny)_22%,transparent),transparent),linear-gradient(color-mix(in_oklab,var(--settiny)_9%,var(--surface)),color-mix(in_oklab,var(--settiny)_16%,var(--surface)))]"
       />
-      <Aim cm360={cm360 ?? 40} />
+      <Aim cm360={cm360 ?? 40} className={wide ? 'min-h-52' : 'min-h-68'} />
 
-      <h4 className="sr-only">{copy.title}</h4>
+      <Title className="sr-only">{copy.title}</Title>
       <dl
         aria-live="polite"
         className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-between p-5 md:p-7 xl:p-8"
@@ -417,11 +428,21 @@ export function AimPreview({ children, tools }: { children: ReactNode; tools: Re
       </dl>
 
       <div className="shelf z-10 flex flex-col gap-5 px-5 pt-5! pb-5 md:px-7 md:pb-7 xl:px-8 xl:pb-8">
-        <div className="grid grid-cols-2 gap-x-5 gap-y-2">
+        <div
+          className={cn(
+            'grid grid-cols-2 gap-x-5 gap-y-2',
+            wide && 'gap-y-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-10',
+          )}
+        >
           <Dial label={copy.dpi} value={dpi} onChange={setDpi} min={200} max={3200} step={50} />
           <Dial label={copy.sensitivity} value={sensitivity} onChange={setSensitivity} min={0.1} max={5} step={0.05} />
-          <p className="text-muted-foreground col-span-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs">
-            <span>{copy.cm360Help}</span>
+          <p
+            className={cn(
+              'text-muted-foreground col-span-full flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs',
+              wide && 'text-pretty lg:col-auto lg:flex-col lg:justify-start lg:gap-y-2 lg:text-sm/5',
+            )}
+          >
+            <span>{wide ? copy.text : copy.cm360Help}</span>
             {tools}
           </p>
         </div>

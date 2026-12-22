@@ -298,7 +298,7 @@ const tr: Messages = {
       features: ['Oyuncu ayarları', 'Ekipman', 'Profilin ve takım bulucu', 'Araçlar'],
       calculator: {
         title: 'Küçük bir tadımlık: eDPI',
-        text: 'Settiny’de oyuncuları karşılaştırdığımız sayı. Kendi değerlerini gir, nerede durduğunu gör.',
+        text: 'eDPI, Settiny’de oyuncuları karşılaştırdığımız sayı. Kendi değerlerini gir, CS2’de tam bir tur için farenin ne kadar yol gittiğini gör.',
         dpi: 'Fare DPI',
         sensitivity: 'Oyun içi hassasiyet',
         edpi: 'eDPI',
