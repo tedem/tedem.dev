@@ -617,6 +617,7 @@ const tr: Messages = {
     readingTime: 'Okuma süresi',
     author: 'Yazar',
     onThisPage: 'Bu yazıda',
+    openContents: (section: string) => `${section}, içindekileri aç`,
     aboutPost: 'Yazı hakkında',
     subscribe: {
       title: 'Yeni yazıları kaçırma',

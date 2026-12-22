@@ -149,10 +149,11 @@ function ReadingProgress({
     <>
       {/* On the lower rim of the header's capsule, between its round ends, so the header itself
           fills up as the post is read. The boxes repeat the layout's frame and the header's
-          place in it (layout.tsx, header.tsx). */}
+          place in it (layout.tsx, header.tsx). It comes after the header, so it lies over it, and
+          under a sheet or dialog. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-[calc(3.75rem-2px)] z-[60] md:top-[calc(4.25rem-2px)] lg:px-10"
+        className="pointer-events-none fixed inset-x-0 top-[calc(3.75rem-2px)] z-50 md:top-[calc(4.25rem-2px)] lg:px-10"
       >
         <div className={cn('mx-auto max-w-7xl', GUTTER)}>
           <div className="mx-7 h-0.5">

@@ -1,16 +1,28 @@
 import Container from '@/components/site/container';
 import { LanguageMenu } from '@/components/site/language-picker';
 import { GlidingPill } from '@/components/site/gliding-pill';
+import { PostContents } from '@/components/site/post-contents';
 import { DraggableMark } from '@/components/site/draggable-mark';
 import { StatusStory } from '@/components/site/status-story';
 import { Button } from '@/ui/button';
 import { WORDMARK } from '@/content/profile';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
 import { useGlidingPill } from '@/hooks/use-gliding-pill';
+import { useReadingSection } from '@/hooks/use-reading-section';
+import type { Post, PostHeading } from '@/types';
 import DashboardController from '@/actions/App/Http/Controllers/Admin/DashboardController';
 import { Link, usePage } from '@inertiajs/react';
-import { useEffect, useRef } from 'react';
-import { ArrowRight, FolderGit2, House, type LucideIcon, Mail, Newspaper, UserRound } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import {
+  ArrowRight,
+  FolderGit2,
+  House,
+  LayoutDashboard,
+  type LucideIcon,
+  Mail,
+  Newspaper,
+  UserRound,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /* -------------------------------------------------------------------------- */
@@ -45,21 +57,44 @@ function useCurrentPage() {
   return current === -1 ? null : current;
 }
 
+/** A table of contents is only worth showing with at least this many headings (pages/site/post.tsx). */
+const MIN_OUTLINE = 2;
+
+const NO_OUTLINE: readonly PostHeading[] = [];
+
+/** The post on this page, when it has contents to show in the header. */
+function useOutlinedPost() {
+  const { component, props } = usePage<{ post?: Post }>();
+  const post = component === 'site/post' ? props.post : undefined;
+
+  return post && post.outline.length >= MIN_OUTLINE ? post : null;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Parts                                                                      */
 /* -------------------------------------------------------------------------- */
+
+/**
+ * The name beside the mark. While a post is read it makes room for the section's name: it fades
+ * out of the row, so what is left of the logo is the mark, and comes back in its old place.
+ */
+const wordmark = (reading: boolean) =>
+  cn(
+    'text-foreground text-base font-semibold tracking-[-0.02em] transition-[opacity,translate,visibility] duration-300 ease-out motion-reduce:transition-none',
+    reading && 'pointer-events-none absolute left-full ml-3 -translate-y-2 opacity-0',
+  );
 
 /**
  * The logo, when the owner has a status up: the mark sits in a ring (bright and turning
  * while there is something new, grey once seen) and opens the story; the name beside it
  * still goes home. The mark can still be dragged and thrown; a drag is not a click.
  */
-function LogoWithStatus() {
+function LogoWithStatus({ reading }: { reading: boolean }) {
   const routes = useRoutes();
   const { statuses } = usePage().props;
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="relative flex shrink-0 items-center gap-3">
       <StatusStory statuses={statuses}>
         {({ start, hasNew, label }) => (
           <button
@@ -84,21 +119,19 @@ function LogoWithStatus() {
           </button>
         )}
       </StatusStory>
-      <Link
-        href={routes.home().url}
-        className={`text-foreground touch-hit text-base font-semibold tracking-[-0.02em] ${focusRing}`}
-      >
+      {/* A link of its own here, so out of sight it is out of the tab order too. */}
+      <Link href={routes.home().url} className={cn('touch-hit', wordmark(reading), reading && 'invisible', focusRing)}>
         {WORDMARK}
       </Link>
     </div>
   );
 }
 
-function Logo() {
+function Logo({ reading }: { reading: boolean }) {
   const routes = useRoutes();
   const { statuses } = usePage().props;
 
-  if (statuses.length > 0) return <LogoWithStatus />;
+  if (statuses.length > 0) return <LogoWithStatus reading={reading} />;
 
   return (
     // Not draggable as a link: the browser would otherwise drag the URL instead of the mark.
@@ -106,17 +139,22 @@ function Logo() {
       href={routes.home().url}
       draggable={false}
       onDragStart={(event) => event.preventDefault()}
-      className={`touch-hit flex min-w-0 items-center gap-3 [-webkit-user-drag:none] ${focusRing}`}
+      className={cn(
+        'touch-hit relative flex items-center gap-3 [-webkit-user-drag:none]',
+        reading ? 'shrink-0 rounded-full' : 'min-w-0',
+        focusRing,
+      )}
     >
       {/* 32px, the height of the buttons on the right, so both ends of the bar match.
           It can be dragged around and springs back (DraggableMark). */}
       <DraggableMark />
-      <span className="text-foreground truncate text-base font-semibold tracking-[-0.02em]">{WORDMARK}</span>
+      {/* Unseen while a post is read, but still the link's name. */}
+      <span className={cn('truncate', wordmark(reading))}>{WORDMARK}</span>
     </Link>
   );
 }
 
-function NavigationLinks() {
+function NavigationLinks({ className }: { className?: string }) {
   const navigation = useSitePages();
   const current = useCurrentPage();
   const pill = useGlidingPill(current);
@@ -136,6 +174,7 @@ function NavigationLinks() {
               ? 'text-foreground'
               : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5 active:bg-foreground/10',
             focusRing,
+            className,
           )}
         >
           {index === current && <GlidingPill ref={pill} className={pillRim} />}
@@ -156,10 +195,14 @@ function Actions() {
       <LanguageMenu />
 
       {/* Only the owner has an account (registration is off), so visitors get no login
-          button; signed in, the owner gets a way back to the admin. */}
+          button; signed in, the owner gets a way back to the admin. Below lg it is an icon,
+          like the language beside it, which leaves room for the name of a post's section. */}
       {auth.user && (
-        <Button variant="outline" size="sm" asChild>
-          <Link href={DashboardController().url}>{t.nav.admin}</Link>
+        <Button variant="outline" size="sm" asChild className="max-lg:size-8 max-lg:px-0">
+          <Link href={DashboardController().url} title={t.nav.admin}>
+            <LayoutDashboard className="lg:hidden" aria-hidden="true" />
+            <span className="max-lg:sr-only">{t.nav.admin}</span>
+          </Link>
         </Button>
       )}
 
@@ -223,14 +266,49 @@ function useMovingLight() {
 /** Light on the upper rim of the current page's pill, in the header's glass and the tab bar's. */
 const pillRim = 'shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]';
 
+/**
+ * What the header shows of a post being read. On a tablet the section's name needs more room
+ * than the wordmark, so the links move over: they are measured just before the change and
+ * slide from there after it.
+ */
+function useReading(outline: readonly PostHeading[]) {
+  const links = useRef<HTMLElement>(null);
+  const before = useRef<number[]>([]);
+  const lefts = () => [...(links.current?.children ?? [])].map((link) => link.getBoundingClientRect().left);
+
+  const state = useReadingSection(outline, () => {
+    before.current = lefts();
+  });
+
+  useLayoutEffect(() => {
+    const from = before.current;
+    before.current = [];
+    if (from.length === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const to = [...(links.current?.children ?? [])].map((link) => link.getBoundingClientRect().left);
+    to.forEach((left, index) => {
+      if (from[index] === left) return;
+      links.current?.children[index].animate(
+        { transform: [`translateX(${from[index] - left}px)`, 'none'] },
+        { duration: 400, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+      );
+    });
+  }, [state.reading]);
+
+  return { ...state, links };
+}
+
 export default function Header() {
   const t = useMessages();
   const bar = useMovingLight();
+  const post = useOutlinedPost();
+  const { reading, section, links } = useReading(post?.outline ?? NO_OUTLINE);
 
   // A capsule of glass (Liquid Glass, app.css) that floats over the page, which scrolls
   // under it. Its size never changes; while the page moves, a light runs along its rim.
   // Below md the pages are in the tab bar at the bottom of the screen (TabBar), as in a
-  // phone app, so the header keeps only the logo and the language.
+  // phone app, so the header keeps only the logo and the language. While a post is read
+  // below lg, the section's name takes the wordmark's place and opens the contents.
   return (
     <header className="pointer-events-none sticky top-0 z-50 pt-2 md:pt-3">
       <Container>
@@ -242,10 +320,17 @@ export default function Header() {
             aria-hidden="true"
             className="glass-light opacity-0 group-data-moving/bar:opacity-100 group-data-moving/bar:[transition-duration:150ms,180ms] motion-reduce:hidden"
           />
-          <Logo />
+          <div className={cn('relative flex min-w-0 items-center gap-[min(0.75rem,3vw)]', reading && 'flex-1')}>
+            <Logo reading={reading} />
+            {post && <PostContents key={post.publicId} post={post} section={section} reading={reading} />}
+          </div>
 
-          <nav aria-label={t.nav.main} className="isolate hidden items-center gap-1 md:flex">
-            <NavigationLinks />
+          <nav
+            ref={links}
+            aria-label={t.nav.main}
+            className={cn('isolate hidden items-center gap-1 md:flex', reading && 'gap-0.5')}
+          >
+            <NavigationLinks className={cn(reading && 'px-2.5')} />
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
