@@ -361,7 +361,7 @@ function Dial({
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 pointer-coarse:gap-1">
         <label htmlFor={id} className="text-muted-foreground min-w-0 text-xs font-medium">
           {label}
         </label>
@@ -372,7 +372,7 @@ function Dial({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={number === null ? true : undefined}
-          className="border-input bg-surface/70 focus-visible:ring-ring aria-invalid:border-destructive h-7 w-14 shrink-0 rounded-lg border px-2 text-right text-sm font-medium tabular-nums outline-none focus-visible:ring-2 pointer-coarse:h-9 pointer-coarse:text-base"
+          className="border-input bg-surface/70 focus-visible:ring-ring aria-invalid:border-destructive h-7 w-14 shrink-0 rounded-lg border px-2 text-right text-sm font-medium tabular-nums outline-none focus-visible:ring-2 pointer-coarse:h-11 pointer-coarse:w-16 pointer-coarse:px-1.25 pointer-coarse:text-base"
         />
       </div>
       <Slider
@@ -412,7 +412,10 @@ export function AimPreview({ children, tools, wide }: { children?: ReactNode; to
     value === null ? '–' : new Intl.NumberFormat(intl, { maximumFractionDigits: digits }).format(value);
 
   const Title = wide ? 'h2' : 'h4';
-  const figure = cn('text-3xl/none font-medium tracking-[-0.04em] tabular-nums', wide && 'md:text-5xl/none');
+  const figure = cn(
+    'text-[min(1.875rem,9vw)]/none font-medium tracking-[-0.04em] tabular-nums',
+    wide && 'md:text-5xl/none',
+  );
   const name = 'text-muted-foreground text-xs font-medium';
 
   return (
@@ -439,9 +442,10 @@ export function AimPreview({ children, tools, wide }: { children?: ReactNode; to
       </dl>
 
       <div className="shelf z-10 flex flex-col gap-5 px-5 pt-5! pb-5 md:px-7 md:pb-7 xl:px-8 xl:pb-8">
+        {/* On the narrowest phones, or with enlarged text, the two values stand one under the other. */}
         <div
           className={cn(
-            'grid grid-cols-2 gap-x-5 gap-y-2',
+            'grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.125rem),1fr))] gap-x-5 gap-y-2 sm:grid-cols-2',
             wide && 'gap-y-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-10',
           )}
         >
