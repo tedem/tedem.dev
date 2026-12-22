@@ -1,3 +1,5 @@
+import { GlidingPill } from '@/components/site/gliding-pill';
+import { useGlidingPill } from '@/hooks/use-gliding-pill';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/ui/dropdown-menu';
 import { type Locale, LOCALES, useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -80,24 +82,27 @@ export function LanguageMenu() {
  */
 export function LanguageLinks({ className }: { className?: string }) {
   const t = useMessages();
+  const locale = useLocale();
   const languages = useLanguages();
+  const pill = useGlidingPill(locale);
 
   return (
     <nav aria-label={t.language.label} className={className}>
-      <ul className="glass flex h-9 gap-0.5 rounded-full p-0.5">
-        {languages.map(({ locale, label, href, current }) => (
-          <li key={locale} className="flex">
+      <ul className="glass isolate flex h-9 gap-0.5 rounded-full p-0.5">
+        {languages.map(({ locale: code, label, href, current }) => (
+          <li key={code} className="flex">
             <Link
               href={href}
-              hrefLang={locale}
-              lang={locale}
+              hrefLang={code}
+              lang={code}
               aria-current={current ? 'page' : undefined}
               className={cn(
-                'touch-hit flex items-center rounded-full px-3 text-xs font-medium transition-colors',
-                current ? 'bg-foreground/10 text-foreground' : 'text-muted-foreground hover:text-foreground',
+                'group/glide touch-hit relative flex items-center rounded-full px-3 text-xs font-medium transition-colors',
+                current ? 'text-foreground' : 'text-muted-foreground hover:text-foreground active:bg-foreground/5',
                 focusRing,
               )}
             >
+              {current && <GlidingPill ref={pill} />}
               {label}
             </Link>
           </li>

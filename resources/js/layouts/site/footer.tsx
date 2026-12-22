@@ -1,6 +1,7 @@
 import { GitHub } from '@/components/shared/icons/brands';
 import BrandMark from '@/components/shared/brand-mark';
 import { GUTTER } from '@/components/site/container';
+import { GlidingPill } from '@/components/site/gliding-pill';
 import { LanguageLinks } from '@/components/site/language-picker';
 import { OPEN_TERMINAL_EVENT } from '@/components/site/terminal';
 import { Kbd } from '@/ui/kbd';
@@ -9,6 +10,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { LEGAL_NAME, mailtoWithSubject, SOCIALS, WORDMARK } from '@/content/profile';
 import { LARAVEL_PARTS, REPOSITORY, sourceUrl, STACK } from '@/content/source';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
+import { useGlidingPill } from '@/hooks/use-gliding-pill';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
 import { useLegalTitles } from '@/i18n/legal/titles';
 import { Link, usePage } from '@inertiajs/react';
@@ -131,6 +133,7 @@ function CallToAction() {
 function ThemeSwitch() {
   const { appearance, updateAppearance } = useAppearance();
   const t = useMessages();
+  const pill = useGlidingPill(appearance);
 
   return (
     <ToggleGroup
@@ -143,7 +146,7 @@ function ThemeSwitch() {
         playSound('click');
       }}
       aria-label={t.footer.theme.label}
-      className="glass h-9 gap-0.5 rounded-full p-0.5"
+      className="glass isolate h-9 gap-0.5 rounded-full p-0.5"
     >
       {THEMES.map(({ value, icon: Icon }) => (
         <ToggleGroupItem
@@ -151,8 +154,10 @@ function ThemeSwitch() {
           value={value}
           aria-label={t.footer.theme[value]}
           title={t.footer.theme[value]}
-          className="text-muted-foreground hover:text-foreground data-[state=on]:text-foreground data-[state=on]:bg-foreground/10 touch-hit h-full w-8 min-w-8 rounded-full! px-0"
+          // No layer of its own when focused, so the pill inside it still passes under the other icons.
+          className="group/glide text-muted-foreground hover:text-foreground data-[state=on]:text-foreground active:bg-foreground/5 touch-hit relative h-full w-8 min-w-8 rounded-full! px-0 focus:z-auto focus-visible:z-auto data-[state=on]:bg-transparent"
         >
+          {value === appearance && <GlidingPill ref={pill} />}
           <Icon aria-hidden="true" />
         </ToggleGroupItem>
       ))}
