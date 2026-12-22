@@ -8,24 +8,39 @@ import { type RefObject, useEffect, useState } from 'react';
  * beside the text without pulling the eye away from it.
  */
 
+/** Where the text starts being read: under the site header, in px. */
+const READING_TOP = 96;
+
 /**
- * How much of the target has been scrolled past, as a whole percentage. Updates at most
- * once a frame, and only re-renders when the percentage changes.
+ * How much of a post's text has been read, from 0 (its top reaches the header) to 1 (its end
+ * enters the window). Null when the text fits the window, or all but fits: then there is no
+ * progress to speak of, and every part that shows it stays away.
  */
-export function useReadingPercent(target: RefObject<HTMLElement | null>) {
-  const [percent, setPercent] = useState(0);
+export function readingProgress(text: HTMLElement) {
+  const { top, height } = text.getBoundingClientRect();
+  const room = window.innerHeight - READING_TOP;
+  const distance = height - room;
+
+  return distance < room / 4 ? null : Math.min(1, Math.max(0, (READING_TOP - top) / distance));
+}
+
+/**
+ * The same as a whole percentage. Updates at most once a frame, and only re-renders when the
+ * percentage changes. Until it is measured, a post of a minute counts as one that fits, so
+ * the meter does not flash on short posts.
+ */
+export function useReadingPercent(target: RefObject<HTMLElement | null>, minutes: number) {
+  const [percent, setPercent] = useState<number | null>(minutes > 1 ? 0 : null);
 
   useEffect(() => {
+    const element = target.current;
+    if (!element) return;
     let frame = 0;
 
     const update = () => {
       frame = 0;
-      const element = target.current;
-      if (!element) return;
-      const { top, height } = element.getBoundingClientRect();
-      const distance = height - window.innerHeight;
-      const progress = distance <= 0 ? 1 : Math.min(1, Math.max(0, -top / distance));
-      setPercent(Math.round(progress * 100));
+      const progress = readingProgress(element);
+      setPercent(progress === null ? null : Math.round(progress * 100));
     };
 
     const schedule = () => {
@@ -33,11 +48,15 @@ export function useReadingPercent(target: RefObject<HTMLElement | null>) {
     };
 
     update();
+    // Pictures and fonts that load late change the text's height.
+    const observer = new ResizeObserver(schedule);
+    observer.observe(element);
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
 
     return () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
@@ -50,9 +69,8 @@ export function useReadingPercent(target: RefObject<HTMLElement | null>) {
  * How far the reader has got, in the rail's style: the heading a mono label like the
  * other details, the percentage set large, the time left beside it, and a hairline that fills.
  */
-export function ReadingMeter({ target, minutes }: { target: RefObject<HTMLElement | null>; minutes: number }) {
+export function ReadingMeter({ percent, minutes }: { percent: number; minutes: number }) {
   const t = useMessages();
-  const percent = useReadingPercent(target);
   const left = Math.max(1, Math.ceil(minutes * (1 - percent / 100)));
   const done = percent >= 100;
 
