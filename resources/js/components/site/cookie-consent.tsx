@@ -194,7 +194,7 @@ function Banner() {
       aria-labelledby={titleId}
       className={cn(
         'fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 sm:inset-x-auto sm:left-6 sm:w-[25rem] md:bottom-6',
-        'glass overflow-hidden rounded-3xl',
+        'glass glass-thick overflow-hidden rounded-3xl',
         'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300',
       )}
     >

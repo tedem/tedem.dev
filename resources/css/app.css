@@ -99,7 +99,7 @@
  * surface instead; with Increase Contrast the edge turns solid.
  */
 @utility glass {
-  background-color: color-mix(in oklab, var(--background) 62%, transparent);
+  background-color: color-mix(in oklab, var(--background) var(--glass-fill, 62%), transparent);
   border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.55),
@@ -108,7 +108,7 @@
   backdrop-filter: blur(20px) saturate(180%);
 
   @variant dark {
-    background-color: color-mix(in oklab, var(--background) 55%, transparent);
+    background-color: color-mix(in oklab, var(--background) var(--glass-fill, 55%), transparent);
     border-color: rgb(255 255 255 / 0.12);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.12),
@@ -136,6 +136,27 @@
     @variant dark {
       border-color: var(--foreground);
     }
+  }
+}
+
+/* How solid a piece of glass is; unset, `glass` uses its own. Not inherited, so glass inside
+   thick glass stays thin. */
+@property --glass-fill {
+  syntax: '*';
+  inherits: false;
+}
+
+/*
+ * Thicker glass, next to `glass`, for what carries text that must stay readable over anything
+ * that passes under it: the header, the tab bar, the cookie notice. Its quiet text is mixed
+ * from the main color, so it keeps its contrast on whatever shows through.
+ */
+@utility glass-thick {
+  --glass-fill: 84%;
+  --muted-foreground: color-mix(in oklab, var(--foreground) 72%, transparent);
+
+  @media (prefers-contrast: more) {
+    --muted-foreground: color-mix(in oklab, var(--foreground) 88%, transparent);
   }
 }
 
