@@ -1,5 +1,14 @@
 import { cn } from '@/lib/utils';
-import { AppWindow, Check, Gamepad2, Globe, type LucideIcon, Smartphone, Sparkles } from 'lucide-react';
+import {
+  AppWindow,
+  Check,
+  DraftingCompass,
+  Gamepad2,
+  Globe,
+  type LucideIcon,
+  Smartphone,
+  Sparkles,
+} from 'lucide-react';
 import type { ComponentProps, CSSProperties, ReactNode, Ref } from 'react';
 
 /*
@@ -9,7 +18,7 @@ import type { ComponentProps, CSSProperties, ReactNode, Ref } from 'react';
  * under "The contact form", and all of it is left out for those who prefer less.
  */
 
-export type Topic = 'web' | 'mobile' | 'game' | 'desktop' | 'other';
+export type Topic = 'web' | 'mobile' | 'game' | 'desktop' | 'cad' | 'other';
 
 /** Each topic's icon and colors: one to shine, one deep enough to carry white text. None is red, which is for errors. */
 export const TOPIC_LOOKS: Record<Topic, { icon: LucideIcon; tint: string; deep: string }> = {
@@ -17,6 +26,7 @@ export const TOPIC_LOOKS: Record<Topic, { icon: LucideIcon; tint: string; deep: 
   mobile: { icon: Smartphone, tint: '#8b5cf6', deep: '#6d28d9' },
   game: { icon: Gamepad2, tint: '#ec4899', deep: '#be185d' },
   desktop: { icon: AppWindow, tint: '#f59e0b', deep: '#b45309' },
+  cad: { icon: DraftingCompass, tint: '#84cc16', deep: '#4d7c0f' },
   other: { icon: Sparkles, tint: '#10b981', deep: '#047857' },
 };
 

@@ -117,6 +117,7 @@ const tr: Messages = {
       { label: 'Mobil', value: 'iOS ve Android için, mağazada yayınlanan uygulamalar.' },
       { label: 'Oyun', value: 'İlk fikirden oynanabilir sürüme, oynaması keyifli oyunlar.' },
       { label: 'Masaüstü ve araçlar', value: 'Masaüstü uygulamaları ve günlük işi kısaltan küçük araçlar.' },
+      { label: '3D ve CAD', value: 'Teknik çizimler ve ölçüsüne göre tasarlanmış 3D modeller.' },
     ],
     principles: [
       {
@@ -226,7 +227,7 @@ const tr: Messages = {
     years: (count) => `${count}+ yıl`,
     description: (years: number) =>
       `${years} yılı aşkın süredir yazılım geliştiriyorum. Bir fikrin tasarımını, arka ucunu ve yayınını tek elden taşıyorum; ekran ne olursa olsun sade ve uzun ömürlü işler çıkarmayı seviyorum.`,
-    foundation: 'Hepsinin arkasında: API, veritabanı, sunucu ve yayın altyapısı.',
+    foundation: 'Yazılımların arkasında: API, veritabanı, sunucu ve yayın altyapısı.',
     whatIDo: 'Neler yapıyorum',
   },
 
@@ -727,7 +728,14 @@ const tr: Messages = {
       title: 'Birkaç satırla anlat.',
       description: 'Formu doldur, yanıtım e-postana gelsin.',
       topic: 'Ne yapmak istiyorsun?',
-      topics: { web: 'Web', mobile: 'Mobil uygulama', game: 'Oyun', desktop: 'Masaüstü', other: 'Başka bir şey' },
+      topics: {
+        web: 'Web',
+        mobile: 'Mobil uygulama',
+        game: 'Oyun',
+        desktop: 'Masaüstü',
+        cad: '3D ve CAD',
+        other: 'Başka bir şey',
+      },
       name: 'Adın',
       email: 'E-posta',
       emailHint: 'Yanıtım bu adrese gelir.',

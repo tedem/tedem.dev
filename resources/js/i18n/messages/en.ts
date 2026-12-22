@@ -128,6 +128,7 @@ const en = {
       { label: 'Mobile', value: 'Apps for iOS and Android, published on the stores.' },
       { label: 'Games', value: 'Games that are fun to play, from the first idea to a playable build.' },
       { label: 'Desktop and tools', value: 'Desktop apps and small tools that take the drudge out of daily work.' },
+      { label: '3D and CAD', value: 'Technical drawings and 3D models, designed to exact measurements.' },
     ],
     principles: [
       {
@@ -236,7 +237,7 @@ const en = {
     years: (count: number) => `${count}+ years`,
     description: (years: number) =>
       `I have been building software for over ${years} years. I carry an idea's design, back end and release myself, and whatever the screen, I like making things that stay simple and last.`,
-    foundation: 'Behind all of them: the API, the database, the servers and the release pipeline.',
+    foundation: 'Behind the software: the API, the database, the servers and the release pipeline.',
     whatIDo: 'What I do',
   },
 
@@ -738,7 +739,14 @@ const en = {
       title: 'Tell me in a few lines.',
       description: 'Fill in the form and my reply comes to your inbox.',
       topic: 'What do you want to build?',
-      topics: { web: 'Web', mobile: 'Mobile app', game: 'Game', desktop: 'Desktop', other: 'Something else' },
+      topics: {
+        web: 'Web',
+        mobile: 'Mobile app',
+        game: 'Game',
+        desktop: 'Desktop',
+        cad: '3D and CAD',
+        other: 'Something else',
+      },
       name: 'Your name',
       email: 'Email',
       emailHint: 'My reply goes to this address.',

@@ -8,7 +8,7 @@ import { SocialGlow } from '@/components/site/social-glow';
 import { CAREER_START, CURRENT_FOCUS, EMAIL, MAILTO, SOCIALS, STACK_GROUPS, yearsSince } from '@/content/profile';
 import { useOwnerTime } from '@/hooks/use-owner-time';
 import { type Messages, useMessages } from '@/i18n';
-import { ICONS, TINTS } from '@/components/site/home/about';
+import { ICONS, isApart, TINTS } from '@/components/site/home/about';
 import Metadata from '@/components/site/metadata';
 import { cn } from '@/lib/utils';
 import { ArrowUpRight, Mail } from 'lucide-react';
@@ -175,15 +175,27 @@ function WhatIDo() {
 
   return (
     <ChapterSection index={0}>
-      <Cells columns={t.profile.focusAreas.length} from="lg" as="dl">
+      <Cells columns={t.profile.focusAreas.length - 1} from="lg" as="dl">
         {t.profile.focusAreas.map(({ label, value }, index) => {
           const Icon = ICONS[index] ?? ICONS[0];
 
           return (
-            <div key={label} className={cn(cell, 'flex flex-col gap-3')}>
+            <div
+              key={label}
+              className={cn(
+                cell,
+                isApart(index)
+                  ? 'flex flex-col gap-3 lg:col-span-full lg:grid lg:grid-cols-[2.75rem_minmax(0,1fr)] lg:items-center lg:gap-x-5 lg:gap-y-0.5'
+                  : 'flex flex-col gap-3',
+              )}
+            >
               <span
                 aria-hidden="true"
-                className={cn(TINTS[index] ?? TINTS[0], 'mb-5 flex size-11 items-center justify-center rounded-2xl')}
+                className={cn(
+                  TINTS[index] ?? TINTS[0],
+                  'mb-5 flex size-11 items-center justify-center rounded-2xl',
+                  isApart(index) && 'lg:row-span-2 lg:mb-0',
+                )}
               >
                 <Icon className="size-5" />
               </span>
