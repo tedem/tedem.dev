@@ -10,7 +10,6 @@ import {
   StoryScene,
   type Tone,
 } from '@/components/site/product-story';
-import { MoreTools } from '@/components/site/projects/settiny';
 import { AimPreview } from '@/components/site/projects/settiny-aim';
 import { FEATURED_PROJECTS, projectUrl } from '@/content/projects';
 import { useLocale, useMessages } from '@/i18n';
@@ -38,6 +37,24 @@ const RELEASE_ICONS: readonly LucideIcon[] = [UserRound, Users, Globe, ShieldChe
 
 /** What 2.0 is built with, as the tools name themselves. */
 const STACK = ['Laravel', 'Inertia', 'React', 'Tailwind CSS', 'PostgreSQL', 'Cloudflare'] as const;
+
+/** The way to the rest of Settiny's tools. */
+function MoreTools() {
+  const t = useMessages();
+
+  return (
+    <a
+      href={projectUrl(PROJECT, useLocale(), '/tools')}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="link-slide touch-hit text-foreground font-medium"
+    >
+      {t.projects.settiny.calculator.moreTools}
+      <span className="sr-only"> {t.common.opensInNewTab}</span>
+      <ArrowUpRight className="ml-0.5 inline size-3.5 align-[-0.125em]" aria-hidden="true" />
+    </a>
+  );
+}
 
 function Release() {
   const copy = useMessages().productPages.settiny.release;
@@ -91,7 +108,7 @@ export default function SettinyPage() {
         }
         scene={
           <StoryScene>
-            <AimPreview wide tools={<MoreTools project={PROJECT} className="text-foreground" />} />
+            <AimPreview tools={<MoreTools />} />
           </StoryScene>
         }
       />

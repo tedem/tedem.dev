@@ -1,14 +1,11 @@
 import { groupItem, groupRow } from '@/components/site/home/group';
 import { ProductPicture } from '@/components/site/home/product-picture';
 import { ProductStatus } from '@/components/site/project-cells';
-import { type FeaturedProject, type FeaturedProjectKey, projectUrl } from '@/content/projects';
+import { type FeaturedProject, projectUrl } from '@/content/projects';
 import { useLocale, useMessages, useStoryUrl } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import { AppWindow, ArrowRight, ArrowUpRight, ChevronRight, Globe, Package, Palette } from 'lucide-react';
-
-/** A product the section does not lead with. */
-export type Product = FeaturedProject & { key: Exclude<FeaturedProjectKey, 'settiny'> };
 
 const KIND_ICONS = { website: Globe, app: AppWindow, theme: Palette, package: Package };
 
@@ -16,7 +13,7 @@ const KIND_ICONS = { website: Globe, app: AppWindow, theme: Palette, package: Pa
  * One product, as one link: to its story when it has one, otherwise to its own site. On a
  * phone a row (icon, name, one sentence, arrow); from md a card under a drawing of what it does,
  * that also says which kind it is and what it runs on. `className` places the card in the grid;
- * `wide` is for one that has a row to itself: its drawing stands beside the text, where there is
+ * `wide` is for one that may span columns: its drawing stands beside the text, where there is
  * room for both (`@xl`). `wait` holds the drawing back a moment, in ms.
  */
 export function ProductItem({
@@ -25,7 +22,7 @@ export function ProductItem({
   wide,
   wait,
 }: {
-  project: Product;
+  project: FeaturedProject;
   className?: string;
   wide?: boolean;
   wait?: number;

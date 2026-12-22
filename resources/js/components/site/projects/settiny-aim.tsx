@@ -4,12 +4,12 @@ import { Slider } from '@/ui/slider';
 import { type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 /*
- * What a sensitivity means, played out on Settiny's card and at the top of its story: what a player sees while the mouse
- * moves. The view turns as far as CS2 would turn it for that many centimeters, so a low
- * sensitivity takes swipe after swipe and a high one hardly any hand. It aims by itself from
- * target to target; a mouse over it takes over. Fills the positioned box it is put in, with
- * its controls on that box's `shelf`. Runs only while on screen, and stands still for those
- * who prefer less motion.
+ * What a sensitivity means, played out at the top of Settiny's story: what a player sees while
+ * the mouse moves. The view turns as far as CS2 would turn it for that many centimeters, so a
+ * low sensitivity takes swipe after swipe and a high one hardly any hand. It aims by itself
+ * from target to target; a mouse over it takes over. Fills the positioned box it is put in,
+ * with its controls on that box's `shelf`. Runs only while on screen, and stands still for
+ * those who prefer less motion.
  */
 
 /** CS2's degrees per count at sensitivity 1 (its "m_yaw"), for cm/360. */
@@ -393,11 +393,8 @@ function Dial({
   );
 }
 
-/**
- * The scene, the two values over it, and the controls; `children` stand on the same shelf.
- * `wide`: at the top of Settiny's story, across the page, where it also says what eDPI is.
- */
-export function AimPreview({ children, tools, wide }: { children?: ReactNode; tools: ReactNode; wide?: boolean }) {
+/** The scene, the two values over it, and the controls on its shelf, with what eDPI is; `tools` leads on. */
+export function AimPreview({ tools }: { tools: ReactNode }) {
   const t = useMessages();
   const copy = t.projects.settiny.calculator;
   const { intl } = LOCALES[useLocale()];
@@ -411,11 +408,7 @@ export function AimPreview({ children, tools, wide }: { children?: ReactNode; to
   const format = (value: number | null, digits: number) =>
     value === null ? '–' : new Intl.NumberFormat(intl, { maximumFractionDigits: digits }).format(value);
 
-  const Title = wide ? 'h2' : 'h4';
-  const figure = cn(
-    'text-[min(1.875rem,9vw)]/none font-medium tracking-[-0.04em] tabular-nums',
-    wide && 'md:text-5xl/none',
-  );
+  const figure = 'text-[min(1.875rem,9vw)]/none font-medium tracking-[-0.04em] tabular-nums md:text-5xl/none';
   const name = 'text-muted-foreground text-xs font-medium';
 
   return (
@@ -424,9 +417,9 @@ export function AimPreview({ children, tools, wide }: { children?: ReactNode; to
         aria-hidden="true"
         className="absolute inset-0 -z-20 bg-[radial-gradient(90%_60%_at_50%_30%,color-mix(in_oklab,var(--settiny)_22%,transparent),transparent),linear-gradient(color-mix(in_oklab,var(--settiny)_9%,var(--surface)),color-mix(in_oklab,var(--settiny)_16%,var(--surface)))]"
       />
-      <Aim cm360={cm360 ?? 40} className={wide ? 'min-h-52' : 'min-h-68'} />
+      <Aim cm360={cm360 ?? 40} className="min-h-52" />
 
-      <Title className="sr-only">{copy.title}</Title>
+      <h2 className="sr-only">{copy.title}</h2>
       <dl
         aria-live="polite"
         className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-between p-5 md:p-7 xl:p-8"
@@ -443,12 +436,7 @@ export function AimPreview({ children, tools, wide }: { children?: ReactNode; to
 
       <div className="shelf z-10 flex flex-col gap-5 px-5 pt-5! pb-5 md:px-7 md:pb-7 xl:px-8 xl:pb-8">
         {/* On the narrowest phones, or with enlarged text, the two values stand one under the other. */}
-        <div
-          className={cn(
-            'grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.125rem),1fr))] gap-x-5 gap-y-2 sm:grid-cols-2',
-            wide && 'gap-y-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-10',
-          )}
-        >
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.125rem),1fr))] gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-10">
           <Dial label={copy.dpi} value={dpi} number={dpiValue} onChange={setDpi} min={200} max={3200} step={50} />
           <Dial
             label={copy.sensitivity}
@@ -459,17 +447,11 @@ export function AimPreview({ children, tools, wide }: { children?: ReactNode; to
             max={5}
             step={0.05}
           />
-          <p
-            className={cn(
-              'text-muted-foreground col-span-full flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs',
-              wide && 'text-pretty lg:col-auto lg:flex-col lg:justify-start lg:gap-y-2 lg:text-sm/5',
-            )}
-          >
-            <span>{wide ? copy.text : copy.cm360Help}</span>
+          <p className="text-muted-foreground col-span-full flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-pretty lg:col-auto lg:flex-col lg:justify-start lg:gap-y-2 lg:text-sm/5">
+            <span>{copy.text}</span>
             {tools}
           </p>
         </div>
-        {children}
       </div>
     </>
   );

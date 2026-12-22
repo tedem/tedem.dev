@@ -18,7 +18,7 @@ export function ProductPicture({
   beside,
   wait = 0,
 }: {
-  product: Exclude<FeaturedProjectKey, 'settiny'>;
+  product: FeaturedProjectKey;
   beside?: boolean;
   wait?: number;
 }) {

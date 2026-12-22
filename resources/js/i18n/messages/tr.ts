@@ -286,14 +286,11 @@ const tr: Messages = {
     emptyTitle: 'GitHub’a şu an ulaşılamadı.',
     emptyDetail: 'Bu arada depoların hepsi GitHub’da.',
     version: (version: string) => `Sürüm ${version}`,
-    /** The Settiny showcase on /projects (components/site/projects/settiny.tsx). */
+    /** Settiny's figures and its eDPI piece, on its story page (pages/site/products/settiny.tsx). */
     settiny: {
-      tagline: 'Ayarlarını keşfet.',
-      intro:
-        'Profesyoneller neyle oynuyor? Settiny profesyonel oyuncuların ayarlarını ve ekipmanlarını bir arada tutuyor. 2.0 sürümüyle herkese açıldı: kendi oyuncu profilini oluştur, takım bul, nişan alışkanlığını bir oyundan diğerine taşı; on dilde.',
       browsePlayers: 'Oyunculara göz at',
       /**
-       * Figures for the home page's Settiny block, from settiny.com's own pages (December 2026).
+       * Figures from settiny.com's own pages (December 2026).
        * Rounded down, so they stay true as the site grows; update them now and then.
        */
       stats: [
@@ -301,9 +298,6 @@ const tr: Messages = {
         { value: '15+', label: 'oyun için hassasiyet dönüştürücü' },
         { value: '10', label: 'dil' },
       ],
-      games: 'Oyuncu ayarları',
-      /** What is on the site, as the tags of its card. */
-      features: ['Oyuncu ayarları', 'Ekipman', 'Profilin ve takım bulucu', 'Araçlar'],
       calculator: {
         title: 'Küçük bir tadımlık: eDPI',
         text: 'eDPI, Settiny’de oyuncuları karşılaştırdığımız sayı. Kendi değerlerini gir, CS2’de tam bir tur için farenin ne kadar yol gittiğini gör.',
@@ -311,13 +305,13 @@ const tr: Messages = {
         sensitivity: 'Oyun içi hassasiyet',
         edpi: 'eDPI',
         cm360: 'cm/360°',
-        cm360Help: 'CS2’de tam bir tur için farenin gittiği yol.',
         moreTools: 'Settiny’deki diğer araçlar',
       },
     },
     /** `short` is the one sentence on the home page; `summary` is for /projects. */
     items: {
       settiny: {
+        short: 'Profesyonel oyuncuların ayarlarını, nişangâhlarını ve ekipmanlarını bir araya getirir.',
         summary:
           'Profesyonel e-spor oyuncularının ayarları ve ekipmanları, kendi profilin ve takım bulucu: profesyonellerin neyle oynadığını gör, hassasiyetini bir oyundan diğerine taşı.',
         tags: ['E-spor', 'Oyun ayarları', 'Takım bulucu'],

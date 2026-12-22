@@ -292,14 +292,11 @@ const en = {
     emptyTitle: 'GitHub could not be reached just now.',
     emptyDetail: 'The repositories are all on GitHub in the meantime.',
     version: (version: string) => `Version ${version}`,
-    /** The Settiny showcase on /projects (components/site/projects/settiny.tsx). */
+    /** Settiny's figures and its eDPI piece, on its story page (pages/site/products/settiny.tsx). */
     settiny: {
-      tagline: 'Discover your settings.',
-      intro:
-        'What do the pros play with? Settiny keeps the settings and gear of professional players together. Version 2.0 opens it to everyone: make a player profile of your own, find a team, and carry your aim from one game to another, in ten languages.',
       browsePlayers: 'Browse players',
       /**
-       * Figures for the home page's Settiny block, from settiny.com's own pages (December 2026).
+       * Figures from settiny.com's own pages (December 2026).
        * Rounded down, so they stay true as the site grows; update them now and then.
        */
       stats: [
@@ -307,9 +304,6 @@ const en = {
         { value: '15+', label: 'games in the sensitivity converter' },
         { value: '10', label: 'languages' },
       ],
-      games: 'Player settings for',
-      /** What is on the site, as the tags of its card. */
-      features: ['Player settings', 'Gear', 'Your profile and team finder', 'Tools'],
       calculator: {
         title: 'A taste: your eDPI',
         text: 'eDPI is the number Settiny compares players by. Enter your own values and see how far your mouse travels for a full turn in CS2.',
@@ -317,13 +311,13 @@ const en = {
         sensitivity: 'In-game sensitivity',
         edpi: 'eDPI',
         cm360: 'cm/360°',
-        cm360Help: 'Mouse travel for a full turn in CS2.',
         moreTools: 'More tools on Settiny',
       },
     },
     /** `short` is the one sentence on the home page; `summary` is for /projects. */
     items: {
       settiny: {
+        short: 'Brings the settings, crosshairs and gear of professional players together.',
         summary:
           'The settings and gear of professional esports players, a profile of your own and a team finder: see what the pros play with, and carry your sensitivity from one game to another.',
         tags: ['Esports', 'Game settings', 'Team finder'],
