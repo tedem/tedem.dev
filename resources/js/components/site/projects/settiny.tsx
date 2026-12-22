@@ -73,7 +73,7 @@ export function Calculator({ project }: { project: FeaturedProject }) {
   return (
     <div className={cn(cell, 'flex flex-col gap-6')}>
       <div>
-        <h4 className="text-base font-medium tracking-[-0.015em]">{copy.title}</h4>
+        <h3 className="text-base font-medium tracking-[-0.015em]">{copy.title}</h3>
         <p className="text-muted-foreground mt-1 text-sm/6 text-pretty">{copy.text}</p>
       </div>
 
