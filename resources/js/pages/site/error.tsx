@@ -22,7 +22,9 @@ export default function ErrorPage({ status }: { status: Status }) {
   const path = url.split(/[?#]/)[0];
   const t = useMessages();
   const routes = useRoutes();
-  const pages = useSitePages();
+  const home = routes.home().url;
+  // The home page has the button above, so the four others fill their rows at every width.
+  const pages = useSitePages().filter(({ href }) => href !== home);
   const { title, message } = t.errors[status] ?? t.errors[500];
 
   return (
@@ -50,7 +52,7 @@ export default function ErrorPage({ status }: { status: Status }) {
 
         <div className="mt-2 flex flex-col gap-3 sm:flex-row">
           <Button size="lg" className="max-sm:h-12" asChild>
-            <Link href={routes.home().url}>
+            <Link href={home}>
               <ArrowLeft aria-hidden="true" />
               {t.common.backHome}
             </Link>
@@ -63,7 +65,7 @@ export default function ErrorPage({ status }: { status: Status }) {
           </Button>
         </div>
 
-        {status === 404 && <HoleGame href={routes.home().url} hint={t.errors.game} />}
+        {status === 404 && <HoleGame href={home} hint={t.errors.game} />}
       </section>
 
       <nav aria-labelledby="error-nav-title" className="pb-24 lg:pb-32">
