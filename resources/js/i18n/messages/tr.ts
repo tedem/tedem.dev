@@ -49,7 +49,8 @@ const tr: Messages = {
       title: 'Bu site açık kaynak.',
       link: 'GitHub’da kodunu gör',
       parts: 'Laravel’den kullandıkları',
-      hint: 'Birini seç, kodunu aç.',
+      hint: 'Birini seç, burada ne işe yaradığını gör.',
+      code: 'Kodunu gör',
       about: {
         flexible: 'GitHub verileri arka planda tazeleniyor.',
         pool: 'Depo görselleri aynı anda çekiliyor.',
