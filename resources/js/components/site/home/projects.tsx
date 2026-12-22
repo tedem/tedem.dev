@@ -149,6 +149,8 @@ export default function Projects({ repositories }: { repositories: readonly GitH
               key={project.key}
               project={project}
               wide={last && LONE_OF_TWO && LONE_OF_THREE}
+              // Cards that come into view together draw one after the other.
+              wait={(index % COLUMNS) * 120}
               className={cn(
                 last && LONE_OF_TWO && 'md:max-lg:col-span-full',
                 last && LONE_OF_THREE && 'lg:col-span-full',
