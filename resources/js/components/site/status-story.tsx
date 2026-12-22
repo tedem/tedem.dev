@@ -83,7 +83,7 @@ function ago(iso: string | null, locale: Locale, now: number) {
 }
 
 const control =
-  'flex size-11 items-center justify-center rounded-full text-white/70 transition-colors outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60';
+  'flex size-[44px] items-center justify-center rounded-full text-white/70 transition-colors outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60';
 
 /** What the trigger gets: how to start the story and whether there is something new. */
 export type StoryTrigger = { start: () => void; hasNew: boolean; label: string };
@@ -239,15 +239,18 @@ export function StatusStory({
             ))}
           </div>
 
-          <div className="flex items-center gap-3 px-4 pt-3">
-            <BrandMark className="size-8 text-xs" />
-            <p className="text-sm font-medium">{WORDMARK}</p>
-            {current && now !== null && (
-              <time dateTime={current.createdAt ?? undefined} className="text-xs text-white/60">
-                {ago(current.createdAt, locale, now)}
-              </time>
-            )}
-            <div className="relative z-10 -mr-2 ml-auto flex">
+          {/* The controls and margins keep their size in px or by the screen: enlarged text gets the room. */}
+          <div className="flex shrink-0 items-center gap-3 px-[min(1rem,5vw)] pt-3">
+            <BrandMark className="size-[32px] shrink-0 text-[12px]" />
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
+              <p className="text-sm font-medium">{WORDMARK}</p>
+              {current && now !== null && (
+                <time dateTime={current.createdAt ?? undefined} className="text-xs text-white/60">
+                  {ago(current.createdAt, locale, now)}
+                </time>
+              )}
+            </div>
+            <div className="relative z-10 -mr-2 flex shrink-0">
               {/* Nothing moves by itself with reduced motion, so there is nothing to pause. */}
               {!reduced && (
                 <button
@@ -258,24 +261,25 @@ export function StatusStory({
                   className={control}
                 >
                   {stopped ? (
-                    <Play className="size-5" aria-hidden="true" />
+                    <Play className="size-[20px]" aria-hidden="true" />
                   ) : (
-                    <Pause className="size-5" aria-hidden="true" />
+                    <Pause className="size-[20px]" aria-hidden="true" />
                   )}
                 </button>
               )}
               <button type="button" onClick={() => setOpen(false)} aria-label={t.status.close} className={control}>
-                <X className="size-5" aria-hidden="true" />
+                <X className="size-[20px]" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <div className="relative flex flex-1 items-center px-8">
+          {/* The text is sized to the screen too, so the longest status fits a phone held sideways. */}
+          <div className="relative flex min-h-0 flex-1 items-center px-[min(2rem,8vw)]">
             {current && (
               <p
                 key={current.id}
                 aria-live="polite"
-                className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 relative w-full text-[1.625rem]/[1.3] font-medium tracking-[-0.03em] text-balance break-words whitespace-pre-line duration-500"
+                className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 relative w-full text-[min(1.625rem,5.2dvh,6.4vw)]/[1.3] font-medium tracking-[-0.03em] text-balance break-words whitespace-pre-line duration-500"
               >
                 {current.body}
               </p>
@@ -310,17 +314,19 @@ export function StatusStory({
             />
           </div>
 
-          <div className="flex items-center justify-between gap-4 px-4 pb-4">
-            <p className="text-xs text-white/60">
-              {!reduced && (stopped || focused ? t.status.paused : t.status.hint)}
-            </p>
-            <a
-              href={mailtoWithSubject(t.status.replySubject)}
-              className="relative z-10 flex h-9 items-center gap-2 rounded-full border border-white/20 px-3.5 text-sm font-medium text-white/85 transition-colors outline-none hover:border-white/40 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60"
-            >
-              <Reply className="size-4" aria-hidden="true" />
-              {t.status.reply}
-            </a>
+          <div className="@container shrink-0 px-[min(1rem,5vw)] pb-4">
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-xs text-white/60 @max-[15rem]:hidden">
+                {!reduced && (stopped || focused ? t.status.paused : t.status.hint)}
+              </p>
+              <a
+                href={mailtoWithSubject(t.status.replySubject)}
+                className="touch-hit relative z-10 ml-auto flex h-9 shrink-0 items-center gap-2 rounded-full border border-white/20 px-3.5 text-sm font-medium text-white/85 transition-colors outline-none hover:border-white/40 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60"
+              >
+                <Reply className="size-4" aria-hidden="true" />
+                {t.status.reply}
+              </a>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
