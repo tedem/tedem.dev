@@ -15,14 +15,18 @@ import { type PointerEvent, type ReactNode, useEffect, useId, useRef, useState }
 /** CS2's degrees per count at sensitivity 1 (its "m_yaw"), for cm/360. */
 const CS2_YAW = 0.022;
 
-/** "1,25" or "1.25" -> 1.25; anything that is not a positive number -> null. */
-function parseNumber(value: string) {
+/** What the two fields take: far beyond any real mouse or player, but still a figure that fits its panel. */
+const DPI_RANGE = [1, 100_000] as const;
+const SENSITIVITY_RANGE = [0.01, 100] as const;
+
+/** "1,25" or "1.25" -> 1.25; anything that is not a number in the range -> null. */
+function parseNumber(value: string, [min, max]: readonly [number, number]) {
   const number = Number(value.trim().replace(',', '.'));
-  return Number.isFinite(number) && number > 0 ? number : null;
+  return number >= min && number <= max ? number : null;
 }
 
 /** "1.600" and "1,600" are 1600 here: no mouse has a DPI with three decimals. */
-const parseDpi = (value: string) => parseNumber(value.trim().replace(/[.,](?=\d{3}$)/, ''));
+const parseDpi = (value: string) => parseNumber(value.trim().replace(/[.,](?=\d{3}$)/, ''), DPI_RANGE);
 
 /** Centimeters the mouse travels for a full turn in CS2: inches of travel, then centimeters. */
 const turnLength = (edpi: number) => (360 / (edpi * CS2_YAW)) * 2.54;
@@ -332,7 +336,7 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
 const mixed = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /**
- * A value to slide or type: the field takes any number, the slider the usual ones.
+ * A value to slide or type: the field takes nearly any number, the slider the usual ones.
  * `number` is what the typed `value` means, null when it means nothing.
  */
 function Dial({
@@ -401,7 +405,7 @@ export function AimPreview({ children, tools, wide }: { children?: ReactNode; to
   const [sensitivity, setSensitivity] = useState(() => new Intl.NumberFormat(intl).format(1.25));
 
   const dpiValue = parseDpi(dpi);
-  const sensitivityValue = parseNumber(sensitivity);
+  const sensitivityValue = parseNumber(sensitivity, SENSITIVITY_RANGE);
   const edpi = dpiValue && sensitivityValue ? dpiValue * sensitivityValue : null;
   const cm360 = edpi ? turnLength(edpi) : null;
   const format = (value: number | null, digits: number) =>
