@@ -28,7 +28,7 @@ const MAX_LENGTH = 2000;
 const HONEYPOT = 'hp_field';
 
 const focusRing =
-  'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+  'rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 type PostRef = { slug: string; publicId: string };
 
@@ -125,7 +125,7 @@ function Avatar({ name, owner }: { name: string; owner: boolean }) {
     <span
       aria-hidden="true"
       className={cn(
-        'flex size-9 shrink-0 items-center justify-center border text-xs font-medium',
+        'flex size-9 shrink-0 items-center justify-center rounded-full border text-xs font-medium',
         owner ? 'border-foreground bg-foreground text-background' : 'border-border bg-muted text-muted-foreground',
       )}
     >
@@ -457,7 +457,7 @@ export default function Comments({ comments, post }: { comments: PostComment[]; 
       </header>
 
       {comments.length === 0 ? (
-        <div className="border-border mt-8 rounded-3xl border border-dashed p-8 text-center">
+        <div className="border-border mt-8 rounded-[1.25rem] border border-dashed p-8 text-center">
           <MessageSquare className="text-muted-foreground mx-auto size-5" aria-hidden="true" />
           <p className="mt-3 font-medium">{t.comments.emptyTitle}</p>
           <p className="text-muted-foreground mt-1 text-sm">{t.comments.emptyText}</p>
@@ -472,7 +472,7 @@ export default function Comments({ comments, post }: { comments: PostComment[]; 
         </ol>
       )}
 
-      <div className="border-border bg-muted/40 p-gutter relative mt-12 rounded-3xl border sm:p-8 dark:bg-white/[0.02]">
+      <div className="border-border bg-muted/40 p-gutter relative mt-12 rounded-[1.25rem] border sm:p-8 dark:bg-white/[0.02]">
         <CommentForm post={post} />
       </div>
     </section>

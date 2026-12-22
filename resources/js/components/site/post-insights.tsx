@@ -73,9 +73,9 @@ export function ReadingMeter({ target, minutes }: { target: RefObject<HTMLElemen
       </div>
 
       {/* The number above carries the value; the line only shows it. */}
-      <div aria-hidden="true" className="bg-border relative mt-4 h-px">
+      <div aria-hidden="true" className="bg-border relative mt-4 h-px rounded-full">
         <div
-          className="bg-foreground absolute -top-px left-0 h-[3px] transition-[width] duration-200 ease-out"
+          className="bg-foreground absolute -top-px left-0 h-[3px] rounded-full transition-[width] duration-200 ease-out"
           style={{ width: `${percent}%` }}
         />
       </div>

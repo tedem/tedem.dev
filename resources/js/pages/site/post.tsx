@@ -175,7 +175,7 @@ function ReadingProgress({
         className="pointer-events-none fixed inset-x-0 top-[calc(3.5rem+0.75rem)] z-[60] flex justify-center px-4 md:top-[calc(4rem+0.75rem)]"
       >
         {finished && (
-          <p className="bg-foreground text-background motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 px-3 py-1.5 text-xs font-medium">
+          <p className="glass glass-thick motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 rounded-full px-4 py-2 text-xs font-medium">
             {t.posts.tab.finished}
           </p>
         )}
@@ -347,7 +347,7 @@ function OutlineDisclosure({ outline }: { outline: readonly PostHeading[] }) {
   const t = useMessages();
 
   return (
-    <details className="group card mb-6 overflow-hidden rounded-3xl lg:hidden">
+    <details className="group card mb-6 overflow-hidden lg:hidden">
       <summary
         className={cn(
           'flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-medium [&::-webkit-details-marker]:hidden',
@@ -540,7 +540,7 @@ function Subscribe() {
 /** One part of the sidebar, a card of its own, with a small label for a title. */
 function SidebarSection({ title, id, children }: { title: string; id: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="card rounded-3xl p-6">
+    <section aria-labelledby={id} className="card p-6">
       <h2 id={id} className="text-muted-foreground mb-5 text-xs font-medium">
         {title}
       </h2>
@@ -608,6 +608,7 @@ function PostCard({ post, label }: { post: PostSummary; label: string }) {
         cell,
         'group hover:bg-card flex h-full flex-1 flex-col gap-6 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
         focusRing,
+        'rounded-[1.75rem]',
       )}
     >
       <span className="glass text-muted-foreground w-fit rounded-full px-2.5 py-1 text-xs font-medium">{label}</span>
