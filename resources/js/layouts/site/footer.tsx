@@ -256,7 +256,7 @@ function Source() {
               <ArrowUpRight className="ml-0.5 inline size-3 align-[-0.1em]" aria-hidden="true" />
             </a>
           </p>
-          <p className="text-subtle">{STACK.join(' · ')}</p>
+          <p className="text-muted-foreground">{STACK.join(' · ')}</p>
         </div>
       </div>
 
@@ -285,7 +285,7 @@ function Source() {
             </li>
           ))}
         </ul>
-        <p className="text-subtle mt-2" aria-hidden="true">
+        <p className="text-muted-foreground mt-2" aria-hidden="true">
           {part ? copy.about[part] : copy.hint}
         </p>
       </div>
@@ -368,7 +368,7 @@ export default function Footer() {
 
         <div
           className={cn(
-            'border-border text-subtle flex flex-col gap-4 border-t px-6 py-5 text-[13px]/[normal] sm:flex-row sm:items-center sm:justify-between md:px-8 lg:px-10',
+            'border-border text-muted-foreground flex flex-col gap-4 border-t px-6 py-5 text-[13px]/[normal] sm:flex-row sm:items-center sm:justify-between md:px-8 lg:px-10',
           )}
         >
           {/* The year is computed in the browser, so a prerendered page never shows a stale one;

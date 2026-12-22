@@ -185,7 +185,7 @@ function Header({ documentKey }: { documentKey: LegalDocumentKey }) {
 
   return (
     <PageIntro title={doc.title} lead={doc.description}>
-      <p className="text-subtle flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
+      <p className="text-muted-foreground flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
         <span>
           {t.legal.updated}{' '}
           <time dateTime={doc.updated} className="text-foreground tabular-nums">
@@ -228,7 +228,7 @@ function Summary({ points }: { points: readonly string[] }) {
         ))}
       </Cells>
 
-      <p className={cn('text-subtle pt-4 text-xs/5', GUTTER)}>{t.legal.summaryNote}</p>
+      <p className={cn('text-muted-foreground pt-4 text-xs/5', GUTTER)}>{t.legal.summaryNote}</p>
     </section>
   );
 }

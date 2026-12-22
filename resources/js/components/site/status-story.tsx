@@ -171,7 +171,7 @@ export function StatusStory({
             <BrandMark className="size-8 text-xs" />
             <p className="text-sm font-medium">{WORDMARK}</p>
             {current && now !== null && (
-              <time dateTime={current.createdAt ?? undefined} className="text-xs text-white/55">
+              <time dateTime={current.createdAt ?? undefined} className="text-xs text-white/60">
                 {ago(current.createdAt, locale, now)}
               </time>
             )}
@@ -224,7 +224,7 @@ export function StatusStory({
           </div>
 
           <div className="flex items-center justify-between gap-4 px-4 pb-4">
-            <p className="text-xs text-white/45">{paused ? t.status.paused : t.status.hint}</p>
+            <p className="text-xs text-white/60">{paused ? t.status.paused : t.status.hint}</p>
             <a
               href={mailtoWithSubject(t.status.replySubject)}
               className="relative z-10 flex h-9 items-center gap-2 rounded-full border border-white/20 px-3.5 text-sm font-medium text-white/85 transition-colors outline-none hover:border-white/40 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60"
