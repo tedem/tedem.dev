@@ -303,6 +303,7 @@ const tr: Messages = {
         moreTools: 'Settiny’deki diğer araçlar',
       },
     },
+    /** `short` is the one sentence on the home page; `summary` is for /projects. */
     items: {
       settiny: {
         summary:
@@ -310,36 +311,43 @@ const tr: Messages = {
         tags: ['E-spor', 'Oyun ayarları', 'Takım bulucu'],
       },
       defter: {
+        short: 'KOBİ’ler için CRM, ön muhasebe ve stoku tek panelde toplar.',
         summary:
           'KOBİ’ler için CRM, ön muhasebe ve stok tek panelde: müşteriler, teklifler, faturalar ve depodaki ürünler; e-Fatura, e-Arşiv ve e-İrsaliye dahil.',
         tags: ['CRM', 'Ön muhasebe', 'e-Fatura'],
       },
       alpine: {
+        short: 'MyBB ve Flarum forumlarına modern ve ücretsiz bir tema sunar.',
         summary:
           'MyBB 1.8 ve Flarum 2 için modern, hepsi bir arada bir tema: baştan tasarlanan sayfalar, açık ve koyu mod, telefona uygun düzen ve içinde gelen topluluk özellikleri. Ücretsiz; Pro sürümleriyle daha fazlası.',
         tags: ['MyBB', 'Flarum', 'Koyu mod'],
       },
       verim: {
+        short: 'Tarlalarının ürün, verim ve maliyet kayıtlarını dijital bir defterde tutar.',
         summary:
           'Tarlaların dijital defteri: tapudaki ada/parselden gelen tarlalar, sezon sezon ürün geçmişi ve dekar başı verim, girdisi ve maliyetiyle her iş; ekibinle ortak.',
         tags: ['Tarım', 'Ada/parsel', 'Maliyet takibi'],
       },
       zipure: {
+        short: 'Mac’inde ZIP arşivlerini macOS ve Windows artıklarından temizler.',
         summary:
           'ZIP arşivlerini `__MACOSX`, `.DS_Store`, `Thumbs.db` gibi macOS ve Windows artıklarından temizleyen bir Mac uygulaması: hiçbir şeyi yeniden sıkıştırmaz, özgün arşive dokunmaz ve her sonucu doğrular.',
         tags: ['macOS', 'Swift', 'SwiftUI'],
       },
       netwend: {
+        short: 'macOS ve Windows’ta ağındaki gecikmeyi ve paket kaybını ölçüp açıklar.',
         summary:
           'macOS ve Windows için ağ tanılama: gecikme, jitter, paket kaybı, bufferbloat, rota ve DNS ölçülüp açıklanır; seçtiğin uygulamalar ya da tüm bilgisayar Cloudflare WARP veya yerel bir proxy üzerinden geçebilir.',
         tags: ['Rust', 'Tauri', 'Ağ tanılama'],
       },
       limon: {
+        short: 'Hatalı commit mesajlarını ve unutulan anahtarları commit’ten önce yakalar.',
         summary:
           'Git kancaları, commit mesajı kuralları ve commit öncesi dosya denetimleri tek pakette, tek ayar dosyasıyla: hatalı mesajları, unutulan anahtarları ve çakışma işaretlerini commit’e girmeden yakalar. Bu site de onu kullanıyor.',
         tags: ['Git', 'npm', 'JavaScript'],
       },
       aven: {
+        short: 'Apple Terminal ve VS Code’a sakin, su yeşili bir tema getirir.',
         summary:
           'Apple Terminal ve VS Code için sakin, su yeşili bir tema: açık ve koyu modu var. Terminal’de renklerin yanında sade bir zsh istemi ve kısa Git komutları da geliyor, görünüm macOS ile birlikte değişiyor. Ücretsiz ve açık kaynak.',
         tags: ['Terminal', 'VS Code', 'Koyu mod'],

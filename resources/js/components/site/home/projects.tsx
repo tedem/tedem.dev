@@ -1,6 +1,8 @@
 import { CodeText } from '@/components/site/code-text';
+import { Group } from '@/components/site/home/group';
+import { type Product, ProductItem } from '@/components/site/home/product-item';
 import { cell, CellLabel, Cells, HomeSection } from '@/components/site/home/section';
-import { LiveBadge, ProductCell, RepositoryCell } from '@/components/site/project-cells';
+import { LiveBadge, RepositoryCell } from '@/components/site/project-cells';
 import { Button } from '@/ui/button';
 import { SOCIALS } from '@/content/profile';
 import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
@@ -12,23 +14,24 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 const COLUMNS = 3;
 
-/** The product the section leads with; the others follow it as cells. */
+/** The product the section leads with; the others follow it in a group. */
 const LEAD = FEATURED_PROJECTS.find((project) => project.key === 'settiny');
-const OTHERS = FEATURED_PROJECTS.filter((project) => project !== LEAD);
+const OTHERS = FEATURED_PROJECTS.filter((project): project is Product => project.key !== 'settiny');
 
 const GITHUB = SOCIALS.find((social) => social.label === 'GitHub');
 
 /**
- * Whether the last product would sit alone on its row; it then takes the whole row, with
- * its summary beside it, instead of leaving two empty cells next to it.
+ * The grid has two columns on a tablet and three from lg. A last product that would sit alone
+ * on its row takes the whole row, instead of leaving empty places next to it.
  */
-const LONE_LAST = OTHERS.length % COLUMNS === 1;
+const LONE_OF_TWO = OTHERS.length % 2 === 1;
+const LONE_OF_THREE = OTHERS.length % COLUMNS === 1;
 
-/** Cells that fill the last row of a grid of `count`, so no rule is left open. */
+/** Cells that fill the last row of a grid of `count` from lg, so no rule is left open. */
 function Filler({ count }: { count: number }) {
   const open = (COLUMNS - (count % COLUMNS)) % COLUMNS;
 
-  return open > 0 ? <li aria-hidden="true" className="max-md:hidden" style={{ gridColumn: `span ${open}` }} /> : null;
+  return open > 0 ? <li aria-hidden="true" className="max-lg:hidden" style={{ gridColumn: `span ${open}` }} /> : null;
 }
 
 /**
@@ -97,7 +100,7 @@ function Lead({ project }: { project: FeaturedProject }) {
             className={cn(
               cell,
               // On a phone, number and label share a line, so the figures stay short.
-              'flex flex-row-reverse items-baseline justify-end gap-3 max-lg:py-4 lg:flex-col-reverse lg:items-start lg:justify-start lg:gap-2',
+              'flex flex-row-reverse items-baseline justify-end gap-x-3 gap-y-1 max-lg:flex-wrap-reverse max-lg:py-4 lg:flex-col-reverse lg:items-start lg:justify-start lg:gap-2',
             )}
           >
             <dt className="text-muted-foreground text-sm">{label}</dt>
@@ -137,16 +140,28 @@ export default function Projects({ repositories }: { repositories: readonly GitH
     >
       {LEAD && <Lead project={LEAD} />}
 
-      <Cells as="ul" columns={COLUMNS}>
-        {OTHERS.map((project, index) => (
-          <ProductCell key={project.key} project={project} wide={LONE_LAST && index === OTHERS.length - 1} />
-        ))}
-        {!LONE_LAST && <Filler count={OTHERS.length} />}
-      </Cells>
+      <Group className="md:[--columns:2] lg:[--columns:3]">
+        {OTHERS.map((project, index) => {
+          const last = index === OTHERS.length - 1;
+
+          return (
+            <ProductItem
+              key={project.key}
+              project={project}
+              wide={last && LONE_OF_TWO && LONE_OF_THREE}
+              className={cn(
+                last && LONE_OF_TWO && 'md:max-lg:col-span-full',
+                last && LONE_OF_THREE && 'lg:col-span-full',
+              )}
+            />
+          );
+        })}
+      </Group>
 
       {repositories.length > 0 && (
-        <Cells as="ul" columns={COLUMNS}>
-          <li className={cn(cell, 'flex flex-col gap-3')}>
+        <Cells as="ul" columns={COLUMNS} from="lg" className="md:grid-cols-2">
+          {/* On a tablet the text takes a row of its own when that leaves the repositories in pairs. */}
+          <li className={cn(cell, 'flex flex-col gap-3', repositories.length % 2 === 0 && 'md:max-lg:col-span-full')}>
             <CellLabel>{t.projects.openSource}</CellLabel>
             <p className="text-muted-foreground text-sm/6 text-pretty">{t.projects.openSourceText}</p>
             {GITHUB && (
