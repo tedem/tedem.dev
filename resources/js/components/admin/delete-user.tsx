@@ -21,8 +21,8 @@ export default function DeleteUser() {
 
   return (
     <SettingsSection title="Delete account" description="Delete your account and all of its resources">
-      <div className="border-destructive/30 bg-destructive/[0.03] space-y-4 rounded-2xl border p-6">
-        <div className="space-y-1">
+      <div className="border-destructive/30 bg-destructive/[0.03] flex flex-col items-start gap-6 rounded-xl border p-4">
+        <div className="flex flex-col gap-2">
           <p className="text-destructive text-sm font-medium">This cannot be undone</p>
           <p className="text-muted-foreground text-sm">Your account and everything in it are deleted for good.</p>
         </div>
@@ -33,7 +33,7 @@ export default function DeleteUser() {
               Delete account
             </Button>
           </DialogTrigger>
-          <DialogContent className="p-gutter max-h-[calc(100dvh-2rem)] overflow-y-auto sm:p-6">
+          <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
             <DialogTitle>Delete your account?</DialogTitle>
             <DialogDescription className="-mt-4 leading-6 text-pretty">
               The account and everything in it are deleted for good. Enter your password to confirm.
@@ -46,7 +46,7 @@ export default function DeleteUser() {
               }}
               onError={() => passwordInput.current?.focus()}
               resetOnSuccess
-              className="space-y-6"
+              className="flex flex-col gap-6"
             >
               {({ resetAndClearErrors, processing, errors }) => (
                 <>

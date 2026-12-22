@@ -96,7 +96,7 @@ export function AlpineSplit() {
         className="peer-focus-visible:[&>span]:ring-ring pointer-events-none absolute inset-0 z-10 translate-x-(--at) peer-focus-visible:[&>span]:ring-2 peer-focus-visible:[&>span]:ring-offset-2"
       >
         <div className="absolute inset-y-0 -left-px w-0.5 bg-white shadow-[0_0_0_0.5px_rgb(0_0_0/0.2),0_0_12px_rgb(0_0_0/0.25)]" />
-        <span className="absolute top-1/2 left-0 flex h-11 -translate-1/2 items-center gap-3 rounded-full bg-white px-3.5 text-neutral-900 shadow-[0_6px_20px_-4px_rgb(0_0_0/0.45),0_0_0_0.5px_rgb(0_0_0/0.15)]">
+        <span className="absolute top-1/2 left-0 flex h-11 -translate-1/2 items-center gap-2 rounded-full bg-white px-4 text-neutral-900 shadow-[0_6px_20px_-4px_rgb(0_0_0/0.45),0_0_0_0.5px_rgb(0_0_0/0.15)]">
           <Sun className="size-4" />
           <Moon className="size-4" />
         </span>

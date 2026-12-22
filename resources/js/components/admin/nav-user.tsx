@@ -30,7 +30,7 @@ export function NavUser() {
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="glass w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-2xl p-1.5 ring-0"
+            className="glass w-(--radix-dropdown-menu-trigger-width) min-w-56 ring-0"
             align="end"
             side={isMobile ? 'bottom' : state === 'collapsed' ? 'left' : 'bottom'}
           >

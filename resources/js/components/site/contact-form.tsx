@@ -74,8 +74,8 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
 
   return (
-    <p id={id} className="text-destructive mt-1.5 flex gap-1.5 px-4 text-xs leading-5 font-medium">
-      <CircleAlert className="mt-[0.1875rem] size-3.5 shrink-0" aria-hidden="true" />
+    <p id={id} className="text-destructive mt-2 flex gap-1.5 px-4 text-xs leading-5 font-medium">
+      <CircleAlert className="mt-1 size-3 shrink-0" aria-hidden="true" />
       {message}
     </p>
   );
@@ -124,7 +124,7 @@ function Sent({ name, height, onAgain }: { name: string; height: number; onAgain
         <p
           className={cn(
             rise,
-            'text-3xl/tight font-medium tracking-[-0.035em] text-balance delay-500 md:text-4xl/tight',
+            'text-[min(2rem,9.5vw)]/tight font-medium tracking-[-0.035em] text-balance delay-500 md:text-[2.5rem]/tight',
           )}
         >
           {copy.sentThanks(name)}
@@ -132,9 +132,9 @@ function Sent({ name, height, onAgain }: { name: string; height: number; onAgain
         <p className={cn(rise, 'text-muted-foreground text-base/7 text-pretty delay-700')}>
           {copy.sentTitle} {copy.sentText}
         </p>
-        <Button type="button" variant="outline" size="lg" onClick={onAgain} className={cn(rise, 'mt-5 delay-900')}>
+        <Button type="button" variant="outline" size="lg" onClick={onAgain} className={cn(rise, 'mt-2 delay-900')}>
           {copy.again}
-          <ArrowRight aria-hidden="true" />
+          <ArrowRight data-icon="inline-end" aria-hidden="true" />
         </Button>
       </Flight>
     </div>
@@ -326,7 +326,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
         noValidate
         inert={stage === 'folding'}
         className={cn(
-          'flex flex-col gap-7',
+          'flex flex-col gap-6',
           stage === 'folding' && 'motion-safe:animate-[letter-fold_900ms_cubic-bezier(0.5,0,0.5,1)_both]',
         )}
       >
@@ -360,7 +360,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
           <legend className="text-sm font-medium">{copy.topic}</legend>
           {/* One row only where the card itself is wide enough for every name; the page's width does
               not tell, as the card shares it with the column beside it from lg. */}
-          <div className="@container mt-3">
+          <div className="@container mt-2">
             <div className="grid grid-cols-2 gap-2 @lg:grid-cols-3 @2xl:grid-cols-6">
               {TOPICS.map((option) => {
                 const { icon: Icon } = TOPIC_LOOKS[option];
@@ -381,7 +381,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
                     />
                     <span
                       className={cn(
-                        'border-field bg-background/50 relative isolate flex h-24 flex-col justify-between overflow-hidden rounded-2xl border p-3.5 text-sm/tight font-medium transition-[border-color,box-shadow,translate,color] duration-300',
+                        'border-field bg-background/50 relative isolate flex h-24 flex-col justify-between overflow-hidden rounded-lg border p-3 text-sm/tight font-medium transition-[border-color,box-shadow,translate,color] duration-300',
                         'before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-(--tint-deep) before:to-[color-mix(in_oklab,var(--tint-deep)_72%,var(--tint))] before:opacity-0 before:transition-opacity before:duration-300',
                         'group-hover/topic:border-(--tint) group-hover/topic:shadow-[0_14px_30px_-14px_var(--tint)] motion-safe:group-hover/topic:-translate-y-1',
                         'peer-checked:border-transparent peer-checked:text-white peer-checked:shadow-[0_16px_36px_-14px_var(--tint)] peer-checked:before:opacity-100',
@@ -394,7 +394,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
                         aria-hidden="true"
                         strokeWidth={1.75}
                         className={cn(
-                          'size-6 transition-[scale,rotate] duration-300 motion-safe:group-hover/topic:scale-110 motion-safe:group-hover/topic:-rotate-6',
+                          'size-5 transition-[scale,rotate] duration-300 motion-safe:group-hover/topic:scale-110 motion-safe:group-hover/topic:-rotate-6',
                           topic === option && 'motion-safe:animate-[topic-pop_500ms_ease-out]',
                         )}
                       />
@@ -408,7 +408,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
           <FieldError id={`${id}-topic-error`} message={errors.topic} />
         </fieldset>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-6 sm:grid-cols-2">
           <div>
             <LetterField
               id={`${id}-name`}
@@ -447,11 +447,11 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
             />
             {/* One in the other's place, so the page stays still as the error comes and goes. */}
             {/* Room for two lines where the fields are narrow, so the longer error moves nothing. */}
-            <div aria-live="polite" className="lg:max-xl:min-h-[2.875rem]">
+            <div aria-live="polite" className="lg:max-xl:min-h-12">
               {errors.email ? (
                 <FieldError id={`${id}-email-error`} message={errors.email} />
               ) : (
-                <p id={`${id}-email-hint`} className="text-muted-foreground mt-1.5 px-4 text-xs leading-5">
+                <p id={`${id}-email-hint`} className="text-muted-foreground mt-2 px-4 text-xs leading-5">
                   {copy.emailHint}
                 </p>
               )}
@@ -461,7 +461,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
 
         <div>
           <div className={fieldBox}>
-            <div className="flex items-center justify-between gap-4 px-4 pt-3.5">
+            <div className="flex items-center justify-between gap-4 px-4 pt-3">
               <label htmlFor={`${id}-message`} className="text-muted-foreground text-xs font-medium">
                 {copy.message}
               </label>
@@ -482,8 +482,8 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
               aria-describedby={errors.message ? `${id}-message-error` : undefined}
               className="placeholder:text-muted-foreground block field-sizing-content max-h-120 min-h-36 w-full resize-none bg-transparent px-4 pt-1.5 pb-3 text-base/7 outline-none"
             />
-            <div className="border-border flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-3 py-2.5">
-              <ul className="flex flex-1 flex-wrap gap-1.5 max-sm:basis-full" aria-label={t.contact.page.includeLabel}>
+            <div className="border-border flex flex-wrap items-center gap-x-4 gap-y-2 border-t p-3">
+              <ul className="flex flex-1 flex-wrap gap-2 max-sm:basis-full" aria-label={t.contact.page.includeLabel}>
                 {copy.starters.map(({ label, line }) => (
                   <li key={label}>
                     <button
@@ -491,7 +491,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
                       onMouseDown={keepFocus}
                       onClick={() => begin(line)}
                       className={cn(
-                        'bg-foreground/[0.06] hover:bg-foreground/[0.12] touch-hit flex h-7 items-center gap-1 rounded-full pr-3 pl-2 text-xs font-medium transition-colors',
+                        'bg-foreground/[0.06] hover:bg-foreground/[0.12] chip touch-hit min-h-8 transition-colors',
                         focusRing,
                       )}
                     >
@@ -503,7 +503,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
               </ul>
               <span
                 className={cn(
-                  'ml-auto flex items-center gap-2 text-[0.6875rem] font-medium tabular-nums',
+                  'ml-auto flex items-center gap-1.5 text-xs font-medium tabular-nums',
                   text.length > MAX_LENGTH ? 'text-destructive' : 'text-muted-foreground',
                 )}
                 aria-hidden="true"
@@ -519,10 +519,10 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
         </div>
 
         {errors.form && (
-          <div className="border-destructive/40 bg-destructive/5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border p-[min(1rem,4vw)] text-sm/6">
+          <div className="border-destructive/40 bg-destructive/5 p-gutter flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border text-sm/6">
             {/* The key has it read out again when another try ends the same way. */}
-            <p key={refusals} role="alert" className="flex min-w-0 flex-[1_1_16rem] gap-[10px]">
-              <CircleAlert className="text-destructive mt-1 size-[16px] shrink-0" aria-hidden="true" />
+            <p key={refusals} role="alert" className="flex min-w-0 flex-[1_1_16rem] gap-2">
+              <CircleAlert className="text-destructive mt-1 size-4 shrink-0" aria-hidden="true" />
               <span className="min-w-0 text-pretty">{errors.form}</span>
             </p>
             {trouble && (
@@ -538,9 +538,9 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
           </div>
         )}
 
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           <Progress done={done} text={ready ? copy.ready : copy.left(left)} />
-          <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-muted-foreground max-w-md text-xs leading-5">
               <Notice />
             </p>
@@ -552,7 +552,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
               aria-disabled={form.processing}
               onMouseDown={keepFocus}
               className={cn(
-                'letter-send group/send relative isolate flex h-14 shrink-0 items-center justify-center gap-3 overflow-hidden rounded-full px-9 text-base font-semibold tracking-[-0.01em] text-white transition-[scale,box-shadow] duration-300 active:scale-97 aria-disabled:cursor-wait motion-safe:hover:scale-103',
+                'letter-send group/send relative isolate flex h-12 shrink-0 items-center justify-center gap-3 overflow-hidden rounded-full px-8 text-base font-semibold tracking-[-0.01em] text-white transition-[scale,box-shadow] duration-300 active:scale-97 aria-disabled:cursor-wait motion-safe:hover:scale-103',
                 refusals > 0 && 'motion-safe:animate-[letter-refuse_420ms_ease-in-out]',
                 focusRing,
               )}
@@ -605,7 +605,7 @@ export function WhatsApp({ className }: { className?: string }) {
   return (
     <div className={cn(cell, 'flex flex-col gap-6', className)}>
       <CellLabel>{copy.whatsappLabel}</CellLabel>
-      <p className="text-muted-foreground text-sm/6 text-pretty">{copy.whatsappText}</p>
+      <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">{copy.whatsappText}</p>
       {failures > 0 && (
         <p key={failures} role="alert" className="text-destructive flex gap-2 text-sm/6 text-pretty">
           <CircleAlert className="mt-1 size-4 shrink-0" aria-hidden="true" />

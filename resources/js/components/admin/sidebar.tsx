@@ -40,7 +40,7 @@ export function AdminSidebar() {
   return (
     <Sidebar collapsible="icon" variant="floating">
       {/* A floating panel on the canvas, as a sidebar is in Liquid Glass. */}
-      <SidebarHeader className="h-14 justify-center px-3 pt-3 group-data-[collapsible=icon]:px-2">
+      <SidebarHeader className="px-3 pb-0 group-data-[collapsible=icon]:px-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
@@ -56,7 +56,7 @@ export function AdminSidebar() {
         <NavMain items={mainNavItems} />
       </SidebarContent>
 
-      <SidebarFooter>
+      <SidebarFooter className="px-3 group-data-[collapsible=icon]:px-2">
         <NavUser />
       </SidebarFooter>
     </Sidebar>

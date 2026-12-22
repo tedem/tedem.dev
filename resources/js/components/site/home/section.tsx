@@ -1,5 +1,5 @@
 import { cell, CellLabel, Cells } from '@/components/site/cells';
-import { GUTTER } from '@/components/site/container';
+import { GUTTER, SECTION_TOP } from '@/components/site/container';
 import SectionHeader from '@/components/site/section-header';
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
@@ -25,7 +25,7 @@ export function HomeSection({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20">
-      <div className={cn('pt-24 pb-8 md:pb-10 lg:pt-32', GUTTER)}>
+      <div className={cn('pb-8 md:pb-10', SECTION_TOP, GUTTER)}>
         <SectionHeader id={`${id}-title`} eyebrow={eyebrow} title={title} description={description} action={action} />
       </div>
 

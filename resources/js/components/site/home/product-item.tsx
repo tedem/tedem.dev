@@ -39,18 +39,19 @@ export function ProductItem({
   const Arrow = story ? ArrowRight : ArrowUpRight;
   const RowArrow = story ? ChevronRight : ArrowUpRight;
 
+  // From md the text starts 8px under the drawing, which is 10rem high (product-picture.tsx).
   const layout = cn(
     groupRow,
-    'group h-full md:grid-cols-[2rem_minmax(0,1fr)] md:grid-rows-[auto_auto_1fr] md:content-start md:gap-x-2 md:pt-42 xl:pt-42',
-    wide && 'md:@xl:pt-10 md:@xl:pl-[calc(50%+1rem)]',
+    'group h-full md:grid-cols-[2rem_minmax(0,1fr)] md:grid-rows-[auto_auto_1fr] md:content-start md:gap-y-2 md:pt-[calc(10rem+0.5rem)]',
+    wide && 'md:@xl:pt-8 md:@xl:pl-[calc(50%+1rem)]',
     linked &&
-      'hover:bg-foreground/[0.03] focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset max-md:group-first/item:rounded-t-[1.75rem] max-md:group-last/item:rounded-b-[1.75rem] md:rounded-[1.75rem]',
+      'hover:bg-foreground/[0.03] focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset max-md:group-first/item:rounded-t-2xl max-md:group-last/item:rounded-b-2xl md:rounded-2xl',
   );
 
   const content = (
     <>
       {/* Over the drawing's corner. */}
-      <span className="glass text-foreground absolute top-4 left-4 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap max-md:hidden">
+      <span className="glass text-foreground chip absolute top-4 left-4 whitespace-nowrap max-md:hidden">
         <KindIcon className="size-3" aria-hidden="true" />
         {t.projects.kinds[kind]}
       </span>
@@ -75,7 +76,7 @@ export function ProductItem({
       {linked && !story && <span className="sr-only">{t.common.opensInNewTab}</span>}
 
       {/* On a phone its parts sit in the row itself: "soon" under the text, the arrow at the end. */}
-      <span className="col-span-full flex min-h-10 items-center justify-between gap-3 self-end pt-2 text-xs font-medium max-md:contents">
+      <span className="col-span-full flex min-h-12 items-center justify-between gap-3 self-end pt-4 text-xs font-medium max-md:contents">
         <span
           className={cn(
             'max-md:col-start-2 max-md:mt-1.5 max-md:text-xs max-md:@max-3xs:col-span-full',

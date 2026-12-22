@@ -18,7 +18,7 @@ export default function Approach() {
         {principles.map(({ title, detail }, index) => (
           <li
             key={title}
-            className={cn(cell, 'md:max-lg:grid md:max-lg:grid-cols-[auto_minmax(0,1fr)] md:max-lg:gap-x-6')}
+            className={cn(cell, 'md:max-lg:grid md:max-lg:grid-cols-[auto_minmax(0,1fr)] md:max-lg:gap-x-3')}
           >
             {/* The <ol> already announces the position, so the number is hidden from assistive tech. */}
             {/* A step's number on a disc of glass, and a thread to the next step on wide screens. */}
@@ -30,7 +30,7 @@ export default function Approach() {
                 <span className="from-foreground/15 h-px flex-1 bg-linear-to-r to-transparent max-lg:hidden" />
               )}
             </div>
-            <h3 className="mt-10 text-lg font-medium tracking-[-0.02em] text-balance md:max-lg:mt-0">{title}</h3>
+            <h3 className="mt-8 text-lg font-medium tracking-[-0.02em] text-balance md:max-lg:mt-0">{title}</h3>
             <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">{detail}</p>
           </li>
         ))}

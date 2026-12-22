@@ -33,11 +33,11 @@ export default function SectionHeader({ id, eyebrow, title, description, action,
     <div className={cn('flex flex-wrap items-end justify-between gap-x-12 gap-y-6', className)}>
       <div className="max-w-3xl">
         {typeof eyebrow === 'string' ? <p className="text-muted-foreground text-xs font-medium">{eyebrow}</p> : eyebrow}
-        <h2 id={id} className={cn('mt-5', sectionTitle)}>
+        <h2 id={id} className={cn('mt-4', sectionTitle)}>
           {title}
         </h2>
         {description && (
-          <p className="text-muted-foreground mt-4 max-w-[37.25rem] text-[1.0625rem]/[1.5] tracking-[-0.01em] text-pretty">
+          <p className="text-muted-foreground text-lead mt-4 max-w-[37.25rem] tracking-[-0.01em] text-pretty">
             {description}
           </p>
         )}

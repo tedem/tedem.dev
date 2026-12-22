@@ -12,12 +12,12 @@ export type Props = {
 
 const EmptyState = () => {
   return (
-    <div className="p-8 text-center">
-      <div className="bg-muted mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl">
-        <KeyRound className="text-muted-foreground h-7 w-7" />
+    <div className="p-6 text-center">
+      <div className="bg-muted mx-auto mb-8 flex size-10 items-center justify-center rounded-full">
+        <KeyRound className="text-muted-foreground size-5" />
       </div>
       <p className="font-medium">No passkeys yet</p>
-      <p className="text-muted-foreground mt-1 text-sm">Add a passkey to sign in without a password</p>
+      <p className="text-muted-foreground mt-2 text-sm">Add a passkey to sign in without a password</p>
     </div>
   );
 };
@@ -35,7 +35,7 @@ export default function ManagePasskeys(props: Props) {
 
   return (
     <SettingsSection title="Passkeys" description="Manage your passkeys for passwordless sign-in">
-      <div className="border-border overflow-hidden rounded-2xl border">
+      <div className="border-border overflow-hidden rounded-xl border">
         {passkeys.length > 0 ? (
           passkeys.map((passkey) => <PasskeyItem key={passkey.id} passkey={passkey} />)
         ) : (

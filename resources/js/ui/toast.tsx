@@ -64,9 +64,9 @@ export function Toaster() {
             data-slot="toast"
             data-type={note.tone}
             onOpenChange={(open) => !open && dismiss(note.id)}
-            className="border-border bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-full data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-full data-[swipe=end]:animate-out data-[swipe=end]:fade-out-0 flex w-full items-center gap-1.5 rounded-(--radius) border p-4 [font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,'Noto_Sans',sans-serif,'Apple_Color_Emoji','Segoe_UI_Emoji','Segoe_UI_Symbol','Noto_Color_Emoji'] text-[13px] wrap-anywhere shadow-[0px_4px_12px_rgba(0,0,0,0.1)] outline-none focus-visible:shadow-[0px_4px_12px_rgba(0,0,0,0.1),0_0_0_2px_rgba(0,0,0,0.2)] data-[state=closed]:duration-400 data-[state=open]:duration-400 data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)"
+            className="border-border bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-full data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-full data-[swipe=end]:animate-out data-[swipe=end]:fade-out-0 flex w-full items-center gap-2 rounded-lg border p-4 [font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,'Noto_Sans',sans-serif,'Apple_Color_Emoji','Segoe_UI_Emoji','Segoe_UI_Symbol','Noto_Color_Emoji'] text-sm wrap-anywhere shadow-[0px_4px_12px_rgba(0,0,0,0.1)] outline-none focus-visible:shadow-[0px_4px_12px_rgba(0,0,0,0.1),0_0_0_2px_rgba(0,0,0,0.2)] data-[state=closed]:duration-400 data-[state=open]:duration-400 data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)"
           >
-            <span data-slot="toast-icon" className="mr-1 -ml-[3px] flex size-4 shrink-0 items-center">
+            <span data-slot="toast-icon" className="flex size-4 shrink-0 items-center">
               <Icon className="size-4" />
             </span>
             <ToastPrimitive.Title className="leading-normal font-medium">{note.message}</ToastPrimitive.Title>
@@ -75,7 +75,7 @@ export function Toaster() {
       })}
       <ToastPrimitive.Viewport
         data-slot="toast-viewport"
-        className="fixed right-6 bottom-6 z-[999999999] flex w-[356px] flex-col gap-3.5 outline-none max-[600px]:right-4 max-[600px]:bottom-4 max-[600px]:left-4 max-[600px]:w-auto"
+        className="fixed right-6 bottom-6 z-[999999999] flex w-[356px] flex-col gap-3 outline-none max-[600px]:right-4 max-[600px]:bottom-4 max-[600px]:left-4 max-[600px]:w-auto"
       />
     </ToastPrimitive.Provider>
   );

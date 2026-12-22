@@ -1,6 +1,6 @@
 import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/table';
-import { GUTTER, SIDEBAR_GRID } from '@/components/site/container';
+import { GUTTER, PAGE_BOTTOM, SECTION_TOP, SIDEBAR_GRID } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
 import { sectionTitle } from '@/components/site/section-header';
@@ -99,7 +99,7 @@ function LegalTableView({ table }: { table: LegalTable }) {
 
   return (
     <>
-      <div className="border-border hidden overflow-hidden rounded-2xl border @3xl:block">
+      <div className="border-border hidden overflow-hidden rounded-xl border @3xl:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -117,7 +117,7 @@ function LegalTableView({ table }: { table: LegalTable }) {
                   <TableCell
                     key={index}
                     className={cn(
-                      'px-4 py-3.5 leading-6 whitespace-normal',
+                      'px-4 py-3 leading-6 whitespace-normal',
                       index === 0 ? 'text-foreground font-medium' : 'text-muted-foreground',
                     )}
                   >
@@ -132,9 +132,9 @@ function LegalTableView({ table }: { table: LegalTable }) {
 
       <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @3xl:hidden">
         {table.rows.map((row) => (
-          <li key={row[0]} className="border-border rounded-2xl border p-4">
+          <li key={row[0]} className="border-border rounded-xl border p-4">
             <p className="text-foreground text-sm leading-6 font-medium">{rich(row[0])}</p>
-            <dl className="mt-3 flex flex-col gap-2.5">
+            <dl className="mt-3 flex flex-col gap-3">
               {row.slice(1).map((cell, index) => (
                 <div key={index}>
                   <dt className="text-muted-foreground text-xs font-medium">{table.head[index + 1]}</dt>
@@ -158,10 +158,10 @@ function Block({ block }: { block: LegalBlock }) {
 
   if ('list' in block) {
     return (
-      <ul className="flex max-w-[42rem] flex-col gap-2.5">
+      <ul className="flex max-w-[42rem] flex-col gap-3">
         {block.list.map((item) => (
           <li key={item} className="text-muted-foreground flex gap-3 leading-7">
-            <span className="bg-subtle mt-[0.7rem] size-1 shrink-0 rounded-full" aria-hidden="true" />
+            <span className="bg-subtle mt-3 size-1 shrink-0 rounded-full" aria-hidden="true" />
             <span className="min-w-0 text-pretty">{rich(item)}</span>
           </li>
         ))}
@@ -195,11 +195,11 @@ function Header({ documentKey }: { documentKey: LegalDocumentKey }) {
         </span>
         <Link
           href={routes[otherKey]().url}
-          className={cn('group hover:text-foreground inline-flex items-center gap-1.5 transition-colors', focusRing)}
+          className={cn('group hover:text-foreground inline-flex items-center gap-2 transition-colors', focusRing)}
         >
           {other.title}
           <ArrowRight
-            className="size-3.5 transition-transform motion-safe:group-hover:translate-x-0.5"
+            className="size-4 transition-transform motion-safe:group-hover:translate-x-0.5"
             aria-hidden="true"
           />
         </Link>
@@ -214,13 +214,13 @@ function Summary({ points }: { points: readonly string[] }) {
 
   return (
     <section aria-labelledby="legal-summary">
-      <h2 id="legal-summary" className={cn('pt-12 pb-8 lg:pt-16', GUTTER)}>
+      <h2 id="legal-summary" className={cn('pb-8 md:pb-10', SECTION_TOP, 'xl:pt-16', GUTTER)}>
         <CellLabel>{t.legal.summary}</CellLabel>
       </h2>
 
       <Cells columns={2} as="ul">
         {points.map((point, index) => (
-          <li key={point} className={cn(cell, 'flex flex-col gap-6')}>
+          <li key={point} className={cn(cell, 'flex flex-col gap-8')}>
             <span className="text-foreground text-xs font-medium tabular-nums" aria-hidden="true">
               {number(index)}
             </span>
@@ -239,8 +239,8 @@ function Contents({ sections }: { sections: readonly LegalSection[] }) {
   const t = useMessages();
 
   return (
-    <nav aria-labelledby="legal-contents" className={cn('pt-4 xl:hidden', GUTTER)}>
-      <div className="card p-gutter md:p-8">
+    <nav aria-labelledby="legal-contents" className={cn('xl:hidden', GUTTER)}>
+      <div className={cell}>
         <h2 id="legal-contents">
           <CellLabel>{t.legal.contents}</CellLabel>
         </h2>
@@ -271,22 +271,19 @@ function Section({ section, index, total }: { section: LegalSection; index: numb
     <section
       id={section.id}
       aria-labelledby={`${section.id}-title`}
-      className="border-border scroll-mt-24 border-t py-10 first:border-t-0 lg:py-14"
+      className="border-border max-md:first:pt-gutter max-md:last:pb-gutter scroll-mt-24 border-t py-10 first:border-t-0 md:py-12"
     >
-      <p
-        className="glass text-muted-foreground inline-flex gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium"
-        aria-hidden="true"
-      >
+      <p className="chip glass text-muted-foreground" aria-hidden="true">
         <span className="text-foreground tabular-nums">{number(index)}</span>
         {`/ ${String(total).padStart(2, '0')}`}
       </p>
-      <h2 id={`${section.id}-title`} className={cn('mt-5', sectionTitle)}>
+      <h2 id={`${section.id}-title`} className={cn('mt-4', sectionTitle)}>
         <a href={`#${section.id}`} className={cn('link-slide', focusRing)}>
           {section.title}
         </a>
       </h2>
 
-      <div className="mt-8 flex flex-col gap-5">
+      <div className="mt-4 flex flex-col gap-4">
         {section.blocks.map((block, blockIndex) => (
           <Block key={blockIndex} block={block} />
         ))}
@@ -303,7 +300,7 @@ function Footnote({ documentKey }: { documentKey: LegalDocumentKey }) {
 
   const card = cn(
     cell,
-    'group hover:bg-card flex flex-col justify-between gap-10 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
+    'group hover:bg-card flex flex-col justify-between gap-8 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
     focusRing,
   );
 
@@ -314,7 +311,7 @@ function Footnote({ documentKey }: { documentKey: LegalDocumentKey }) {
         <span className="flex items-center justify-between gap-4 text-lg/[1.3] font-medium tracking-[-0.02em]">
           {other.title}
           <ArrowRight
-            className="text-subtle group-hover:text-foreground size-4 transition-transform motion-safe:group-hover:translate-x-0.5"
+            className="text-subtle group-hover:text-foreground size-5 transition-transform motion-safe:group-hover:translate-x-0.5"
             aria-hidden="true"
           />
         </span>
@@ -322,12 +319,12 @@ function Footnote({ documentKey }: { documentKey: LegalDocumentKey }) {
 
       <a href={MAILTO} className={card}>
         <CellLabel>{t.legal.questions}</CellLabel>
-        <span className="flex flex-col gap-1">
+        <span className="flex flex-col gap-2">
           <span className="text-muted-foreground text-sm">{t.legal.questionsText}</span>
           <span className="flex items-center justify-between gap-4 text-lg/[1.3] font-medium tracking-[-0.02em] break-all">
             {EMAIL}
             <ArrowUpRight
-              className="text-subtle group-hover:text-foreground size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+              className="text-subtle group-hover:text-foreground size-5 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
               aria-hidden="true"
             />
           </span>
@@ -358,7 +355,7 @@ export default function Legal({ document: documentKey }: LegalPageProps) {
 
       <Header documentKey={documentKey} />
 
-      <div className={cn(SIDEBAR_GRID, 'pb-24 lg:pb-32')}>
+      <div className={cn(SIDEBAR_GRID, PAGE_BOTTOM)}>
         <aside className="pt-16 pl-8 max-xl:hidden">
           <SideNav
             key={documentKey}

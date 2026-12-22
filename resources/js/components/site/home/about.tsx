@@ -70,7 +70,7 @@ export default function About() {
           const apart = isApart(index);
 
           return (
-            <li key={label} className={cn(groupItem, groupRow, apart ? 'md:col-span-full md:gap-y-0.5' : 'md:block')}>
+            <li key={label} className={cn(groupItem, groupRow, apart ? 'md:col-span-full md:gap-y-2' : 'md:block')}>
               {/* The platform's color, as a soft light in the card's corner. */}
               <span
                 aria-hidden="true"
@@ -83,7 +83,7 @@ export default function About() {
                 aria-hidden="true"
                 className={cn(
                   tint,
-                  'flex size-10 items-center justify-center rounded-xl max-md:self-start md:size-11 md:rounded-2xl',
+                  'flex size-10 items-center justify-center rounded-full max-md:self-start',
                   apart ? 'row-span-2' : 'max-md:row-span-2',
                 )}
               >
@@ -92,7 +92,7 @@ export default function About() {
               <h4
                 className={cn(
                   'text-base/6 font-medium tracking-[-0.02em] md:text-lg',
-                  apart ? 'col-span-2' : 'max-md:col-span-2 md:mt-10',
+                  apart ? 'col-span-2' : 'max-md:col-span-2 md:mt-8',
                 )}
               >
                 {label}
@@ -110,9 +110,7 @@ export default function About() {
         })}
       </Group>
       <Cells columns={1}>
-        <p className={cn(cell, 'text-muted-foreground py-5 text-sm/6 text-pretty md:py-6')}>
-          {t.aboutSection.foundation}
-        </p>
+        <p className={cn(cell, 'text-muted-foreground text-sm/6 text-pretty')}>{t.aboutSection.foundation}</p>
       </Cells>
     </HomeSection>
   );

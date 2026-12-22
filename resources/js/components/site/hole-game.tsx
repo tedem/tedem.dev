@@ -633,7 +633,7 @@ export function HoleGame({
           <BrandMark className="size-[52px] text-[20px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)] lg:size-16 lg:text-2xl" />
         </a>
       </div>
-      <p className="text-muted-foreground px-gutter pb-5 text-center text-sm/5 text-balance">{hint}</p>
+      <p className="text-muted-foreground px-gutter pb-gutter text-center text-sm/5 text-balance">{hint}</p>
     </div>
   );
 }

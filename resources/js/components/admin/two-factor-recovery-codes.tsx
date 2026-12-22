@@ -43,10 +43,10 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
   const RecoveryCodeIconComponent = codesAreVisible ? EyeOff : Eye;
 
   return (
-    <Card>
+    <Card size="sm" className="rounded-xl data-[size=sm]:gap-6">
       <CardHeader>
-        <CardTitle className="flex gap-3">
-          <LockKeyhole className="size-4" aria-hidden="true" />
+        <CardTitle className="flex items-center gap-3">
+          <LockKeyhole className="size-5" aria-hidden="true" />
           2FA recovery codes
         </CardTitle>
         <CardDescription>
@@ -54,14 +54,14 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="flex flex-col gap-3 select-none sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 select-none sm:flex-row sm:items-center sm:justify-between sm:gap-2">
           <Button
             onClick={toggleCodesVisibility}
             className="w-fit"
             aria-expanded={codesAreVisible}
             aria-controls="recovery-codes-section"
           >
-            <RecoveryCodeIconComponent className="size-4" aria-hidden="true" />
+            <RecoveryCodeIconComponent data-icon="inline-start" aria-hidden="true" />
             {codesAreVisible ? 'Hide' : 'View'} recovery codes
           </Button>
 
@@ -69,7 +69,7 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
             <Form {...regenerateRecoveryCodes.form()} options={{ preserveScroll: true }} onSuccess={fetchRecoveryCodes}>
               {({ processing }) => (
                 <Button variant="secondary" type="submit" disabled={processing} aria-describedby="regenerate-warning">
-                  <RefreshCw /> Regenerate codes
+                  <RefreshCw data-icon="inline-start" /> Regenerate codes
                 </Button>
               )}
             </Form>
@@ -80,7 +80,7 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
           className={`relative overflow-hidden transition-all duration-300 ${codesAreVisible ? 'h-auto opacity-100' : 'h-0 opacity-0'}`}
           aria-hidden={!codesAreVisible}
         >
-          <div className="mt-3 space-y-3">
+          <div className="mt-3 flex flex-col gap-3">
             {errors?.length ? (
               <AlertError errors={errors} />
             ) : (
@@ -98,11 +98,11 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
                       </div>
                     ))
                   ) : (
-                    <div className="space-y-2" aria-label="Loading recovery codes">
+                    <div className="flex flex-col gap-2" aria-label="Loading recovery codes">
                       {Array.from({ length: 8 }, (_, index) => (
                         <div
                           key={index}
-                          className="bg-muted-foreground/20 h-4 animate-pulse rounded"
+                          className="bg-muted-foreground/20 h-4 animate-pulse rounded-sm"
                           aria-hidden="true"
                         />
                       ))}

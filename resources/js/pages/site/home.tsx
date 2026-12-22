@@ -1,5 +1,5 @@
 import Metadata from '@/components/site/metadata';
-import { SIDEBAR_GRID } from '@/components/site/container';
+import { PAGE_BOTTOM, SECTION_TOP, SIDEBAR_GRID } from '@/components/site/container';
 import SideNav from '@/components/site/side-nav';
 import { LEGAL_NAME } from '@/content/profile';
 import { cn } from '@/lib/utils';
@@ -24,7 +24,7 @@ function SectionMenu() {
   ];
 
   return (
-    <aside className="pt-32 pl-8 max-xl:hidden">
+    <aside className={cn(SECTION_TOP, 'pl-8 max-xl:hidden')}>
       <SideNav label={t.hero.sections} items={items} className="sticky top-28" />
     </aside>
   );
@@ -46,7 +46,7 @@ export default function HomePage({
 
       <Hero />
 
-      <div className={cn(SIDEBAR_GRID, 'pb-24 lg:pb-32')}>
+      <div className={cn(SIDEBAR_GRID, PAGE_BOTTOM)}>
         <SectionMenu />
 
         <div className="min-w-0">

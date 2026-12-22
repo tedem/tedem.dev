@@ -20,19 +20,17 @@ export default function AdminPage({
 }) {
   return (
     <>
-      <header className="relative isolate px-4 pt-10 pb-8 md:px-6 lg:px-8 lg:pt-14 lg:pb-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-0 space-y-2">
+      <header className="relative isolate px-4 pt-10 pb-8 md:px-6 md:pt-12 md:pb-10 lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex min-w-0 flex-col gap-4">
             {/* Takes focus when what had it is gone, after a deletion. */}
             <Title
               tabIndex={-1}
-              className="text-[1.75rem]/[1.15] font-medium tracking-[-0.03em] text-balance outline-none"
+              className="text-[2rem]/[1.15] font-medium tracking-[-0.03em] text-balance outline-none"
             >
               {title}
             </Title>
-            {description && (
-              <p className="text-muted-foreground max-w-2xl text-[0.9375rem]/6 text-pretty">{description}</p>
-            )}
+            {description && <p className="text-muted-foreground max-w-2xl text-base/6 text-pretty">{description}</p>}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </div>

@@ -104,13 +104,16 @@ const plainIcon = buttonVariants({ variant: 'ghost', size: 'icon', className: 't
 
 const iconButton = buttonVariants({ variant: 'outline', size: 'icon-lg', className: 'text-muted-foreground' });
 
-/** Icons without frames, for the post sidebar. Names show on hover and are read out. */
+/**
+ * Icons without frames, for the post sidebar. Names show on hover and are read out. The row
+ * reaches out by the room in a button, so the first icon lines up with the text over it.
+ */
 export function ShareIcons({ title, url }: { title: string; url: string }) {
   const t = useMessages();
   const targets = useTargets(title, url);
 
   return (
-    <ul className="-mx-2 flex flex-wrap items-center gap-1">
+    <ul className="-mx-[calc((2.25rem-1rem)/2)] flex flex-wrap items-center gap-1">
       {targets.map(({ name, href, icon: Icon, external }) => {
         const label = external ? t.posts.share.on(name) : name;
 

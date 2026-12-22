@@ -12,7 +12,7 @@ import type { ComponentType, ReactNode, SVGProps } from 'react';
  * them (components/site/home/posts.tsx), and the badges that say whether a product is out.
  */
 
-const body = cn(cell, 'group flex h-full w-full flex-col gap-4');
+const body = cn(cell, 'group flex h-full w-full flex-col');
 
 const link = cn(
   body,
@@ -25,7 +25,7 @@ const row =
 /** The kind of project, on a chip of glass, with its icon. */
 function KindBadge({ icon: Icon, label }: { icon: ComponentType<SVGProps<SVGSVGElement>>; label: string }) {
   return (
-    <span className="glass text-foreground flex items-center gap-1.5 rounded-full px-2.5 py-1">
+    <span className="glass chip text-foreground">
       <Icon className="size-3" aria-hidden="true" />
       {label}
     </span>
@@ -33,16 +33,16 @@ function KindBadge({ icon: Icon, label }: { icon: ComponentType<SVGProps<SVGSVGE
 }
 
 /*
- * The same 32 px tile before every repository's name, on the macOS grid the product icons use
- * (the tile 80% of the square, corners about a fifth of it). Decorative: the name follows.
+ * The same tile before every repository's name: 24px in a box of 32px, as the product icons
+ * carry a margin of their own, too. Decorative: the name follows.
  */
 const icon = '-my-1.5 size-8 shrink-0 self-center';
 
 function RepositoryIcon() {
   return (
     <span className={cn(icon, 'flex items-center justify-center')} aria-hidden="true">
-      <span className="border-border bg-muted text-muted-foreground flex size-[26px] items-center justify-center rounded-md border">
-        <BookMarked className="size-3.5" />
+      <span className="border-border bg-muted text-muted-foreground flex size-6 items-center justify-center rounded-sm border">
+        <BookMarked className="size-3" />
       </span>
     </span>
   );
@@ -51,7 +51,7 @@ function RepositoryIcon() {
 /** The bottom line of a cell: details on the left, the arrow to another site on the right. */
 function Footer({ children }: { children?: ReactNode }) {
   return (
-    <span className={cn(row, 'mt-auto pt-2')}>
+    <span className={cn(row, 'mt-auto pt-6')}>
       <span className="flex items-center gap-3">{children}</span>
       <span
         aria-hidden="true"
@@ -68,7 +68,7 @@ export function LiveBadge() {
   const t = useMessages();
 
   return (
-    <span className="text-foreground flex items-center gap-2">
+    <span className="text-foreground flex items-center gap-1.5">
       <span className="bg-brand size-1.5 rounded-full" aria-hidden="true" />
       {t.projects.live}
     </span>
@@ -80,7 +80,7 @@ function SoonBadge() {
   const t = useMessages();
 
   return (
-    <span className="text-foreground flex items-center gap-2">
+    <span className="text-foreground flex items-center gap-1.5">
       <span className="border-subtle size-1.5 rounded-full border" aria-hidden="true" />
       {t.projects.soon}
     </span>
@@ -106,18 +106,18 @@ export function RepositoryCell({ repository }: { repository: GitHubRepository })
             <time dateTime={repository.pushedAt}>{formatPostDate(repository.pushedAt, locale)}</time>
           )}
         </span>
-        <span className="mt-6 flex items-baseline gap-2 text-lg/[1.35] font-medium tracking-[-0.02em]">
+        <span className="mt-8 flex items-baseline gap-3 text-lg/[1.35] font-medium tracking-[-0.02em]">
           <RepositoryIcon />
           <span className="min-w-0 break-words">{repository.name}</span>
         </span>
-        <span className="text-muted-foreground line-clamp-3 text-sm/6 text-pretty">
+        <span className="text-muted-foreground mt-2 line-clamp-3 text-sm/6 text-pretty">
           {repository.description ?? t.projects.noDescription}
         </span>
         <span className="sr-only">{t.common.opensInNewTab}</span>
         <Footer>
           {repository.language && <span>{repository.language}</span>}
           {repository.stars > 0 && (
-            <span className="flex items-center gap-1">
+            <span className="flex items-center gap-1.5">
               <Star className="size-3" aria-hidden="true" />
               <span className="sr-only">{t.projects.stars(repository.stars)}</span>
               <span aria-hidden="true">{repository.stars}</span>

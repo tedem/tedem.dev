@@ -31,7 +31,8 @@ function useLanguages() {
 
 /**
  * The header's language menu: a globe and the current language, opening a flat, ruled
- * panel with both languages, the current one ticked.
+ * panel with both languages, the current one ticked. The room in the button is a part of the
+ * gutter, 12px at its sides and 8px between, so it gives way with enlarged text.
  */
 export function LanguageMenu() {
   const t = useMessages();
@@ -43,26 +44,22 @@ export function LanguageMenu() {
       <DropdownMenuTrigger
         aria-label={`${t.language.label}: ${LOCALES[locale].label}`}
         className={cn(
-          'text-muted-foreground hover:text-foreground hover:bg-foreground/5 data-[state=open]:text-foreground data-[state=open]:bg-foreground/5 touch-hit flex h-9 items-center gap-1.5 rounded-full px-[min(0.75rem,3.25vw)] text-sm font-medium transition-colors',
+          'text-muted-foreground hover:text-foreground hover:bg-foreground/5 data-[state=open]:text-foreground data-[state=open]:bg-foreground/5 touch-hit flex h-9 items-center gap-[calc(var(--spacing-gutter)/3)] rounded-full px-[calc(var(--spacing-gutter)/2)] text-sm font-medium transition-colors',
           focusRing,
         )}
       >
         <Globe className="size-[min(1rem,5vw)]" aria-hidden="true" />
         <span className="max-lg:hidden">{LOCALES[locale].label}</span>
         <ChevronDown
-          className="size-[min(0.875rem,4.5vw)] transition-transform in-data-[state=open]:rotate-180"
+          className="size-[min(1rem,5vw)] transition-transform in-data-[state=open]:rotate-180"
           aria-hidden="true"
         />
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" sideOffset={12} className="glass w-60 rounded-3xl p-1.5 ring-0">
-        <p className="text-muted-foreground px-3 pt-2 pb-1.5 text-xs font-medium">{t.language.label}</p>
+      <DropdownMenuContent align="end" sideOffset={12} className="glass grid w-60 gap-1 ring-0">
+        <p className="text-muted-foreground px-3 py-2 text-xs font-medium">{t.language.label}</p>
         {languages.map(({ locale: code, label, href, current }) => (
-          <DropdownMenuItem
-            key={code}
-            asChild
-            className="focus:bg-foreground/[0.07] flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm"
-          >
+          <DropdownMenuItem key={code} asChild className="focus:bg-foreground/[0.07] min-h-10 pointer-coarse:min-h-11">
             <Link href={href} hrefLang={code} lang={code} aria-current={current ? 'page' : undefined}>
               <span className={cn('flex-1 font-medium', !current && 'text-muted-foreground')}>{label}</span>
               {current ? (

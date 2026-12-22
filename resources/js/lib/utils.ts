@@ -2,8 +2,8 @@ import type { InertiaLinkProps } from '@inertiajs/react';
 import { clsx, type ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
-/** Knows the site's own spacing step (`--spacing-gutter` in app.css). */
-const twMerge = extendTailwindMerge({ extend: { theme: { spacing: ['gutter'] } } });
+/** Knows the site's own spacing step and text size (`--spacing-gutter`, `--text-lead` in app.css). */
+const twMerge = extendTailwindMerge({ extend: { theme: { spacing: ['gutter'], text: ['lead'] } } });
 
 /** Joins class names and lets a later Tailwind class win over an earlier one for the same property. */
 export function cn(...inputs: ClassValue[]): string {

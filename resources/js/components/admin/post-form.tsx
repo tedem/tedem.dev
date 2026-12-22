@@ -167,7 +167,7 @@ function LanguagePicker({
           <ToggleGroupItem
             key={locale}
             value={locale}
-            className="text-muted-foreground data-[state=on]:bg-foreground/10 data-[state=on]:text-foreground h-9 rounded-full!"
+            className="text-muted-foreground data-[state=on]:bg-foreground/10 data-[state=on]:text-foreground rounded-full!"
           >
             {LOCALES[locale].label}
           </ToggleGroupItem>
@@ -317,8 +317,7 @@ function BodyEditor({
   }
 
   // The line tabs, squared off to the editor's frame with the rule on its edge.
-  const tabClass =
-    'h-8 flex-none rounded-full border-0 px-3 after:hidden data-active:bg-foreground/10! focus-visible:ring-inset';
+  const tabClass = 'h-8 flex-none border-0 after:hidden data-active:bg-foreground/10! focus-visible:ring-inset';
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-2">
@@ -328,25 +327,25 @@ function BodyEditor({
           and errors for the textarea inside it, which has no border of its own. */}
       <div
         className={cn(
-          'border-input bg-surface flex flex-col rounded-3xl border shadow-xs transition-[color,box-shadow]',
+          'border-input bg-surface flex flex-col rounded-2xl border shadow-xs transition-[color,box-shadow]',
           'has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-ring/50 has-[textarea:focus-visible]:ring-[3px]',
           error && 'border-destructive',
         )}
       >
         {/* A glass toolbar floating in the frame, under the page header, while a long post scrolls under it. */}
-        <div className="glass sticky top-16 z-[5] mx-2 mt-2 flex items-center rounded-2xl px-1">
+        <div className="glass sticky top-16 z-[5] mx-2 mt-2 flex items-center rounded-xl px-1">
           <Tabs
             value={tab}
             onValueChange={(next) => (next === 'write' ? showWrite() : showPreview())}
             className="shrink-0 gap-0"
           >
-            <TabsList variant="line" aria-label="Editor mode" className="h-10! gap-0.5 rounded-none! p-0">
+            <TabsList variant="line" aria-label="Editor mode" className="h-10! gap-0.5">
               <TabsTrigger value="write" aria-controls="body" className={tabClass}>
-                <PenLine className="size-3.5" aria-hidden="true" />
+                <PenLine data-icon="inline-start" aria-hidden="true" />
                 Write
               </TabsTrigger>
               <TabsTrigger value="preview" aria-controls="body-preview" className={tabClass}>
-                <Eye className="size-3.5" aria-hidden="true" />
+                <Eye data-icon="inline-start" aria-hidden="true" />
                 Preview
               </TabsTrigger>
             </TabsList>
@@ -354,7 +353,7 @@ function BodyEditor({
 
           {tab === 'write' && (
             <>
-              <span aria-hidden="true" className="bg-border my-2.5 w-px shrink-0" />
+              <span aria-hidden="true" className="bg-border my-3 w-px shrink-0" />
               {/* Scrolls sideways on narrow screens instead of wrapping onto a second row. */}
               <MarkdownToolbar
                 textarea={textarea}
@@ -380,13 +379,13 @@ function BodyEditor({
           aria-invalid={error ? true : undefined}
           placeholder={'## A heading\n\nWrite in Markdown, or use the buttons above.'}
           className={cn(
-            'placeholder:text-muted-foreground block [field-sizing:content] min-h-112 w-full resize-none overflow-hidden bg-transparent px-5 py-4 font-mono text-sm leading-6 outline-none',
+            'placeholder:text-muted-foreground px-gutter block [field-sizing:content] min-h-112 w-full resize-none overflow-hidden bg-transparent py-4 font-mono text-sm leading-6 outline-none',
             tab === 'preview' && 'hidden',
           )}
         />
 
         {tab === 'preview' && (
-          <div id="body-preview" className="min-h-112 px-5 py-4" aria-live="polite" aria-busy={loading}>
+          <div id="body-preview" className="px-gutter min-h-112 py-4" aria-live="polite" aria-busy={loading}>
             {loading && (
               <p className="text-muted-foreground flex items-center gap-2 text-sm">
                 <Spinner /> Rendering…
@@ -402,7 +401,7 @@ function BodyEditor({
           </div>
         )}
 
-        <div className="border-input text-muted-foreground flex items-center justify-between gap-4 rounded-b-3xl border-t px-5 py-2 text-[0.6875rem] font-medium">
+        <div className="border-input text-muted-foreground px-gutter flex items-center justify-between gap-4 rounded-b-2xl border-t py-2 text-xs font-medium">
           <span className="flex items-center gap-1.5">
             <FileText className="size-3" aria-hidden="true" />
             Markdown
@@ -446,7 +445,7 @@ function SaveBar({
   return (
     <div
       data-save-bar=""
-      className="glass glass-thick sticky bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-10 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-[1.75rem] py-1.5 pr-1.5 pl-5 xl:hidden"
+      className="glass glass-thick sticky bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-10 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl py-1.5 pr-1.5 pl-4 xl:hidden"
     >
       {processing ? (
         <span className="text-muted-foreground text-xs">Saving…</span>
@@ -459,13 +458,8 @@ function SaveBar({
       ) : (
         <span className="text-muted-foreground text-xs">No unsaved changes</span>
       )}
-      <Button
-        type="submit"
-        disabled={processing}
-        aria-describedby="save-effect"
-        className="ml-auto h-11 max-w-full px-5"
-      >
-        {processing && <Spinner />}
+      <Button type="submit" disabled={processing} aria-describedby="save-effect" className="ml-auto h-11 max-w-full">
+        {processing && <Spinner data-icon="inline-start" />}
         {label}
       </Button>
     </div>
@@ -505,7 +499,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
       options={{ preserveScroll: true }}
       // After a save the saved values are the new baseline, so the form is clean again.
       setDefaultsOnSuccess
-      className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]"
+      className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8"
     >
       {({ processing, errors, isDirty }) => (
         <>
@@ -532,7 +526,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
 
           {/* Beside the body on wide screens, it stays in view (Save included) while a long post scrolls. */}
           <aside className="grid content-start gap-6 xl:sticky xl:top-24 xl:self-start">
-            <div className="card grid gap-4 rounded-3xl p-5">
+            <div className="card p-gutter grid gap-6">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium">Status</span>
                 {/* The saved status, and the next one while saving would change it. */}
@@ -540,7 +534,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                   <PostStatusBadge status={saving.from} />
                   {saving.to !== saving.from && (
                     <>
-                      <ArrowRight className="text-muted-foreground size-3.5" aria-hidden="true" />
+                      <ArrowRight className="text-muted-foreground size-3" aria-hidden="true" />
                       <span className="sr-only">becomes, once saved,</span>
                       <PostStatusBadge status={saving.to} />
                     </>
@@ -597,23 +591,23 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                 // Still there for Mod+S below xl, where SaveBar shows the button.
                 className="max-xl:hidden"
               >
-                {processing && <Spinner />}
+                {processing && <Spinner data-icon="inline-start" />}
                 {saving.label}
                 <Kbd className="bg-primary-foreground/15 text-primary-foreground/80 ml-auto">
                   {isApple ? '⌘S' : 'Ctrl+S'}
                 </Kbd>
               </Button>
-              {isDirty && !processing && <UnsavedNote className="-mt-2 justify-center max-xl:hidden" />}
+              {isDirty && !processing && <UnsavedNote className="-mt-4 justify-center max-xl:hidden" />}
 
               {post?.url && (
                 <a
                   href={post.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-foreground flex items-center justify-center gap-1.5 text-sm"
+                  className="text-muted-foreground hover:text-foreground flex items-center justify-center gap-2 text-sm"
                 >
                   View on site
-                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                  <ExternalLink className="size-4" aria-hidden="true" />
                 </a>
               )}
             </div>

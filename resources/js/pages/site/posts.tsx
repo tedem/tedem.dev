@@ -1,7 +1,8 @@
 import { Kbd } from '@/ui/kbd';
 import { Tabs, TabsList, TabsTrigger } from '@/ui/tabs';
 import { playSound } from '@/lib/sounds';
-import { GUTTER } from '@/components/site/container';
+import { cell } from '@/components/site/cells';
+import { GUTTER, PAGE_BOTTOM } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
 import { Button } from '@/ui/button';
@@ -75,7 +76,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 
 /**
  * The row under the title: sort tabs on the left (the category tabs of laravel.com/blog),
- * the search and the RSS link on the right. 48px tall; the active tab is underlined.
+ * the search and the RSS link on the right. 44px tall; the active tab is filled.
  */
 function Toolbar({
   query,
@@ -220,7 +221,7 @@ function PostRow({ post, query }: { post: PostListItem; query: string }) {
         prefetch
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
         className={cn(
-          'group hover:bg-foreground/[0.03] px-gutter grid grid-cols-1 gap-x-8 gap-y-1 py-5 transition-colors md:grid-cols-[8rem_minmax(0,1fr)_8rem_4rem_1rem] md:items-center md:px-8',
+          'group hover:bg-foreground/[0.03] px-gutter grid grid-cols-1 gap-x-8 gap-y-1 py-4 transition-colors md:grid-cols-[8rem_minmax(0,1fr)_8rem_4rem_1rem] md:items-center md:px-8',
           focusRing,
         )}
       >
@@ -283,7 +284,7 @@ function Pagination({
 
       <div className="flex flex-wrap items-center gap-1">
         <Button type="button" variant="ghost" size="sm" disabled={page === 1} onClick={() => onPage(page - 1)}>
-          <ChevronLeft aria-hidden="true" />
+          <ChevronLeft data-icon="inline-start" aria-hidden="true" />
           {t.posts.pagination.previous}
         </Button>
         <ol className="flex items-center gap-1">
@@ -305,7 +306,7 @@ function Pagination({
         </ol>
         <Button type="button" variant="ghost" size="sm" disabled={page === pages} onClick={() => onPage(page + 1)}>
           {t.posts.pagination.next}
-          <ChevronRight aria-hidden="true" />
+          <ChevronRight data-icon="inline-end" aria-hidden="true" />
         </Button>
       </div>
     </nav>
@@ -316,11 +317,11 @@ function NoResults({ query, onClear }: { query: string; onClear: () => void }) {
   const t = useMessages();
 
   return (
-    <div className="card p-gutter flex flex-col items-start md:p-10">
+    <div className={cn(cell, 'flex flex-col items-start')}>
       <p className="font-medium text-balance">{t.posts.search.emptyTitle(query)}</p>
-      <p className="text-muted-foreground mt-1 text-sm">{t.posts.search.emptyText}</p>
+      <p className="text-muted-foreground mt-2 text-sm">{t.posts.search.emptyText}</p>
       <Button variant="outline" className="mt-6" onClick={onClear}>
-        <X aria-hidden="true" />
+        <X data-icon="inline-start" aria-hidden="true" />
         {t.posts.search.clear}
       </Button>
     </div>
@@ -336,22 +337,22 @@ function EmptyState() {
   const routes = useRoutes();
 
   return (
-    <section className={cn('pb-24 lg:pb-32', GUTTER)}>
-      <div className="card p-gutter md:p-10">
+    <section className={cn(PAGE_BOTTOM, GUTTER)}>
+      <div className={cell}>
         <p className="text-xl font-medium tracking-[-0.02em]">{t.posts.emptyTitle}</p>
         <p className="text-muted-foreground mt-2 max-w-sm text-sm/6 text-pretty">{t.posts.emptyDetail}</p>
 
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap gap-2">
           <Button variant="outline" size="lg" asChild>
             <Link href={routes.home().url}>
-              <ArrowLeft aria-hidden="true" />
+              <ArrowLeft data-icon="inline-start" aria-hidden="true" />
               {t.common.backHome}
             </Link>
           </Button>
           <Button variant="outline" size="lg" asChild>
             <Link href={routes.about().url}>
               {t.common.readAboutMe}
-              <ArrowRight aria-hidden="true" />
+              <ArrowRight data-icon="inline-end" aria-hidden="true" />
             </Link>
           </Button>
         </div>
@@ -457,7 +458,7 @@ export default function PostsPage({ posts }: { posts: PostListItem[] }) {
             total={posts.length}
           />
 
-          <section ref={list} aria-labelledby="posts-list-title" className="scroll-mt-24 pt-6 pb-24 lg:pb-32">
+          <section ref={list} aria-labelledby="posts-list-title" className={cn('scroll-mt-24 pt-6', PAGE_BOTTOM)}>
             <h2 id="posts-list-title" className="sr-only">
               {t.posts.listTitle}
             </h2>

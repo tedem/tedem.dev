@@ -59,7 +59,7 @@ export function SheetContent({
 
 /** The panel's title and description. */
 export function SheetHeader({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="sheet-header" className={cn('flex flex-col gap-1.5 p-4', className)} {...props} />;
+  return <div data-slot="sheet-header" className={cn('p-gutter flex flex-col gap-2', className)} {...props} />;
 }
 
 /** What the panel is; screen readers announce it when it opens. */
@@ -67,7 +67,7 @@ export function SheetTitle({ className, ...props }: ComponentProps<typeof SheetP
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn('font-heading text-foreground font-medium', className)}
+      className={cn('font-heading text-foreground text-lg leading-snug font-medium', className)}
       {...props}
     />
   );

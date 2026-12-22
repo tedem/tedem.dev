@@ -15,10 +15,10 @@ export function NavMain({ items }: { items: NavItem[] }) {
 
           return (
             <SidebarMenuItem key={item.title}>
-              {/* The current item sits on a filled pill, as on the site's side menu. */}
+              {/* The current item sits on a filled box, its corners set by the panel around it. */}
               <SidebarMenuButton
                 asChild
-                className="text-muted-foreground data-active:text-foreground h-9 rounded-xl font-medium"
+                className="text-muted-foreground data-active:text-foreground font-medium"
                 isActive={active}
                 // The badge is hidden in the collapsed (icon) sidebar, so the tooltip carries the count.
                 tooltip={{ children: badge ? `${item.title} (${badge.count} ${badge.label})` : item.title }}

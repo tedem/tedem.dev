@@ -1,5 +1,5 @@
 import { CodeText } from '@/components/site/code-text';
-import { GUTTER } from '@/components/site/container';
+import { GUTTER, PAGE_BOTTOM, SECTION_TOP } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
 import { ProductStatus } from '@/components/site/project-cells';
@@ -35,17 +35,20 @@ function Section({
   eyebrow,
   title,
   text,
+  first = false,
   children,
 }: {
   id: string;
   eyebrow: string;
   title: string;
   text: string;
+  /** Follows the head of the page, which has room under it already. */
+  first?: boolean;
   children: ReactNode;
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} tabIndex={-1} className="scroll-mt-20 outline-none">
-      <div className={cn('pt-16 pb-8 md:pb-10 lg:pt-24', GUTTER)}>
+      <div className={cn('pb-8 md:pb-10', first ? 'pt-16' : SECTION_TOP, GUTTER)}>
         <SectionHeader id={`${id}-title`} eyebrow={eyebrow} title={title} description={text} />
       </div>
       {children}
@@ -57,7 +60,7 @@ function Section({
 const FADE = 40;
 
 const capsule =
-  'glass text-muted-foreground hover:text-foreground touch-hit flex h-9 items-center gap-1.5 rounded-full pr-3.5 pl-2 text-[0.8125rem] font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'glass text-muted-foreground hover:text-foreground touch-hit flex h-9 items-center gap-2 rounded-full pr-4 pl-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 /**
  * The quick way through a long page: every product and the open source part, one row of plain
@@ -112,7 +115,7 @@ function JumpRow() {
         ))}
         <li className="shrink-0">
           <a href="#open-source" className={capsule}>
-            <GitHub className="mx-1 size-4" aria-hidden="true" />
+            <GitHub className="size-4" aria-hidden="true" />
             {t.projects.openSource}
           </a>
         </li>
@@ -195,19 +198,19 @@ function Product({ project }: { project: FeaturedProject }) {
             className="pointer-events-none absolute -top-24 -left-20 -z-10 size-80 opacity-25 blur-3xl saturate-150 select-none dark:opacity-35"
           />
         )}
-        <div className="p-gutter flex flex-col gap-4 md:p-8 xl:p-10">
-          <p className="glass w-fit rounded-full px-2.5 py-1 text-xs font-medium">
+        <div className="p-gutter flex flex-col md:p-8">
+          <p className="glass chip">
             <ProductStatus project={project} />
           </p>
           <h3
             id={`${project.key}-title`}
-            className="mt-6 flex items-center gap-3 text-2xl/[1.2] font-medium tracking-[-0.03em]"
+            className="mt-8 flex items-center gap-3 text-2xl/[1.2] font-medium tracking-[-0.03em]"
           >
             {/* The product's own icon; decorative, as its name follows. The icons carry their own margin. */}
             {project.icon && <img src={project.icon} alt="" width={56} height={56} className="-my-2 -ml-1.5 size-14" />}
             {project.name}
           </h3>
-          <p className="text-muted-foreground max-w-xl text-base/7 text-pretty">
+          <p className="text-muted-foreground mt-3 max-w-xl text-base/7 text-pretty">
             <CodeText>{copy.summary}</CodeText>
           </p>
         </div>
@@ -218,7 +221,7 @@ function Product({ project }: { project: FeaturedProject }) {
           (ProductDrawing). */}
         <div
           className={cn(
-            'relative isolate m-2 flex flex-col overflow-hidden rounded-[1.25rem]',
+            'relative isolate m-2 flex flex-col overflow-hidden rounded-xl',
             showcase
               ? 'glass-rim justify-end [clip-path:inset(0_round_1.25rem)]'
               : 'bg-muted/55 justify-between dark:bg-white/[0.03]',
@@ -230,16 +233,10 @@ function Product({ project }: { project: FeaturedProject }) {
           {/* The part of the scene that nothing stands on. */}
           {showcase && project.scene !== 'limon-check' && <div className="h-52 sm:h-68" />}
           <div className={cn(project.scene === 'fiber-cable' && 'dark text-foreground [&>.shelf]:[--shelf:#0a0e15]')}>
-            <div className={cn('flex flex-col gap-6 p-5 md:p-7 xl:p-8', showcase && 'shelf')}>
+            <div className={cn('p-gutter flex flex-col gap-6 md:p-8', showcase && 'shelf')}>
               <ul className="flex flex-wrap gap-2" aria-label={project.name}>
                 {copy.tags.map((tag) => (
-                  <li
-                    key={tag}
-                    className={cn(
-                      'rounded-full px-3 py-1 text-xs font-medium',
-                      showcase ? 'glass' : 'bg-surface/70 text-muted-foreground',
-                    )}
-                  >
+                  <li key={tag} className={cn('chip', showcase ? 'glass' : 'bg-surface/70 text-muted-foreground')}>
                     {tag}
                   </li>
                 ))}
@@ -247,8 +244,8 @@ function Product({ project }: { project: FeaturedProject }) {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <span className="text-muted-foreground text-sm">{project.platform ?? project.host}</span>
                 {/* Two groups that wrap as wholes: where to read and go, then what to buy. */}
-                <div className="flex flex-wrap gap-3">
-                  <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {story && (
                       <Button variant="outline" asChild>
                         <Link prefetch href={story}>
@@ -308,7 +305,7 @@ function Product({ project }: { project: FeaturedProject }) {
                     {project.download && <DownloadButton download={project.download} />}
                   </div>
                   {project.editions && (
-                    <div className="flex flex-wrap gap-3">
+                    <div className="flex flex-wrap gap-2">
                       {project.editions.map((edition) => (
                         <Button key={edition.name} asChild>
                           <a href={edition.url} target="_blank" rel="noopener noreferrer">
@@ -355,8 +352,8 @@ function RepositoryCover({ repository }: { repository: GitHubRepository }) {
         ].join(', '),
       }}
     >
-      <GitHub className="size-6" />
-      <span className="text-3xl/[1.1] font-medium tracking-[-0.04em] break-words md:text-4xl/[1.1]">
+      <GitHub className="size-5" />
+      <span className="text-[min(2rem,9.5vw)]/[1.1] font-medium tracking-[-0.04em] break-words md:text-[2.5rem]/[1.1]">
         {repository.name}
       </span>
     </span>
@@ -407,18 +404,18 @@ function RepositoryCard({ repository }: { repository: GitHubRepository }) {
             />
           )}
         </span>
-        <span className="flex flex-1 flex-col gap-2 p-4 md:p-5">
-          <span className="flex items-start justify-between gap-4 text-lg/[1.35] font-medium tracking-[-0.025em]">
+        <span className="flex flex-1 flex-col gap-2 p-4 md:p-6">
+          <span className="flex items-start justify-between gap-3 text-lg/[1.35] font-medium tracking-[-0.025em]">
             <span className="min-w-0 break-words">{repository.name}</span>
             <ArrowUpRight
-              className="text-subtle group-hover:text-foreground mt-1 size-4 shrink-0 transition-[color,translate] motion-safe:group-hover:translate-x-px motion-safe:group-hover:-translate-y-px"
+              className="text-subtle group-hover:text-foreground mt-0.5 size-5 shrink-0 transition-[color,translate] motion-safe:group-hover:translate-x-px motion-safe:group-hover:-translate-y-px"
               aria-hidden="true"
             />
           </span>
           <span className="text-muted-foreground text-sm/6 text-pretty">
             {repository.description ?? t.projects.noDescription}
           </span>
-          <span className="text-muted-foreground mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-3 text-xs font-medium tabular-nums">
+          <span className="text-muted-foreground mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-4 text-xs font-medium tabular-nums">
             {repository.language && (
               <span>
                 <span className="sr-only">{t.projects.language}: </span>
@@ -426,7 +423,7 @@ function RepositoryCard({ repository }: { repository: GitHubRepository }) {
               </span>
             )}
             {repository.stars > 0 && (
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1.5">
                 <Star className="size-3" aria-hidden="true" />
                 <span className="sr-only">{t.projects.stars(repository.stars)}</span>
                 <span aria-hidden="true">{repository.stars}</span>
@@ -477,12 +474,12 @@ function RepositoryRow({ repository }: { repository: GitHubRepository }) {
         target="_blank"
         rel="noopener noreferrer"
         className={cn(
-          'group px-gutter hover:bg-foreground/[0.03] flex flex-wrap items-center gap-x-4 gap-y-1 py-4 transition-colors md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_6rem_1rem] md:gap-x-6 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)_6rem_1rem]',
+          'group px-gutter hover:bg-foreground/[0.03] flex flex-wrap items-center gap-x-4 gap-y-1 py-4 transition-colors md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_6rem_1.25rem] md:gap-x-6 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)_6rem_1.25rem]',
           focusRing,
           'focus-visible:ring-offset-0 focus-visible:ring-inset',
         )}
       >
-        <span className="min-w-0 grow basis-28 text-[0.9375rem]/6 font-medium tracking-[-0.015em] wrap-anywhere">
+        <span className="min-w-0 grow basis-28 text-base/6 font-medium tracking-[-0.015em] wrap-anywhere">
           {repository.name}
         </span>
         <span className="text-muted-foreground line-clamp-2 text-sm/6 text-pretty max-md:order-last max-md:basis-full">
@@ -491,7 +488,7 @@ function RepositoryRow({ repository }: { repository: GitHubRepository }) {
         <span className="text-muted-foreground flex flex-col items-end text-xs/5 font-medium tabular-nums">
           <span className="flex items-center gap-3">
             {repository.stars > 0 && (
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1.5">
                 <Star className="size-3" aria-hidden="true" />
                 <span className="sr-only">{t.projects.stars(repository.stars)}</span>
                 <span aria-hidden="true">{repository.stars}</span>
@@ -512,7 +509,7 @@ function RepositoryRow({ repository }: { repository: GitHubRepository }) {
           )}
         </span>
         <ArrowUpRight
-          className="text-subtle group-hover:text-foreground size-4 shrink-0 transition-[color,translate] motion-safe:group-hover:translate-x-px motion-safe:group-hover:-translate-y-px max-md:ml-auto"
+          className="text-subtle group-hover:text-foreground size-5 shrink-0 transition-[color,translate] motion-safe:group-hover:translate-x-px motion-safe:group-hover:-translate-y-px max-md:ml-auto"
           aria-hidden="true"
         />
         <span className="sr-only">{t.common.opensInNewTab}</span>
@@ -562,6 +559,7 @@ export default function ProjectsPage({
       </PageIntro>
 
       <Section
+        first
         id="products"
         eyebrow={t.projects.products}
         title={t.projects.productsText}
@@ -578,7 +576,7 @@ export default function ProjectsPage({
         title={t.projects.openSourceTitle}
         text={t.projects.openSourceDetail}
       >
-        <div className={cn('pb-24 lg:pb-32', GUTTER)}>
+        <div className={cn(PAGE_BOTTOM, GUTTER)}>
           {repositories.length > 0 ? (
             <>
               {contributions && (
@@ -608,7 +606,7 @@ export default function ProjectsPage({
                 <GitHubActivity calendar={contributions} className="border-border mb-8 w-full border-b pb-8" />
               )}
               <p className="font-medium text-balance">{t.projects.emptyTitle}</p>
-              <p className="text-muted-foreground mt-1 text-sm">{t.projects.emptyDetail}</p>
+              <p className="text-muted-foreground mt-2 text-sm">{t.projects.emptyDetail}</p>
               <div className="mt-6">
                 <GitHubButton href={githubUrl} />
               </div>

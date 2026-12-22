@@ -28,9 +28,9 @@ export default function AppearanceToggleTab({ className }: { className?: string 
         <ToggleGroupItem
           key={value}
           value={value}
-          className="text-muted-foreground data-[state=on]:bg-foreground/10 data-[state=on]:text-foreground h-9 rounded-full! px-3.5"
+          className="text-muted-foreground data-[state=on]:bg-foreground/10 data-[state=on]:text-foreground rounded-full!"
         >
-          <Icon aria-hidden="true" />
+          <Icon data-icon="inline-start" aria-hidden="true" />
           {label}
         </ToggleGroupItem>
       ))}

@@ -77,19 +77,19 @@ export default function Projects({ repositories }: { repositories: readonly GitH
       {repositories.length > 0 && (
         <Cells as="ul" columns={COLUMNS} from="lg" className="md:grid-cols-2">
           {/* On a tablet the text takes a row of its own when that leaves the repositories in pairs. */}
-          <li className={cn(cell, 'flex flex-col gap-3', repositories.length % 2 === 0 && 'md:max-lg:col-span-full')}>
+          <li className={cn(cell, 'flex flex-col gap-4', repositories.length % 2 === 0 && 'md:max-lg:col-span-full')}>
             <CellLabel>{t.projects.openSource}</CellLabel>
-            <p className="text-muted-foreground text-sm/6 text-pretty">{t.projects.openSourceText}</p>
+            <p className="text-muted-foreground mt-4 text-sm/6 text-pretty">{t.projects.openSourceText}</p>
             {GITHUB && (
               <a
                 href={GITHUB.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link-slide touch-hit mt-auto self-start pt-4 text-sm font-medium"
+                className="link-slide touch-hit mt-auto self-start pt-2 text-sm font-medium"
               >
                 {t.projects.allOnGitHub}
                 <span className="sr-only"> {t.common.opensInNewTab}</span>
-                <ArrowUpRight className="ml-0.5 inline size-3.5 align-[-0.125em]" aria-hidden="true" />
+                <ArrowUpRight className="ml-1 inline size-4 align-[-0.1875em]" aria-hidden="true" />
               </a>
             )}
           </li>

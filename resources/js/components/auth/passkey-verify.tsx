@@ -40,13 +40,13 @@ export default function PasskeyVerify({ routes, label, loadingLabel, separator }
     <>
       <div className="grid gap-2">
         <Button type="button" variant="outline" className="w-full" onClick={verify} disabled={isLoading}>
-          {isLoading ? <Spinner /> : <KeyRound className="h-4 w-4" />}
+          {isLoading ? <Spinner data-icon="inline-start" /> : <KeyRound data-icon="inline-start" />}
           {isLoading ? (loadingLabel ?? 'Authenticating...') : (label ?? 'Sign in with a passkey')}
         </Button>
         {error && <InputError message={error} className="text-center" />}
       </div>
 
-      <div className="relative my-6">
+      <div className="relative">
         <div className="absolute inset-0 flex items-center">
           <Separator className="w-full" />
         </div>

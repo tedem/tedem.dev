@@ -7,7 +7,7 @@ import Projects from '@/components/site/home/projects';
 import { HomeSection } from '@/components/site/home/section';
 import Metadata from '@/components/site/metadata';
 import BrandMark from '@/components/shared/brand-mark';
-import { GUTTER, PAGE_TOP } from '@/components/site/container';
+import { GUTTER, PAGE_BOTTOM, PAGE_TOP } from '@/components/site/container';
 import { Availability } from '@/components/site/home/hero';
 import { StatusDot } from '@/components/site/status-dot';
 import { Button } from '@/ui/button';
@@ -139,7 +139,7 @@ function useMinutesOpen() {
 /** The dots of a reply being written, as every messenger draws them. */
 function Typing() {
   return (
-    <span className="bg-muted inline-flex items-center gap-1 px-3 py-2.5" aria-hidden="true">
+    <span className="bg-muted inline-flex items-center gap-1 px-3 py-2" aria-hidden="true">
       {[0, 150, 300].map((delay) => (
         <span
           key={delay}
@@ -154,7 +154,7 @@ function Typing() {
 /** Eight sparks that fly out of the like when it is pressed, in the platform's colour. */
 function Burst() {
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-[9px] motion-reduce:hidden">
+    <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 motion-reduce:hidden">
       {Array.from({ length: 8 }, (_, index) => (
         <span
           key={index}
@@ -216,7 +216,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
       ref={card}
       onPointerMove={follow}
       onPointerLeave={rest}
-      className="group/post bg-surface border-border relative w-full max-w-md overflow-hidden rounded-[1.75rem] border p-5 shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--accent-color)_45%,transparent)] transition-transform duration-300 ease-out will-change-transform sm:p-6"
+      className="group/post bg-surface border-border p-gutter relative w-full max-w-md overflow-hidden rounded-2xl border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--accent-color)_45%,transparent)] transition-transform duration-300 ease-out will-change-transform"
       style={{ '--accent-color': look.accent } as CSSProperties}
     >
       {/* The light that follows the pointer. */}
@@ -230,14 +230,14 @@ function PinnedPost({ look }: { look: PlatformLook }) {
       />
 
       <p className="text-muted-foreground relative mb-4 flex items-center gap-1.5 text-xs font-medium">
-        <Pin className="size-3.5 -rotate-45" aria-hidden="true" />
+        <Pin className="size-3 -rotate-45" aria-hidden="true" />
         {copy.pinned}
       </p>
 
       <header className="relative flex items-center gap-3">
         <span
           className={cn(
-            'relative flex shrink-0 rounded-[13px] p-[2px]',
+            'relative flex shrink-0 rounded-[calc(2.5rem*0.28+2px)] p-0.5',
             look.ring ? 'bg-[linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)]' : 'bg-transparent',
           )}
         >
@@ -247,7 +247,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
             <StatusDot phase={phase} className="ring-background absolute -right-0.5 -bottom-0.5 size-2.5 ring-2" />
           )}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-1 text-sm font-medium">
             {LEGAL_NAME}
             <BadgeCheck className="size-4 text-(--accent-color)" aria-hidden="true" />
@@ -260,7 +260,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
           href={look.profile}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-foreground text-background focus-visible:ring-ring shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors outline-none hover:bg-(--accent-color) focus-visible:ring-2 focus-visible:ring-offset-2"
+          className="bg-foreground text-background focus-visible:ring-ring chip min-h-8 shrink-0 transition-colors outline-none hover:bg-(--accent-color) focus-visible:ring-2 focus-visible:ring-offset-2"
         >
           {copy.follow}
           <span className="sr-only"> {t.common.opensInNewTab}</span>
@@ -272,7 +272,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
       <div className="relative mt-4">
         <p
           className={cn(
-            'text-[0.9375rem]/6 text-pretty transition-[opacity,filter] duration-500',
+            'text-base/6 text-pretty transition-[opacity,filter] duration-500',
             !typed && 'opacity-0 blur-[2px]',
           )}
         >
@@ -285,7 +285,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
         )}
       </div>
 
-      <div className="text-muted-foreground relative mt-5 flex items-center justify-between">
+      <div className="text-muted-foreground relative mt-6 flex items-center justify-between">
         {look.actions.map((Action, index) =>
           Action === 'like' ? (
             <button
@@ -301,7 +301,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
               {liked && <Burst key={bursts} />}
               <LikeIcon
                 className={cn(
-                  'size-[1.125rem] transition-transform duration-300 ease-out',
+                  'size-5 transition-transform duration-300 ease-out',
                   liked &&
                     'scale-110 fill-(--accent-color) text-(--accent-color) motion-safe:animate-[like-pop_400ms_ease-out]',
                 )}
@@ -312,7 +312,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
               </span>
             </button>
           ) : (
-            <Action key={index} className="size-[1.125rem]" aria-hidden="true" />
+            <Action key={index} className="size-5" aria-hidden="true" />
           ),
         )}
       </div>
@@ -380,8 +380,8 @@ function Now({ work }: { work: CurrentWork }) {
 
   const body = (
     <>
-      <span className="flex min-w-0 flex-col gap-1">
-        <span className="text-muted-foreground flex items-center gap-2 text-xs font-medium">
+      <span className="flex min-w-0 flex-col gap-2">
+        <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
           <span className="relative flex size-2" aria-hidden="true">
             <span className="absolute inset-0 rounded-full bg-(--accent-color) opacity-60 motion-safe:animate-ping" />
             <span className="relative size-2 rounded-full bg-(--accent-color)" />
@@ -391,7 +391,7 @@ function Now({ work }: { work: CurrentWork }) {
         <span className="text-base font-medium tracking-[-0.02em] break-words">{work.title}</span>
         {work.description && <span className="text-muted-foreground text-sm/6 text-pretty">{work.description}</span>}
         {work.updatedAt && (
-          <span className="text-muted-foreground mt-1 text-xs">
+          <span className="text-muted-foreground text-xs">
             {t.welcome.updated(formatPostDate(work.updatedAt, locale))}
           </span>
         )}
@@ -400,7 +400,7 @@ function Now({ work }: { work: CurrentWork }) {
         <>
           <span className="sr-only">{t.common.opensInNewTab}</span>
           <ArrowUpRight
-            className="text-subtle group-hover:text-foreground mt-1 size-4 shrink-0 transition-colors"
+            className="text-subtle group-hover:text-foreground -mt-0.5 size-5 shrink-0 transition-colors"
             aria-hidden="true"
           />
         </>
@@ -408,7 +408,7 @@ function Now({ work }: { work: CurrentWork }) {
     </>
   );
 
-  const className = 'group card flex max-w-xl items-start justify-between gap-6 rounded-3xl p-5';
+  const className = 'group card flex max-w-xl items-start p-gutter justify-between gap-3';
 
   return work.url ? (
     <a
@@ -467,7 +467,7 @@ export default function WelcomePage({
 
       <header
         className={cn(
-          'relative isolate grid grid-cols-[minmax(0,1fr)] items-center gap-12 overflow-clip pb-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:pb-16',
+          'relative isolate grid grid-cols-[minmax(0,1fr)] items-center gap-12 overflow-clip pb-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:pb-12',
           PAGE_TOP,
           GUTTER,
         )}
@@ -481,18 +481,18 @@ export default function WelcomePage({
         />
 
         <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 flex flex-col gap-6 motion-safe:duration-700">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p className="glass flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium">
-              <Icon className="size-3.5" aria-hidden="true" />
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="glass chip min-h-8">
+              <Icon className="size-3" aria-hidden="true" />
               {copy.from[platform]}
             </p>
             <Availability />
           </div>
 
-          <h1 className="text-[min(2.75rem,12.5vw)]/[1.02] font-medium tracking-[-0.05em] text-balance sm:text-[4rem]/[1] lg:text-[5rem]/[0.95]">
+          <h1 className="text-[min(2.5rem,11.5vw)]/[1.05] font-medium tracking-[-0.05em] text-balance sm:text-[3.5rem]/[1.02] lg:text-[4.5rem]/[1]">
             <Title title={title} />
           </h1>
-          <p className="text-muted-foreground max-w-xl text-[1.0625rem]/[1.5] font-medium tracking-[-0.01em] text-pretty">
+          <p className="text-muted-foreground text-lead max-w-xl font-medium tracking-[-0.01em] text-pretty">
             {copy.intro} {copy.below[focus]}
           </p>
 
@@ -546,7 +546,7 @@ export default function WelcomePage({
       )}
 
       {/* The same room above the footer as every other page. */}
-      <div className="pb-24 lg:pb-32">
+      <div className={PAGE_BOTTOM}>
         <ContactForm whatsapp={whatsapp} source={platform} />
       </div>
     </>

@@ -22,15 +22,15 @@ export function UserMenuContent({ user }: Props) {
   return (
     <>
       <DropdownMenuLabel className="p-0 font-normal">
-        <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+        <div className="flex items-center gap-2 px-3 py-2 text-left text-sm">
           <UserInfo user={user} showEmail={true} />
         </div>
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
         <DropdownMenuItem asChild>
-          <Link className="block w-full cursor-pointer" href={edit()} prefetch onClick={cleanup}>
-            <Settings className="mr-2" />
+          <Link className="w-full cursor-pointer" href={edit()} prefetch onClick={cleanup}>
+            <Settings />
             Settings
           </Link>
         </DropdownMenuItem>
@@ -38,13 +38,13 @@ export function UserMenuContent({ user }: Props) {
       <DropdownMenuSeparator />
       <DropdownMenuItem asChild>
         <Link
-          className="block w-full cursor-pointer"
+          className="w-full cursor-pointer"
           href={logout()}
           as="button"
           onClick={handleLogout}
           data-test="logout-button"
         >
-          <LogOut className="mr-2" />
+          <LogOut />
           Log out
         </Link>
       </DropdownMenuItem>

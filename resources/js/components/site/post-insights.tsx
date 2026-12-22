@@ -82,7 +82,7 @@ export function ReadingMeter({ percent, minutes }: { percent: number; minutes: n
         {t.posts.readingProgress}
       </h2>
 
-      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1.5">
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
         <p className="text-[2rem] leading-none font-medium tracking-[-0.04em] tabular-nums">
           <RollingDigits value={String(percent)} />
           <span className="text-subtle ml-0.5 text-base tracking-normal">%</span>

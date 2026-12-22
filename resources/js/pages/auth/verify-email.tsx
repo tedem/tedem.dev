@@ -12,20 +12,20 @@ export default function VerifyEmail({ status }: { status?: string }) {
       <Head title="Email verification" />
 
       {status === 'verification-link-sent' && (
-        <div className="mb-4 text-center text-sm font-medium text-green-600">
+        <div className="text-center text-sm font-medium text-green-600">
           A new verification link has been sent to the email address you provided during registration.
         </div>
       )}
 
-      <Form {...send.form()} className="space-y-6 text-center">
+      <Form {...send.form()} className="flex flex-col gap-6 text-center">
         {({ processing }) => (
           <>
-            <Button disabled={processing} variant="secondary">
-              {processing && <Spinner />}
+            <Button disabled={processing} variant="secondary" className="self-center">
+              {processing && <Spinner data-icon="inline-start" />}
               Resend verification email
             </Button>
 
-            <TextLink href={logout()} className="mx-auto block text-sm">
+            <TextLink href={logout()} className="block text-sm">
               Log out
             </TextLink>
           </>

@@ -26,12 +26,11 @@ export function Group({ className, children }: { className?: string; children: R
 
 /**
  * An item of a Group. On a phone a line over it, but for the first, starts where the text
- * does: after the gutter, a 40 px mark and the gap (see `groupRow`). A container, so that text
+ * does: after the gutter, a 40px mark and the 12px gap (see `groupRow`). A container, so that text
  * enlarged on a narrow phone can move under the mark (`@max-3xs`), not be squeezed beside it.
  */
 export const groupItem =
-  '@container relative isolate min-w-0 md:card md:overflow-hidden max-md:not-first:before:absolute max-md:not-first:before:top-0 max-md:not-first:before:right-0 max-md:not-first:before:left-[calc(var(--spacing-gutter)+3.375rem)] max-md:not-first:before:h-px max-md:not-first:before:bg-border';
+  '@container relative isolate min-w-0 md:card md:overflow-hidden max-md:not-first:before:absolute max-md:not-first:before:top-0 max-md:not-first:before:right-0 max-md:not-first:before:left-[calc(var(--spacing-gutter)+3.25rem)] max-md:not-first:before:h-px max-md:not-first:before:bg-border';
 
 /** What is in an item: a row on a phone (mark, text, and an arrow if any), a card's room from md. */
-export const groupRow =
-  'grid w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3.5 px-gutter py-4 md:gap-4 md:p-8 xl:p-9';
+export const groupRow = 'grid w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 px-gutter py-4 md:p-8';

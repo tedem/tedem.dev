@@ -52,9 +52,9 @@ function CurrentWorkForm({
   limits: { title: number; description: number };
 }) {
   return (
-    <section className="card flex max-w-2xl flex-col gap-4 rounded-3xl p-5 md:p-6">
+    <section className="card p-gutter flex max-w-2xl flex-col gap-6">
       <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2">
           <h2 className="text-sm font-medium">Now</h2>
           <p className="text-muted-foreground text-xs">
             What you are working on, on the welcome pages until you change it.
@@ -78,7 +78,7 @@ function CurrentWorkForm({
             confirmLabel="Clear Now"
             trigger={
               <Button type="button" variant="ghost" size="sm">
-                <Eraser aria-hidden="true" />
+                <Eraser data-icon="inline-start" aria-hidden="true" />
                 Clear
               </Button>
             }
@@ -91,7 +91,7 @@ function CurrentWorkForm({
         key={currentWork?.updatedAt ?? 'empty'}
         {...updateCurrentWork.form()}
         options={{ preserveScroll: true }}
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-6"
       >
         {({ processing, errors }) => (
           <>
@@ -107,7 +107,7 @@ function CurrentWorkForm({
               />
               <InputError message={errors.title} />
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-6 sm:grid-cols-2">
               <div className="grid gap-2">
                 <Label htmlFor="now-description-tr">Description (Turkish)</Label>
                 <Textarea
@@ -141,7 +141,7 @@ function CurrentWorkForm({
             <div className="flex items-center justify-between gap-4">
               <p className="text-muted-foreground text-xs">One description fills in for the other when it is empty.</p>
               <Button type="submit" disabled={processing}>
-                <Save aria-hidden="true" />
+                <Save data-icon="inline-start" aria-hidden="true" />
                 Save
               </Button>
             </div>
@@ -162,22 +162,24 @@ function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHou
       resetOnSuccess
       onSuccess={() => setBody('')}
       options={{ preserveScroll: true }}
-      className="card flex max-w-2xl flex-col gap-3 rounded-3xl p-5 md:p-6"
+      className="card p-gutter flex max-w-2xl flex-col gap-6"
     >
       {({ processing, errors }) => (
         <>
-          <Label htmlFor="status-body">New status</Label>
-          <Textarea
-            id="status-body"
-            name="body"
-            rows={3}
-            maxLength={maxLength}
-            value={body}
-            onChange={(event) => setBody(event.target.value)}
-            placeholder="What are you working on?"
-            className="resize-none text-base"
-          />
-          <InputError message={errors.body} />
+          <div className="grid gap-2">
+            <Label htmlFor="status-body">New status</Label>
+            <Textarea
+              id="status-body"
+              name="body"
+              rows={3}
+              maxLength={maxLength}
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+              placeholder="What are you working on?"
+              className="resize-none text-base"
+            />
+            <InputError message={errors.body} />
+          </div>
           <div className="flex items-center justify-between gap-4">
             <p className="text-muted-foreground text-xs">
               Shown on the home page for {lifetimeHours} hours.{' '}
@@ -185,7 +187,7 @@ function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHou
               left.
             </p>
             <Button type="submit" disabled={processing || body.trim().length < 2}>
-              <Send aria-hidden="true" />
+              <Send data-icon="inline-start" aria-hidden="true" />
               Post
             </Button>
           </div>
@@ -210,62 +212,61 @@ export default function StatusesIndex({
         title="Statuses"
         description="Now, for the welcome pages, and short updates that play like a story on the home page for a day."
       >
-        <CurrentWorkForm currentWork={currentWork} limits={currentWorkLimits} />
+        <div className="flex flex-col gap-3 md:gap-4">
+          <CurrentWorkForm currentWork={currentWork} limits={currentWorkLimits} />
 
-        <Composer maxLength={maxLength} lifetimeHours={lifetimeHours} />
+          <Composer maxLength={maxLength} lifetimeHours={lifetimeHours} />
 
-        {statuses.length === 0 ? (
-          <div className="border-border text-muted-foreground max-w-2xl rounded-3xl border border-dashed p-10 text-center text-sm">
-            No statuses yet.
-          </div>
-        ) : (
-          <ul className="card max-w-2xl divide-y overflow-hidden rounded-3xl">
-            {statuses.map((status) => (
-              <li
-                key={status.id}
-                className={cn('flex items-start gap-4 p-5 md:px-6', !status.isActive && 'opacity-60')}
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-[0.9375rem]/6 break-words whitespace-pre-line">{status.body}</p>
-                  <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-xs">
-                    {status.isActive ? (
-                      <Badge>{timeLeft(status.expiresAt)}</Badge>
-                    ) : (
-                      <Badge variant="secondary">Expired</Badge>
-                    )}
-                    {status.createdAt && (
-                      <time dateTime={status.createdAt} className="tabular-nums">
-                        {DATE_FORMAT.format(new Date(status.createdAt))}
-                      </time>
-                    )}
+          {statuses.length === 0 ? (
+            <div className="border-border text-muted-foreground p-gutter max-w-2xl rounded-2xl border border-dashed text-center text-sm md:p-8">
+              No statuses yet.
+            </div>
+          ) : (
+            <ul className="card max-w-2xl divide-y overflow-hidden">
+              {statuses.map((status) => (
+                <li key={status.id} className={cn('p-gutter flex items-start gap-4', !status.isActive && 'opacity-60')}>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-base/6 break-words whitespace-pre-line">{status.body}</p>
+                    <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-xs">
+                      {status.isActive ? (
+                        <Badge>{timeLeft(status.expiresAt)}</Badge>
+                      ) : (
+                        <Badge variant="secondary">Expired</Badge>
+                      )}
+                      {status.createdAt && (
+                        <time dateTime={status.createdAt} className="tabular-nums">
+                          {DATE_FORMAT.format(new Date(status.createdAt))}
+                        </time>
+                      )}
+                    </div>
                   </div>
-                </div>
 
-                <ConfirmDelete
-                  action={destroy(status.id)}
-                  title="Delete this status?"
-                  description={
-                    <>
-                      <p className="text-foreground line-clamp-3">“{status.body}”</p>
-                      <p>
-                        {status.isActive
-                          ? 'It leaves the home page at once and is deleted for good.'
-                          : 'It has already left the home page; this removes it from the record too.'}{' '}
-                        This cannot be undone.
-                      </p>
-                    </>
-                  }
-                  confirmLabel="Delete status"
-                  trigger={
-                    <Button type="button" variant="ghost" size="icon-sm" aria-label="Delete status" title="Delete">
-                      <Trash2 aria-hidden="true" />
-                    </Button>
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-        )}
+                  <ConfirmDelete
+                    action={destroy(status.id)}
+                    title="Delete this status?"
+                    description={
+                      <>
+                        <p className="text-foreground line-clamp-3">“{status.body}”</p>
+                        <p>
+                          {status.isActive
+                            ? 'It leaves the home page at once and is deleted for good.'
+                            : 'It has already left the home page; this removes it from the record too.'}{' '}
+                          This cannot be undone.
+                        </p>
+                      </>
+                    }
+                    confirmLabel="Delete status"
+                    trigger={
+                      <Button type="button" variant="ghost" size="icon-sm" aria-label="Delete status" title="Delete">
+                        <Trash2 aria-hidden="true" />
+                      </Button>
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </AdminPage>
     </>
   );

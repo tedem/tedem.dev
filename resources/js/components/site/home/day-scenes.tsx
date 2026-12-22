@@ -77,10 +77,7 @@ export function Sky({ time, className }: { time: string; className?: string }) {
           ].join(', '),
         }}
       />
-      <svg
-        viewBox="0 -8 160 76"
-        className={cn('absolute top-14 right-6 w-40 overflow-visible md:right-8 xl:right-9', className)}
-      >
+      <svg viewBox="0 -8 160 76" className={cn('absolute top-14 right-6 w-40 overflow-visible md:right-8', className)}>
         <path
           d="M8 62 Q80 -34 152 62"
           fill="none"

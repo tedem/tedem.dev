@@ -48,7 +48,7 @@ export default function Security(props: Props) {
               currentPasswordInput.current?.focus();
             }
           }}
-          className="space-y-6"
+          className="flex flex-col gap-6"
         >
           {({ errors, processing }) => (
             <>
@@ -59,7 +59,7 @@ export default function Security(props: Props) {
                   id="current_password"
                   ref={currentPasswordInput}
                   name="current_password"
-                  className="mt-1 block w-full"
+                  className="block w-full"
                   autoComplete="current-password"
                   placeholder="Current password"
                 />
@@ -74,7 +74,7 @@ export default function Security(props: Props) {
                   id="password"
                   ref={passwordInput}
                   name="password"
-                  className="mt-1 block w-full"
+                  className="block w-full"
                   autoComplete="new-password"
                   placeholder="New password"
                   passwordrules={props.passwordRules}
@@ -89,7 +89,7 @@ export default function Security(props: Props) {
                 <PasswordInput
                   id="password_confirmation"
                   name="password_confirmation"
-                  className="mt-1 block w-full"
+                  className="block w-full"
                   autoComplete="new-password"
                   placeholder="Confirm password"
                   passwordrules={props.passwordRules}

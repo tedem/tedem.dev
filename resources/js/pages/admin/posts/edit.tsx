@@ -17,7 +17,7 @@ export default function EditPost({ post }: { post: EditablePost }) {
         {/* Keyed by id, so switching posts starts from that post's values. */}
         <PostForm key={post.id} post={post} />
 
-        <div className="border-destructive/25 bg-destructive/[0.03] mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-3xl border p-5">
+        <div className="border-destructive/25 bg-destructive/[0.03] p-gutter flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl border">
           <p className="text-muted-foreground text-sm">Deleting removes the post from the site for good.</p>
           <ConfirmDelete
             action={PostController.destroy(post.id)}
@@ -26,7 +26,7 @@ export default function EditPost({ post }: { post: EditablePost }) {
             confirmLabel="Delete post"
             trigger={
               <Button type="button" variant="destructive">
-                <Trash2 aria-hidden="true" />
+                <Trash2 data-icon="inline-start" aria-hidden="true" />
                 Delete post
               </Button>
             }

@@ -40,7 +40,7 @@ export default function Register({ action, passwordRules }: Props) {
                   name="name"
                   placeholder="Full name"
                 />
-                <InputError message={errors.name} className="mt-2" />
+                <InputError message={errors.name} />
               </div>
 
               <div className="grid gap-2">
@@ -85,8 +85,8 @@ export default function Register({ action, passwordRules }: Props) {
                 <InputError message={errors.password_confirmation} />
               </div>
 
-              <Button type="submit" className="mt-2 w-full" tabIndex={5} data-test="register-user-button">
-                {processing && <Spinner />}
+              <Button type="submit" className="w-full" tabIndex={5} data-test="register-user-button">
+                {processing && <Spinner data-icon="inline-start" />}
                 Create account
               </Button>
             </div>

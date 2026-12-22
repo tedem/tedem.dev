@@ -360,7 +360,7 @@ function Dial({
   const locale = useLocale();
 
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-2">
       <div className="flex items-center justify-between gap-2 pointer-coarse:gap-1">
         <label htmlFor={id} className="text-muted-foreground min-w-0 text-xs font-medium">
           {label}
@@ -372,7 +372,7 @@ function Dial({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={number === null ? true : undefined}
-          className="border-input bg-surface/70 focus-visible:ring-ring aria-invalid:border-destructive h-7 w-14 shrink-0 rounded-lg border px-2 text-right text-sm font-medium tabular-nums outline-none focus-visible:ring-2 pointer-coarse:h-11 pointer-coarse:w-16 pointer-coarse:px-1.25 pointer-coarse:text-base"
+          className="border-input bg-surface/70 focus-visible:ring-ring aria-invalid:border-destructive h-8 w-14 shrink-0 rounded-md border px-2 text-right text-sm font-medium tabular-nums outline-none focus-visible:ring-2 pointer-coarse:h-11 pointer-coarse:w-16 pointer-coarse:px-1 pointer-coarse:text-base"
         />
       </div>
       <Slider
@@ -408,7 +408,7 @@ export function AimPreview({ tools }: { tools: ReactNode }) {
   const format = (value: number | null, digits: number) =>
     value === null ? '–' : new Intl.NumberFormat(intl, { maximumFractionDigits: digits }).format(value);
 
-  const figure = 'text-[min(1.875rem,9vw)]/none font-medium tracking-[-0.04em] tabular-nums md:text-5xl/none';
+  const figure = 'text-[min(2rem,9vw)]/none font-medium tracking-[-0.04em] tabular-nums md:text-[2.5rem]/none';
   const name = 'text-muted-foreground text-xs font-medium';
 
   return (
@@ -422,21 +422,21 @@ export function AimPreview({ tools }: { tools: ReactNode }) {
       <h2 className="sr-only">{copy.title}</h2>
       <dl
         aria-live="polite"
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-between p-5 md:p-7 xl:p-8"
+        className="p-gutter pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-between md:p-8"
       >
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <dt className={name}>{copy.edpi}</dt>
           <dd className={cn(figure, 'text-settiny')}>{format(edpi, 0)}</dd>
         </div>
-        <div className="flex flex-col gap-1.5 text-right">
+        <div className="flex flex-col gap-2 text-right">
           <dt className={name}>{copy.cm360}</dt>
           <dd className={figure}>{format(cm360, 1)}</dd>
         </div>
       </dl>
 
-      <div className="shelf z-10 flex flex-col gap-5 px-5 pt-5! pb-5 md:px-7 md:pb-7 xl:px-8 xl:pb-8">
+      <div className="shelf p-gutter z-10 md:p-8">
         {/* On the narrowest phones, or with enlarged text, the two values stand one under the other. */}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.125rem),1fr))] gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-10">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.125rem),1fr))] gap-x-4 gap-y-3 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-10">
           <Dial label={copy.dpi} value={dpi} number={dpiValue} onChange={setDpi} min={200} max={3200} step={50} />
           <Dial
             label={copy.sensitivity}

@@ -210,7 +210,7 @@ export function StatusStory({
           }}
           // Holding pauses, so a long press must not also select text or open the copy menu.
           className={cn(
-            'flex h-[min(88dvh,46rem)] w-[min(94vw,26rem)] max-w-none flex-col gap-0 overflow-hidden rounded-[2rem] bg-neutral-950 p-0 text-white ring-white/10 select-none [-webkit-touch-callout:none] sm:max-w-none',
+            'flex h-[min(88dvh,46rem)] w-[min(94vw,26rem)] max-w-none flex-col gap-0 overflow-hidden rounded-2xl bg-neutral-950 p-0 text-white ring-white/10 select-none [-webkit-touch-callout:none] sm:max-w-none',
             current && BACKGROUNDS[current.id % BACKGROUNDS.length],
           )}
         >
@@ -218,7 +218,7 @@ export function StatusStory({
           <DialogDescription className="sr-only">{t.status.help}</DialogDescription>
 
           {/* One segment per status: full when seen, filling for the current one. */}
-          <div className="flex gap-1 px-3 pt-3" aria-hidden="true">
+          <div className="flex gap-1 px-[min(1rem,5vw)] pt-4" aria-hidden="true">
             {statuses.map((status, position) => (
               <span key={status.id} className="h-0.5 flex-1 overflow-hidden bg-white/25">
                 {(position < index || (reduced && position === index)) && (
@@ -250,7 +250,7 @@ export function StatusStory({
                 </time>
               )}
             </div>
-            <div className="relative z-10 -mr-2 flex shrink-0">
+            <div className="relative z-10 -mr-3 flex shrink-0">
               {/* Nothing moves by itself with reduced motion, so there is nothing to pause. */}
               {!reduced && (
                 <button
@@ -279,7 +279,7 @@ export function StatusStory({
               <p
                 key={current.id}
                 aria-live="polite"
-                className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 relative w-full text-[min(1.625rem,5.2dvh,6.4vw)]/[1.3] font-medium tracking-[-0.03em] text-balance break-words whitespace-pre-line duration-500"
+                className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 relative w-full text-[min(1.5rem,5.2dvh,6.4vw)]/[1.3] font-medium tracking-[-0.03em] text-balance break-words whitespace-pre-line duration-500"
               >
                 {current.body}
               </p>
@@ -321,7 +321,7 @@ export function StatusStory({
               </p>
               <a
                 href={mailtoWithSubject(t.status.replySubject)}
-                className="touch-hit relative z-10 ml-auto flex h-9 shrink-0 items-center gap-2 rounded-full border border-white/20 px-3.5 text-sm font-medium text-white/85 transition-colors outline-none hover:border-white/40 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60"
+                className="touch-hit relative z-10 ml-auto flex h-9 shrink-0 items-center gap-2 rounded-full border border-white/20 pr-4 pl-3 text-sm font-medium text-white/85 transition-colors outline-none hover:border-white/40 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 <Reply className="size-4" aria-hidden="true" />
                 {t.status.reply}

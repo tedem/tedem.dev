@@ -117,7 +117,7 @@ export function GitHubActivity({ calendar, className }: { calendar: GitHubContri
         <div
           role="img"
           aria-label={copy.label(total)}
-          className="text-muted-foreground grid text-[0.6875rem]/none"
+          className="text-muted-foreground grid text-xs/none"
           style={{ gridTemplateColumns: `auto repeat(${weeks}, minmax(${SIZE}px, 1fr))`, gap: GAP }}
         >
           {/* Each name spans its month's weeks; the last month, often only a week or two in,
@@ -136,9 +136,14 @@ export function GitHubActivity({ calendar, className }: { calendar: GitHubContri
             );
           })}
 
-          {/* Monday, Wednesday and Friday, on GitHub's rows. */}
+          {/* Monday, Wednesday and Friday, on GitHub's rows. No height of their own, as the text is
+              taller than the smallest square and would make those rows higher than the others. */}
           {copy.weekdays.map((name, index) => (
-            <span key={name} className="self-center pr-2" style={{ gridColumn: 1, gridRow: index * 2 + 3 }}>
+            <span
+              key={name}
+              className="flex h-0 items-center self-center pr-2"
+              style={{ gridColumn: 1, gridRow: index * 2 + 3 }}
+            >
               {name}
             </span>
           ))}
@@ -155,7 +160,7 @@ export function GitHubActivity({ calendar, className }: { calendar: GitHubContri
         </div>
       </div>
 
-      <div className="text-muted-foreground flex items-center gap-1 self-end text-[0.6875rem]" aria-hidden="true">
+      <div className="text-muted-foreground flex items-center gap-1 self-end text-xs" aria-hidden="true">
         <span className="mr-1">{copy.less}</span>
         {LEVEL_CLASSES.map((_, level) => (
           <Square key={level} level={level} />

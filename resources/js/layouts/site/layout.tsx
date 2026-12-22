@@ -28,7 +28,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     <div className="site-root [&_[data-slot=button][data-variant=outline]]:glass [&_[data-slot=button]]:rounded-full">
       {/* One column on the canvas; cards and glass give the page its depth, not rules. */}
       <div className="lg:px-10">
-        <div className="mx-auto flex min-h-lvh w-full max-w-7xl flex-col max-md:pb-[calc(90px+env(safe-area-inset-bottom))]">
+        <div className="mx-auto flex min-h-lvh w-full max-w-7xl flex-col max-md:pb-[calc(88px+env(safe-area-inset-bottom))]">
           {/* Top of the page */}
           <div className="sr-only" id="top">
             {t.layout.topOfPage}

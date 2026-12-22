@@ -1,6 +1,6 @@
 import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { CodeText } from '@/components/site/code-text';
-import { GUTTER } from '@/components/site/container';
+import { GUTTER, PAGE_BOTTOM, SECTION_TOP } from '@/components/site/container';
 import { HomeSection } from '@/components/site/home/section';
 import PageIntro from '@/components/site/page-intro';
 import { ProductStatus } from '@/components/site/project-cells';
@@ -79,30 +79,30 @@ export function StoryIntro({
       <PageIntro title={title} lead={lead}>
         {/* Drawn above the title, but after the lead in the page, so the h1 still opens it for
           assistive tech; the way back comes first. */}
-        <div className="-order-1 flex flex-wrap items-center gap-2 text-xs font-medium">
+        <div className="-order-1 flex flex-wrap items-center gap-2">
           <Link
             prefetch
             href={routes.projects().url}
-            className="glass text-muted-foreground hover:text-foreground touch-hit flex h-8 items-center gap-1.5 rounded-full px-3 transition-colors"
+            className="glass chip text-muted-foreground hover:text-foreground touch-hit min-h-8 transition-colors"
           >
-            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            <ArrowLeft className="size-3" aria-hidden="true" />
             {t.productPages.back}
           </Link>
-          <span className="glass flex h-8 items-center gap-2 rounded-full pr-3 pl-1.5">
-            {project.icon && <img src={project.icon} alt="" width={24} height={24} className="size-6" />}
+          <span className="glass chip min-h-8">
+            {project.icon && <img src={project.icon} alt="" width={20} height={20} className="size-5" />}
             <span className="text-foreground">{project.name}</span>
           </span>
-          <span className="glass flex h-8 items-center rounded-full px-3">
+          <span className="glass chip min-h-8">
             <ProductStatus project={project} />
           </span>
           {project.version && (
-            <span className={cn('flex h-8 items-center rounded-full border px-3 tabular-nums', tone.border, tone.text)}>
+            <span className={cn('chip min-h-8 border tabular-nums', tone.border, tone.text)}>
               {t.projects.version(project.version)}
             </span>
           )}
         </div>
 
-        <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:gap-2">{actions}</div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:gap-2">{actions}</div>
       </PageIntro>
       {scene && <div className={GUTTER}>{scene}</div>}
     </>
@@ -119,7 +119,7 @@ export function StoryScene({ children, className }: { children: ReactNode; class
       className={cn(
         // The rim over the shelf too, and the shelf in the color of the cards below it.
         'after:z-20! dark:[&_.shelf]:[--shelf:var(--surface)]',
-        'glass-rim bg-surface relative isolate flex aspect-[4/5] flex-col justify-end overflow-clip rounded-[1.75rem] shadow-[0_12px_32px_-18px_rgb(0_0_0/0.25)] sm:aspect-[4/3] md:aspect-[16/10] lg:aspect-[16/7]',
+        'glass-rim bg-surface relative isolate flex aspect-[4/5] flex-col justify-end overflow-clip rounded-2xl shadow-[0_12px_32px_-18px_rgb(0_0_0/0.25)] sm:aspect-[4/3] md:aspect-[16/10] lg:aspect-[16/7]',
         className,
       )}
     >
@@ -143,7 +143,7 @@ export function StoryProblem({
   tone: Tone;
 }) {
   return (
-    <section aria-label={label} className="pt-4">
+    <section aria-label={label} className="pt-3 md:pt-4">
       <Cells as="dl" columns={figures.length} from="md">
         {figures.map(({ value, label: name }) => (
           <div key={name} className={cn(cell, 'flex flex-col-reverse justify-end gap-2')}>
@@ -169,7 +169,7 @@ export function StoryProblem({
               />
             )}
             <CellLabel index={index + 1}>{name}</CellLabel>
-            <h2 className="mt-10 text-2xl/[1.2] font-medium tracking-[-0.03em] text-balance">{title}</h2>
+            <h2 className="mt-8 text-2xl/[1.2] font-medium tracking-[-0.03em] text-balance">{title}</h2>
             <p className="text-muted-foreground mt-3 text-base/7 text-pretty">{text}</p>
           </div>
         ))}
@@ -190,14 +190,14 @@ export function StoryCraft({
     <HomeSection id="craft" eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
       <Cells as="ol" columns={2} from="md">
         {copy.items.map((item, index) => (
-          <li key={item} className={cn(cell, 'flex gap-5')}>
+          <li key={item} className={cn(cell, 'flex gap-3')}>
             <span
-              className="glass flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums"
+              className="glass flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-medium tabular-nums"
               aria-hidden="true"
             >
               {index + 1}
             </span>
-            <p className="min-w-0 self-center text-[0.9375rem]/6 text-pretty">{item}</p>
+            <p className="min-w-0 self-center text-base/7 text-pretty">{item}</p>
           </li>
         ))}
       </Cells>
@@ -207,7 +207,7 @@ export function StoryCraft({
           <h3 className="text-muted-foreground shrink-0 text-xs font-medium">{copy.stackLabel}</h3>
           <ul className="flex flex-wrap gap-2">
             {stack.map((tool) => (
-              <li key={tool} className="bg-muted/70 rounded-full px-3 py-1 text-xs font-medium">
+              <li key={tool} className="bg-muted/70 chip">
                 {tool}
               </li>
             ))}
@@ -228,14 +228,14 @@ export function StoryClose({ next, children }: { next: FeaturedProject; children
   const story = useStoryUrl(next.key);
 
   return (
-    <section aria-labelledby="next-title" className="pt-24 pb-24 lg:pt-32 lg:pb-32">
+    <section aria-labelledby="next-title" className={cn(SECTION_TOP, PAGE_BOTTOM)}>
       <Cells columns={children ? 2 : 1} from="lg">
         {children}
 
         <div
           className={cn(
             cell,
-            'relative isolate flex flex-col gap-4 overflow-hidden',
+            'relative isolate flex flex-col overflow-hidden',
             !children && 'md:grid md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-12',
           )}
         >
@@ -252,21 +252,26 @@ export function StoryClose({ next, children }: { next: FeaturedProject; children
           <h2
             id="next-title"
             className={cn(
-              'mt-6 flex items-center gap-3 text-2xl/[1.2] font-medium tracking-[-0.03em]',
+              'mt-8 flex items-center gap-3 text-2xl/[1.2] font-medium tracking-[-0.03em]',
               !children && 'md:col-start-1',
             )}
           >
             {next.icon && <img src={next.icon} alt="" width={56} height={56} className="-my-2 -ml-1.5 size-14" />}
             {next.name}
           </h2>
-          <p className={cn('text-muted-foreground text-base/7 text-pretty', !children && 'max-w-2xl md:col-start-1')}>
+          <p
+            className={cn(
+              'text-muted-foreground mt-3 text-base/7 text-pretty',
+              children ? 'mb-6' : 'max-w-2xl md:col-start-1',
+            )}
+          >
             <CodeText>{t.projects.items[next.key].summary}</CodeText>
           </p>
           {story && (
             <Button
               asChild
               size="lg"
-              className={cn('self-start max-sm:h-12', children ? 'mt-auto' : 'max-md:mt-2 md:self-end')}
+              className={cn('self-start max-sm:h-12', children ? 'mt-auto' : 'max-md:mt-6 md:self-end')}
             >
               <Link prefetch href={story}>
                 {t.projects.readStory}

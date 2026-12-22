@@ -46,12 +46,12 @@ export default function TwoFactorChallenge() {
     <>
       <Head title="Two-factor authentication" />
 
-      <div className="space-y-6">
-        <Form {...store.form()} className="space-y-4" resetOnError resetOnSuccess={!showRecoveryInput}>
+      <div>
+        <Form {...store.form()} className="flex flex-col gap-6" resetOnError resetOnSuccess={!showRecoveryInput}>
           {({ errors, processing, clearErrors }) => (
             <>
               {showRecoveryInput ? (
-                <>
+                <div className="grid gap-2">
                   <Input
                     name="recovery_code"
                     type="text"
@@ -60,9 +60,9 @@ export default function TwoFactorChallenge() {
                     required
                   />
                   <InputError message={errors.recovery_code} />
-                </>
+                </div>
               ) : (
-                <div className="flex flex-col items-center justify-center space-y-3 text-center">
+                <div className="flex flex-col items-center justify-center gap-2 text-center">
                   <div className="flex w-full items-center justify-center">
                     <OtpField
                       name="code"

@@ -87,10 +87,7 @@ function CallToAction() {
   const routes = useRoutes();
 
   return (
-    <section
-      aria-labelledby="footer-cta-title"
-      className="card px-gutter relative isolate overflow-hidden py-14 md:px-12 md:py-20 lg:px-16"
-    >
+    <section aria-labelledby="footer-cta-title" className="card p-gutter relative isolate overflow-hidden md:p-16">
       {/* Two soft lights in the corners, so the invitation glows a little off the canvas. */}
       <span
         aria-hidden="true"
@@ -103,20 +100,20 @@ function CallToAction() {
       <h2 id="footer-cta-title" className={cn('max-w-2xl', sectionTitle)}>
         {t.contact.title}
       </h2>
-      <p className="text-muted-foreground mt-6 max-w-[37.25rem] text-[1.0625rem]/[1.5] tracking-[-0.01em] text-pretty">
+      <p className="text-muted-foreground text-lead mt-4 max-w-[37.25rem] tracking-[-0.01em] text-pretty">
         {t.contact.description}
       </p>
-      <div className="mt-8 flex flex-col gap-3 sm:mt-12 sm:flex-row sm:gap-2">
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-2">
         <Button size="lg" className="max-sm:h-12" asChild>
           <a href={mailtoWithSubject(t.contact.emailSubject)}>
-            <Mail aria-hidden="true" />
+            <Mail data-icon="inline-start" aria-hidden="true" />
             {t.contact.startEmail}
           </a>
         </Button>
         <Button size="lg" variant="outline" className="max-sm:h-12" asChild>
           <Link href={routes.contact().url}>
             {t.nav.contact}
-            <ArrowRight aria-hidden="true" />
+            <ArrowRight data-icon="inline-end" aria-hidden="true" />
           </Link>
         </Button>
       </div>
@@ -235,7 +232,7 @@ function Source() {
   const part = pointed ?? picked;
 
   return (
-    <div className="border-border px-gutter relative isolate grid gap-x-12 gap-y-5 overflow-hidden border-t py-6 text-xs/5 md:px-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:px-10">
+    <div className="border-border px-gutter relative isolate grid gap-x-12 gap-y-6 overflow-hidden border-t py-6 text-xs/5 md:px-8 lg:grid-cols-[auto_minmax(0,1fr)]">
       {/* Laravel's red, faint, from the corner its parts are in. */}
       <span
         aria-hidden="true"
@@ -245,9 +242,9 @@ function Source() {
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="glass text-foreground flex size-9 shrink-0 items-center justify-center rounded-full"
+          className="glass text-foreground flex size-10 shrink-0 items-center justify-center rounded-full"
         >
-          <GitHub className="size-4" />
+          <GitHub className="size-5" />
         </span>
         <div>
           <p className="text-muted-foreground">
@@ -260,7 +257,7 @@ function Source() {
             >
               {copy.link}
               <span className="sr-only"> {t.common.opensInNewTab}</span>
-              <ArrowUpRight className="ml-0.5 inline size-3 align-[-0.1em]" aria-hidden="true" />
+              <ArrowUpRight className="ml-1 inline size-3 align-[-0.1em]" aria-hidden="true" />
             </a>
           </p>
           <p className="text-muted-foreground">{STACK.join(' · ')}</p>
@@ -268,8 +265,9 @@ function Source() {
       </div>
 
       <div className="lg:text-right">
-        {/* On a touch screen the rows stand 44px apart, so the areas under a finger do not overlap. */}
-        <ul className="flex flex-wrap gap-1.5 lg:justify-end pointer-coarse:gap-2" aria-label={copy.parts}>
+        {/* Four and four from lg, so no name is left alone on the last row. On a touch screen the
+            rows stand 44px apart, so the areas under a finger do not overlap. */}
+        <ul className="flex flex-wrap gap-2 lg:ml-auto lg:max-w-[32rem] lg:justify-end" aria-label={copy.parts}>
           {LARAVEL_PARTS.map((item) => (
             <li key={item.key}>
               <button
@@ -279,7 +277,7 @@ function Source() {
                 onPointerEnter={(event) => event.pointerType === 'mouse' && setPointed(item)}
                 onPointerLeave={() => setPointed(null)}
                 className={cn(
-                  'border-border text-muted-foreground touch-hit flex h-7 items-center rounded-full border px-2.5 font-mono text-[0.6875rem]/4 transition-colors hover:border-[#ff2d20]/40 hover:text-[#d3170b] aria-pressed:border-[#d3170b] aria-pressed:text-[#d3170b] dark:hover:text-[#ff8078] dark:aria-pressed:border-[#ff8078] dark:aria-pressed:text-[#ff8078] pointer-coarse:h-9 pointer-coarse:px-3 pointer-coarse:text-xs',
+                  'border-border text-muted-foreground touch-hit chip min-h-8 border font-mono transition-colors hover:border-[#ff2d20]/40 hover:text-[#d3170b] aria-pressed:border-[#d3170b] aria-pressed:text-[#d3170b] dark:hover:text-[#ff8078] dark:aria-pressed:border-[#ff8078] dark:aria-pressed:text-[#ff8078] pointer-coarse:min-h-9',
                   focusRing,
                 )}
               >
@@ -293,7 +291,7 @@ function Source() {
           <span aria-live="polite">
             {part ? (
               <>
-                <span className="text-foreground font-mono text-[0.6875rem]">{part.name}</span> {copy.about[part.key]}
+                <span className="text-foreground font-mono">{part.name}</span> {copy.about[part.key]}
               </>
             ) : (
               copy.hint
@@ -312,7 +310,7 @@ function Source() {
                 <span className="sr-only">
                   : {part.name} {t.common.opensInNewTab}
                 </span>
-                <ArrowUpRight className="ml-0.5 inline size-3 align-[-0.1em]" aria-hidden="true" />
+                <ArrowUpRight className="ml-1 inline size-3 align-[-0.1em]" aria-hidden="true" />
               </a>
             </>
           )}
@@ -347,7 +345,7 @@ export default function Footer() {
           the left, the site's own links on the right), how the site is made, then the copyright and
           the accounts. */}
       <div className="card overflow-hidden">
-        <div className="p-gutter flex flex-col gap-8 md:p-8 lg:p-10">
+        <div className="p-gutter flex flex-col gap-8 md:p-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <Brand />
             <Preferences />
@@ -398,7 +396,7 @@ export default function Footer() {
 
         <div
           className={cn(
-            'border-border text-muted-foreground px-gutter flex flex-col gap-4 border-t py-5 text-[13px]/[normal] sm:flex-row sm:items-center sm:justify-between md:px-8 lg:px-10',
+            'border-border text-muted-foreground px-gutter flex flex-col gap-4 border-t py-6 text-xs/5 sm:flex-row sm:items-center sm:justify-between md:px-8',
           )}
         >
           {/* The year is computed in the browser, so a prerendered page never shows a stale one;
@@ -407,7 +405,7 @@ export default function Footer() {
             © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {LEGAL_NAME}. {t.footer.rights}
           </p>
 
-          <ul className="flex items-center gap-4 pointer-coarse:gap-7" aria-label={t.footer.columns.elsewhere}>
+          <ul className="flex items-center gap-4 pointer-coarse:gap-8" aria-label={t.footer.columns.elsewhere}>
             {SOCIALS.map(({ href, label, icon: Icon }) => (
               <li key={label} className="flex">
                 <a

@@ -66,7 +66,7 @@ function Slide({ line, shown }: { line: Line; shown: boolean }) {
         <span className="text-muted-foreground text-xs font-medium">{line.source}</span>
       </figcaption>
       {/* The heading's two tones: the last words are lit. Clear of the buttons from lg. */}
-      <blockquote className="text-subtle max-w-3xl text-2xl/[1.2] font-medium tracking-[-0.035em] text-balance md:text-[2rem]/[1.15] lg:mr-64 lg:pointer-coarse:mr-96">
+      <blockquote className="text-subtle max-w-3xl text-2xl/[1.2] font-medium tracking-[-0.035em] text-balance md:text-[2rem]/[1.15] lg:max-w-[min(48rem,100%-16rem)] lg:pointer-coarse:max-w-[min(48rem,100%-24rem)]">
         <p>
           {words([`“${lead[0]}`, ...lead.slice(1)], 0)}{' '}
           <span className="text-foreground">
@@ -139,13 +139,13 @@ export function Quotes() {
         ))}
       </div>
 
-      <div className="-mx-2 -mb-2 flex flex-wrap items-center gap-1 lg:absolute lg:right-8 lg:bottom-8 lg:m-0 xl:right-9 pointer-coarse:-mx-[calc(22px-0.5rem)] pointer-coarse:-mb-[calc(22px-0.5rem)] pointer-coarse:gap-0">
+      <div className="-mx-2 -mb-2 flex flex-wrap items-center gap-1 lg:absolute lg:right-8 lg:bottom-8 lg:m-0 pointer-coarse:-mx-[calc(22px-0.5rem)] pointer-coarse:-mb-[calc(22px-0.5rem)] pointer-coarse:gap-0">
         <button type="button" aria-label={previous} onClick={() => turn(-1)} className={control}>
           <ChevronLeft className="size-4" aria-hidden="true" />
         </button>
         {/* A phone has no room for a 44 px button per line: there the bars only show the place, and
             the arrows and a swipe turn the lines. Only the set on show runs its clock. */}
-        <span aria-hidden="true" className="flex items-center gap-[12px] px-[8px] md:hidden">
+        <span aria-hidden="true" className="flex items-center gap-3 px-2 md:hidden">
           {lines.map((line, index) => (
             <Bar key={line.lead} current={index === shown} paused={paused} onEnd={() => turn(1)} />
           ))}
@@ -158,7 +158,7 @@ export function Quotes() {
             aria-current={index === shown || undefined}
             onClick={() => setShown(index)}
             className={cn(
-              'flex h-8 cursor-pointer items-center justify-center rounded-full px-[9px] max-md:hidden pointer-coarse:h-[44px] pointer-coarse:min-w-[44px]',
+              'flex h-8 min-w-6 cursor-pointer items-center justify-center rounded-full px-2 max-md:hidden pointer-coarse:h-[44px] pointer-coarse:min-w-[44px]',
               focusRing,
             )}
           >
@@ -174,11 +174,7 @@ export function Quotes() {
           onClick={() => setPaused((value) => !value)}
           className={cn(control, 'motion-reduce:hidden')}
         >
-          {paused ? (
-            <Play className="size-3.5" aria-hidden="true" />
-          ) : (
-            <Pause className="size-3.5" aria-hidden="true" />
-          )}
+          {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
         </button>
       </div>
     </section>

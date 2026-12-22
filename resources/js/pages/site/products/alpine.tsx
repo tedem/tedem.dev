@@ -131,9 +131,9 @@ function Editions() {
           return (
             <li key={name} className={cn(cell, 'flex flex-col gap-6')}>
               <h3 className={cn('text-lg font-medium tracking-[-0.02em]', top && TONE.text)}>{name}</h3>
-              <ul className="flex flex-col gap-2.5">
+              <ul className="flex flex-col gap-3">
                 {items.map((item) => (
-                  <li key={item} className="flex gap-2.5 text-sm/6">
+                  <li key={item} className="flex gap-3 text-sm/6">
                     <Check className={cn('mt-1 size-4 shrink-0', TONE.text)} aria-hidden="true" />
                     {item}
                   </li>
@@ -219,9 +219,9 @@ function Flarum() {
           {copy.tiers.map(({ name, items }, index) => (
             <li key={name} className={cn(cell, 'flex flex-col gap-6 lg:col-span-1')}>
               <h3 className={cn('text-lg font-medium tracking-[-0.02em]', index > 0 && TONE.text)}>{name}</h3>
-              <ul className="flex flex-col gap-2.5">
+              <ul className="flex flex-col gap-3">
                 {items.map((item) => (
-                  <li key={item} className="flex gap-2.5 text-sm/6">
+                  <li key={item} className="flex gap-3 text-sm/6">
                     <Check className={cn('mt-1 size-4 shrink-0', TONE.text)} aria-hidden="true" />
                     {item}
                   </li>
@@ -285,9 +285,9 @@ export default function AlpinePage() {
         <div className={cn(cell, 'flex flex-col gap-6')}>
           <div>
             <h3 className="text-base font-medium tracking-[-0.015em]">{copy.customize.title}</h3>
-            <p className="text-muted-foreground mt-1 text-sm/6 text-pretty">{copy.customize.text}</p>
+            <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">{copy.customize.text}</p>
           </div>
-          <pre className="border-border bg-muted/40 overflow-x-auto rounded-2xl border p-4 font-mono text-xs/5">
+          <pre className="border-border bg-muted/40 overflow-x-auto rounded-lg border p-4 font-mono text-xs/5">
             <code>{CUSTOM_CSS}</code>
           </pre>
         </div>
