@@ -1,10 +1,12 @@
 import Container from '@/components/site/container';
 import { LanguageMenu } from '@/components/site/language-picker';
+import { GlidingPill } from '@/components/site/gliding-pill';
 import { DraggableMark } from '@/components/site/draggable-mark';
 import { StatusStory } from '@/components/site/status-story';
 import { Button } from '@/ui/button';
 import { WORDMARK } from '@/content/profile';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
+import { useGlidingPill } from '@/hooks/use-gliding-pill';
 import DashboardController from '@/actions/App/Http/Controllers/Admin/DashboardController';
 import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
@@ -31,6 +33,16 @@ function isActive(href: string, path: string, isHome: boolean) {
   const target = new URL(href, 'http://localhost').pathname;
   if (isHome) return path === target;
   return path === target || path.startsWith(`${target}/`);
+}
+
+/** The position of the current page in the bars' list, null when it is not one of them (404, legal pages). */
+function useCurrentPage() {
+  const pages = useSitePages();
+  const { url } = usePage();
+  const path = url.split(/[?#]/)[0];
+  const current = pages.findIndex(({ href }, index) => isActive(href, path, index === 0));
+
+  return current === -1 ? null : current;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -104,35 +116,32 @@ function Logo() {
   );
 }
 
-function NavigationLinks({
-  currentPath,
-  className = '',
-  onNavigate,
-}: {
-  currentPath: string;
-  className?: string;
-  onNavigate?: () => void;
-}) {
+function NavigationLinks() {
   const navigation = useSitePages();
+  const current = useCurrentPage();
+  const pill = useGlidingPill(current);
 
   return (
     <>
-      {navigation.map(({ label, href }, index) => {
-        const active = isActive(href, currentPath, index === 0);
-
-        return (
-          <Link
-            prefetch
-            key={label}
-            href={href}
-            aria-current={active ? 'page' : undefined}
-            onClick={onNavigate}
-            className={`text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground relative text-sm font-medium transition-colors ${focusRing} ${className}`}
-          >
-            {label}
-          </Link>
-        );
-      })}
+      {/* Keyed by position: the same elements in both languages, which the pill counts on. */}
+      {navigation.map(({ label, href }, index) => (
+        <Link
+          prefetch
+          key={index}
+          href={href}
+          aria-current={index === current ? 'page' : undefined}
+          className={cn(
+            'group/glide relative flex h-9 items-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors',
+            index === current
+              ? 'text-foreground'
+              : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5 active:bg-foreground/10',
+            focusRing,
+          )}
+        >
+          {index === current && <GlidingPill ref={pill} className={pillRim} />}
+          {label}
+        </Link>
+      ))}
     </>
   );
 }
@@ -211,14 +220,11 @@ function useMovingLight() {
   return bar;
 }
 
-/** The current page's pill, inside the header's glass and the tab bar's: a lighter layer of its own. */
-const currentPill =
-  'aria-[current=page]:bg-foreground/10 aria-[current=page]:text-foreground aria-[current=page]:shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] dark:aria-[current=page]:shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]';
+/** Light on the upper rim of the current page's pill, in the header's glass and the tab bar's. */
+const pillRim = 'shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]';
 
 export default function Header() {
   const t = useMessages();
-  const { url } = usePage();
-  const currentPath = url.split(/[?#]/)[0];
   const bar = useMovingLight();
 
   // A capsule of glass (Liquid Glass, app.css) that floats over the page, which scrolls
@@ -238,14 +244,8 @@ export default function Header() {
           />
           <Logo />
 
-          <nav aria-label={t.nav.main} className="hidden items-center gap-1 md:flex">
-            <NavigationLinks
-              currentPath={currentPath}
-              className={cn(
-                'hover:bg-foreground/5 flex h-9 items-center rounded-full px-3.5 whitespace-nowrap',
-                currentPill,
-              )}
-            />
+          <nav aria-label={t.nav.main} className="isolate hidden items-center gap-1 md:flex">
+            <NavigationLinks />
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -272,33 +272,35 @@ const TAB_ICONS: readonly LucideIcon[] = [House, UserRound, FolderGit2, Newspape
 export function TabBar() {
   const t = useMessages();
   const pages = useSitePages();
-  const { url } = usePage();
-  const currentPath = url.split(/[?#]/)[0];
+  const current = useCurrentPage();
+  const pill = useGlidingPill(current);
 
   return (
     <nav
       aria-label={t.nav.main}
       className="glass glass-thick fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-50 rounded-full p-1 md:hidden"
     >
-      <ul className="grid grid-cols-5">
+      <ul className="isolate grid grid-cols-5">
         {pages.map(({ label, href }, index) => {
-          const active = isActive(href, currentPath, index === 0);
+          const active = index === current;
           const Icon = TAB_ICONS[index];
 
           return (
-            <li key={href} className="flex">
+            <li key={index} className="flex">
               <Link
                 prefetch
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  currentPill,
-                  'text-muted-foreground flex h-[54px] flex-1 flex-col items-center justify-center gap-[3px] rounded-full text-[11px]/[13px] font-medium transition-colors [-webkit-tap-highlight-color:transparent] active:scale-95',
+                  'group/glide text-muted-foreground aria-[current=page]:text-foreground relative flex h-[54px] flex-1 flex-col items-center justify-center gap-[3px] rounded-full text-[11px]/[13px] font-medium transition-colors [-webkit-tap-highlight-color:transparent]',
                   focusRing,
                 )}
               >
-                <Icon className="size-[20px]" strokeWidth={active ? 2.25 : 1.75} aria-hidden="true" />
-                {label}
+                {active && <GlidingPill ref={pill} className={pillRim} />}
+                <span className="flex flex-col items-center gap-[inherit] whitespace-nowrap transition-[scale] duration-200 ease-out motion-safe:group-active/glide:scale-95">
+                  <Icon className="size-[20px]" strokeWidth={active ? 2.25 : 1.75} aria-hidden="true" />
+                  {label}
+                </span>
               </Link>
             </li>
           );
