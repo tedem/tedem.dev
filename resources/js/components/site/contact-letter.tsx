@@ -89,9 +89,9 @@ export function Stamp({ topic, ready }: { topic: Topic | ''; ready: boolean }) {
   );
 }
 
-/** What stands around every field: its edge, which takes the letter's color while in use. */
+/** What stands around every field: its edge, which takes the letter's color while in use, or the error's. */
 export const fieldBox =
-  'relative rounded-2xl border border-field bg-background/50 transition-[border-color,box-shadow] duration-300 focus-within:border-(--tint) focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--tint)_22%,transparent),0_12px_36px_-12px_color-mix(in_oklab,var(--tint)_60%,transparent)] has-aria-invalid:border-destructive';
+  'relative rounded-2xl border border-field bg-background/50 transition-[border-color,box-shadow] duration-300 focus-within:border-(--tint) focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--tint)_22%,transparent),0_12px_36px_-12px_color-mix(in_oklab,var(--tint)_60%,transparent)] has-aria-invalid:border-destructive has-aria-invalid:focus-within:border-destructive has-aria-invalid:focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--destructive)_20%,transparent)]';
 
 /** A tick that is drawn once what it stands by is right. */
 export function Tick({ shown }: { shown: boolean }) {

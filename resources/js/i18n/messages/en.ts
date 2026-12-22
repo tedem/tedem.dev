@@ -761,6 +761,13 @@ const en = {
         message: (min: number, max: number) => `Your message needs ${min} to ${max} characters.`,
         throttled: 'That was a little fast. Could you try again in a few minutes?',
         failed: (email: string) => `Your message could not be sent just now. Could you write to ${email} directly?`,
+        /** No answer from the server, then one that was not expected. */
+        unreachable:
+          'The site could not be reached. What you wrote is still here; check your connection and try again.',
+        unexpected: (email: string) =>
+          `Your message could not be sent. What you wrote is still here; try again, or write to ${email}.`,
+        retry: 'Try again',
+        whatsapp: 'WhatsApp could not be opened. Check your connection and try again.',
       },
     },
     page: {
