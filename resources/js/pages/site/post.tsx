@@ -3,7 +3,7 @@ import Comments from '@/components/site/comments';
 import { cell, Cells } from '@/components/site/cells';
 import { GUTTER } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
-import { ReadingMeter } from '@/components/site/post-insights';
+import { readingProgress, ReadingMeter, useReadingPercent } from '@/components/site/post-insights';
 import { QuoteSelection } from '@/components/site/quote-selection';
 import { ShareIcons, useShareUrl } from '@/components/site/share';
 import { Button } from '@/ui/button';
@@ -91,15 +91,14 @@ function ReadingProgress({
       frame = 0;
       const element = target.current;
       if (!element || !bar.current) return;
-      const { top, height } = element.getBoundingClientRect();
-      const distance = height - window.innerHeight;
-      progress = distance <= 0 ? 1 : Math.min(1, Math.max(0, -top / distance));
-      // Nothing to scroll, nothing to show: the whole post is in the window.
-      bar.current.style.transform = `scaleX(${distance > 0 ? progress : 0})`;
+      // A text that fits the window has no progress: no line, no minutes left, no thank-you.
+      const measured = readingProgress(element);
+      progress = measured ?? 0;
+      bar.current.style.transform = `scaleX(${progress})`;
 
       if (!document.hidden && !welcoming) setTitle(titleFor());
 
-      if (progress >= 0.995 && !done && distance > 0) {
+      if (progress >= 0.995 && !done) {
         done = true;
         setFinished(true);
       }
@@ -554,10 +553,11 @@ function SidebarSection({ title, id, children }: { title: string; id: string; ch
  * each ruled off. Pinned under the site header; scrolls on its own if it is taller than
  * the window.
  */
-function Sidebar({ post, article, url }: { post: Post; article: React.RefObject<HTMLElement | null>; url: string }) {
+function Sidebar({ post, text, url }: { post: Post; text: React.RefObject<HTMLElement | null>; url: string }) {
   const t = useMessages();
   const ids = useMemo(() => post.outline.map((heading) => heading.id), [post.outline]);
   const active = useActiveSection(ids, { lastAtBottom: false });
+  const percent = useReadingPercent(text, post.readingMinutes);
   const hasOutline = post.outline.length >= MIN_OUTLINE;
 
   return (
@@ -571,9 +571,11 @@ function Sidebar({ post, article, url }: { post: Post; article: React.RefObject<
           </SidebarSection>
         )}
 
-        <div className="card rounded-3xl p-6">
-          <ReadingMeter target={article} minutes={post.readingMinutes} />
-        </div>
+        {percent !== null && (
+          <div className="card rounded-3xl p-6">
+            <ReadingMeter percent={percent} minutes={post.readingMinutes} />
+          </div>
+        )}
 
         <SidebarSection title={t.posts.writtenBy} id="sidebar-author">
           <AuthorCard />
@@ -702,7 +704,7 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
         image={{ url: post.image, alt: post.title }}
       />
 
-      <ReadingProgress target={article} title={post.title} minutes={post.readingMinutes} />
+      <ReadingProgress target={body} title={post.title} minutes={post.readingMinutes} />
       <QuoteSelection container={body} url={url} />
 
       <>
@@ -733,7 +735,7 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
               </div>
             </div>
 
-            <Sidebar post={post} article={article} url={url} />
+            <Sidebar key={post.publicId} post={post} text={body} url={url} />
           </div>
         </article>
 
