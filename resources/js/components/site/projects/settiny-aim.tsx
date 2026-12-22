@@ -81,7 +81,7 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     const hits = TARGETS.map(() => Infinity); // seconds since each was hit
-    let colors = { sage: '', cross: '', tones: ['', '', ''] };
+    let colors = { mint: '', cross: '', tones: ['', '', ''] };
     let width = 0;
     let height = 0;
     let level = 0;
@@ -96,7 +96,7 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
     const dress = () => {
       const style = getComputedStyle(element);
       colors = {
-        sage: style.getPropertyValue('--settiny').trim(),
+        mint: style.getPropertyValue('--settiny').trim(),
         cross: style.color,
         tones: TONES.map((tone) => style.getPropertyValue(tone).trim()),
       };
@@ -124,7 +124,7 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
       const angle = (yaw * Math.PI) / 180;
       const sin = Math.sin(angle);
       const cos = Math.cos(angle);
-      context.fillStyle = colors.sage;
+      context.fillStyle = colors.mint;
       for (let i = -13; i <= 13; i++) {
         for (let j = -13; j <= 13; j++) {
           const x = (i + 0.5) * cos - (j + 0.5) * sin;
@@ -415,7 +415,7 @@ export function AimPreview({ tools }: { tools: ReactNode }) {
     <>
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-20 bg-[radial-gradient(90%_60%_at_50%_30%,color-mix(in_oklab,var(--settiny)_22%,transparent),transparent),linear-gradient(color-mix(in_oklab,var(--settiny)_9%,var(--surface)),color-mix(in_oklab,var(--settiny)_16%,var(--surface)))]"
+        className="absolute inset-0 -z-20 bg-[radial-gradient(90%_60%_at_50%_30%,color-mix(in_oklab,var(--settiny-primary)_22%,transparent),transparent),linear-gradient(color-mix(in_oklab,var(--settiny-primary)_9%,var(--surface)),color-mix(in_oklab,var(--settiny-primary)_16%,var(--surface)))]"
       />
       <Aim cm360={cm360 ?? 40} className="min-h-52" />
 
