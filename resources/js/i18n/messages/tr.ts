@@ -323,7 +323,7 @@ const tr: Messages = {
       alpine: {
         short: 'MyBB ve Flarum forumlarına modern ve ücretsiz bir tema sunar.',
         summary:
-          'MyBB 1.8 ve Flarum 2 için modern, hepsi bir arada bir tema: baştan tasarlanan sayfalar, açık ve koyu mod, telefona uygun düzen ve içinde gelen topluluk özellikleri. Ücretsiz; Pro sürümleriyle daha fazlası.',
+          'MyBB\u00a01.8 ve Flarum\u00a02 için modern, hepsi bir arada bir tema: baştan tasarlanan sayfalar, açık ve koyu mod, telefona uygun düzen ve içinde gelen topluluk özellikleri. Ücretsiz; Pro sürümleriyle daha fazlası.',
         tags: ['MyBB', 'Flarum', 'Koyu mod'],
       },
       verim: {
@@ -457,12 +457,12 @@ const tr: Messages = {
       title: 'MyBB ve Flarum forumlarına bugünün görünümü.',
       /** The button to the showcase page, where the theme slides over the software's own look. */
       compare: (platform: string) => `Standart ${platform} ile karşılaştır`,
-      lead: 'Alpine, forumlar için hepsi bir arada bir tema: MyBB 1.8 için yapıldı, şimdi Flarum 2’de de var. Forumun her sayfasını yeniden tasarlıyor; açık ve koyu modda, telefonda da rahat çalışıyor. Üyelerin bugün beklediği topluluk özellikleri temanın içinde. Ücretsiz; Pro sürümleriyle daha fazlası.',
+      lead: 'Alpine, forumlar için hepsi bir arada bir tema: MyBB\u00a01.8 için yapıldı, şimdi Flarum\u00a02’de de var. Forumun her sayfasını yeniden tasarlıyor; açık ve koyu modda, telefonda da rahat çalışıyor. Üyelerin bugün beklediği topluluk özellikleri temanın içinde. Ücretsiz; Pro sürümleriyle daha fazlası.',
       description:
         'Alpine’in hikâyesi: MyBB 1.8 ve Flarum 2 için her sayfası yeniden tasarlanan, açık ve koyu modlu, telefona uygun bir tema; ücretsiz, Pro sürümleriyle.',
       figuresLabel: 'Rakamlarla',
       figures: [
-        { value: '2', label: 'forum yazılımı: MyBB 1.8 ve Flarum 2' },
+        { value: '2', label: 'forum yazılımı: MyBB\u00a01.8 ve Flarum\u00a02' },
         { value: '3.0', label: 'MyBB sürümü, Aralık 2026' },
         { value: '1.0', label: 'Flarum sürümü, Aralık 2026' },
         { value: '14 gün', label: 'MyBB’de ücretsiz Pro Max denemesi' },
@@ -533,7 +533,7 @@ const tr: Messages = {
           'MyBB’nin kendi işaretlemesini karşılayan bir uyumluluk katmanı, eklentilerin sayfalarını da açık ve koyu modda temaya uyduruyor.',
           'Erişilebilirlik baştan düşünüldü: her sayfada tek ana başlık, etiketli alanlar, her zaman görünen klavye odağı ve “hareketi azalt” ayarına uyum.',
           'Lisans anahtarları forumun kendi sunucusunda doğrulanıyor; hiçbir yere veri gönderilmiyor.',
-          'Flarum sürümü MyBB kodunun bir aktarımı değil: Flarum 2 için baştan yazılmış bir eklenti, aynı tasarım dilini ve özellikleri Flarum’a taşıyor.',
+          'Flarum sürümü MyBB kodunun bir aktarımı değil: Flarum\u00a02 için baştan yazılmış bir eklenti, aynı tasarım dilini ve özellikleri Flarum’a taşıyor.',
         ],
         stackLabel: 'Yapıldığı araçlar',
       },
@@ -545,7 +545,7 @@ const tr: Messages = {
         eyebrow: 'Flarum 2',
         title: 'Aynı tema, şimdi Flarum’da.',
         description:
-          'Alpine for Flarum, aynı görünümü Flarum 2’ye getiriyor: her sayfa yeniden tasarlandı, açık ve koyu mod, telefonda alt sekme çubuğu. Ücretsiz; Pro sürümüyle daha fazlası. Composer ile kuruluyor, kodu GitHub’da.',
+          'Alpine for Flarum, aynı görünümü Flarum\u00a02’ye getiriyor: her sayfa yeniden tasarlandı, açık ve koyu mod, telefonda alt sekme çubuğu. Ücretsiz; Pro sürümüyle daha fazlası. Composer ile kuruluyor, kodu GitHub’da.',
         shot: 'Alpine for Flarum ile konu listesi, açık modda: etiketler, istatistikler ve popüler konular',
         phone: 'Telefonda koyu mod, alttaki sekme çubuğuyla',
         tiers: [

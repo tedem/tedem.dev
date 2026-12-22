@@ -336,7 +336,7 @@ const en = {
       alpine: {
         short: 'Gives MyBB and Flarum forums a modern theme, free of charge.',
         summary:
-          'A modern, all-in-one theme for MyBB 1.8 and Flarum 2: every page redesigned, light and dark mode, a phone-friendly layout and community features built in. Free, with more in the Pro editions.',
+          'A modern, all-in-one theme for MyBB\u00a01.8 and Flarum\u00a02: every page redesigned, light and dark mode, a phone-friendly layout and community features built in. Free, with more in the Pro editions.',
         tags: ['MyBB', 'Flarum', 'Dark mode'],
       },
       verim: {
@@ -470,12 +470,12 @@ const en = {
       title: 'Today’s look for MyBB and Flarum forums.',
       /** The button to the showcase page, where the theme slides over the software's own look. */
       compare: (platform: string) => `Compare with standard ${platform}`,
-      lead: 'Alpine is an all-in-one theme for forums: made for MyBB 1.8, and now on Flarum 2 too. It redesigns every page of the forum, works in light and dark mode and feels at home on a phone. The community features members expect today come built in. Free, with more in the Pro editions.',
+      lead: 'Alpine is an all-in-one theme for forums: made for MyBB\u00a01.8, and now on Flarum\u00a02 too. It redesigns every page of the forum, works in light and dark mode and feels at home on a phone. The community features members expect today come built in. Free, with more in the Pro editions.',
       description:
         'The story of Alpine: a theme for MyBB 1.8 and Flarum 2 with every page redesigned, light and dark mode and a phone-friendly layout, free with Pro editions.',
       figuresLabel: 'In figures',
       figures: [
-        { value: '2', label: 'forum platforms: MyBB 1.8 and Flarum 2' },
+        { value: '2', label: 'forum platforms: MyBB\u00a01.8 and Flarum\u00a02' },
         { value: '3.0', label: 'MyBB version, December 2026' },
         { value: '1.0', label: 'Flarum version, December 2026' },
         { value: '14 days', label: 'free Pro Max trial on MyBB' },
@@ -543,7 +543,7 @@ const en = {
           'A compatibility layer that answers MyBB’s own markup makes plugins’ pages match the theme too, in light and dark mode.',
           'Accessibility was planned from the start: one main heading per page, labelled fields, keyboard focus always visible, and respect for “reduce motion”.',
           'License keys are checked on the forum’s own server; nothing is sent anywhere.',
-          'The Flarum version is not a port of the MyBB code: it is an extension written for Flarum 2 from the start, carrying the same design language and features over.',
+          'The Flarum version is not a port of the MyBB code: it is an extension written for Flarum\u00a02 from the start, carrying the same design language and features over.',
         ],
         stackLabel: 'Built with',
       },
@@ -555,7 +555,7 @@ const en = {
         eyebrow: 'Flarum 2',
         title: 'The same theme, now on Flarum.',
         description:
-          'Alpine for Flarum brings the same look to Flarum 2: every page redesigned, light and dark mode, a phone layout with a bottom tab bar. Free, with more in Pro. It installs with Composer, and its code is on GitHub.',
+          'Alpine for Flarum brings the same look to Flarum\u00a02: every page redesigned, light and dark mode, a phone layout with a bottom tab bar. Free, with more in Pro. It installs with Composer, and its code is on GitHub.',
         shot: 'The discussion list with Alpine for Flarum in light mode: tags, statistics and trending discussions',
         phone: 'Dark mode on a phone, with the tab bar at the bottom',
         tiers: [
