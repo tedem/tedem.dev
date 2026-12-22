@@ -60,7 +60,8 @@ final class ContactController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
-            'email' => ['required', 'string', 'email', 'max:255'],
+            // `email` alone takes "name@gmail", which no reply can reach; the form asks for a dot too.
+            'email' => ['required', 'string', 'email', 'regex:/\.[^\s@.]{2,}$/', 'max:255'],
             'topic' => ['required', 'string', Rule::in(self::TOPICS)],
             'message' => ['required', 'string', 'min:10', 'max:'.self::MAX_LENGTH],
             // Sent from a welcome page (WelcomeController): the platform its sender came from.
