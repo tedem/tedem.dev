@@ -884,7 +884,8 @@ const tr: Messages = {
   },
 
   errors: {
-    game: 'Ya da logoyu deliğe sürükle, ana sayfaya düş.',
+    game: 'Logoyu deliğe sürükle, ana sayfaya düş.',
+    gameLabel: 'Logoyu deliğe düşür, ana sayfaya git',
     label: (status) => `Hata ${status}`,
     403: {
       title: 'Erişim engellendi',
