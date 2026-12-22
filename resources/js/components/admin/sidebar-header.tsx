@@ -12,16 +12,16 @@ import { ArrowUpRight } from 'lucide-react';
  */
 export function AdminSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: BreadcrumbItemType[] }) {
   return (
-    <header className="pointer-events-none sticky top-0 z-10 shrink-0 px-2 pt-2 md:pr-2 md:pl-0">
+    <header className="@container pointer-events-none sticky top-0 z-10 shrink-0 px-2 pt-2 md:pr-2 md:pl-0">
       <div className="glass pointer-events-auto flex h-12 items-center gap-2 rounded-full pr-1.5 pl-2.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <SidebarTrigger className="rounded-full" />
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <SidebarTrigger />
           <Breadcrumbs breadcrumbs={breadcrumbs} />
         </div>
 
-        <Button variant="outline" size="sm" className="ml-auto" asChild>
+        <Button variant="outline" size="sm" className="@max-xs:size-8 @max-xs:px-0" asChild>
           <a href={home().url} target="_blank" rel="noopener noreferrer">
-            View site
+            <span className="@max-xs:sr-only">View site</span>
             <ArrowUpRight aria-hidden="true" />
             <span className="sr-only">(opens in a new tab)</span>
           </a>
