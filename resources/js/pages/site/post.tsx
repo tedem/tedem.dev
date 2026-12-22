@@ -578,10 +578,10 @@ function useEdgeFades(box: React.RefObject<HTMLElement | null>) {
 }
 
 /**
- * Beside the text on wide screens: contents, progress, the author, sharing and the feed.
- * Pinned under the site header; when it is taller than the window it scrolls on its own and
- * fades out where there is more. A control focused with the keyboard stops clear of the fades
- * (scroll padding).
+ * Beside the text on wide screens: contents with the progress under them, the author with
+ * sharing, and the feed. Pinned under the site header; when it is taller than the window it
+ * scrolls on its own and fades out where there is more. A control focused with the keyboard
+ * stops clear of the fades (scroll padding).
  */
 function Sidebar({ post, text, url }: { post: Post; text: React.RefObject<HTMLElement | null>; url: string }) {
   const t = useMessages();
@@ -601,27 +601,38 @@ function Sidebar({ post, text, url }: { post: Post; text: React.RefObject<HTMLEl
         className="no-scrollbar sticky top-24 -mx-4 max-h-[calc(100dvh-7rem)] scroll-py-16 overflow-y-auto [mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-top,0px),#000_calc(100%-var(--fade-bottom,0px)),transparent)] px-4 pb-4"
       >
         <div className="flex flex-col gap-3">
-          {hasOutline && (
-            <SidebarSection title={t.posts.onThisPage} id="sidebar-outline">
-              <nav aria-labelledby="sidebar-outline">
-                <OutlineLinks outline={post.outline} active={active} marker />
-              </nav>
-            </SidebarSection>
-          )}
-
-          {percent !== null && (
-            <div className="card rounded-3xl p-6">
-              <ReadingMeter percent={percent} minutes={post.readingMinutes} />
+          {(hasOutline || percent !== null) && (
+            <div className="card p-6">
+              {hasOutline && (
+                <nav aria-labelledby="sidebar-outline">
+                  <h2 id="sidebar-outline" className="text-muted-foreground mb-5 text-xs font-medium">
+                    {t.posts.onThisPage}
+                  </h2>
+                  <OutlineLinks outline={post.outline} active={active} marker />
+                </nav>
+              )}
+              {percent !== null && (
+                <div className={cn(hasOutline && 'border-border mt-6 border-t pt-5')}>
+                  <ReadingMeter percent={percent} minutes={post.readingMinutes} />
+                </div>
+              )}
             </div>
           )}
 
-          <SidebarSection title={t.posts.writtenBy} id="sidebar-author">
-            <AuthorCard />
-          </SidebarSection>
-
-          <SidebarSection title={t.posts.share.title} id="sidebar-share">
-            <ShareIcons title={post.title} url={url} />
-          </SidebarSection>
+          <div className="card p-6">
+            <section aria-labelledby="sidebar-author">
+              <h2 id="sidebar-author" className="text-muted-foreground mb-4 text-xs font-medium">
+                {t.posts.writtenBy}
+              </h2>
+              <AuthorCard />
+            </section>
+            <section aria-labelledby="sidebar-share" className="border-border mt-5 border-t pt-5">
+              <h2 id="sidebar-share" className="text-muted-foreground mb-3 text-xs font-medium">
+                {t.posts.share.title}
+              </h2>
+              <ShareIcons title={post.title} url={url} />
+            </section>
+          </div>
 
           <SidebarSection title={t.posts.subscribe.title} id="sidebar-subscribe">
             <Subscribe />
