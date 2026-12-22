@@ -297,8 +297,8 @@ function PostHeader({ post, commentCount }: { post: Post; commentCount: number }
 /* -------------------------------------------------------------------------- */
 
 /**
- * The sections, as links. In the sidebar the current one is marked by a short bar that
- * sits on the sidebar's rule, the way a bookmark sticks out of a page.
+ * The sections, as links. In the sidebar the current one is marked by a short bar beside
+ * it, inside the card.
  */
 function OutlineLinks({
   outline,
@@ -317,10 +317,7 @@ function OutlineLinks({
         return (
           <li key={heading.id} className="relative">
             {marker && current && (
-              <span
-                aria-hidden="true"
-                className="bg-foreground absolute -top-1.5 -bottom-1.5 -left-[calc(2rem+1.5px)] w-[3px]"
-              />
+              <span aria-hidden="true" className="bg-foreground absolute inset-y-0.5 -left-3 w-[3px] rounded-full" />
             )}
             <a
               href={`#${heading.id}`}
@@ -548,46 +545,88 @@ function SidebarSection({ title, id, children }: { title: string; id: string; ch
   );
 }
 
+/** How far the fades at the sidebar's top and bottom reach, in px. */
+const FADE = 56;
+
 /**
- * Beside the text on wide screens: contents, progress, the author, sharing and the feed,
- * each ruled off. Pinned under the site header; scrolls on its own if it is taller than
- * the window.
+ * Fades a scrolling box into the canvas at the edges it goes on past, by as much as is
+ * hidden there, so it never ends in a hard cut and nothing is dimmed at either end.
+ */
+function useEdgeFades(box: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const element = box.current;
+    if (!element) return;
+
+    const update = () => {
+      const above = element.scrollTop;
+      const below = element.scrollHeight - element.clientHeight - above;
+      element.style.setProperty('--fade-top', `${Math.min(FADE, Math.max(0, above))}px`);
+      element.style.setProperty('--fade-bottom', `${Math.min(FADE, Math.max(0, below))}px`);
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    if (element.firstElementChild) observer.observe(element.firstElementChild);
+    element.addEventListener('scroll', update, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      element.removeEventListener('scroll', update);
+    };
+  }, [box]);
+}
+
+/**
+ * Beside the text on wide screens: contents, progress, the author, sharing and the feed.
+ * Pinned under the site header; when it is taller than the window it scrolls on its own and
+ * fades out where there is more. A control focused with the keyboard stops clear of the fades
+ * (scroll padding).
  */
 function Sidebar({ post, text, url }: { post: Post; text: React.RefObject<HTMLElement | null>; url: string }) {
   const t = useMessages();
+  const box = useRef<HTMLDivElement>(null);
   const ids = useMemo(() => post.outline.map((heading) => heading.id), [post.outline]);
   const active = useActiveSection(ids, { lastAtBottom: false });
   const percent = useReadingPercent(text, post.readingMinutes);
   const hasOutline = post.outline.length >= MIN_OUTLINE;
 
+  useEdgeFades(box);
+
   return (
     <aside aria-label={t.posts.aboutPost} className="hidden pb-12 lg:block lg:pr-8 lg:pb-20">
-      <div className="sticky top-24 flex max-h-[calc(100dvh-7rem)] [scrollbar-width:thin] flex-col gap-3 overflow-y-auto pb-1">
-        {hasOutline && (
-          <SidebarSection title={t.posts.onThisPage} id="sidebar-outline">
-            <nav aria-labelledby="sidebar-outline">
-              <OutlineLinks outline={post.outline} active={active} marker />
-            </nav>
+      {/* The side padding leaves room for the cards' shadows, which the box would cut off. */}
+      <div
+        ref={box}
+        className="no-scrollbar sticky top-24 -mx-4 max-h-[calc(100dvh-7rem)] scroll-py-16 overflow-y-auto [mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-top,0px),#000_calc(100%-var(--fade-bottom,0px)),transparent)] px-4 pb-4"
+      >
+        <div className="flex flex-col gap-3">
+          {hasOutline && (
+            <SidebarSection title={t.posts.onThisPage} id="sidebar-outline">
+              <nav aria-labelledby="sidebar-outline">
+                <OutlineLinks outline={post.outline} active={active} marker />
+              </nav>
+            </SidebarSection>
+          )}
+
+          {percent !== null && (
+            <div className="card rounded-3xl p-6">
+              <ReadingMeter percent={percent} minutes={post.readingMinutes} />
+            </div>
+          )}
+
+          <SidebarSection title={t.posts.writtenBy} id="sidebar-author">
+            <AuthorCard />
           </SidebarSection>
-        )}
 
-        {percent !== null && (
-          <div className="card rounded-3xl p-6">
-            <ReadingMeter percent={percent} minutes={post.readingMinutes} />
-          </div>
-        )}
+          <SidebarSection title={t.posts.share.title} id="sidebar-share">
+            <ShareIcons title={post.title} url={url} />
+          </SidebarSection>
 
-        <SidebarSection title={t.posts.writtenBy} id="sidebar-author">
-          <AuthorCard />
-        </SidebarSection>
-
-        <SidebarSection title={t.posts.share.title} id="sidebar-share">
-          <ShareIcons title={post.title} url={url} />
-        </SidebarSection>
-
-        <SidebarSection title={t.posts.subscribe.title} id="sidebar-subscribe">
-          <Subscribe />
-        </SidebarSection>
+          <SidebarSection title={t.posts.subscribe.title} id="sidebar-subscribe">
+            <Subscribe />
+          </SidebarSection>
+        </div>
       </div>
     </aside>
   );
