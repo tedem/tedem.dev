@@ -29,7 +29,7 @@ use Throwable;
 final class ContactController extends Controller
 {
     /** Keep in step with resources/js/pages/site/contact.tsx. */
-    public const array TOPICS = ['web', 'mobile', 'game', 'desktop', 'other'];
+    public const array TOPICS = ['web', 'mobile', 'game', 'desktop', 'cad', 'other'];
 
     /** Same meaningless name as the comment form's, for the same reason (see CommentController). */
     public const string HONEYPOT = 'hp_field';

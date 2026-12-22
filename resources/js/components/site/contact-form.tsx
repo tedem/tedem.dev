@@ -36,7 +36,7 @@ import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 're
  */
 
 /** Keep in step with ContactController::TOPICS. */
-const TOPICS = ['web', 'mobile', 'game', 'desktop', 'other'] as const satisfies readonly Topic[];
+const TOPICS = ['web', 'mobile', 'game', 'desktop', 'cad', 'other'] as const satisfies readonly Topic[];
 
 /** Keep in step with ContactController::MAX_LENGTH and its `min:10`. */
 const MIN_LENGTH = 10;
@@ -361,16 +361,12 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
           {/* One row only where the card itself is wide enough for every name; the page's width does
               not tell, as the card shares it with the column beside it from lg. */}
           <div className="@container mt-3">
-            <div className="grid grid-cols-2 gap-2 @lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2 @lg:grid-cols-3 @2xl:grid-cols-6">
               {TOPICS.map((option) => {
                 const { icon: Icon } = TOPIC_LOOKS[option];
 
                 return (
-                  <label
-                    key={option}
-                    style={letterColors(option)}
-                    className="group/topic relative cursor-pointer @max-lg:last:col-span-2"
-                  >
+                  <label key={option} style={letterColors(option)} className="group/topic relative cursor-pointer">
                     <input
                       type="radio"
                       name="topic"
@@ -385,7 +381,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
                     />
                     <span
                       className={cn(
-                        'border-field bg-background/50 relative isolate flex h-24 flex-col justify-between overflow-hidden rounded-2xl border p-3.5 text-sm/tight font-medium transition-[border-color,box-shadow,translate,color] duration-300 @max-lg:group-last/topic:h-16 @max-lg:group-last/topic:flex-row @max-lg:group-last/topic:items-center @max-lg:group-last/topic:justify-start @max-lg:group-last/topic:gap-3',
+                        'border-field bg-background/50 relative isolate flex h-24 flex-col justify-between overflow-hidden rounded-2xl border p-3.5 text-sm/tight font-medium transition-[border-color,box-shadow,translate,color] duration-300',
                         'before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-(--tint-deep) before:to-[color-mix(in_oklab,var(--tint-deep)_72%,var(--tint))] before:opacity-0 before:transition-opacity before:duration-300',
                         'group-hover/topic:border-(--tint) group-hover/topic:shadow-[0_14px_30px_-14px_var(--tint)] motion-safe:group-hover/topic:-translate-y-1',
                         'peer-checked:border-transparent peer-checked:text-white peer-checked:shadow-[0_16px_36px_-14px_var(--tint)] peer-checked:before:opacity-100',
