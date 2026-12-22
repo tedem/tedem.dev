@@ -64,8 +64,6 @@ export type FeaturedProject = {
    * landing page has them), shown on /projects as "Buy <name>" buttons.
    */
   editions?: readonly { name: string; url: string }[];
-  /** Games it covers, as their own names (not translated). */
-  games?: readonly string[];
   /** The version now live, shown beside the address. */
   version?: string;
   /**
@@ -99,7 +97,6 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     host: 'settiny.com',
     icon: settinyIcon,
     version: '2.0',
-    games: ['Counter-Strike 2', 'VALORANT', 'Fortnite'],
     browsePath: '/players',
     localized: true,
   },

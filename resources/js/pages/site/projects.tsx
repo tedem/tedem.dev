@@ -7,7 +7,6 @@ import { tryAven } from '@/components/site/terminal';
 import { ProductDrawing } from '@/components/site/projects/drawings';
 import { FiberCable } from '@/components/site/projects/fiber-cable';
 import { LimonCheck } from '@/components/site/projects/limon-check';
-import { Settiny } from '@/components/site/projects/settiny';
 import SectionHeader from '@/components/site/section-header';
 import { Button } from '@/ui/button';
 import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
@@ -568,14 +567,9 @@ export default function ProjectsPage({
         title={t.projects.productsText}
         text={t.projects.productsDetail}
       >
-        {/* Settiny has a page of its own making; any other product gets the plain two cells. */}
-        {FEATURED_PROJECTS.map((project) =>
-          project.key === 'settiny' ? (
-            <Settiny key={project.key} project={project} />
-          ) : (
-            <Product key={project.key} project={project} />
-          ),
-        )}
+        {FEATURED_PROJECTS.map((project) => (
+          <Product key={project.key} project={project} />
+        ))}
       </Section>
 
       <Section

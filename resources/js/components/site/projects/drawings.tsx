@@ -20,6 +20,32 @@ const fade = (at = 0) => ({ 'data-fade': '', style: { '--at': `${at}ms` } as CSS
 
 const hair = 'color-mix(in oklab, var(--foreground) 16%, transparent)';
 
+/** Settiny: the aim on its way from one target to the next, the crosshair on the one it has reached. */
+function Aim() {
+  return (
+    <>
+      <path d="M60 100H222M378 100H540" stroke={hair} {...fade()} />
+      <circle cx="300" cy="100" r="70" stroke={hair} strokeDasharray="2 7" strokeWidth="1.5" {...fade(200)} />
+      <path d="M150 142C186 150 214 128 246 112" strokeWidth="2" {...line()} />
+      <path d="M354 86C388 68 414 54 444 56" strokeDasharray="2 7" strokeWidth="2" opacity="0.5" {...fade(1000)} />
+      <circle cx="150" cy="142" r="5" fill="currentColor" stroke="none" opacity="0.45" {...fade(100)} />
+      <circle cx="454" cy="57" r="10" fill="currentColor" fillOpacity="0.16" strokeOpacity="0.55" {...line(900)} />
+      <circle cx="300" cy="100" r="42" fill="currentColor" fillOpacity="0.12" strokeOpacity="0.55" {...line(400)} />
+      <path d="M300 48V84M300 116V152M248 100H284M316 100H352" strokeWidth="3" {...line(600)} />
+      <circle
+        cx="300"
+        cy="100"
+        r="5"
+        fill="currentColor"
+        stroke="none"
+        className="origin-center [transform-box:fill-box] motion-safe:animate-[drawing-ring_3s_ease-out_infinite]"
+        {...fade(900)}
+      />
+      <circle cx="300" cy="100" r="4" fill="currentColor" stroke="none" {...fade(900)} />
+    </>
+  );
+}
+
 /** Defter: the books as one line, up to today, and where it is heading. */
 function Ledger() {
   return (
@@ -335,10 +361,9 @@ function Slice() {
   );
 }
 
-type Drawn = Exclude<FeaturedProjectKey, 'settiny'>;
-
 /** Each drawing with its product's color. */
-export const DRAWINGS: Record<Drawn, { color: string; draw: () => ReactNode }> = {
+export const DRAWINGS: Record<FeaturedProjectKey, { color: string; draw: () => ReactNode }> = {
+  settiny: { color: 'text-settiny', draw: Aim },
   defter: { color: 'text-teal-600 dark:text-teal-400', draw: Ledger },
   alpine: { color: 'text-indigo-500 dark:text-indigo-400', draw: Peaks },
   verim: { color: 'text-emerald-600 dark:text-emerald-400', draw: Fields },
@@ -366,9 +391,8 @@ export function Sheet({ className, children }: { className?: string; children: R
   );
 }
 
-/** The product's drawing on /projects, or nothing for one that has none. */
+/** The product's drawing on /projects. */
 export function ProductDrawing({ product }: { product: FeaturedProjectKey }) {
-  if (product === 'settiny') return null;
   const { color, draw: Draw } = DRAWINGS[product];
 
   return (
