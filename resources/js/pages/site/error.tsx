@@ -10,7 +10,8 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 /*
  * The site's error page, rendered by App\Exceptions\RenderErrorPage for 403, 404,
  * and (outside debug mode) 500 and 503. Laid out like the laravel.com 404: the title,
- * what went wrong (with the requested path), two buttons, then the main pages as cells.
+ * what went wrong (with the requested path), two buttons, then the main pages as cells. A 404
+ * has a scene beside the text: the logo and the hole it can fall through (HoleGame).
  */
 
 type Status = 403 | 404 | 500 | 503;
@@ -40,41 +41,54 @@ export default function ErrorPage({ status }: { status: Status }) {
     <>
       <Head title={`${status} ${title}`} />
 
-      <section className={cn('flex min-h-[36rem] flex-col justify-center gap-6 pt-24 pb-16', GUTTER)}>
-        <p className="glass text-muted-foreground w-fit rounded-full px-2.5 py-1 text-xs font-medium tabular-nums">
-          {t.errors.label(status)}
-        </p>
-        <h1 className="text-[2.25rem]/[1.1] font-medium tracking-[-0.04em] text-pretty sm:text-[3rem]/[1.05]">
-          {title}
-        </h1>
-        <p className="text-muted-foreground max-w-[37.25rem] text-[1.0625rem]/[1.5] tracking-[-0.01em] text-pretty">
-          {status === 404 && (
-            <>
-              <code className="bg-muted text-foreground rounded-md px-1.5 py-0.5 font-mono text-[0.875em] break-all">
+      <section
+        className={cn(
+          'grid min-h-[36rem] content-center items-center gap-x-4 gap-y-10 pt-24 pb-16',
+          // On the same columns as the four cards below, so the game stands over the last two.
+          status === 404 && 'lg:grid-cols-2',
+          GUTTER,
+        )}
+      >
+        <div className="flex min-w-0 flex-col gap-6">
+          <p className="glass text-muted-foreground w-fit rounded-full px-2.5 py-1 text-xs font-medium tabular-nums">
+            {t.errors.label(status)}
+          </p>
+          <h1 className="text-[2.25rem]/[1.1] font-medium tracking-[-0.04em] text-pretty sm:text-[3rem]/[1.05]">
+            {title}
+          </h1>
+          <div className="flex max-w-[37.25rem] flex-col gap-3 text-[1.0625rem]/[1.5] tracking-[-0.01em]">
+            {status === 404 && (
+              <code className="bg-muted line-clamp-2 w-fit rounded-md px-1.5 py-0.5 font-mono text-[0.875em] break-all">
                 {path}
               </code>
-              <br />
-            </>
-          )}
-          {message}
-        </p>
+            )}
+            <p className="text-muted-foreground text-pretty">{message}</p>
+          </div>
 
-        <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-          <Button size="lg" className="max-sm:h-12" asChild>
-            <Link href={home}>
-              <ArrowLeft aria-hidden="true" />
-              {t.common.backHome}
-            </Link>
-          </Button>
-          <Button size="lg" variant="outline" className="max-sm:h-12" asChild>
-            <Link href={routes.contact().url}>
-              {t.errors.reportProblem}
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
+          <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+            <Button size="lg" className="max-sm:h-12" asChild>
+              <Link href={home}>
+                <ArrowLeft aria-hidden="true" />
+                {t.common.backHome}
+              </Link>
+            </Button>
+            <Button size="lg" variant="outline" className="max-sm:h-12" asChild>
+              <Link href={routes.contact().url}>
+                {t.errors.reportProblem}
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
         </div>
 
-        {status === 404 && <HoleGame href={home} hint={t.errors.game} />}
+        {status === 404 && (
+          <HoleGame
+            href={home}
+            label={t.errors.gameLabel}
+            hint={t.errors.game}
+            className="sm:min-h-[280px] lg:min-h-[420px]"
+          />
+        )}
       </section>
 
       <nav aria-labelledby="error-nav-title" className="pb-24 lg:pb-32">

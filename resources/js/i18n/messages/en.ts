@@ -902,7 +902,8 @@ const en = {
   },
 
   errors: {
-    game: 'Or drag the logo into the hole and fall through to the home page.',
+    game: 'Drag the logo into the hole and fall through to the home page.',
+    gameLabel: 'Drop the logo into the hole and go to the home page',
     label: (status: number) => `Error ${status}`,
     403: {
       title: 'Access denied',
