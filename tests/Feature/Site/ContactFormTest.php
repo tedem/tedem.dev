@@ -66,6 +66,7 @@ test('a message needs a name, an email address, a known topic and a few words', 
 })->with([
     'no name' => [['name' => ''], 'name'],
     'bad email' => [['email' => 'not-an-email'], 'email'],
+    'email without a full domain' => [['email' => 'ada@example'], 'email'],
     'unknown topic' => [['topic' => 'crypto'], 'topic'],
     'too short' => [['message' => 'Hi'], 'message'],
     'too long' => [['message' => str_repeat('a', 5001)], 'message'],
