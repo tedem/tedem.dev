@@ -1,3 +1,4 @@
+import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
 import InputError from '@/components/shared/form/input-error';
 import { Badge } from '@/ui/badge';
@@ -70,18 +71,18 @@ function CurrentWorkForm({
           </p>
         </div>
         {currentWork && (
-          <Form
-            {...clearCurrentWork.form()}
-            options={{ preserveScroll: true }}
-            onBefore={() => window.confirm('Clear Now? The card leaves the welcome pages at once.')}
-          >
-            {({ processing }) => (
-              <Button type="submit" variant="ghost" size="sm" disabled={processing}>
+          <ConfirmDelete
+            action={clearCurrentWork()}
+            title={`Clear “${currentWork.title}”?`}
+            description="The card leaves the welcome pages at once and its texts are deleted for good. This cannot be undone."
+            confirmLabel="Clear Now"
+            trigger={
+              <Button type="button" variant="ghost" size="sm">
                 <Eraser aria-hidden="true" />
                 Clear
               </Button>
-            )}
-          </Form>
+            }
+          />
         )}
       </div>
 
@@ -240,24 +241,27 @@ export default function StatusesIndex({
                   </div>
                 </div>
 
-                <Form
-                  {...destroy.form(status.id)}
-                  options={{ preserveScroll: true }}
-                  onBefore={() => window.confirm('Delete this status? It leaves the home page at once.')}
-                >
-                  {({ processing }) => (
-                    <Button
-                      type="submit"
-                      variant="ghost"
-                      size="icon-sm"
-                      disabled={processing}
-                      aria-label="Delete status"
-                      title="Delete"
-                    >
+                <ConfirmDelete
+                  action={destroy(status.id)}
+                  title="Delete this status?"
+                  description={
+                    <>
+                      <p className="text-foreground line-clamp-3">“{status.body}”</p>
+                      <p>
+                        {status.isActive
+                          ? 'It leaves the home page at once and is deleted for good.'
+                          : 'It has already left the home page; this removes it from the record too.'}{' '}
+                        This cannot be undone.
+                      </p>
+                    </>
+                  }
+                  confirmLabel="Delete status"
+                  trigger={
+                    <Button type="button" variant="ghost" size="icon-sm" aria-label="Delete status" title="Delete">
                       <Trash2 aria-hidden="true" />
                     </Button>
-                  )}
-                </Form>
+                  }
+                />
               </li>
             ))}
           </ul>

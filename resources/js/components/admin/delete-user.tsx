@@ -33,11 +33,10 @@ export default function DeleteUser() {
               Delete account
             </Button>
           </DialogTrigger>
-          <DialogContent>
-            <DialogTitle>Are you sure you want to delete your account?</DialogTitle>
-            <DialogDescription>
-              Once your account is deleted, all of its resources and data will also be permanently deleted. Please enter
-              your password to confirm you would like to permanently delete your account.
+          <DialogContent className="p-gutter max-h-[calc(100dvh-2rem)] overflow-y-auto sm:p-6">
+            <DialogTitle>Delete your account?</DialogTitle>
+            <DialogDescription className="-mt-4 leading-6 text-pretty">
+              The account and everything in it are deleted for good. Enter your password to confirm.
             </DialogDescription>
 
             <Form
@@ -67,7 +66,7 @@ export default function DeleteUser() {
                     <InputError message={errors.password} />
                   </div>
 
-                  <DialogFooter className="gap-2">
+                  <DialogFooter>
                     <DialogClose asChild>
                       <Button variant="secondary" onClick={() => resetAndClearErrors()}>
                         Cancel

@@ -7,6 +7,7 @@ import { Textarea } from '@/ui/textarea';
 import { cn } from '@/lib/utils';
 import { approve, destroy, index, reply, update } from '@/routes/admin/comments';
 import type { AdminComment, AdminPagination, CommentFilter } from '@/types';
+import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
 import FilterTabs from '@/components/admin/filter-tabs';
 import Pager from '@/components/admin/pager';
@@ -161,6 +162,7 @@ function EditForm({ comment, onDone }: { comment: AdminComment; onDone: () => vo
 function CommentCard({ comment }: { comment: AdminComment }) {
   const [mode, setMode] = useState<'view' | 'reply' | 'edit'>('view');
   const pending = comment.approvedAt === null;
+  const isReply = comment.parent !== null;
 
   return (
     <li className={cn('card relative overflow-hidden rounded-3xl p-5 md:p-6', pending && 'ring-brand/40 ring-1')}>
@@ -245,25 +247,26 @@ function CommentCard({ comment }: { comment: AdminComment }) {
             Edit
           </Button>
 
-          <Form
-            {...destroy.form(comment.id)}
-            options={{ preserveScroll: true }}
-            onBefore={() =>
-              window.confirm(
-                comment.parent === null
-                  ? `Delete the comment by ${comment.name} and its replies? This cannot be undone.`
-                  : `Delete the reply by ${comment.name}? This cannot be undone.`,
-              )
+          <ConfirmDelete
+            action={destroy(comment.id)}
+            title={`Delete the ${isReply ? 'reply' : 'comment'} by ${comment.name}?`}
+            description={
+              <>
+                <p className="text-foreground line-clamp-3">“{comment.body}”</p>
+                <p>
+                  {isReply ? 'The reply is' : 'The comment and any replies to it are'} deleted for good. This cannot be
+                  undone.
+                </p>
+              </>
             }
-            className="ml-auto"
-          >
-            {({ processing }) => (
-              <Button type="submit" variant="ghost" size="sm" disabled={processing} className="text-destructive">
+            confirmLabel={isReply ? 'Delete reply' : 'Delete comment'}
+            trigger={
+              <Button type="button" variant="ghost" size="sm" className="text-destructive ml-auto">
                 <Trash2 aria-hidden="true" />
                 Delete
               </Button>
-            )}
-          </Form>
+            }
+          />
         </div>
       )}
     </li>

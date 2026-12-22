@@ -1,10 +1,11 @@
 import PostController from '@/actions/App/Http/Controllers/Admin/PostController';
+import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
 import PostForm from '@/components/admin/post-form';
 import { Button } from '@/ui/button';
 import { index } from '@/routes/admin/posts';
 import type { EditablePost } from '@/types';
-import { Form, Head } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
 
 export default function EditPost({ post }: { post: EditablePost }) {
@@ -16,21 +17,21 @@ export default function EditPost({ post }: { post: EditablePost }) {
         {/* Keyed by id, so switching posts starts from that post's values. */}
         <PostForm key={post.id} post={post} />
 
-        <Form
-          {...PostController.destroy.form(post.id)}
-          onBefore={() => window.confirm(`Delete "${post.title}"? This cannot be undone.`)}
-          className="border-destructive/25 bg-destructive/[0.03] mt-2 flex items-center justify-between gap-4 rounded-3xl border p-5"
-        >
-          {({ processing }) => (
-            <>
-              <p className="text-muted-foreground text-sm">Deleting removes the post from the site for good.</p>
-              <Button type="submit" variant="destructive" disabled={processing}>
+        <div className="border-destructive/25 bg-destructive/[0.03] mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-3xl border p-5">
+          <p className="text-muted-foreground text-sm">Deleting removes the post from the site for good.</p>
+          <ConfirmDelete
+            action={PostController.destroy(post.id)}
+            title={`Delete “${post.title}”?`}
+            description="The post, its comments and its read counts are deleted for good, and its address stops working. This cannot be undone."
+            confirmLabel="Delete post"
+            trigger={
+              <Button type="button" variant="destructive">
                 <Trash2 aria-hidden="true" />
                 Delete post
               </Button>
-            </>
-          )}
-        </Form>
+            }
+          />
+        </div>
       </AdminPage>
     </>
   );

@@ -1,30 +1,10 @@
 import { KeyRound, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { destroy } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegistrationController';
+import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import { Button } from '@/ui/button';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogTitle,
-  DialogTrigger,
-} from '@/ui/dialog';
 import type { Passkey } from '@/types/auth';
 
-type Props = {
-  passkey: Passkey;
-  onDelete: (id: number, onError: () => void) => void;
-};
-
-export default function PasskeyItem({ passkey, onDelete }: Props) {
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  const handleDelete = () => {
-    setIsDeleting(true);
-    onDelete(passkey.id, () => setIsDeleting(false));
-  };
-
+export default function PasskeyItem({ passkey }: { passkey: Passkey }) {
   return (
     <div className="flex items-center justify-between border-b p-4 last:border-b-0">
       <div className="flex items-center gap-4">
@@ -52,29 +32,18 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
         </div>
       </div>
 
-      <Dialog>
-        <DialogTrigger asChild>
+      <ConfirmDelete
+        action={destroy(passkey.id)}
+        title={`Remove “${passkey.name}”?`}
+        description="You will no longer be able to sign in with this passkey. You can add a new one at any time."
+        confirmLabel="Remove passkey"
+        trigger={
           <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10 hover:text-destructive">
             <Trash2 className="h-4 w-4" />
-            <span className="sr-only">Remove</span>
+            <span className="sr-only">Remove {passkey.name}</span>
           </Button>
-        </DialogTrigger>
-        <DialogContent>
-          <DialogTitle>Remove passkey</DialogTitle>
-          <DialogDescription>
-            Are you sure you want to remove the "{passkey.name}" passkey? You will no longer be able to use it to sign
-            in.
-          </DialogDescription>
-          <DialogFooter className="gap-2">
-            <DialogClose asChild>
-              <Button variant="secondary">Cancel</Button>
-            </DialogClose>
-            <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
-              {isDeleting ? 'Removing...' : 'Remove passkey'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        }
+      />
     </div>
   );
 }

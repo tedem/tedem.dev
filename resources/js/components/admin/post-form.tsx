@@ -1,4 +1,5 @@
 import PostController from '@/actions/App/Http/Controllers/Admin/PostController';
+import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import { isApple, MarkdownToolbar, useMarkdownKeys } from '@/components/admin/markdown-toolbar';
 import PostStatusBadge from '@/components/admin/post-status-badge';
 import InputError from '@/components/shared/form/input-error';
@@ -13,6 +14,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { preview as previewRoute } from '@/routes/admin/posts';
 import { type Locale, LOCALES } from '@/i18n';
 import type { EditablePost } from '@/types';
+import { type GlobalEvent } from '@inertiajs/core';
 import { Form, router, usePage } from '@inertiajs/react';
 import { Eye, ExternalLink, FileText, PenLine } from 'lucide-react';
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -125,10 +127,15 @@ function useAutoGrow(textarea: RefObject<HTMLTextAreaElement | null>, value: str
 }
 
 /**
- * Asks before leaving with unsaved changes: closing or reloading the tab (the browser's own
- * prompt) and following a link inside the admin. Saving and deleting are not leaving.
+ * Asks before leaving with unsaved changes: following a link inside the admin opens the
+ * dialog, and going on repeats that visit. Closing or reloading the tab can only show the
+ * browser's own prompt. Saving and deleting are not leaving.
  */
 function UnsavedChangesGuard({ dirty }: { dirty: boolean }) {
+  const [visit, setVisit] = useState<GlobalEvent<'before'>['detail']['visit'] | null>(null);
+  const [open, setOpen] = useState(false);
+  const leaving = useRef(false);
+
   useEffect(() => {
     if (!dirty) return;
 
@@ -136,9 +143,13 @@ function UnsavedChangesGuard({ dirty }: { dirty: boolean }) {
     window.addEventListener('beforeunload', onBeforeUnload);
 
     const removeRouterGuard = router.on('before', (event) => {
-      if (event.detail.visit.method !== 'get') return;
+      const next = event.detail.visit;
+      // Hovering a menu link only loads it ahead.
+      if (next.method !== 'get' || next.prefetch || leaving.current) return;
 
-      return window.confirm('You have unsaved changes. Leave without saving?');
+      setVisit(next);
+      setOpen(true);
+      return false;
     });
 
     return () => {
@@ -147,7 +158,31 @@ function UnsavedChangesGuard({ dirty }: { dirty: boolean }) {
     };
   }, [dirty]);
 
-  return null;
+  function leave() {
+    if (!visit) return;
+
+    leaving.current = true;
+    router.visit(visit.url, {
+      preserveScroll: visit.preserveScroll,
+      preserveState: visit.preserveState,
+      replace: visit.replace,
+      // Still here, for example without a connection: ask again next time.
+      onFinish: () => (leaving.current = false),
+    });
+    setOpen(false);
+  }
+
+  return (
+    <ConfirmDialog
+      open={open}
+      onOpenChange={setOpen}
+      title="Leave without saving?"
+      description="Your changes to this post are not saved and will be lost."
+      confirmLabel="Discard changes"
+      cancelLabel="Keep editing"
+      onConfirm={leave}
+    />
+  );
 }
 
 /** Same pace as App\Models\Post::readingMinutes() on the server. */
@@ -372,6 +407,8 @@ export default function PostForm({ post }: { post?: EditablePost }) {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 's') {
         event.preventDefault();
+        // Not behind a question that is still open, such as "Leave without saving?".
+        if (document.querySelector('[data-slot=dialog-content][data-state=open]')) return;
         if (!save.current?.disabled) save.current?.click();
       }
     };

@@ -23,7 +23,13 @@ export default function AdminPage({
       <header className="relative isolate px-4 pt-10 pb-8 md:px-6 lg:px-8 lg:pt-14 lg:pb-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <Title className="text-[1.75rem]/[1.15] font-medium tracking-[-0.03em] text-balance">{title}</Title>
+            {/* Takes focus when what had it is gone, after a deletion. */}
+            <Title
+              tabIndex={-1}
+              className="text-[1.75rem]/[1.15] font-medium tracking-[-0.03em] text-balance outline-none"
+            >
+              {title}
+            </Title>
             {description && (
               <p className="text-muted-foreground max-w-2xl text-[0.9375rem]/6 text-pretty">{description}</p>
             )}
