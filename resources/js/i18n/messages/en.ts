@@ -311,7 +311,7 @@ const en = {
       features: ['Player settings', 'Gear', 'Your profile and team finder', 'Tools'],
       calculator: {
         title: 'A taste: your eDPI',
-        text: 'The number Settiny compares players by. Enter your own and see where you stand.',
+        text: 'eDPI is the number Settiny compares players by. Enter your own values and see how far your mouse travels for a full turn in CS2.',
         dpi: 'Mouse DPI',
         sensitivity: 'In-game sensitivity',
         edpi: 'eDPI',

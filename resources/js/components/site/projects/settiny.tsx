@@ -1,16 +1,12 @@
-import { cell } from '@/components/site/cells';
 import { GUTTER } from '@/components/site/container';
 import { ProductStatus } from '@/components/site/project-cells';
-import { AimPreview, parseNumber, turnLength } from '@/components/site/projects/settiny-aim';
+import { AimPreview } from '@/components/site/projects/settiny-aim';
 import { Button } from '@/ui/button';
-import { Input } from '@/ui/input';
-import { Label } from '@/ui/label';
 import { type FeaturedProject, projectUrl } from '@/content/projects';
-import { LOCALES, useLocale, useMessages, useRoutes } from '@/i18n';
+import { useLocale, useMessages, useRoutes } from '@/i18n';
 import { Link } from '@inertiajs/react';
 import { cn } from '@/lib/utils';
 import { ArrowRight, ArrowUpRight, Crosshair, Mouse, type LucideIcon, UserPlus, Wrench } from 'lucide-react';
-import { useId, useState } from 'react';
 
 /*
  * Settiny on /projects: one card like the other products', dressed in its own colours (the
@@ -30,7 +26,7 @@ const GAME_TONES: Record<string, string> = {
 };
 
 /** The way to the rest of Settiny's tools. */
-function MoreTools({ project, className }: { project: FeaturedProject; className?: string }) {
+export function MoreTools({ project, className }: { project: FeaturedProject; className?: string }) {
   const t = useMessages();
 
   return (
@@ -44,80 +40,6 @@ function MoreTools({ project, className }: { project: FeaturedProject; className
       <span className="sr-only"> {t.common.opensInNewTab}</span>
       <ArrowUpRight className="ml-0.5 inline size-3.5 align-[-0.125em]" aria-hidden="true" />
     </a>
-  );
-}
-
-/**
- * DPI and sensitivity in, eDPI and the CS2 cm/360 out, as the visitor types. A cell of its
- * own, on Settiny's page; its card has AimPreview (settiny-aim.tsx).
- */
-export function Calculator({ project }: { project: FeaturedProject }) {
-  const t = useMessages();
-  const copy = t.projects.settiny.calculator;
-  const locale = useLocale();
-  const intl = LOCALES[locale].intl;
-  const id = useId();
-  const [dpi, setDpi] = useState('800');
-  const [sensitivity, setSensitivity] = useState('1.25');
-
-  const dpiValue = parseNumber(dpi);
-  const sensitivityValue = parseNumber(sensitivity);
-  const edpi = dpiValue && sensitivityValue ? dpiValue * sensitivityValue : null;
-  const cm360 = edpi ? turnLength(edpi) : null;
-  const format = (value: number | null, digits: number) =>
-    value === null ? '–' : new Intl.NumberFormat(intl, { maximumFractionDigits: digits }).format(value);
-
-  const result = 'rounded-2xl bg-[color-mix(in_oklab,var(--settiny)_10%,var(--surface))] px-4 py-3';
-  const figure = 'mt-1 text-2xl font-medium tracking-[-0.03em] tabular-nums';
-
-  return (
-    <div className={cn(cell, 'flex flex-col gap-6')}>
-      <div>
-        <h3 className="text-base font-medium tracking-[-0.015em]">{copy.title}</h3>
-        <p className="text-muted-foreground mt-1 text-sm/6 text-pretty">{copy.text}</p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor={`${id}-dpi`}>{copy.dpi}</Label>
-          <Input
-            id={`${id}-dpi`}
-            inputMode="numeric"
-            autoComplete="off"
-            value={dpi}
-            onChange={(event) => setDpi(event.target.value)}
-            aria-invalid={dpiValue === null ? true : undefined}
-            className="mt-2 h-10 tabular-nums"
-          />
-        </div>
-        <div>
-          <Label htmlFor={`${id}-sensitivity`}>{copy.sensitivity}</Label>
-          <Input
-            id={`${id}-sensitivity`}
-            inputMode="decimal"
-            autoComplete="off"
-            value={sensitivity}
-            onChange={(event) => setSensitivity(event.target.value)}
-            aria-invalid={sensitivityValue === null ? true : undefined}
-            className="mt-2 h-10 tabular-nums"
-          />
-        </div>
-      </div>
-
-      <dl className="grid grid-cols-2 gap-2" aria-live="polite">
-        <div className={result}>
-          <dt className="text-muted-foreground text-xs font-medium">{copy.edpi}</dt>
-          <dd className={cn(figure, 'text-settiny')}>{format(edpi, 0)}</dd>
-        </div>
-        <div className={result}>
-          <dt className="text-muted-foreground text-xs font-medium">{copy.cm360}</dt>
-          <dd className={figure}>{format(cm360, 1)}</dd>
-        </div>
-      </dl>
-      <p className="text-muted-foreground -mt-3 text-xs">{copy.cm360Help}</p>
-
-      <MoreTools project={project} className="mt-auto self-start text-sm" />
-    </div>
   );
 }
 
