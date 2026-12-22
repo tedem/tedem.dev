@@ -185,7 +185,8 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
  * First-visit banner. Not modal: the page stays usable behind it, and it is a
  * labelled region so screen reader users can find it. Accept and reject sit side by side
  * at the same size; neither choice is hidden behind another step. On a phone it is tighter
- * (no label row, smaller padding) so it leaves most of the first screen to the page.
+ * (no label row, smaller padding) so it leaves most of the first screen to the page; held
+ * sideways, it is a low, wide bar with the text beside the answers, clear of the notch.
  */
 function Banner() {
   const t = useMessages();
@@ -198,11 +199,12 @@ function Banner() {
         'fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 sm:inset-x-auto sm:left-6 sm:w-[25rem] md:bottom-6',
         // Never over the header: on a short screen or with large text the text scrolls, the answers stay.
         'glass glass-thick flex max-h-[calc(100dvh-84px-4.75rem)] flex-col overflow-hidden rounded-3xl md:max-h-[calc(100dvh-6.5rem)]',
+        'sideways:left-[max(0.75rem,env(safe-area-inset-left))] sideways:right-[max(0.75rem,env(safe-area-inset-right))] sideways:mx-auto sideways:w-auto sideways:max-w-4xl sideways:flex-row sideways:md:bottom-[max(0.75rem,env(safe-area-inset-bottom))]',
         'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300',
       )}
     >
-      <div className="min-h-0 overflow-y-auto p-4 sm:p-6">
-        <div className="mb-4 flex items-center justify-between gap-4 max-sm:hidden">
+      <div className="sideways:flex sideways:flex-1 sideways:flex-col sideways:[justify-content:safe_center] sideways:py-3 sideways:pr-2 sideways:pl-5 min-h-0 overflow-y-auto p-4 sm:p-6">
+        <div className="sideways:hidden mb-4 flex items-center justify-between gap-4 max-sm:hidden">
           <Eyebrow />
           <TrackingStatus />
         </div>
@@ -213,23 +215,34 @@ function Banner() {
         >
           {t.cookies.title}
         </h2>
-        <p className="text-muted-foreground mt-1.5 text-sm/5 text-pretty sm:mt-2 sm:text-sm/6">{t.cookies.text}</p>
+        <p className="text-muted-foreground sideways:mt-1 sideways:text-[0.8125rem]/[1.4] mt-1.5 text-sm/5 text-pretty sm:mt-2 sm:text-sm/6">
+          {t.cookies.text}
+        </p>
       </div>
 
       {/* Accept and reject at the same size: neither answer is nudged. */}
-      <div className="border-border flex shrink-0 flex-col gap-1 border-t p-4 pt-3 sm:gap-2 sm:p-6 sm:pt-5">
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.75rem),1fr))] gap-2">
-          <Button type="button" variant="outline" className="max-sm:px-2" onClick={rejectAll}>
+      <div className="border-border sideways:w-[min(50%,19rem)] sideways:justify-center sideways:gap-[4px] sideways:border-t-0 sideways:py-[min(0.75rem,8px)] sideways:pr-4 sideways:pl-3 flex shrink-0 flex-col gap-1 border-t p-4 pt-3 sm:gap-2 sm:p-6 sm:pt-5">
+        <div className="sideways:gap-y-[4px] grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.75rem),1fr))] gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="sideways:h-[min(2.25rem,38px)] sideways:px-2 sideways:leading-none max-sm:px-2"
+            onClick={rejectAll}
+          >
             {t.cookies.rejectAll}
           </Button>
-          <Button type="button" className="max-sm:px-2" onClick={acceptAll}>
+          <Button
+            type="button"
+            className="sideways:h-[min(2.25rem,38px)] sideways:px-2 sideways:leading-none max-sm:px-2"
+            onClick={acceptAll}
+          >
             {t.cookies.acceptAll}
           </Button>
         </div>
         <Button
           type="button"
           variant="ghost"
-          className="text-muted-foreground w-full max-sm:h-8"
+          className="text-muted-foreground sideways:h-[min(2rem,38px)] sideways:leading-none w-full max-sm:h-8"
           onClick={() => setCookieSettingsOpen(true)}
         >
           {t.cookies.customize}

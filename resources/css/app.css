@@ -67,6 +67,13 @@
   }
 }
 
+/* A phone held sideways: wide enough for two columns, with little height to spare. */
+@custom-variant sideways {
+  @media (max-height: 500px) and (min-width: 560px) {
+    @slot;
+  }
+}
+
 /*
  * Apple's guidelines ask for at least 44×44 pt under a finger. A control drawn smaller keeps
  * its look and gets an invisible area of that size around its center, on touch screens only.
