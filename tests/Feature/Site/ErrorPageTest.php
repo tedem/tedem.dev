@@ -14,6 +14,21 @@ test('unknown urls render the error page with a 404', function (): void {
             ->has('appUrl'));
 });
 
+test('the error page has the asset version of the other pages, so leaving it is not a full load', function (): void {
+    $version = null;
+    $this->get('/')->assertInertia(function (Assert $page) use (&$version): void {
+        $version = $page->toArray()['version'];
+    });
+
+    expect($version)->not->toBeEmpty();
+
+    $this->get('/this-page-does-not-exist')
+        ->assertInertia(fn (Assert $page): Assert => $page->where('status', 404)->etc())
+        ->assertInertia(function (Assert $page) use (&$version): void {
+            expect($page->toArray()['version'])->toBe($version);
+        });
+});
+
 test('forbidden pages render the error page with a 403', function (): void {
     Route::get('/_test/forbidden', fn () => abort(403));
 

@@ -32,12 +32,16 @@ final class RenderErrorPage
 
         // Unknown URLs fail before any route middleware runs: SetLocale never set the
         // language, so it comes from the path (/en/... is English), and the shared props
-        // (site name, app URL, time) that the layout and page need are added here.
+        // (site name, app URL, time) that the layout and page need are added here. So is the
+        // asset version: without it, Inertia takes the next page for a new release and loads
+        // it from scratch.
         if ($request->route() === null) {
             app()->setLocale(Locale::fromPath($request->path())->value);
         }
 
-        Inertia::share(resolve(HandleInertiaRequests::class)->share($request));
+        $inertia = resolve(HandleInertiaRequests::class);
+        Inertia::version(fn (): ?string => $inertia->version($request));
+        Inertia::share($inertia->share($request));
 
         return Inertia::render('site/error', ['status' => $status])
             ->toResponse($request)
