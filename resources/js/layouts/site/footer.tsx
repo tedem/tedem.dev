@@ -300,9 +300,10 @@ export default function Footer() {
   const routes = useRoutes();
   const pages = useSitePages();
   const legal = useLegalTitles();
-  const { url } = usePage();
+  const { url, component } = usePage();
   const path = url.split(/[?#]/)[0];
-  const showInvitation = path !== routes.home().url && path !== routes.contact().url;
+  // Not on the pages that end with an invitation or a form of their own.
+  const showInvitation = path !== routes.home().url && path !== routes.contact().url && component !== 'site/welcome';
 
   // The brand with the visitor's settings beside it, then two short lists of links, then one
   // line with the copyright on the left and the accounts on the right. Contact details are in the
