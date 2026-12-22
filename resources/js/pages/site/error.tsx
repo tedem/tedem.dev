@@ -66,7 +66,7 @@ export default function ErrorPage({ status }: { status: Status }) {
         {status === 404 && <HoleGame href={routes.home().url} hint={t.errors.game} />}
       </section>
 
-      <nav aria-labelledby="error-nav-title">
+      <nav aria-labelledby="error-nav-title" className="pb-24 lg:pb-32">
         <h2 id="error-nav-title" className="sr-only">
           {t.errors.tryThese}
         </h2>
