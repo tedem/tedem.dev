@@ -35,7 +35,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           </div>
 
           {/* Skip link */}
-          <a className="sr-only focus:not-sr-only" href="#main-content">
+          <a className="sr-only focus:not-sr-only focus:relative focus:z-40" href="#main-content">
             {t.layout.skipToContent}
           </a>
 
@@ -48,6 +48,10 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           <Footer />
         </div>
       </div>
+
+      {/* What passes under the bars softens before it is covered (app.css). */}
+      <div aria-hidden="true" className="scroll-edge scroll-edge-top" />
+      <div aria-hidden="true" className="scroll-edge scroll-edge-bottom md:hidden" />
 
       <TabBar />
       <Terminal />
