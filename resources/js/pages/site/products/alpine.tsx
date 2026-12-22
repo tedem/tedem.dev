@@ -1,7 +1,6 @@
 import { AssemblingImage } from '@/components/site/assembling-image';
 import flarumIndex from '@/../images/projects/alpine/flarum-index.jpg';
 import flarumPhone from '@/../images/projects/alpine/flarum-mobile-dark.jpg';
-import indexDark from '@/../images/projects/alpine/index-dark.jpg';
 import indexLight from '@/../images/projects/alpine/index.jpg';
 import phoneDark from '@/../images/projects/alpine/mobile-dark.jpg';
 import { GitHub } from '@/components/shared/icons/brands';
@@ -14,8 +13,10 @@ import {
   StoryCraft,
   StoryIntro,
   StoryProblem,
+  StoryScene,
   type Tone,
 } from '@/components/site/product-story';
+import { AlpineSplit } from '@/components/site/projects/alpine-split';
 import { FEATURED_PROJECTS } from '@/content/projects';
 import { useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -23,8 +24,8 @@ import { ArrowUpRight, Check } from 'lucide-react';
 
 /*
  * /projects/alpine: Alpine's story, built like Settiny's (components/site/product-story.tsx).
- * One theme for two forums: what it is, the problem it answers, the MyBB theme on three
- * screens, its editions with their checkouts, the Flarum 2 version with its own
+ * One theme for two forums: what it is, its light and dark side by side, the problem it
+ * answers, the MyBB theme on a computer and a phone, its editions with their checkouts, the Flarum 2 version with its own
  * editions, how it was built, and a few lines of its stylesheet. Every claim is one the
  * repositories (tedem/mybb-alpine and tedem/flarum-alpine: README, CHANGELOG) bear out; the
  * screenshots are their READMEs', made on test boards with sample members.
@@ -99,30 +100,16 @@ function Gallery() {
       action={<ShowcaseButton forum="mybb" platform="MyBB" />}
     >
       <Cells columns={3} from="lg">
-        {/* On a phone the light one shows the latest threads, the dark one the header. */}
+        {/* The whole page in light; its dark side is at the top of the story (AlpineSplit). */}
         <Shot
           src={indexLight}
           alt={copy.light}
           width={1440}
           height={900}
           crop={{ x: 80, y: 154 }}
-          className="lg:col-span-2"
+          className="items-center lg:col-span-2"
         />
-        <Shot
-          src={phoneDark}
-          alt={copy.phone}
-          width={640}
-          height={1385}
-          className="lg:row-span-2 lg:items-center [&>div]:max-w-64"
-        />
-        <Shot
-          src={indexDark}
-          alt={copy.dark}
-          width={1440}
-          height={900}
-          crop={{ x: 80, y: 0 }}
-          className="lg:col-span-2"
-        />
+        <Shot src={phoneDark} alt={copy.phone} width={640} height={1385} className="lg:items-center [&>div]:max-w-64" />
       </Cells>
     </HomeSection>
   );
@@ -274,6 +261,13 @@ export default function AlpinePage() {
             </ExternalButton>
             <FlarumButton variant="outline" />
           </>
+        }
+        scene={
+          // The picture's own shape, so the whole forum can be seen in both modes; below `md` never
+          // taller than the picture, which has a fixed size there (AlpineSplit).
+          <StoryScene className="max-md:max-h-[630px] max-md:w-full lg:aspect-[16/10]">
+            <AlpineSplit />
+          </StoryScene>
         }
       />
       <StoryProblem
