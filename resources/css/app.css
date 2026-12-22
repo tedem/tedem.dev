@@ -123,10 +123,19 @@
     background-color: var(--background);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+
+    /* Again for dark, whose own see-through fill above would win otherwise. */
+    @variant dark {
+      background-color: var(--background);
+    }
   }
 
   @media (prefers-contrast: more) {
     border-color: var(--foreground);
+
+    @variant dark {
+      border-color: var(--foreground);
+    }
   }
 }
 
