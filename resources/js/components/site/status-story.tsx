@@ -78,9 +78,9 @@ export type StoryTrigger = { start: () => void; hasNew: boolean; label: string }
  * The owner's statuses, played like a story: the caller draws the trigger (the header's
  * logo in a ring), this draws a full-height card that moves on by itself. Tap the right
  * side for the next one and the left for the previous, hold to pause, arrow keys and Esc
- * work too. The time follows the length of the text, and stands still while the tab is hidden.
- * Which ones were seen is remembered as a preference (lib/preference-storage.ts). Nothing
- * renders without statuses.
+ * work too. The time follows the length of the text, and stands still while a control inside has
+ * the keyboard focus or the tab is hidden. Which ones were seen is remembered as a preference
+ * (lib/preference-storage.ts). Nothing renders without statuses.
  */
 export function StatusStory({
   statuses,
@@ -95,8 +95,9 @@ export function StatusStory({
   const [index, setIndex] = useState(0);
   const [stopped, setStopped] = useState(false);
   const [held, setHeld] = useState(false);
+  const [focused, setFocused] = useState(false);
   const hidden = useHiddenTab();
-  const paused = stopped || held || hidden;
+  const paused = stopped || held || focused || hidden;
   const [seen, setSeen] = useState<number[] | null>(null);
   const [now, setNow] = useState<number | null>(null);
   const pressedAt = useRef(0);
@@ -131,6 +132,7 @@ export function StatusStory({
     setIndex(first === -1 ? 0 : first);
     setStopped(false);
     setHeld(false);
+    setFocused(false);
     setNow(Date.now());
     setOpen(true);
     playSound('click');
@@ -146,6 +148,8 @@ export function StatusStory({
 
   const onPress = () => {
     pressedAt.current = performance.now();
+    // The pointer takes over from the keyboard, so a control in focus no longer holds the story.
+    setFocused(false);
     setHeld(true);
   };
 
@@ -166,11 +170,19 @@ export function StatusStory({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
-          // The card itself, not its first button, where space would press that button.
+          // The card itself, not its first button: focus on a control means someone is using it.
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             (event.currentTarget as HTMLElement).focus();
           }}
+          onFocus={(event) =>
+            setFocused(
+              event.target !== event.currentTarget &&
+                !event.target.hasAttribute('data-story-play') &&
+                event.target.matches(':focus-visible'),
+            )
+          }
+          onBlur={() => setFocused(false)}
           onKeyDown={(event) => {
             if (event.key === 'ArrowRight') go(1);
             if (event.key === 'ArrowLeft') go(-1);
@@ -220,6 +232,7 @@ export function StatusStory({
             <div className="relative z-10 -mr-2 ml-auto flex">
               <button
                 type="button"
+                data-story-play=""
                 onClick={() => setStopped((value) => !value)}
                 aria-label={stopped ? t.status.play : t.status.pause}
                 className={control}
@@ -277,7 +290,7 @@ export function StatusStory({
           </div>
 
           <div className="flex items-center justify-between gap-4 px-4 pb-4">
-            <p className="text-xs text-white/60">{stopped ? t.status.paused : t.status.hint}</p>
+            <p className="text-xs text-white/60">{stopped || focused ? t.status.paused : t.status.hint}</p>
             <a
               href={mailtoWithSubject(t.status.replySubject)}
               className="relative z-10 flex h-9 items-center gap-2 rounded-full border border-white/20 px-3.5 text-sm font-medium text-white/85 transition-colors outline-none hover:border-white/40 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60"
