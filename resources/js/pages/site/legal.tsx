@@ -3,6 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { GUTTER, SIDEBAR_GRID } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
+import { sectionTitle } from '@/components/site/section-header';
 import SideNav from '@/components/site/side-nav';
 import { EMAIL, LEGAL_NAME, MAILTO } from '@/content/profile';
 import { formatPostDate, useLocale, useMessages, useRoutes } from '@/i18n';
@@ -279,7 +280,7 @@ function Section({ section, index, total }: { section: LegalSection; index: numb
         <span className="text-foreground tabular-nums">{number(index)}</span>
         {`/ ${String(total).padStart(2, '0')}`}
       </p>
-      <h2 id={`${section.id}-title`} className="mt-5 text-2xl/[1.25] font-medium tracking-[-0.03em] text-balance">
+      <h2 id={`${section.id}-title`} className={cn('mt-5', sectionTitle)}>
         <a href={`#${section.id}`} className={cn('link-slide', focusRing)}>
           {section.title}
         </a>

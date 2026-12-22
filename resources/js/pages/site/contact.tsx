@@ -7,6 +7,7 @@ import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { HomeSection } from '@/components/site/home/section';
 import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
+import { sectionTitle } from '@/components/site/section-header';
 import { Button } from '@/ui/button';
 import { SocialGlow } from '@/components/site/social-glow';
 import { EMAIL, formatHour, MAILTO, mailtoWithSubject, SOCIALS, WORKING_HOURS } from '@/content/profile';
@@ -59,9 +60,7 @@ function Message() {
       </h2>
       <Form>
         <CellLabel>{copy.eyebrow}</CellLabel>
-        <p className="mt-4 text-[min(2rem,9.5vw)]/[1.1] font-medium tracking-[-0.04em] text-balance md:text-[2.75rem]/[1.05]">
-          {copy.title}
-        </p>
+        <p className={cn('mt-4', sectionTitle)}>{copy.title}</p>
         <p className="text-muted-foreground mt-3 text-base/7">{copy.description}</p>
       </Form>
     </section>
