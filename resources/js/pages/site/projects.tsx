@@ -8,6 +8,7 @@ import { ProductDrawing } from '@/components/site/projects/drawings';
 import { FiberCable } from '@/components/site/projects/fiber-cable';
 import { LimonCheck } from '@/components/site/projects/limon-check';
 import { Settiny } from '@/components/site/projects/settiny';
+import SectionHeader from '@/components/site/section-header';
 import { Button } from '@/ui/button';
 import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
 import { formatPostDate, useLocale, useMessages, useStoryUrl } from '@/i18n';
@@ -28,15 +29,24 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 const focusRing =
   'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
-/** A section with its heading in the gutter, as the chapters of /about are set. */
-function Section({ id, title, text, children }: { id: string; title: string; text: string; children: ReactNode }) {
+/** A section of the page, opened as every section of the site is (SectionHeader). */
+function Section({
+  id,
+  eyebrow,
+  title,
+  text,
+  children,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  text: string;
+  children: ReactNode;
+}) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20">
-      <div className={cn('pt-16 pb-6 md:pb-8 lg:pt-24', GUTTER)}>
-        <h2 id={`${id}-title`} className="text-2xl/[1.25] font-medium tracking-[-0.03em] md:text-[1.75rem]/[1.2]">
-          {title}
-        </h2>
-        <p className="text-muted-foreground mt-3 max-w-2xl text-[0.9375rem]/6 text-pretty">{text}</p>
+      <div className={cn('pt-16 pb-8 md:pb-10 lg:pt-24', GUTTER)}>
+        <SectionHeader id={`${id}-title`} eyebrow={eyebrow} title={title} description={text} />
       </div>
       {children}
     </section>
@@ -397,7 +407,12 @@ export default function ProjectsPage({
 
       <PageIntro title={t.projects.title} lead={t.projects.description} />
 
-      <Section id="products" title={t.projects.products} text={t.projects.productsText}>
+      <Section
+        id="products"
+        eyebrow={t.projects.products}
+        title={t.projects.productsText}
+        text={t.projects.productsDetail}
+      >
         {/* Settiny has a page of its own making; any other product gets the plain two cells. */}
         {FEATURED_PROJECTS.map((project) =>
           project.key === 'settiny' ? (
@@ -408,7 +423,12 @@ export default function ProjectsPage({
         )}
       </Section>
 
-      <Section id="open-source" title={t.projects.openSource} text={t.projects.openSourceText}>
+      <Section
+        id="open-source"
+        eyebrow={t.projects.openSource}
+        title={t.projects.openSourceTitle}
+        text={t.projects.openSourceText}
+      >
         <div className={cn('pb-24 lg:pb-32', GUTTER)}>
           {repositories.length > 0 ? (
             <>
