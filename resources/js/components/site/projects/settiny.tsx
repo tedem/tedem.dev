@@ -136,7 +136,7 @@ export function Settiny({ project }: { project: FeaturedProject }) {
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(70%_90%_at_0%_0%,color-mix(in_oklab,var(--settiny)_24%,transparent),transparent_70%)]"
         />
 
-        <div className="flex flex-col gap-4 p-6 md:p-8 xl:p-10">
+        <div className="p-gutter flex flex-col gap-4 md:p-8 xl:p-10">
           <p className="flex flex-wrap items-center gap-2 text-xs font-medium">
             <span className="glass rounded-full px-2.5 py-1">
               <ProductStatus project={project} />

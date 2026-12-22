@@ -636,7 +636,7 @@ function MorePosts({ newer, older }: { newer: PostSummary | null; older: PostSum
       <div className={cn('flex flex-wrap items-end justify-between gap-6 pt-16 pb-8 lg:pt-24', GUTTER)}>
         <h2
           id="more-posts-title"
-          className="text-[2rem]/[1.1] font-medium tracking-[-0.04em] text-balance sm:text-[2.5rem]/[1.05]"
+          className="text-[min(2rem,9.5vw)]/[1.1] font-medium tracking-[-0.04em] text-balance sm:text-[2.5rem]/[1.05]"
         >
           {t.posts.morePosts}
         </h2>
@@ -707,7 +707,7 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
               {hasOutline && <OutlineDisclosure outline={post.outline} />}
 
               {/* The text on a card of its own, as a page of paper on the canvas. */}
-              <div className="card px-6 py-10 sm:px-10 md:px-14 md:py-14">
+              <div className="card px-gutter py-10 sm:px-10 md:px-14 md:py-14">
                 <div
                   ref={body}
                   className="post-body max-w-[44rem]"
@@ -731,7 +731,7 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
         </article>
 
         <div className={GUTTER}>
-          <div className="card px-6 py-10 sm:px-10 md:px-14 md:py-14 lg:mr-[20rem] xl:mr-[24rem]">
+          <div className="card px-gutter py-10 sm:px-10 md:px-14 md:py-14 lg:mr-[20rem] xl:mr-[24rem]">
             <div className="max-w-[44rem]">
               <Comments comments={comments} post={post} />
             </div>

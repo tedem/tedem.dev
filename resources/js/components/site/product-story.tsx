@@ -120,7 +120,9 @@ export function StoryProblem({
         {figures.map(({ value, label: name }) => (
           <div key={name} className={cn(cell, 'flex flex-col-reverse justify-end gap-2')}>
             <dt className="text-muted-foreground text-sm">{name}</dt>
-            <dd className={cn('text-[2.5rem]/[1] font-medium tracking-[-0.04em] tabular-nums', tone.text)}>{value}</dd>
+            <dd className={cn('text-[min(2.5rem,11.5vw)]/[1] font-medium tracking-[-0.04em] tabular-nums', tone.text)}>
+              {value}
+            </dd>
           </div>
         ))}
       </Cells>
@@ -167,7 +169,7 @@ export function StoryCraft({
             >
               {index + 1}
             </span>
-            <p className="self-center text-[0.9375rem]/6 text-pretty">{item}</p>
+            <p className="min-w-0 self-center text-[0.9375rem]/6 text-pretty">{item}</p>
           </li>
         ))}
       </Cells>
@@ -199,7 +201,7 @@ export function StoryClose({ title, text, children }: { title: string; text: str
         {children}
 
         <div className={cn(cell, 'flex flex-col gap-6')}>
-          <h2 id="cta-title" className="text-[2rem]/[1.1] font-medium tracking-[-0.04em] text-balance">
+          <h2 id="cta-title" className="text-[min(2rem,9.5vw)]/[1.1] font-medium tracking-[-0.04em] text-balance">
             {title}
           </h2>
           <p className="text-muted-foreground text-base/7 text-pretty">{text}</p>

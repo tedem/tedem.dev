@@ -287,7 +287,7 @@ function Day() {
           </span>
         </div>
 
-        <div className="mt-auto flex items-end justify-between gap-6">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-6">
           {/* A click swaps the clock to the visitor's own time and back; the hands sweep over. */}
           <button
             type="button"
@@ -380,7 +380,7 @@ export default function Hero() {
           right from lg, stacked below. The status starts it and the buttons end it, level with
           the name and the switch of the stage. */}
       <Container className="pt-4 pb-3 md:pt-6 md:pb-4">
-        <div className="card relative isolate grid gap-10 overflow-hidden p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-8 xl:p-9">
+        <div className="card p-gutter relative isolate grid grid-cols-[minmax(0,1fr)] gap-10 overflow-hidden md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-8 xl:p-9">
           <div className="flex flex-col gap-10">
             {celebrating ? <Birthday /> : <Availability />}
 
@@ -389,7 +389,7 @@ export default function Hero() {
                   of running into the stage. */}
               <h1
                 id="hero-title"
-                className="max-w-3xl text-[2.5rem]/[1.05] font-medium tracking-[-0.05em] text-balance sm:text-[3.5rem]/[1.02] xl:text-[4.25rem]/[1]"
+                className="max-w-3xl text-[min(2.5rem,11.5vw)]/[1.05] font-medium tracking-[-0.05em] text-balance sm:text-[3.5rem]/[1.02] xl:text-[4.25rem]/[1]"
               >
                 <span className="block">
                   {t.hero.greeting} {NAME}.

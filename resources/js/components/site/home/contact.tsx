@@ -50,7 +50,7 @@ function EmailCard() {
         <a
           href={MAILTO}
           className={cn(
-            'hover:text-muted-foreground touch-hit mt-8 block text-[2rem]/[1.1] font-medium tracking-[-0.04em] break-all transition-colors sm:text-[2.5rem]/[1.05]',
+            'hover:text-muted-foreground touch-hit mt-8 block text-[min(2rem,9.5vw)]/[1.1] font-medium tracking-[-0.04em] break-all transition-colors sm:text-[2.5rem]/[1.05]',
             focusRing,
           )}
         >

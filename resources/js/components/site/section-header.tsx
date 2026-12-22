@@ -27,7 +27,7 @@ export default function SectionHeader({ id, eyebrow, title, description, action,
         <p className="text-muted-foreground text-xs font-medium">{eyebrow}</p>
         <h2
           id={id}
-          className="mt-5 text-[2rem]/[1.1] font-medium tracking-[-0.04em] text-balance sm:text-[2.5rem]/[1.05]"
+          className="mt-5 text-[min(2rem,9.5vw)]/[1.1] font-medium tracking-[-0.04em] text-balance sm:text-[2.5rem]/[1.05]"
         >
           {title}
         </h2>

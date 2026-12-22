@@ -94,12 +94,12 @@ function Logo() {
       href={routes.home().url}
       draggable={false}
       onDragStart={(event) => event.preventDefault()}
-      className={`touch-hit flex items-center gap-3 [-webkit-user-drag:none] ${focusRing}`}
+      className={`touch-hit flex min-w-0 items-center gap-3 [-webkit-user-drag:none] ${focusRing}`}
     >
       {/* 32px, the height of the buttons on the right, so both ends of the bar match.
           It can be dragged around and springs back (DraggableMark). */}
       <DraggableMark />
-      <span className="text-foreground text-base font-semibold tracking-[-0.02em]">{WORDMARK}</span>
+      <span className="text-foreground truncate text-base font-semibold tracking-[-0.02em]">{WORDMARK}</span>
     </Link>
   );
 }
@@ -230,7 +230,7 @@ export default function Header() {
       <Container>
         <div
           ref={bar}
-          className="glass glass-thick group/bar pointer-events-auto relative flex h-13 items-center gap-3 rounded-full pr-2 pl-2.5 md:h-14 md:gap-5 md:pl-3"
+          className="glass glass-thick group/bar pointer-events-auto relative flex h-13 items-center gap-[min(0.75rem,3vw)] rounded-full pr-2 pl-2.5 md:h-14 md:gap-5 md:pl-3"
         >
           <span
             aria-hidden="true"
@@ -248,7 +248,7 @@ export default function Header() {
             />
           </nav>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <Actions />
           </div>
         </div>

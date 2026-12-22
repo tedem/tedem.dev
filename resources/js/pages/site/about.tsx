@@ -90,7 +90,7 @@ function AtAGlance() {
   ];
 
   return (
-    <section aria-labelledby="glance-title" className="card p-6 md:p-8 xl:p-6">
+    <section aria-labelledby="glance-title" className="card p-gutter md:p-8 xl:p-6">
       <h2 id="glance-title">
         <CellLabel>{t.aboutPage.atAGlance}</CellLabel>
       </h2>

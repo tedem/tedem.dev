@@ -220,7 +220,7 @@ function PostRow({ post, query }: { post: PostListItem; query: string }) {
         prefetch
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
         className={cn(
-          'group hover:bg-foreground/[0.03] grid grid-cols-1 gap-x-8 gap-y-1 px-6 py-5 transition-colors md:grid-cols-[8rem_minmax(0,1fr)_8rem_4rem_1rem] md:items-center md:px-8',
+          'group hover:bg-foreground/[0.03] px-gutter grid grid-cols-1 gap-x-8 gap-y-1 py-5 transition-colors md:grid-cols-[8rem_minmax(0,1fr)_8rem_4rem_1rem] md:items-center md:px-8',
           focusRing,
         )}
       >
@@ -272,7 +272,7 @@ function Pagination({
   return (
     <nav
       aria-label={t.posts.pagination.label}
-      className="border-border flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t px-6 py-2 md:px-8"
+      className="border-border px-gutter flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t py-2 md:px-8"
     >
       <p className="text-muted-foreground text-sm/5 tabular-nums">
         <span className="text-foreground font-medium">
@@ -281,7 +281,7 @@ function Pagination({
         {t.posts.pagination.of} {total}
       </p>
 
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center gap-1">
         <Button type="button" variant="ghost" size="sm" disabled={page === 1} onClick={() => onPage(page - 1)}>
           <ChevronLeft aria-hidden="true" />
           {t.posts.pagination.previous}
@@ -316,7 +316,7 @@ function NoResults({ query, onClear }: { query: string; onClear: () => void }) {
   const t = useMessages();
 
   return (
-    <div className="card flex flex-col items-start p-6 md:p-10">
+    <div className="card p-gutter flex flex-col items-start md:p-10">
       <p className="font-medium text-balance">{t.posts.search.emptyTitle(query)}</p>
       <p className="text-muted-foreground mt-1 text-sm">{t.posts.search.emptyText}</p>
       <Button variant="outline" className="mt-6" onClick={onClear}>
@@ -337,7 +337,7 @@ function EmptyState() {
 
   return (
     <section className={cn('pb-24 lg:pb-32', GUTTER)}>
-      <div className="card p-6 md:p-10">
+      <div className="card p-gutter md:p-10">
         <p className="text-xl font-medium tracking-[-0.02em]">{t.posts.emptyTitle}</p>
         <p className="text-muted-foreground mt-2 max-w-sm text-sm/6 text-pretty">{t.posts.emptyDetail}</p>
 

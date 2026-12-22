@@ -27,7 +27,7 @@ export function Cells({
       role={Tag === 'ul' || Tag === 'ol' ? 'list' : undefined}
       style={{ '--columns': columns } as CSSProperties}
       className={cn(
-        'grid gap-3 md:gap-4',
+        'grid grid-cols-1 gap-3 md:gap-4',
         GUTTER,
         // A grid after another in the same section keeps the gap between cards as the gap between rows.
         '[[data-cells]~&]:mt-3 md:[[data-cells]~&]:mt-4',
@@ -43,7 +43,7 @@ export function Cells({
 }
 
 /** One cell: a card (app.css) with room inside, more of it on wide screens. */
-export const cell = 'card min-w-0 p-6 md:p-8 xl:p-9';
+export const cell = 'card min-w-0 p-gutter md:p-8 xl:p-9';
 
 /** The small mono label at the top of a cell, with an optional two-digit index. */
 export function CellLabel({ index, id, children }: { index?: number; id?: string; children: ReactNode }) {

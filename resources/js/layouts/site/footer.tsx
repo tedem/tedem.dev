@@ -84,7 +84,7 @@ function CallToAction() {
   return (
     <section
       aria-labelledby="footer-cta-title"
-      className="card relative isolate overflow-hidden px-6 py-14 md:px-12 md:py-20 lg:px-16"
+      className="card px-gutter relative isolate overflow-hidden py-14 md:px-12 md:py-20 lg:px-16"
     >
       {/* Two soft lights in the corners, so the invitation glows a little off the canvas. */}
       <span
@@ -97,7 +97,7 @@ function CallToAction() {
       />
       <h2
         id="footer-cta-title"
-        className="max-w-2xl text-[2rem]/[1.1] font-medium tracking-[-0.04em] text-balance sm:text-[2.75rem]/[1.05]"
+        className="max-w-2xl text-[min(2rem,9.5vw)]/[1.1] font-medium tracking-[-0.04em] text-balance sm:text-[2.75rem]/[1.05]"
       >
         {t.contact.title}
       </h2>
@@ -228,7 +228,7 @@ function Source() {
   const [part, setPart] = useState<(typeof LARAVEL_PARTS)[number]['key'] | null>(null);
 
   return (
-    <div className="border-border relative isolate grid gap-x-12 gap-y-5 overflow-hidden border-t px-6 py-6 text-xs/5 md:px-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:px-10">
+    <div className="border-border px-gutter relative isolate grid gap-x-12 gap-y-5 overflow-hidden border-t py-6 text-xs/5 md:px-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:px-10">
       {/* Laravel's red, faint, from the corner its parts are in. */}
       <span
         aria-hidden="true"
@@ -317,7 +317,7 @@ export default function Footer() {
           the left, the site's own links on the right), how the site is made, then the copyright and
           the accounts. */}
       <div className="card overflow-hidden">
-        <div className="flex flex-col gap-8 p-6 md:p-8 lg:p-10">
+        <div className="p-gutter flex flex-col gap-8 md:p-8 lg:p-10">
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <Brand />
             <Preferences />
@@ -368,7 +368,7 @@ export default function Footer() {
 
         <div
           className={cn(
-            'border-border text-muted-foreground flex flex-col gap-4 border-t px-6 py-5 text-[13px]/[normal] sm:flex-row sm:items-center sm:justify-between md:px-8 lg:px-10',
+            'border-border text-muted-foreground px-gutter flex flex-col gap-4 border-t py-5 text-[13px]/[normal] sm:flex-row sm:items-center sm:justify-between md:px-8 lg:px-10',
           )}
         >
           {/* The year is computed in the browser, so a prerendered page never shows a stale one;

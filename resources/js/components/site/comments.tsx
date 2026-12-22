@@ -418,7 +418,7 @@ function CommentForm({
       <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted-foreground max-w-md text-xs leading-5">{notice}</p>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
           {onCancel && (
             <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
               {t.comments.cancel}
@@ -472,7 +472,7 @@ export default function Comments({ comments, post }: { comments: PostComment[]; 
         </ol>
       )}
 
-      <div className="border-border bg-muted/40 relative mt-12 rounded-3xl border p-6 sm:p-8 dark:bg-white/[0.02]">
+      <div className="border-border bg-muted/40 p-gutter relative mt-12 rounded-3xl border sm:p-8 dark:bg-white/[0.02]">
         <CommentForm post={post} />
       </div>
     </section>

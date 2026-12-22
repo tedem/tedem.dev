@@ -112,7 +112,7 @@ function Product({ project }: { project: FeaturedProject }) {
             className="pointer-events-none absolute -top-24 -left-20 -z-10 size-80 opacity-25 blur-3xl saturate-150 select-none dark:opacity-35"
           />
         )}
-        <div className="flex flex-col gap-4 p-6 md:p-8 xl:p-10">
+        <div className="p-gutter flex flex-col gap-4 md:p-8 xl:p-10">
           <p className="glass w-fit rounded-full px-2.5 py-1 text-xs font-medium">
             <ProductStatus project={project} />
           </p>
@@ -260,7 +260,7 @@ function RepositoryCover({ repository }: { repository: GitHubRepository }) {
 
   return (
     <span
-      className="absolute inset-0 -z-10 flex flex-col justify-between p-6 text-white md:p-8"
+      className="p-gutter absolute inset-0 -z-10 flex flex-col justify-between text-white md:p-8"
       style={{
         background: [
           `radial-gradient(90% 120% at 100% 0%, oklch(0.68 0.15 ${hue + 35}) 0%, transparent 60%)`,
@@ -413,7 +413,7 @@ export default function ProjectsPage({
           {repositories.length > 0 ? (
             <>
               {contributions && (
-                <div className="card mb-3 p-6 md:mb-4 md:p-8">
+                <div className="card p-gutter mb-3 md:mb-4 md:p-8">
                   <GitHubActivity calendar={contributions} />
                 </div>
               )}
@@ -427,7 +427,7 @@ export default function ProjectsPage({
               </div>
             </>
           ) : (
-            <div className="card flex flex-col items-start p-6 md:p-8">
+            <div className="card p-gutter flex flex-col items-start md:p-8">
               {contributions && (
                 <GitHubActivity calendar={contributions} className="border-border mb-8 w-full border-b pb-8" />
               )}

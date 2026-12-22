@@ -608,6 +608,9 @@ html.dark:has(.admin-root) {
 }
 
 @theme inline {
+  /* The side padding of pages and cards on a phone: 24px, but never more of the screen when
+     the reader enlarges text, so the room goes to the text (app.css, Dynamic Type). */
+  --spacing-gutter: min(1.5rem, 6.5vw);
   --color-surface: var(--surface);
   --font-heading: var(--font-sans);
   --font-sans: 'Google Sans Flex Variable', sans-serif;
@@ -662,6 +665,26 @@ html.dark:has(.admin-root) {
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * With enlarged text a long word or button label can be wider than a phone: there it breaks
+ * onto a second line instead of pushing the page sideways. Nothing changes where it fits.
+ */
+@layer components {
+  .site-root {
+    overflow-wrap: break-word;
+  }
+}
+
+@media (width < 48rem) {
+  .site-root [data-slot='button']:not([data-size^='icon']) {
+    max-width: 100%;
+    /* The size's own height stays the least; a label on two lines makes the button taller. */
+    min-height: fit-content;
+    padding-block: 0.1875rem;
+    white-space: normal;
+  }
 }
 
 /*
