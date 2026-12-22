@@ -3,8 +3,9 @@ import { useGlidingPill } from '@/hooks/use-gliding-pill';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/ui/dropdown-menu';
 import { type Locale, LOCALES, useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { Check, ChevronDown, Globe } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 const focusRing =
   'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
@@ -15,12 +16,15 @@ const focusRing =
  */
 function useLanguages() {
   const current = useLocale();
-  const { alternates } = usePage().props;
+  const { component, props } = usePage();
+  const { alternates } = props;
 
   return (Object.keys(LOCALES) as Locale[]).map((locale) => ({
     locale,
     label: LOCALES[locale].label,
     href: alternates?.[locale] ?? (locale === 'tr' ? '/' : '/en'),
+    // A post is in one language only and leads to the other language's list, which opens at its top.
+    translated: component !== 'site/post' && Boolean(alternates?.[locale]),
     current: locale === current,
   }));
 }
@@ -78,23 +82,59 @@ export function LanguageMenu() {
 
 /**
  * The languages as a two-part switch (the footer's): the current one is filled. Plain
- * links to the same page in the other language, so it works without JavaScript.
+ * links to the same page in the other language, so it works without JavaScript. A page that
+ * exists in both keeps the switch where it was on the screen, so the change is seen from there.
  */
 export function LanguageLinks({ className }: { className?: string }) {
   const t = useMessages();
   const locale = useLocale();
   const languages = useLanguages();
   const pill = useGlidingPill(locale);
+  const nav = useRef<HTMLElement>(null);
+  const switching = useRef(false);
+  const heldAt = useRef<number | null>(null);
+
+  // Where the switch is on the screen, at the last moment before the other language is drawn.
+  useEffect(
+    () =>
+      router.on('beforeUpdate', () => {
+        heldAt.current = switching.current ? (nav.current?.getBoundingClientRect().top ?? null) : null;
+        switching.current = false;
+      }),
+    [],
+  );
+
+  // The two languages rarely fill the same height; take up the difference before it is painted.
+  useLayoutEffect(() => {
+    const from = heldAt.current;
+    heldAt.current = null;
+    if (!nav.current || from === null) return;
+
+    // The browser would do it too, a moment later; twice is once too often.
+    const root = document.documentElement;
+    root.style.overflowAnchor = 'none';
+    window.scrollBy({ top: nav.current.getBoundingClientRect().top - from, behavior: 'instant' });
+    const frame = requestAnimationFrame(() => root.style.removeProperty('overflow-anchor'));
+
+    return () => cancelAnimationFrame(frame);
+  }, [locale]);
 
   return (
-    <nav aria-label={t.language.label} className={className}>
+    <nav ref={nav} aria-label={t.language.label} className={className}>
       <ul className="glass isolate flex h-9 gap-0.5 rounded-full p-0.5">
-        {languages.map(({ locale: code, label, href, current }) => (
+        {languages.map(({ locale: code, label, href, current, translated }) => (
           <li key={code} className="flex">
             <Link
               href={href}
               hrefLang={code}
               lang={code}
+              preserveScroll={translated}
+              onStart={() => {
+                switching.current = translated && !current;
+              }}
+              onCancel={() => {
+                switching.current = false;
+              }}
               aria-current={current ? 'page' : undefined}
               className={cn(
                 'group/glide touch-hit relative flex items-center rounded-full px-3 text-xs font-medium transition-colors',
