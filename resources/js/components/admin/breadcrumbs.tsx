@@ -8,8 +8,13 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/ui/breadcrumb';
+import { cn } from '@/lib/utils';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
+/**
+ * Where you are, on one line of the bar above the page. A long title is cut there, and with
+ * very large text on a phone only the way back shows; screen readers still get all of it.
+ */
 export function Breadcrumbs({ breadcrumbs }: { breadcrumbs: BreadcrumbItemType[] }) {
   return (
     <>
@@ -21,16 +26,16 @@ export function Breadcrumbs({ breadcrumbs }: { breadcrumbs: BreadcrumbItemType[]
 
               return (
                 <Fragment key={index}>
-                  <BreadcrumbItem>
+                  <BreadcrumbItem className={cn(isLast && index > 0 && '@max-2xs:sr-only')}>
                     {isLast ? (
-                      <BreadcrumbPage>{item.title}</BreadcrumbPage>
+                      <BreadcrumbPage title={item.title}>{item.title}</BreadcrumbPage>
                     ) : (
                       <BreadcrumbLink asChild>
                         <Link href={item.href}>{item.title}</Link>
                       </BreadcrumbLink>
                     )}
                   </BreadcrumbItem>
-                  {!isLast && <BreadcrumbSeparator />}
+                  {!isLast && <BreadcrumbSeparator className="@max-2xs:hidden" />}
                 </Fragment>
               );
             })}

@@ -5,16 +5,16 @@ import { cn } from '@/lib/utils';
 
 /** The trail of pages above the current one. */
 export function Breadcrumb({ className, ...props }: ComponentProps<'nav'>) {
-  return <nav aria-label="breadcrumb" data-slot="breadcrumb" className={cn(className)} {...props} />;
+  return <nav aria-label="breadcrumb" data-slot="breadcrumb" className={cn('min-w-0', className)} {...props} />;
 }
 
-/** The list of steps in the trail. */
+/** The list of steps in the trail, always one line: a long last step is cut, the ones before it are not. */
 export function BreadcrumbList({ className, ...props }: ComponentProps<'ol'>) {
   return (
     <ol
       data-slot="breadcrumb-list"
       className={cn(
-        'text-muted-foreground flex flex-wrap items-center gap-1.5 text-sm wrap-break-word sm:gap-2.5',
+        'text-muted-foreground flex min-w-0 items-center gap-1.5 text-sm whitespace-nowrap sm:gap-2.5',
         className,
       )}
       {...props}
@@ -24,7 +24,13 @@ export function BreadcrumbList({ className, ...props }: ComponentProps<'ol'>) {
 
 /** One step of the trail. */
 export function BreadcrumbItem({ className, ...props }: ComponentProps<'li'>) {
-  return <li data-slot="breadcrumb-item" className={cn('inline-flex items-center gap-1.5', className)} {...props} />;
+  return (
+    <li
+      data-slot="breadcrumb-item"
+      className={cn('inline-flex shrink-0 items-center gap-1.5 last:min-w-0 last:shrink', className)}
+      {...props}
+    />
+  );
 }
 
 /** A step that links back to its page. With `asChild` it styles the router's link. */
@@ -44,7 +50,7 @@ export function BreadcrumbPage({ className, ...props }: ComponentProps<'span'>) 
       role="link"
       aria-disabled="true"
       aria-current="page"
-      className={cn('text-foreground font-normal', className)}
+      className={cn('text-foreground truncate font-normal', className)}
       {...props}
     />
   );
@@ -57,7 +63,7 @@ export function BreadcrumbSeparator({ children, className, ...props }: Component
       data-slot="breadcrumb-separator"
       role="presentation"
       aria-hidden="true"
-      className={cn('[&>svg]:size-3.5', className)}
+      className={cn('shrink-0 [&>svg]:size-3.5', className)}
       {...props}
     >
       {children ?? <ChevronRightIcon />}
