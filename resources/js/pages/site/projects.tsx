@@ -45,12 +45,80 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20">
+    <section id={id} aria-labelledby={`${id}-title`} tabIndex={-1} className="scroll-mt-20 outline-none">
       <div className={cn('pt-16 pb-8 md:pb-10 lg:pt-24', GUTTER)}>
         <SectionHeader id={`${id}-title`} eyebrow={eyebrow} title={title} description={text} />
       </div>
       {children}
     </section>
+  );
+}
+
+/** How far the row's ends fade while there is more of it that way, in pixels. */
+const FADE = 40;
+
+const capsule =
+  'glass text-muted-foreground hover:text-foreground touch-hit flex h-9 items-center gap-1.5 rounded-full pr-3.5 pl-2 text-[0.8125rem] font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
+/**
+ * The quick way through a long page: every product and the open source part, one row of plain
+ * links to their places. What they lead to can hold the focus, so the browser moves it along
+ * and the next Tab goes on from there. Too long for a phone, the row scrolls from edge to edge.
+ */
+function JumpRow() {
+  const t = useMessages();
+  const row = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    const element = row.current;
+    if (!element) return;
+
+    const update = () => {
+      const before = element.scrollLeft;
+      const after = element.scrollWidth - element.clientWidth - before;
+      element.style.setProperty('--fade-left', `${Math.min(FADE, Math.max(0, before))}px`);
+      element.style.setProperty('--fade-right', `${Math.min(FADE, Math.max(0, after))}px`);
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    element.addEventListener('scroll', update, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      element.removeEventListener('scroll', update);
+    };
+  }, []);
+
+  return (
+    <nav aria-label={t.projects.jump}>
+      {/* The padding above and below leaves room for the glass's shadow, which the box would cut off. */}
+      <ul
+        ref={row}
+        role="list"
+        // The browser leaves a link in place that is partly in view; this brings all of it clear of the fade.
+        onFocus={({ target }) => {
+          if (target.matches(':focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }}
+        className="no-scrollbar -mx-gutter px-gutter -mt-4 -mb-8 flex scroll-px-12 gap-2 overflow-x-auto overscroll-x-contain [mask-image:linear-gradient(to_right,transparent,#000_var(--fade-left,0px),#000_calc(100%-var(--fade-right,0px)),transparent)] pt-4 pb-8 md:-mx-12 md:px-12 lg:-mx-8 lg:px-8"
+      >
+        {FEATURED_PROJECTS.map((project) => (
+          <li key={project.key} className="shrink-0">
+            <a href={`#${project.key}`} className={capsule}>
+              {project.icon && <img src={project.icon} alt="" width={24} height={24} className="size-6" />}
+              {project.name}
+            </a>
+          </li>
+        ))}
+        <li className="shrink-0">
+          <a href="#open-source" className={capsule}>
+            <GitHub className="mx-1 size-4" aria-hidden="true" />
+            {t.projects.openSource}
+          </a>
+        </li>
+      </ul>
+    </nav>
   );
 }
 
@@ -114,7 +182,12 @@ function Product({ project }: { project: FeaturedProject }) {
 
   return (
     <div data-cells="" className={cn(GUTTER, '[[data-cells]~&]:mt-3 md:[[data-cells]~&]:mt-4')}>
-      <article className="card relative isolate grid overflow-hidden lg:grid-cols-2">
+      <article
+        id={project.key}
+        aria-labelledby={`${project.key}-title`}
+        tabIndex={-1}
+        className="card jump-target relative isolate grid overflow-hidden lg:grid-cols-2"
+      >
         {project.icon && (
           <img
             src={project.icon}
@@ -127,7 +200,10 @@ function Product({ project }: { project: FeaturedProject }) {
           <p className="glass w-fit rounded-full px-2.5 py-1 text-xs font-medium">
             <ProductStatus project={project} />
           </p>
-          <h3 className="mt-6 flex items-center gap-3 text-2xl/[1.2] font-medium tracking-[-0.03em]">
+          <h3
+            id={`${project.key}-title`}
+            className="mt-6 flex items-center gap-3 text-2xl/[1.2] font-medium tracking-[-0.03em]"
+          >
             {/* The product's own icon; decorative, as its name follows. The icons carry their own margin. */}
             {project.icon && <img src={project.icon} alt="" width={56} height={56} className="-my-2 -ml-1.5 size-14" />}
             {project.name}
@@ -482,7 +558,9 @@ export default function ProjectsPage({
         products={FEATURED_PROJECTS}
       />
 
-      <PageIntro title={t.projects.title} lead={t.projects.description} />
+      <PageIntro title={t.projects.title} lead={t.projects.description}>
+        <JumpRow />
+      </PageIntro>
 
       <Section
         id="products"

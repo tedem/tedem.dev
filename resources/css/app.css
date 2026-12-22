@@ -488,6 +488,20 @@
 }
 
 /*
+ * A card a link on its page leads to (projects.tsx): it stops clear of the header and takes the
+ * focus, drawn around it only for those who came by keyboard.
+ */
+@utility jump-target {
+  scroll-margin-top: 7rem;
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+/*
  * The range input over a picture in two halves (alpine-split.tsx): unseen, as the handle is
  * drawn under it. Its thumb is a column over the whole height; under a finger only that is
  * grabbed, so the page still scrolls from anywhere else on the picture. It reaches half a thumb

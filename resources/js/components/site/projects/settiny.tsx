@@ -51,7 +51,12 @@ export function Settiny({ project }: { project: FeaturedProject }) {
 
   return (
     <div data-cells="" className={GUTTER}>
-      <article className="card relative isolate grid overflow-hidden lg:grid-cols-2">
+      <article
+        id={project.key}
+        aria-labelledby={`${project.key}-title`}
+        tabIndex={-1}
+        className="card jump-target relative isolate grid overflow-hidden lg:grid-cols-2"
+      >
         {/* A soft wash of Settiny's sage behind the copy. */}
         <div
           aria-hidden="true"
@@ -69,7 +74,10 @@ export function Settiny({ project }: { project: FeaturedProject }) {
               </span>
             )}
           </p>
-          <h3 className="mt-6 flex items-center gap-3 text-2xl/[1.2] font-medium tracking-[-0.03em]">
+          <h3
+            id={`${project.key}-title`}
+            className="mt-6 flex items-center gap-3 text-2xl/[1.2] font-medium tracking-[-0.03em]"
+          >
             {/* The site's own icon; decorative, as its name follows. Drawn with a margin, like an app's. */}
             {project.icon && <img src={project.icon} alt="" width={56} height={56} className="-my-2 -ml-1.5 size-14" />}
             {project.name}
