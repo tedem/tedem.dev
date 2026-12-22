@@ -21,6 +21,9 @@ function parseNumber(value: string) {
   return Number.isFinite(number) && number > 0 ? number : null;
 }
 
+/** "1.600" and "1,600" are 1600 here: no mouse has a DPI with three decimals. */
+const parseDpi = (value: string) => parseNumber(value.trim().replace(/[.,](?=\d{3}$)/, ''));
+
 /** Centimeters the mouse travels for a full turn in CS2: inches of travel, then centimeters. */
 const turnLength = (edpi: number) => (360 / (edpi * CS2_YAW)) * 2.54;
 
@@ -328,10 +331,14 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
 
 const mixed = (a: number, b: number, k: number) => a + (b - a) * k;
 
-/** A value to slide or type: the field takes any number, the slider the usual ones. */
+/**
+ * A value to slide or type: the field takes any number, the slider the usual ones.
+ * `number` is what the typed `value` means, null when it means nothing.
+ */
 function Dial({
   label,
   value,
+  number,
   onChange,
   min,
   max,
@@ -339,6 +346,7 @@ function Dial({
 }: {
   label: string;
   value: string;
+  number: number | null;
   onChange: (value: string) => void;
   min: number;
   max: number;
@@ -346,7 +354,6 @@ function Dial({
 }) {
   const id = useId();
   const locale = useLocale();
-  const number = parseNumber(value);
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
@@ -393,7 +400,7 @@ export function AimPreview({ children, tools, wide }: { children?: ReactNode; to
   const [dpi, setDpi] = useState('800');
   const [sensitivity, setSensitivity] = useState(() => new Intl.NumberFormat(intl).format(1.25));
 
-  const dpiValue = parseNumber(dpi);
+  const dpiValue = parseDpi(dpi);
   const sensitivityValue = parseNumber(sensitivity);
   const edpi = dpiValue && sensitivityValue ? dpiValue * sensitivityValue : null;
   const cm360 = edpi ? turnLength(edpi) : null;
@@ -434,8 +441,16 @@ export function AimPreview({ children, tools, wide }: { children?: ReactNode; to
             wide && 'gap-y-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-10',
           )}
         >
-          <Dial label={copy.dpi} value={dpi} onChange={setDpi} min={200} max={3200} step={50} />
-          <Dial label={copy.sensitivity} value={sensitivity} onChange={setSensitivity} min={0.1} max={5} step={0.05} />
+          <Dial label={copy.dpi} value={dpi} number={dpiValue} onChange={setDpi} min={200} max={3200} step={50} />
+          <Dial
+            label={copy.sensitivity}
+            value={sensitivity}
+            number={sensitivityValue}
+            onChange={setSensitivity}
+            min={0.1}
+            max={5}
+            step={0.05}
+          />
           <p
             className={cn(
               'text-muted-foreground col-span-full flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs',
