@@ -22,8 +22,9 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 /*
  * /projects: the products the owner runs (content/projects.ts), each across the full width,
- * then every public GitHub repository as a card with its social image. The repositories
- * come from the server (App\Support\GitHubRepositories), cached.
+ * then every public GitHub repository: two as large cards with their social images, the rest
+ * as rows of one card, so the code does not outweigh the products. The repositories come from
+ * the server (App\Support\GitHubRepositories), cached.
  */
 
 const focusRing =
@@ -370,6 +371,81 @@ function RepositoryCard({ repository }: { repository: GitHubRepository }) {
   );
 }
 
+/**
+ * The repositories that keep a large card: the commit checker, which this site runs too, and
+ * the theme its terminal wears. Solo was called Limon before; GitHub may still list it so.
+ */
+const HIGHLIGHTS = ['solo', 'limon', 'aven'];
+const HIGHLIGHT_COUNT = 2;
+
+/** The highlights, topped up with the newest when one is missing, and the rest in their order. */
+function splitRepositories(repositories: GitHubRepository[]) {
+  const large = HIGHLIGHTS.flatMap((name) => repositories.find((repository) => repository.name === name) ?? [])
+    .concat(repositories.filter(({ name }) => !HIGHLIGHTS.includes(name)))
+    .slice(0, HIGHLIGHT_COUNT);
+
+  return { large, rest: repositories.filter((repository) => !large.includes(repository)) };
+}
+
+/**
+ * One repository as a row: name, one sentence, language and last push. On a phone the
+ * sentence goes under the name, and the date is left out; large text wraps the language too.
+ */
+function RepositoryRow({ repository }: { repository: GitHubRepository }) {
+  const t = useMessages();
+  const locale = useLocale();
+
+  return (
+    <li className="border-border not-first:border-t">
+      <a
+        href={repository.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(
+          'group px-gutter hover:bg-foreground/[0.03] flex flex-wrap items-center gap-x-4 gap-y-1 py-4 transition-colors md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_6rem_1rem] md:gap-x-6 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)_6rem_1rem]',
+          focusRing,
+          'focus-visible:ring-offset-0 focus-visible:ring-inset',
+        )}
+      >
+        <span className="min-w-0 grow basis-28 text-[0.9375rem]/6 font-medium tracking-[-0.015em] wrap-anywhere">
+          {repository.name}
+        </span>
+        <span className="text-muted-foreground line-clamp-2 text-sm/6 text-pretty max-md:order-last max-md:basis-full">
+          {repository.description ?? t.projects.noDescription}
+        </span>
+        <span className="text-muted-foreground flex flex-col items-end text-xs/5 font-medium tabular-nums">
+          <span className="flex items-center gap-3">
+            {repository.stars > 0 && (
+              <span className="flex items-center gap-1">
+                <Star className="size-3" aria-hidden="true" />
+                <span className="sr-only">{t.projects.stars(repository.stars)}</span>
+                <span aria-hidden="true">{repository.stars}</span>
+              </span>
+            )}
+            {repository.language && (
+              <span>
+                <span className="sr-only">{t.projects.language}: </span>
+                {repository.language}
+              </span>
+            )}
+          </span>
+          {repository.pushedAt && (
+            <span className="max-md:hidden">
+              <span className="sr-only">{t.projects.updated}: </span>
+              <time dateTime={repository.pushedAt}>{formatPostDate(repository.pushedAt, locale)}</time>
+            </span>
+          )}
+        </span>
+        <ArrowUpRight
+          className="text-subtle group-hover:text-foreground size-4 shrink-0 transition-[color,translate] motion-safe:group-hover:translate-x-px motion-safe:group-hover:-translate-y-px max-md:ml-auto"
+          aria-hidden="true"
+        />
+        <span className="sr-only">{t.common.opensInNewTab}</span>
+      </a>
+    </li>
+  );
+}
+
 function GitHubButton({ href }: { href: string }) {
   const t = useMessages();
 
@@ -395,6 +471,7 @@ export default function ProjectsPage({
   contributions: GitHubContributions | null;
 }) {
   const t = useMessages();
+  const { large, rest } = splitRepositories(repositories);
 
   return (
     <>
@@ -427,7 +504,7 @@ export default function ProjectsPage({
         id="open-source"
         eyebrow={t.projects.openSource}
         title={t.projects.openSourceTitle}
-        text={t.projects.openSourceText}
+        text={t.projects.openSourceDetail}
       >
         <div className={cn('pb-24 lg:pb-32', GUTTER)}>
           {repositories.length > 0 ? (
@@ -438,10 +515,17 @@ export default function ProjectsPage({
                 </div>
               )}
               <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
-                {repositories.map((repository) => (
+                {large.map((repository) => (
                   <RepositoryCard key={repository.name} repository={repository} />
                 ))}
               </ul>
+              {rest.length > 0 && (
+                <ul className="card mt-3 overflow-hidden md:mt-4">
+                  {rest.map((repository) => (
+                    <RepositoryRow key={repository.name} repository={repository} />
+                  ))}
+                </ul>
+              )}
               <div className="mt-6">
                 <GitHubButton href={githubUrl} />
               </div>

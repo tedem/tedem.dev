@@ -241,6 +241,7 @@ const tr: Messages = {
     openSource: 'Açık kaynak',
     openSourceText: 'GitHub’daki açık depolarım, en son güncellenen önce.',
     openSourceTitle: 'Açıkta tuttuğum kodlar.',
+    openSourceDetail: 'GitHub’daki açık depolarım: öne çıkan ikisi, ardından son güncellenme sırasıyla diğerleri.',
     live: 'Yayında',
     soon: 'Yakında',
     kinds: { website: 'Web sitesi', app: 'Uygulama', theme: 'Tema', package: 'Paket', repository: 'Depo' },
