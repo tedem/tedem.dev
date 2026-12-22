@@ -9,8 +9,18 @@ import type { SiteStatus } from '@/types';
 import { Reply, X } from 'lucide-react';
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
-/** How long one status stays on screen before the next. */
-const DURATION_MS = 6000;
+/** How long a status stays: a moment to take it in, then about 200 words a minute, within limits. */
+const SETTLE_MS = 2500;
+const WORD_MS = 300;
+const MIN_MS = 6000;
+const MAX_MS = 30_000;
+
+/** Long words count for more than one, so the time also holds for Turkish. */
+function readingTime(text: string) {
+  const words = Math.max(text.trim().split(/\s+/).length, text.length / 7);
+
+  return Math.round(Math.min(MAX_MS, Math.max(MIN_MS, SETTLE_MS + words * WORD_MS)));
+}
 
 /** A press longer than this pauses the story instead of moving on. */
 const HOLD_MS = 220;
@@ -51,7 +61,8 @@ export type StoryTrigger = { start: () => void; hasNew: boolean; label: string }
  * The owner's statuses, played like a story: the caller draws the trigger (the header's
  * logo in a ring), this draws a full-height card that moves on by itself. Tap the right
  * side for the next one and the left for the previous, hold to pause, arrow keys and Esc
- * work too. Which ones were seen is remembered as a preference (lib/preference-storage.ts). Nothing renders without statuses.
+ * work too. The time follows the length of the text. Which ones were seen is remembered as a
+ * preference (lib/preference-storage.ts). Nothing renders without statuses.
  */
 export function StatusStory({
   statuses,
@@ -159,7 +170,10 @@ export function StatusStory({
                   <span
                     key={`${status.id}-${open}`}
                     onAnimationEnd={() => go(1)}
-                    style={{ animationDuration: `${DURATION_MS}ms`, animationPlayState: paused ? 'paused' : 'running' }}
+                    style={{
+                      animationDuration: `${readingTime(status.body)}ms`,
+                      animationPlayState: paused ? 'paused' : 'running',
+                    }}
                     className="block h-full w-full origin-left animate-[story-progress_linear_forwards] bg-white"
                   />
                 )}
