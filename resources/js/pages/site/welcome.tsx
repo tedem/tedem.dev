@@ -7,7 +7,7 @@ import Projects from '@/components/site/home/projects';
 import { HomeSection } from '@/components/site/home/section';
 import Metadata from '@/components/site/metadata';
 import BrandMark from '@/components/shared/brand-mark';
-import { GUTTER } from '@/components/site/container';
+import { GUTTER, PAGE_TOP } from '@/components/site/container';
 import { Availability } from '@/components/site/home/hero';
 import { StatusDot } from '@/components/site/status-dot';
 import { Button } from '@/ui/button';
@@ -467,7 +467,8 @@ export default function WelcomePage({
 
       <header
         className={cn(
-          'relative isolate grid grid-cols-[minmax(0,1fr)] items-center gap-12 overflow-clip pt-[120px] pb-12 sm:pt-24 md:pt-40 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:pb-16',
+          'relative isolate grid grid-cols-[minmax(0,1fr)] items-center gap-12 overflow-clip pb-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:pb-16',
+          PAGE_TOP,
           GUTTER,
         )}
         style={{ '--accent-color': look.accent } as CSSProperties}

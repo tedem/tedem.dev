@@ -3,7 +3,7 @@ import { HoursGlow, Sky, StatusScene } from '@/components/site/home/day-scenes';
 import { StatusDot } from '@/components/site/status-dot';
 import { AnalogClock } from '@/components/site/analog-clock';
 import { RollingDigits } from '@/components/site/rolling-digits';
-import Container from '@/components/site/container';
+import Container, { PAGE_TOP } from '@/components/site/container';
 import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { EveryScreen } from '@/components/site/home/every-screen';
 import { Quotes } from '@/components/site/home/quotes';
@@ -321,7 +321,12 @@ export default function Hero() {
     <section id="hero" aria-labelledby="hero-title" className="relative isolate overflow-x-clip">
       {/* Open on the canvas, as every other page starts (page-intro.tsx), on the columns of the
           cards that follow: from lg the status stands over the first, the words over the second. */}
-      <Container className="opening flex flex-col gap-6 pt-12 pb-8 md:pt-14 md:pb-10 lg:grid lg:grid-cols-7 lg:gap-x-4 lg:gap-y-9 lg:pb-12">
+      <Container
+        className={cn(
+          'opening flex flex-col gap-6 pb-8 md:pb-10 lg:grid lg:grid-cols-7 lg:gap-x-4 lg:gap-y-9 lg:pb-12',
+          PAGE_TOP,
+        )}
+      >
         <Light />
 
         <div className="lg:col-span-2 lg:row-start-2">{celebrating ? <Birthday /> : <Availability />}</div>

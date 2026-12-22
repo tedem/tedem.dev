@@ -1,5 +1,5 @@
 import { cell, Cells } from '@/components/site/cells';
-import { GUTTER } from '@/components/site/container';
+import { GUTTER, PAGE_TOP } from '@/components/site/container';
 import { HoleGame } from '@/components/site/hole-game';
 import { Button } from '@/ui/button';
 import { useMessages, useRoutes, useSitePages } from '@/i18n';
@@ -43,7 +43,8 @@ export default function ErrorPage({ status }: { status: Status }) {
 
       <section
         className={cn(
-          'grid min-h-[36rem] content-center items-center gap-x-4 gap-y-10 pt-24 pb-16',
+          'grid min-h-[36rem] content-start items-start gap-x-4 gap-y-10 pb-16',
+          PAGE_TOP,
           // On the same columns as the four cards below, so the game stands over the last two.
           status === 404 && 'lg:grid-cols-2',
           GUTTER,
