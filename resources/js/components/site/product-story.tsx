@@ -1,10 +1,11 @@
 import { cell, CellLabel, Cells } from '@/components/site/cells';
+import { CodeText } from '@/components/site/code-text';
 import { HomeSection } from '@/components/site/home/section';
 import PageIntro from '@/components/site/page-intro';
 import { ProductStatus } from '@/components/site/project-cells';
 import { Button } from '@/ui/button';
 import type { FeaturedProject } from '@/content/projects';
-import { useMessages, useRoutes } from '@/i18n';
+import { useMessages, useRoutes, useStoryUrl } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -13,7 +14,8 @@ import type { ReactNode } from 'react';
 /*
  * The parts every product story page (pages/site/products) is built from, in the order they
  * come on the page: the intro, the figures, the problem and the answer, how it was built,
- * and a closing pair of cells. Each product brings its own copy (i18n/messages, productPages)
+ * and a closing pair of cells with the next story. Each product brings its own copy
+ * (i18n/messages, productPages)
  * and its own colour, as a Tone of literal class names so Tailwind sees them.
  */
 
@@ -190,27 +192,46 @@ export function StoryCraft({
   );
 }
 
-/** The last row: something of the product's beside the way to a project of one's own. */
-export function StoryClose({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+/**
+ * The last row: something of the product's beside the next product with a story. The way to
+ * a project of one's own is the footer's card, right below, so it is not repeated here.
+ */
+export function StoryClose({ next, children }: { next: FeaturedProject; children: ReactNode }) {
   const t = useMessages();
-  const routes = useRoutes();
+  const story = useStoryUrl(next.key);
 
   return (
-    <section aria-labelledby="cta-title" className="pt-24 pb-24 lg:pt-32 lg:pb-32">
+    <section aria-labelledby="next-title" className="pt-24 pb-24 lg:pt-32 lg:pb-32">
       <Cells columns={2} from="lg">
         {children}
 
-        <div className={cn(cell, 'flex flex-col gap-6')}>
-          <h2 id="cta-title" className="text-[min(2rem,9.5vw)]/[1.1] font-medium tracking-[-0.04em] text-balance">
-            {title}
+        <div className={cn(cell, 'relative isolate flex flex-col gap-4 overflow-hidden')}>
+          {/* The next product's own colors, from its icon, as on its card on /projects. */}
+          {next.icon && (
+            <img
+              src={next.icon}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 -right-20 -z-10 size-80 opacity-25 blur-3xl saturate-150 select-none dark:opacity-35"
+            />
+          )}
+          <CellLabel>{t.productPages.next}</CellLabel>
+          <h2 id="next-title" className="mt-6 flex items-center gap-3 text-2xl/[1.2] font-medium tracking-[-0.03em]">
+            {next.icon && <img src={next.icon} alt="" width={56} height={56} className="-my-2 -ml-1.5 size-14" />}
+            {next.name}
           </h2>
-          <p className="text-muted-foreground text-base/7 text-pretty">{text}</p>
-          <Button asChild size="lg" className="mt-auto self-start">
-            <Link href={routes.contact().url}>
-              {t.hero.talkProject}
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
+          <p className="text-muted-foreground text-base/7 text-pretty">
+            <CodeText>{t.projects.items[next.key].summary}</CodeText>
+          </p>
+          {story && (
+            <Button asChild size="lg" className="mt-auto self-start max-sm:h-12">
+              <Link prefetch href={story}>
+                {t.projects.readStory}
+                <span className="sr-only">: {next.name}</span>
+                <ArrowRight data-icon="inline-end" aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
         </div>
       </Cells>
     </section>

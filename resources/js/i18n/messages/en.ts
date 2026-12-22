@@ -412,6 +412,7 @@ const en = {
   /** Product story pages (resources/js/pages/site/products). */
   productPages: {
     back: 'All projects',
+    next: 'Next story',
     settiny: {
       eyebrow: 'Product story',
       title: 'The pros’ settings, in one place.',
@@ -461,10 +462,6 @@ const en = {
           'The same code runs on MySQL and on PostgreSQL; the tests pass on both.',
         ],
         stackLabel: 'Built with',
-      },
-      cta: {
-        title: 'Thinking of a product like this?',
-        text: 'Tell me your idea, and let’s see how to build it together.',
       },
     },
     alpine: {
@@ -577,10 +574,6 @@ const en = {
             ],
           },
         ],
-      },
-      cta: {
-        title: 'Planning something for your community?',
-        text: 'A forum, a theme or something else entirely: tell me your idea, and let’s look at it together.',
       },
     },
   },

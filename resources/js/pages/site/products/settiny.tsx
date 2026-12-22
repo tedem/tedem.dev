@@ -17,11 +17,12 @@ import { ArrowUpRight, Globe, ShieldCheck, UserRound, Users, type LucideIcon } f
 /*
  * /projects/settiny: Settiny's story, for someone deciding whether to hire its maker. What
  * it is and how far it has come, the problem it answers, what 2.0 brought, how the move to
- * 2.0 was done, then a piece of it to try and the way to a project of one's own. Every claim
+ * 2.0 was done, then a piece of it to try and the way to the next story. Every claim
  * is one settiny.com or its repository bears out; the copy is in i18n/messages (productPages).
  */
 
 const PROJECT = FEATURED_PROJECTS.find((project) => project.key === 'settiny')!;
+const NEXT = FEATURED_PROJECTS.find((project) => project.key === 'alpine')!;
 
 const TONE: Tone = {
   text: 'text-settiny',
@@ -96,7 +97,7 @@ export default function SettinyPage() {
       />
       <Release />
       <StoryCraft copy={copy.craft} stack={STACK} />
-      <StoryClose title={copy.cta.title} text={copy.cta.text}>
+      <StoryClose next={NEXT}>
         <Calculator project={PROJECT} />
       </StoryClose>
     </>

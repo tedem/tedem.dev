@@ -31,6 +31,7 @@ import { ArrowUpRight, Check } from 'lucide-react';
  */
 
 const PROJECT = FEATURED_PROJECTS.find((project) => project.key === 'alpine')!;
+const NEXT = FEATURED_PROJECTS.find((project) => project.key === 'settiny')!;
 const FLARUM = PROJECT.siblings?.find((sibling) => sibling.platform === 'Flarum 2');
 
 const TONE: Tone = {
@@ -286,7 +287,7 @@ export default function AlpinePage() {
       <Editions />
       <Flarum />
       <StoryCraft copy={copy.craft} stack={STACK} />
-      <StoryClose title={copy.cta.title} text={copy.cta.text}>
+      <StoryClose next={NEXT}>
         <div className={cn(cell, 'flex flex-col gap-6')}>
           <div>
             <h3 className="text-base font-medium tracking-[-0.015em]">{copy.customize.title}</h3>

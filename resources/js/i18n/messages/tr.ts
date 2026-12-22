@@ -399,6 +399,7 @@ const tr: Messages = {
   /** Product story pages (resources/js/pages/site/products). */
   productPages: {
     back: 'Tüm projeler',
+    next: 'Sıradaki hikâye',
     settiny: {
       eyebrow: 'Ürün hikâyesi',
       title: 'Profesyonellerin ayarları, tek yerde.',
@@ -448,10 +449,6 @@ const tr: Messages = {
           'Aynı kod MySQL’de de PostgreSQL’de de çalışıyor; testler ikisinde de geçiyor.',
         ],
         stackLabel: 'Yapıldığı araçlar',
-      },
-      cta: {
-        title: 'Benzer bir ürün mü düşünüyorsun?',
-        text: 'Fikrini anlat, birlikte nasıl yapılacağına bakalım.',
       },
     },
     alpine: {
@@ -567,10 +564,6 @@ const tr: Messages = {
             ],
           },
         ],
-      },
-      cta: {
-        title: 'Topluluğun için bir şey mi düşünüyorsun?',
-        text: 'Bir forum, bir tema ya da bambaşka bir şey: fikrini anlat, birlikte bakalım.',
       },
     },
   },
