@@ -73,7 +73,10 @@ export function Toaster() {
           </ToastPrimitive.Root>
         );
       })}
-      <ToastPrimitive.Viewport className="fixed right-6 bottom-6 z-[999999999] flex w-[356px] flex-col gap-3.5 outline-none max-[600px]:right-4 max-[600px]:bottom-4 max-[600px]:left-4 max-[600px]:w-auto" />
+      <ToastPrimitive.Viewport
+        data-slot="toast-viewport"
+        className="fixed right-6 bottom-6 z-[999999999] flex w-[356px] flex-col gap-3.5 outline-none max-[600px]:right-4 max-[600px]:bottom-4 max-[600px]:left-4 max-[600px]:w-auto"
+      />
     </ToastPrimitive.Provider>
   );
 }

@@ -308,6 +308,54 @@ function BodyEditor({
   );
 }
 
+function UnsavedNote({ className }: { className?: string }) {
+  return (
+    <p className={cn('text-muted-foreground flex items-center gap-1.5 text-xs', className)} role="status">
+      <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-amber-500" />
+      Unsaved changes
+    </p>
+  );
+}
+
+/**
+ * Below xl the settings are under the body, thousands of pixels down in a long post, so Save
+ * floats at the foot of the screen there instead, with what the writer must know beside it.
+ */
+function SaveBar({
+  label,
+  processing,
+  dirty,
+  failed,
+}: {
+  label: string;
+  processing: boolean;
+  dirty: boolean;
+  failed: boolean;
+}) {
+  return (
+    <div
+      data-save-bar=""
+      className="glass glass-thick sticky bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-10 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-[1.75rem] py-1.5 pr-1.5 pl-5 xl:hidden"
+    >
+      {processing ? (
+        <span className="text-muted-foreground text-xs">Saving…</span>
+      ) : failed ? (
+        <p className="text-destructive text-xs font-medium" role="alert">
+          Not saved. Check the marked fields.
+        </p>
+      ) : dirty ? (
+        <UnsavedNote />
+      ) : (
+        <span className="text-muted-foreground text-xs">No unsaved changes</span>
+      )}
+      <Button type="submit" disabled={processing} className="ml-auto h-11 max-w-full px-5">
+        {processing && <Spinner />}
+        {label}
+      </Button>
+    </div>
+  );
+}
+
 export default function PostForm({ post }: { post?: EditablePost }) {
   const { time } = usePage().props;
   const [title, setTitle] = useState(post?.title ?? '');
@@ -316,6 +364,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
   const [locale, setLocale] = useState<Locale>(post?.locale ?? 'tr');
 
   const action = post ? PostController.update.form(post.id) : PostController.store.form();
+  const saveLabel = post ? 'Save' : 'Create post';
   const save = useRef<HTMLButtonElement>(null);
 
   // Mod+S saves, as in any editor, instead of the browser's "Save page as".
@@ -409,22 +458,16 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                 type="submit"
                 disabled={processing}
                 aria-keyshortcuts={isApple ? 'Meta+S' : 'Control+S'}
+                // Still there for Mod+S below xl, where SaveBar shows the button.
+                className="max-xl:hidden"
               >
                 {processing && <Spinner />}
-                {post ? 'Save' : 'Create post'}
+                {saveLabel}
                 <Kbd className="bg-primary-foreground/15 text-primary-foreground/80 ml-auto">
                   {isApple ? '⌘S' : 'Ctrl+S'}
                 </Kbd>
               </Button>
-              {isDirty && !processing && (
-                <p
-                  className="text-muted-foreground -mt-2 flex items-center justify-center gap-1.5 text-xs"
-                  role="status"
-                >
-                  <span aria-hidden="true" className="size-1.5 rounded-full bg-amber-500" />
-                  Unsaved changes
-                </p>
-              )}
+              {isDirty && !processing && <UnsavedNote className="-mt-2 justify-center max-xl:hidden" />}
 
               {post?.url && (
                 <a
@@ -472,6 +515,8 @@ export default function PostForm({ post }: { post?: EditablePost }) {
               <InputError message={errors.description} />
             </div>
           </aside>
+
+          <SaveBar label={saveLabel} processing={processing} dirty={isDirty} failed={Object.keys(errors).length > 0} />
         </>
       )}
     </Form>

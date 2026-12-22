@@ -688,6 +688,20 @@ html.dark:has(.admin-root) {
 }
 
 /*
+ * While the post editor's floating Save bar shows (post-form.tsx, below xl), the page keeps
+ * its height free: the line being typed and a focused field stop above it, and so do toasts.
+ */
+@media (width < 80rem) {
+  html:has([data-save-bar]) {
+    scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 6rem);
+  }
+
+  html:has([data-save-bar]) [data-slot='toast-viewport'] {
+    bottom: calc(env(safe-area-inset-bottom) + 5.25rem);
+  }
+}
+
+/*
  * A post's rendered Markdown (pages/site/post.tsx and the admin preview). The HTML comes
  * from App\Markdown\MarkdownRenderer, so it is styled by element here.
  *
