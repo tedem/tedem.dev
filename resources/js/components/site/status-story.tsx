@@ -22,6 +22,20 @@ function readingTime(text: string) {
   return Math.round(Math.min(MAX_MS, Math.max(MIN_MS, SETTLE_MS + words * WORD_MS)));
 }
 
+const REDUCED = '(prefers-reduced-motion: reduce)';
+
+function useReducedMotion() {
+  return useSyncExternalStore(
+    (listener) => {
+      const query = window.matchMedia(REDUCED);
+      query.addEventListener('change', listener);
+      return () => query.removeEventListener('change', listener);
+    },
+    () => window.matchMedia(REDUCED).matches,
+    () => false,
+  );
+}
+
 function useHiddenTab() {
   return useSyncExternalStore(
     (listener) => {
@@ -79,8 +93,9 @@ export type StoryTrigger = { start: () => void; hasNew: boolean; label: string }
  * logo in a ring), this draws a full-height card that moves on by itself. Tap the right
  * side for the next one and the left for the previous, hold to pause, arrow keys and Esc
  * work too. The time follows the length of the text, and stands still while a control inside has
- * the keyboard focus or the tab is hidden. Which ones were seen is remembered as a preference
- * (lib/preference-storage.ts). Nothing renders without statuses.
+ * the keyboard focus or the tab is hidden; with reduced motion only the visitor moves it. Which
+ * ones were seen is remembered as a preference (lib/preference-storage.ts). Nothing renders
+ * without statuses.
  */
 export function StatusStory({
   statuses,
@@ -96,6 +111,7 @@ export function StatusStory({
   const [stopped, setStopped] = useState(false);
   const [held, setHeld] = useState(false);
   const [focused, setFocused] = useState(false);
+  const reduced = useReducedMotion();
   const hidden = useHiddenTab();
   const paused = stopped || held || focused || hidden;
   const [seen, setSeen] = useState<number[] | null>(null);
@@ -205,8 +221,10 @@ export function StatusStory({
           <div className="flex gap-1 px-3 pt-3" aria-hidden="true">
             {statuses.map((status, position) => (
               <span key={status.id} className="h-0.5 flex-1 overflow-hidden bg-white/25">
-                {position < index && <span className="block h-full w-full bg-white" />}
-                {position === index && (
+                {(position < index || (reduced && position === index)) && (
+                  <span className="block h-full w-full bg-white" />
+                )}
+                {!reduced && position === index && (
                   <span
                     key={`${status.id}-${open}`}
                     onAnimationEnd={() => go(1)}
@@ -230,19 +248,22 @@ export function StatusStory({
               </time>
             )}
             <div className="relative z-10 -mr-2 ml-auto flex">
-              <button
-                type="button"
-                data-story-play=""
-                onClick={() => setStopped((value) => !value)}
-                aria-label={stopped ? t.status.play : t.status.pause}
-                className={control}
-              >
-                {stopped ? (
-                  <Play className="size-5" aria-hidden="true" />
-                ) : (
-                  <Pause className="size-5" aria-hidden="true" />
-                )}
-              </button>
+              {/* Nothing moves by itself with reduced motion, so there is nothing to pause. */}
+              {!reduced && (
+                <button
+                  type="button"
+                  data-story-play=""
+                  onClick={() => setStopped((value) => !value)}
+                  aria-label={stopped ? t.status.play : t.status.pause}
+                  className={control}
+                >
+                  {stopped ? (
+                    <Play className="size-5" aria-hidden="true" />
+                  ) : (
+                    <Pause className="size-5" aria-hidden="true" />
+                  )}
+                </button>
+              )}
               <button type="button" onClick={() => setOpen(false)} aria-label={t.status.close} className={control}>
                 <X className="size-5" aria-hidden="true" />
               </button>
@@ -290,7 +311,9 @@ export function StatusStory({
           </div>
 
           <div className="flex items-center justify-between gap-4 px-4 pb-4">
-            <p className="text-xs text-white/60">{stopped || focused ? t.status.paused : t.status.hint}</p>
+            <p className="text-xs text-white/60">
+              {!reduced && (stopped || focused ? t.status.paused : t.status.hint)}
+            </p>
             <a
               href={mailtoWithSubject(t.status.replySubject)}
               className="relative z-10 flex h-9 items-center gap-2 rounded-full border border-white/20 px-3.5 text-sm font-medium text-white/85 transition-colors outline-none hover:border-white/40 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60"
