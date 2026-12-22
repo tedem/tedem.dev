@@ -13,8 +13,9 @@ import { Plus } from 'lucide-react';
 /*
  * Every post, newest change first. Tabs narrow the list to one status and links on the
  * right to one language; both live in the URL (?status=&locale=), so a filtered list can be
- * reloaded and reached with Back. Below md the table becomes one stacked row per post, so
- * nothing has to be scrolled sideways on a phone.
+ * reloaded and reached with Back. The list measures its own room, not the screen's: the
+ * sidebar takes some of it. Where the table does not fit, each post is one stacked row, and
+ * in between the table leaves out "Updated", so nothing is cut or scrolled sideways.
  */
 
 type PostsPageProps = {
@@ -51,7 +52,10 @@ function LanguageFilter({ filter }: { filter: PostsPageProps['filter'] }) {
   ];
 
   return (
-    <nav aria-label="Filter posts by language" className="glass flex items-center gap-0.5 rounded-full p-1">
+    <nav
+      aria-label="Filter posts by language"
+      className="glass flex max-w-full items-center gap-0.5 rounded-full p-1 @max-[16rem]:flex-wrap @max-[16rem]:rounded-[1.375rem]"
+    >
       {options.map(({ value, label }) => {
         const active = value === filter.locale;
 
@@ -112,9 +116,9 @@ export default function PostsIndex({ posts, filter, counts }: PostsPageProps) {
             {filter.locale ? `${empty.slice(0, -1)} in ${LOCALES[filter.locale].label}.` : empty}
           </div>
         ) : (
-          <>
-            {/* Phones: one stacked row per post, title first, the details on one line under it. */}
-            <ul className="card divide-border divide-y overflow-hidden rounded-3xl md:hidden">
+          <div className="@container">
+            {/* Narrow: one stacked row per post, title first, the details on one line under it. */}
+            <ul className="card divide-border divide-y overflow-hidden rounded-3xl @2xl:hidden">
               {posts.map((post) => (
                 <li key={post.id} className="flex flex-col gap-2 px-5 py-4">
                   <Link href={edit(post.id)} className="link-slide self-start font-medium">
@@ -123,13 +127,13 @@ export default function PostsIndex({ posts, filter, counts }: PostsPageProps) {
                   <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums">
                     <PostStatusBadge status={post.status} />
                     <span>{LOCALES[post.locale].label}</span>
-                    <span>{formatDate(post.publishedAt)}</span>
+                    {post.publishedAt && <span>{formatDate(post.publishedAt)}</span>}
                   </div>
                 </li>
               ))}
             </ul>
 
-            <div className="card hidden overflow-hidden rounded-3xl md:block">
+            <div className="card hidden overflow-hidden rounded-3xl @2xl:block">
               <Table>
                 <TableHeader className="bg-muted/50">
                   <TableRow>
@@ -137,17 +141,20 @@ export default function PostsIndex({ posts, filter, counts }: PostsPageProps) {
                     <TableHead className="h-11 px-5 first:pl-6">Language</TableHead>
                     <TableHead className="h-11 px-5 first:pl-6">Status</TableHead>
                     <TableHead className="h-11 px-5 first:pl-6">Publish date</TableHead>
-                    <TableHead className="h-11 px-5 first:pl-6">Updated</TableHead>
+                    <TableHead className="h-11 px-5 first:pl-6 @max-4xl:hidden">Updated</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {posts.map((post) => (
                     <TableRow key={post.id}>
-                      <TableCell className="px-5 py-3.5 first:pl-6">
+                      {/* max-w-0 with w-full: takes what the other columns leave, however long the title. */}
+                      <TableCell className="w-full max-w-0 px-5 py-3.5 whitespace-normal first:pl-6">
                         <Link href={edit(post.id)} className="link-slide font-medium">
                           {post.title}
                         </Link>
-                        <div className="text-muted-foreground font-mono text-xs">{post.path}</div>
+                        <div className="text-muted-foreground mt-0.5 truncate font-mono text-xs" title={post.path}>
+                          {post.path}
+                        </div>
                       </TableCell>
                       <TableCell className="text-muted-foreground px-5 py-3.5">{LOCALES[post.locale].label}</TableCell>
                       <TableCell className="px-5 py-3.5 first:pl-6">
@@ -156,7 +163,7 @@ export default function PostsIndex({ posts, filter, counts }: PostsPageProps) {
                       <TableCell className="text-muted-foreground px-5 py-3.5 tabular-nums">
                         {formatDate(post.publishedAt)}
                       </TableCell>
-                      <TableCell className="text-muted-foreground px-5 py-3.5 tabular-nums">
+                      <TableCell className="text-muted-foreground px-5 py-3.5 tabular-nums @max-4xl:hidden">
                         {formatDate(post.updatedAt)}
                       </TableCell>
                     </TableRow>
@@ -164,7 +171,7 @@ export default function PostsIndex({ posts, filter, counts }: PostsPageProps) {
                 </TableBody>
               </Table>
             </div>
-          </>
+          </div>
         )}
       </AdminPage>
     </>
