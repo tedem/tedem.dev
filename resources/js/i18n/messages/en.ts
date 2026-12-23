@@ -427,7 +427,7 @@ const en = {
         text: 'Settiny shows each player’s sensitivity, crosshair code, video settings and gear on one page, with the date of the last update. Put two players side by side, or copy a crosshair code in one click.',
       },
       release: {
-        eyebrow: 'Version 2.x',
+        eyebrow: 'Version 2.5',
         title: 'From watching to playing.',
         description: '1.x showed the pros. With 2.0, everyone who comes to the site can have a place of their own.',
         items: [
