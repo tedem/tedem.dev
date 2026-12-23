@@ -257,9 +257,9 @@ const tr: Messages = {
     visit: 'Siteye git',
     onGitHub: 'GitHub’da gör',
     onMyBBMods: 'MyBB Mods’ta gör',
-    /** The terminal on Limon's card (components/site/projects/limon-check.tsx), for screen readers. */
-    limonCheck:
-      'Limon bir terminalde commit’i denetliyor: dosyalar geçiyor, “feat: add a dark theme.” mesajı sondaki nokta ve “a” yüzünden geri çevriliyor, düzeltilince commit atılıyor.',
+    /** The terminal on Solo's card (components/site/projects/solo-check.tsx), for screen readers. */
+    soloCheck:
+      'Solo bir terminalde commit’i denetliyor: dosyalar geçiyor, “feat: add a dark theme.” mesajı sondaki nokta ve “a” yüzünden geri çevriliyor, düzeltilince commit atılıyor.',
     tryAven: 'Aven’i dene',
     onMarketplace: 'VS Code’a kur',
     buy: (edition: string) => `${edition} satın al`,
@@ -346,7 +346,7 @@ const tr: Messages = {
           'macOS ve Windows için ağ tanılama: gecikme, jitter, paket kaybı, bufferbloat, rota ve DNS ölçülüp açıklanır; seçtiğin uygulamalar ya da tüm bilgisayar Cloudflare WARP veya yerel bir proxy üzerinden geçebilir.',
         tags: ['Rust', 'Tauri', 'Ağ tanılama'],
       },
-      limon: {
+      solo: {
         short: 'Hatalı commit mesajlarını ve unutulan anahtarları commit’ten önce yakalar.',
         summary:
           'Git kancaları, commit mesajı kuralları ve commit öncesi dosya denetimleri tek pakette, tek ayar dosyasıyla: hatalı mesajları, unutulan anahtarları ve çakışma işaretlerini commit’e girmeden yakalar. Bu site de onu kullanıyor.',

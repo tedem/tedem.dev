@@ -1,9 +1,9 @@
 import alpineIcon from '@/../images/projects/alpine.svg';
 import avenIcon from '@/../images/projects/aven.png';
 import defterIcon from '@/../images/projects/defter.svg';
-import limonIcon from '@/../images/projects/limon.svg';
 import netwendIcon from '@/../images/projects/netwend.png';
 import settinyIcon from '@/../images/projects/settiny.svg';
+import soloIcon from '@/../images/projects/solo.svg';
 import verimIcon from '@/../images/projects/verim.svg';
 import zipureIcon from '@/../images/projects/zipure.png';
 
@@ -14,7 +14,7 @@ import zipureIcon from '@/../images/projects/zipure.png';
  * from the server (App\Support\GitHubRepositories).
  */
 
-export type FeaturedProjectKey = 'settiny' | 'defter' | 'alpine' | 'verim' | 'zipure' | 'netwend' | 'limon' | 'aven';
+export type FeaturedProjectKey = 'settiny' | 'defter' | 'alpine' | 'verim' | 'zipure' | 'netwend' | 'solo' | 'aven';
 
 export type FeaturedProject = {
   key: FeaturedProjectKey;
@@ -56,9 +56,9 @@ export type FeaturedProject = {
   inTerminal?: boolean;
   /**
    * Drawn live where others have a line drawing (components/site/projects/drawings.tsx): Netwend's fiber-optic cable (FiberCable), or
-   * Limon checking a commit in a terminal (LimonCheck).
+   * Solo checking a commit in a terminal (SoloCheck).
    */
-  scene?: 'fiber-cable' | 'limon-check';
+  scene?: 'fiber-cable' | 'solo-check';
   /**
    * Paid editions, each with its checkout page (a Polar checkout link, as the product's own
    * landing page has them), shown on /projects as "Buy <name>" buttons.
@@ -165,13 +165,13 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     },
   },
   {
-    key: 'limon',
-    name: 'Limon',
+    key: 'solo',
+    name: 'Solo',
     kind: 'package',
-    url: 'https://github.com/tedem/limon',
-    host: 'github.com/tedem/limon',
-    scene: 'limon-check',
-    icon: limonIcon,
+    url: 'https://github.com/tedem/solo',
+    host: 'github.com/tedem/solo',
+    scene: 'solo-check',
+    icon: soloIcon,
     platform: 'Node.js',
   },
   {

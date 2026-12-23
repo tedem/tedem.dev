@@ -5,26 +5,29 @@ import { cn } from '@/lib/utils';
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 
 /*
- * Limon at work on its card, in a terminal set up with Aven: a commit whose staged files pass
+ * Solo at work on its card, in a terminal set up with Aven: a commit whose staged files pass
  * and whose message is refused, then the same commit with the message put right. The lines are
- * the ones Limon prints (src/output.js and src/message-report.js in tedem/limon), so change
+ * the ones Solo prints (src/output.js and src/message-report.js in tedem/solo), so change
  * them with it. The screen starts on the refusal, which is also all that readers without
  * scripts or with less motion see; it plays only while on screen. It has no window around it:
  * its color fills the positioned box it is put in.
  */
 
-const VERSION = '0.3.0';
+const VERSION = '0.1.0';
 const FILES = 3;
 const REFUSED = 'feat: add a dark theme.';
 const PASSED = 'feat: add dark theme';
 
-/** What Limon found in the refused message: what to do, and the rule's name. */
+/** What Solo found in the refused message: what to do, and the rule's name. */
 const PROBLEMS = [
   ['leave out the period at the end', 'subject-full-stop'],
-  ['leave out articles (a, an, the): "a"', 'subject-no-articles'],
+  ['leave out articles (a, an, the), here "a": "add dark theme."', 'subject-no-articles'],
 ] as const;
 
-/** Limon's own spinner, a frame each 80ms. */
+/** Solo's purple, that of its picture; darker and lighter than it prints it, to be read on Aven's two grounds. */
+const PURPLE = 'light-dark(#6a3bb0, #b17aff)';
+
+/** Solo's own spinner, a frame each 80ms. */
 const FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 
 /** How far a commit has come: typed up to a letter, checking the files, the message, or done;
@@ -74,7 +77,7 @@ function Spinner() {
   return <span className="text-(color:--term-yellow)">{FRAMES[frame]}</span>;
 }
 
-/** One check and how it went, in Limon's columns. */
+/** One check and how it went, in Solo's columns. */
 function Row({
   mark,
   title,
@@ -119,7 +122,7 @@ const Cursor = ({ waiting = false }: { waiting?: boolean }) => (
   </span>
 );
 
-/** A commit on the screen: the command as typed so far, then what Limon says. */
+/** A commit on the screen: the command as typed so far, then what Solo says. */
 function Commit({ second, stage: at, typed }: Omit<Moment, 'ms'>) {
   const command = commandFor(second ? PASSED : REFUSED).slice(0, typed);
   const stage = at === 'clearing' ? 'done' : at;
@@ -148,8 +151,8 @@ function Commit({ second, stage: at, typed }: Omit<Moment, 'ms'>) {
       {stage !== 'typing' && (
         <div className="mt-[1lh]">
           <p className={cn('mb-[1lh] pl-[2ch]', rise().className)}>
-            <span className="text-(color:--term-yellow)">
-              ● <b>Limon</b>
+            <span className="text-(color:--solo)">
+              ● <b>Solo</b>
             </span>{' '}
             <span className="text-(color:--term-dim)">{VERSION}</span>
           </p>
@@ -173,7 +176,7 @@ function Commit({ second, stage: at, typed }: Omit<Moment, 'ms'>) {
           {PROBLEMS.map(([text, rule], index) => (
             <p key={rule} className={cn('flex gap-[1ch]', rise().className)} style={rise(index + 2).style}>
               {bad}
-              {/* A rule's name goes to a line of its own when it does not fit, as Limon does. */}
+              {/* A rule's name goes to a line of its own when it does not fit, as Solo does. */}
               <span className="flex min-w-0 flex-wrap gap-x-[1ch]">
                 {text} <span className="text-(color:--term-dim)">{rule}</span>
               </span>
@@ -182,7 +185,7 @@ function Commit({ second, stage: at, typed }: Omit<Moment, 'ms'>) {
           <p className={cn('mt-[1lh]', rise().className)} style={rise(5).style}>
             Edit and commit again:
           </p>
-          <p className={cn('pl-[2ch] break-words text-(color:--term-yellow)', rise().className)} style={rise(6).style}>
+          <p className={cn('pl-[2ch] break-words text-(color:--solo)', rise().className)} style={rise(6).style}>
             git commit -e -F .git/COMMIT_EDITMSG
           </p>
         </div>
@@ -206,7 +209,7 @@ function Commit({ second, stage: at, typed }: Omit<Moment, 'ms'>) {
   );
 }
 
-export function LimonCheck({ className }: { className?: string }) {
+export function SoloCheck({ className }: { className?: string }) {
   const t = useMessages();
   const [at, setAt] = useState(START);
   const [playing, setPlaying] = useState(false);
@@ -254,8 +257,8 @@ export function LimonCheck({ className }: { className?: string }) {
     <div
       ref={box}
       role="img"
-      aria-label={t.projects.limonCheck}
-      style={AVEN_COLORS}
+      aria-label={t.projects.soloCheck}
+      style={{ ...AVEN_COLORS, '--solo': PURPLE } as CSSProperties}
       className={cn('font-mono text-[0.6875rem]/[1.125rem] text-(color:--term-fg) xl:text-xs/[1.1875rem]', className)}
     >
       {/* The terminal's color, over all of the box this stands in. */}
@@ -265,7 +268,7 @@ export function LimonCheck({ className }: { className?: string }) {
         ref={screen}
         className={cn(
           moment.stage === 'clearing' && 'opacity-0',
-          'px-gutter relative h-[calc(13lh+2rem)] overflow-hidden pt-8 transition-opacity duration-400 max-sm:h-[calc(19lh+1.5rem)] max-sm:pt-6 md:px-8 lg:max-xl:pr-6',
+          'px-gutter relative h-[calc(13lh+2rem)] overflow-hidden pt-8 transition-opacity duration-400 max-sm:h-[calc(19lh+1.5rem)] max-sm:pt-6 md:px-8 lg:max-xl:h-[calc(15lh+2rem)] lg:max-xl:pr-6',
         )}
       >
         <div ref={lines}>
