@@ -6,7 +6,7 @@ import { ProductStatus } from '@/components/site/project-cells';
 import { tryAven } from '@/components/site/terminal';
 import { ProductDrawing } from '@/components/site/projects/drawings';
 import { FiberCable } from '@/components/site/projects/fiber-cable';
-import { LimonCheck } from '@/components/site/projects/limon-check';
+import { SoloCheck } from '@/components/site/projects/solo-check';
 import SectionHeader from '@/components/site/section-header';
 import { Button } from '@/ui/button';
 import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
@@ -228,10 +228,10 @@ function Product({ project }: { project: FeaturedProject }) {
           )}
         >
           {project.scene === 'fiber-cable' && <FiberCable className="absolute inset-0 -z-10" />}
-          {project.scene === 'limon-check' && <LimonCheck />}
+          {project.scene === 'solo-check' && <SoloCheck />}
           {!showcase && <ProductDrawing product={project.key} />}
           {/* The part of the scene that nothing stands on. */}
-          {showcase && project.scene !== 'limon-check' && <div className="h-52 sm:h-68" />}
+          {showcase && project.scene !== 'solo-check' && <div className="h-52 sm:h-68" />}
           <div className={cn(project.scene === 'fiber-cable' && 'dark text-foreground [&>.shelf]:[--shelf:#0a0e15]')}>
             <div className={cn('p-gutter flex flex-col gap-6 md:p-8', showcase && 'shelf')}>
               <ul className="flex flex-wrap gap-2" aria-label={project.name}>
@@ -445,9 +445,9 @@ function RepositoryCard({ repository }: { repository: GitHubRepository }) {
 
 /**
  * The repositories that keep a large card: the commit checker, which this site runs too, and
- * the theme its terminal wears. Solo was called Limon before; GitHub may still list it so.
+ * the theme its terminal wears.
  */
-const HIGHLIGHTS = ['solo', 'limon', 'aven'];
+const HIGHLIGHTS = ['solo', 'aven'];
 const HIGHLIGHT_COUNT = 2;
 
 /** The highlights, topped up with the newest when one is missing, and the rest in their order. */

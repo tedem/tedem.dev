@@ -311,20 +311,15 @@ function Cable() {
   );
 }
 
-/** A point `radius` from the middle of the slice, rounded so that server and browser write the same. */
-const onSlice = (radius: number, degrees: number) => {
-  const angle = (degrees * Math.PI) / 180;
-  return `${(300 + radius * Math.cos(angle)).toFixed(1)} ${(100 + radius * Math.sin(angle)).toFixed(1)}`;
-};
+/** Solo's three circles, where each of its checks meets the others. */
+const CHECKS = [
+  [300, 82],
+  [280.5, 116],
+  [319.5, 116],
+] as const;
 
-/** The segments of the lemon in its icon, tilted as it is there. */
-const SEGMENTS = Array.from({ length: 8 }, (_, index) => {
-  const middle = index * 45 - 12.5;
-  return `M${onSlice(12, middle)}L${onSlice(42, middle - 17)}A42 42 0 0 1 ${onSlice(42, middle + 17)}Z`;
-});
-
-/** Limon: commits on their way through the lemon; past it, each has been checked. */
-function Slice() {
+/** Solo: commits on their way through its three circles, as in its icon; past them, each has been checked. */
+function Circles() {
   return (
     <>
       <path d="M112 100H138M166 100H190M218 100H240" stroke={hair} strokeWidth="1.5" {...fade()} />
@@ -346,17 +341,20 @@ function Slice() {
           <path d={`M${x - 4.5} 100.5l3 3 6-6.5`} strokeWidth="2" {...line(900 + index * 150)} />
         </g>
       ))}
-      <circle cx="300" cy="100" r="56" strokeWidth="2" {...line()} />
-      {SEGMENTS.map((segment, index) => (
-        <path
-          key={segment}
-          d={segment}
+      {CHECKS.map(([x, y], index) => (
+        <circle
+          key={x}
+          cx={x}
+          cy={y}
+          r="37"
           fill="currentColor"
-          fillOpacity="0.16"
+          fillOpacity="0.14"
           strokeOpacity="0.55"
-          {...line(300 + index * 60)}
+          {...line(index * 150)}
         />
       ))}
+      <circle cx="300" cy="105" r="15" fill="currentColor" stroke="none" {...fade(500)} />
+      <path d="M293.5 105.5l4.5 5 8.5-10.5" stroke="var(--background)" strokeWidth="2.5" {...line(700)} />
     </>
   );
 }
@@ -369,7 +367,7 @@ export const DRAWINGS: Record<FeaturedProjectKey, { color: string; draw: () => R
   verim: { color: 'text-emerald-600 dark:text-emerald-400', draw: Fields },
   zipure: { color: 'text-sky-600 dark:text-sky-400', draw: Archive },
   netwend: { color: 'text-[#3f5f94] dark:text-[#8fb0e6]', draw: Cable },
-  limon: { color: 'text-[#bd9800] dark:text-yellow-400', draw: Slice },
+  solo: { color: 'text-[#6a3bb0] dark:text-[#b17aff]', draw: Circles },
   aven: { color: 'text-[#057869] dark:text-[#51cab5]', draw: Terminal },
 };
 

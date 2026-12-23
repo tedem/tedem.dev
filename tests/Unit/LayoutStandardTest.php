@@ -20,7 +20,7 @@ const LAYOUT_EXCEPTIONS = [
     'components/site/projects/alpine-split.tsx',
     'components/site/projects/drawings.tsx',
     'components/site/projects/fiber-cable.tsx',
-    'components/site/projects/limon-check.tsx',
+    'components/site/projects/solo-check.tsx',
     'components/site/status-story.tsx',
     'components/site/terminal.tsx',
 ];

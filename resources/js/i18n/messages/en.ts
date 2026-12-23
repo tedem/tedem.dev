@@ -260,9 +260,9 @@ const en = {
     visit: 'Visit site',
     onGitHub: 'View on GitHub',
     onMyBBMods: 'View on MyBB Mods',
-    /** The terminal on Limon's card (components/site/projects/limon-check.tsx), for screen readers. */
-    limonCheck:
-      'Limon checks a commit in a terminal: the files pass, the message “feat: add a dark theme.” is refused for its period and its article, and the commit goes through once both are gone.',
+    /** The terminal on Solo's card (components/site/projects/solo-check.tsx), for screen readers. */
+    soloCheck:
+      'Solo checks a commit in a terminal: the files pass, the message “feat: add a dark theme.” is refused for its period and its article, and the commit goes through once both are gone.',
     tryAven: 'Try Aven',
     onMarketplace: 'Install in VS Code',
     /** A button to the same product for other software ("Flarum 2 version"). */
@@ -352,7 +352,7 @@ const en = {
           'Network diagnostics for macOS and Windows: latency, jitter, loss, bufferbloat, the route and DNS, measured and explained, with Cloudflare WARP or a local proxy for chosen apps or the whole computer.',
         tags: ['Rust', 'Tauri', 'Network diagnostics'],
       },
-      limon: {
+      solo: {
         short: 'Catches bad commit messages and leaked keys before they get into Git.',
         summary:
           'Git hooks, commit message rules and staged file checks in one package with one config file: it catches badly written messages, leaked keys and conflict markers before they are committed. This site uses it too.',
