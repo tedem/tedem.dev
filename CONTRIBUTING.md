@@ -1,6 +1,6 @@
 # Contributing
 
-The [shared contributing rules](https://github.com/tedem/.github/blob/main/CONTRIBUTING.md) hold here: signing, commit messages, types, branches and pull requests. This file adds only what this site needs.
+The [shared contributing rules](https://github.com/tedem/.github/blob/main/CONTRIBUTING.md) hold here: signing, commit messages, writing style, types, branches, and pull requests. This file adds only what this site needs.
 
 - **Way of working:** straight to `main`. The site is live, so work that would cause trouble half-finished is done on a branch.
 - **Releases:** none. The site goes live from `main`, as [deploy/README.md](deploy/README.md) describes, so it has no versions, tags or release notes.
