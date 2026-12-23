@@ -421,7 +421,7 @@ const tr: Messages = {
         text: 'Settiny her oyuncunun hassasiyetini, nişangâh kodunu, görüntü ayarlarını ve ekipmanını tek sayfada, son güncelleme tarihiyle gösteriyor. İki oyuncuyu yan yana koyabilir, nişangâh kodunu tek tıkla kopyalayabilirsin.',
       },
       release: {
-        eyebrow: 'Sürüm 2.x',
+        eyebrow: 'Sürüm 2.5',
         title: 'İzleyiciden oyuncuya.',
         description: '1.x profesyonelleri gösteriyordu. 2.0 ile siteye gelen herkes kendi yerini açabiliyor.',
         items: [
