@@ -9,7 +9,7 @@ import {
   Progress,
   RoomRing,
   Stamp,
-  Tick,
+  CheckMark,
   TOPIC_LOOKS,
   type Topic,
 } from '@/components/site/contact-letter';
@@ -465,7 +465,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
               <label htmlFor={`${id}-message`} className="text-muted-foreground text-xs font-medium">
                 {copy.message}
               </label>
-              <Tick shown={done[3]} />
+              <CheckMark shown={done[3]} />
             </div>
             <textarea
               ref={message}
