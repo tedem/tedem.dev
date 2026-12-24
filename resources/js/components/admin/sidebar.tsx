@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { CircleDashed, FileText, LayoutGrid, MessageCircleQuestion, MessageSquare } from 'lucide-react';
+import { CircleDashed, FileText, LayoutGrid, MessageCircleQuestion, MessageSquare, Route } from 'lucide-react';
 import AppLogo from '@/components/admin/logo';
 import { NavMain } from '@/components/admin/nav-main';
 import { NavUser } from '@/components/admin/nav-user';
@@ -17,6 +17,7 @@ import { index as commentsIndex } from '@/routes/admin/comments';
 import { index as postsIndex } from '@/routes/admin/posts';
 import { index as questionsIndex } from '@/routes/admin/questions';
 import { index as statusesIndex } from '@/routes/admin/statuses';
+import { index as workshopIndex } from '@/routes/admin/workshop';
 import type { NavItem } from '@/types';
 
 const dashboardItem: NavItem = { title: 'Dashboard', href: dashboard(), icon: LayoutGrid };
@@ -24,6 +25,7 @@ const dashboardItem: NavItem = { title: 'Dashboard', href: dashboard(), icon: La
 // Only admins see it; the routes are behind the same `manage-posts` gate.
 const postsItem: NavItem = { title: 'Posts', href: postsIndex(), icon: FileText, matchPrefix: true };
 const statusesItem: NavItem = { title: 'Statuses', href: statusesIndex(), icon: CircleDashed };
+const workshopItem: NavItem = { title: 'Workshop', href: workshopIndex(), icon: Route };
 
 export function AdminSidebar() {
   const { auth, pendingComments, pendingQuestions } = usePage().props;
@@ -45,7 +47,7 @@ export function AdminSidebar() {
   };
 
   const mainNavItems = auth.user.is_admin
-    ? [dashboardItem, postsItem, statusesItem, commentsItem, questionsItem]
+    ? [dashboardItem, postsItem, statusesItem, commentsItem, questionsItem, workshopItem]
     : [dashboardItem];
 
   return (

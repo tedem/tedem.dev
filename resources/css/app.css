@@ -2245,6 +2245,33 @@ html.dark:has(.admin-root) {
   }
 }
 
+/*
+ * The road on /workshop (components/site/workshop/road.tsx): The line draws itself from the first
+ * stop to the last, a project comes up at its stop, and the stop it stands at beats softly.
+ */
+@keyframes road-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes road-arrive {
+  from {
+    transform: translateY(16px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes road-pulse {
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
 @keyframes jar-drop {
   0% {
     transform: translate(var(--neck), calc(var(--mouth) - 160px)) rotate(-160deg);

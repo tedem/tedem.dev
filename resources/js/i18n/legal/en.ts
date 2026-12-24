@@ -18,6 +18,7 @@ const en = {
       'Only the cookies the site needs; if you allow it, your preferences such as the theme are remembered too.',
       'If you write to me by email, through the contact form, or on WhatsApp, your message is used only to reply to you; form messages aren’t kept on the site.',
       'On the question page, your name and email are optional. Your email address is used only to send you the answer and is deleted once that is sent.',
+      'If you leave your email address in the workshop, it’s used only to tell you once that the project you picked is out, and is deleted once that is sent.',
     ],
     sections: [
       {
@@ -73,7 +74,13 @@ const en = {
                   'The email address until the answer is sent or the question is deleted; the rest until the question is deleted or you ask for removal',
                 ],
                 [
-                  'Form limits: when you use the contact form, the comment form, or the question page, your IP address and how many times you sent something; not linked to your message.',
+                  'Workshop list: your email address, the project you pick, and the page’s language',
+                  'Telling you by email, once, that the project is out',
+                  'Your request to be told (KVKK art. 5/2-c, GDPR art. 6(1)(b))',
+                  'Until that email is sent or you ask for removal',
+                ],
+                [
+                  'Form limits: when you use the contact form, the comment form, the question page, or the workshop, your IP address and how many times you sent something; not linked to your message.',
                   'Stopping spam and too many messages in a short time',
                   'Legitimate interest (KVKK art. 5/2-f, GDPR art. 6(1)(f))',
                   'The count is valid for one day; an expired record is deleted at the latest when the site is next updated.',
@@ -178,7 +185,7 @@ const en = {
             list: [
               'Hosting: The site runs on a virtual server at Google Cloud Platform, which processes the data above only to run that server.',
               'Network and security: Every request to the site passes through Cloudflare’s network before it reaches the server. Cloudflare processes your IP address and request details to serve the site quickly from a location near you, cache its files, and block attacks. If a page fails to load, your browser may report the error to Cloudflare (Network Error Logging). It also counts visits with Cloudflare Web Analytics: Cloudflare adds a small script, loaded from static.cloudflareinsights.com, to every page, and your browser sends the visit statistics described above to tedem.dev, where Cloudflare receives them. Cloudflare adds no cookies and processes the data only to provide these services.',
-              'Email: Messages you send are stored by my email provider. Messages from the contact form reach me as an email sent through Resend, and an answer to your question is sent to you the same way; Resend processes them only to deliver them.',
+              'Email: Messages you send are stored by my email provider. Messages from the contact form reach me as an email sent through Resend, and an answer to your question or the news that a project is out is sent to you the same way; Resend processes them only to deliver them.',
               'WhatsApp: If you press the WhatsApp button, you move to WhatsApp (Meta), whose own privacy policy covers what you write there. Your phone number and messages are used only to reply to you.',
               'Authorities: only when the law requires it',
             ],

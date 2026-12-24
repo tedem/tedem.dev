@@ -16,8 +16,8 @@ test('the sitemap lists the public pages', function (): void {
     );
 
     expect($locations)->toBe([
-        route('home'), route('about'), route('projects'), route('projects.settiny'), route('projects.alpine'), route('posts'), route('ask'), route('contact'), route('terms'), route('privacy'),
-        route('en.home'), route('en.about'), route('en.projects'), route('en.projects.settiny'), route('en.projects.alpine'), route('en.posts'), route('en.ask'), route('en.contact'), route('en.terms'), route('en.privacy'),
+        route('home'), route('about'), route('projects'), route('projects.settiny'), route('projects.alpine'), route('posts'), route('workshop'), route('ask'), route('contact'), route('terms'), route('privacy'),
+        route('en.home'), route('en.about'), route('en.projects'), route('en.projects.settiny'), route('en.projects.alpine'), route('en.posts'), route('en.workshop'), route('en.ask'), route('en.contact'), route('en.terms'), route('en.privacy'),
     ]);
 });
 

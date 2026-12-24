@@ -17,6 +17,7 @@ const tr: LegalDocuments = {
       'Yalnızca sitenin ihtiyaç duyduğu çerezler; izin verirsen tema gibi tercihlerin de hatırlanır.',
       'Bana e-postayla, iletişim formuyla ya da WhatsApp’tan yazarsan mesajın yalnızca sana yanıt vermek için kullanılır; form mesajları sitede saklanmaz.',
       'Soru sayfasında adın da e-postan da isteğe bağlıdır. E-postan yalnızca cevabı sana göndermek için kullanılır ve gönderilince silinir.',
+      'Atölye sayfasında e-postanı bırakırsan yalnızca seçtiğin projenin çıktığını bir kez haber vermek için kullanılır ve gönderilince silinir.',
     ],
     sections: [
       {
@@ -72,7 +73,13 @@ const tr: LegalDocuments = {
                   'E-posta adresi, cevap e-postası gönderilene ya da soru silinene kadar; gerisi soru silinene ya da kaldırılmasını isteyene kadar',
                 ],
                 [
-                  'Form sınırları: iletişim formunu, yorum formunu ya da soru sayfasını kullandığında IP adresin ve gönderim sayın; mesajınla ilişkilendirilmez.',
+                  'Atölye haber listesi: e-posta adresin, seçtiğin proje ve sayfanın dili',
+                  'Projenin çıktığını sana bir kez e-postayla haber vermek',
+                  'Haber verilme talebin (KVKK md. 5/2-c, GDPR md. 6(1)(b))',
+                  'Bu e-posta gönderilene ya da silinmesini isteyene kadar',
+                ],
+                [
+                  'Form sınırları: iletişim formunu, yorum formunu, soru sayfasını ya da atölyeyi kullandığında IP adresin ve gönderim sayın; mesajınla ilişkilendirilmez.',
                   'Kısa sürede çok sayıda gönderimi ve spam’i engellemek',
                   'Meşru menfaat (KVKK md. 5/2-f, GDPR md. 6(1)(f))',
                   'Sayım 1 gün geçerlidir; süresi dolan kayıt en geç sitenin bir sonraki güncellemesinde silinir.',
@@ -167,7 +174,7 @@ const tr: LegalDocuments = {
             list: [
               'Barındırma: Site, Google Cloud Platform üzerindeki bir sanal sunucuda çalışır; Google yukarıdaki verileri yalnızca bu sunucuyu çalıştırmak için işler.',
               'Ağ ve güvenlik: Siteye gelen her istek, sunucuya ulaşmadan önce Cloudflare’in ağından geçer. Cloudflare; IP adresini ve istek bilgilerini siteyi sana yakın bir noktadan hızlı sunmak, dosyaları önbellekte tutmak ve saldırıları engellemek için işler. Bir sayfa yüklenemezse tarayıcın bu hatayı (Network Error Logging) Cloudflare’e bildirebilir. Ziyaretleri de Cloudflare Web Analytics ile sayar: Cloudflare her sayfaya static.cloudflareinsights.com’dan yüklenen küçük bir script ekler; tarayıcın yukarıda anlatılan ziyaret istatistiklerini tedem.dev’e gönderir ve Cloudflare bunları orada alır. Cloudflare çerez eklemez ve verileri yalnızca bu hizmetler için işler.',
-              'E-posta: Gönderdiğin mesajlar e-posta sağlayıcımda saklanır. İletişim formundan gelen mesajlar bana Resend üzerinden e-posta olarak iletilir, soruna verilen cevap da sana aynı yolla gönderilir; Resend bunları yalnızca bu gönderim için işler.',
+              'E-posta: Gönderdiğin mesajlar e-posta sağlayıcımda saklanır. İletişim formundan gelen mesajlar bana Resend üzerinden e-posta olarak iletilir, soruna verilen cevap ve bir projenin çıktığı haberi de sana aynı yolla gönderilir; Resend bunları yalnızca bu gönderim için işler.',
               'WhatsApp: WhatsApp düğmesine basarsan WhatsApp’a (Meta) geçersin; orada yazdıkların için WhatsApp’ın kendi gizlilik politikası geçerlidir. Telefon numaran ve mesajların yalnızca sana yanıt vermek için kullanılır.',
               'Resmî makamlar: yalnızca kanunen zorunlu olduğunda.',
             ],

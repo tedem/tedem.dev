@@ -7,6 +7,8 @@ import { store as storeCommentEn } from '@/routes/en/posts/comments';
 import { store as storeQuestionEn } from '@/routes/en/ask';
 import { store as storeContactEn, whatsapp as whatsappEn } from '@/routes/en/contact';
 import { store as storeQuestionTr } from '@/routes/ask';
+import { store as storeReleaseEn } from '@/routes/en/workshop';
+import { store as storeReleaseTr } from '@/routes/workshop';
 import { store as storeContactTr, whatsapp as whatsappTr } from '@/routes/contact';
 import { show as showTr } from '@/routes/posts';
 import { alpine as alpineTr, settiny as settinyTr } from '@/routes/projects';
@@ -43,6 +45,7 @@ type SiteRoutes = {
   projectsSettiny: () => { url: string };
   projectsAlpine: () => { url: string };
   posts: () => { url: string };
+  workshop: () => { url: string };
   ask: () => { url: string };
   contact: () => { url: string };
   terms: () => { url: string };
@@ -50,6 +53,7 @@ type SiteRoutes = {
   feed: () => { url: string };
   post: (args: { slug: string; publicId: string }) => { url: string };
   comment: (args: { slug: string; publicId: string }) => { url: string };
+  workshopStore: () => { url: string };
   askStore: () => { url: string };
   contactStore: () => { url: string };
   contactWhatsapp: () => { url: string };
@@ -63,6 +67,7 @@ const ROUTES: Record<Locale, SiteRoutes> = {
     projectsSettiny: settinyTr,
     projectsAlpine: alpineTr,
     posts: routesTr.posts,
+    workshop: routesTr.workshop,
     ask: routesTr.ask,
     contact: routesTr.contact,
     terms: routesTr.terms,
@@ -70,6 +75,7 @@ const ROUTES: Record<Locale, SiteRoutes> = {
     feed: routesTr.feed,
     post: showTr,
     comment: storeCommentTr,
+    workshopStore: storeReleaseTr,
     askStore: storeQuestionTr,
     contactStore: storeContactTr,
     contactWhatsapp: whatsappTr,
@@ -81,6 +87,7 @@ const ROUTES: Record<Locale, SiteRoutes> = {
     projectsSettiny: settinyEn,
     projectsAlpine: alpineEn,
     posts: routesEn.posts,
+    workshop: routesEn.workshop,
     ask: routesEn.ask,
     contact: routesEn.contact,
     terms: routesEn.terms,
@@ -88,6 +95,7 @@ const ROUTES: Record<Locale, SiteRoutes> = {
     feed: routesEn.feed,
     post: showEn,
     comment: storeCommentEn,
+    workshopStore: storeReleaseEn,
     askStore: storeQuestionEn,
     contactStore: storeContactEn,
     contactWhatsapp: whatsappEn,
@@ -140,16 +148,22 @@ export function useSitePages(): readonly SitePage[] {
 }
 
 /**
- * The same pages and the question page before the last one, for the header and the footer. It
- * isn't one of the five: The phone's tab bar has no room for a sixth, and `extra` lets the header
- * leave it out where the window is narrow.
+ * The same pages with the workshop after the projects and the question page before the last one,
+ * for the header and the footer. The two aren't among the five: The phone's tab bar has no room
+ * for more, and `extra` lets the header leave them out where the window is narrow.
  */
 export function useNavigationPages(): readonly (SitePage & { extra?: boolean })[] {
   const t = useMessages();
   const routes = useRoutes();
   const pages = useSitePages();
 
-  return [...pages.slice(0, -1), { label: t.nav.ask, href: routes.ask().url, extra: true }, ...pages.slice(-1)];
+  return [
+    ...pages.slice(0, 3),
+    { label: t.nav.workshop, href: routes.workshop().url, extra: true },
+    ...pages.slice(3, -1),
+    { label: t.nav.ask, href: routes.ask().url, extra: true },
+    ...pages.slice(-1),
+  ];
 }
 
 // UTC on both ends: "2026-11-26" is a calendar day, not an instant, and must not shift
