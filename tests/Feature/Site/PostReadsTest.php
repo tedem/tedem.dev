@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Post;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -121,13 +122,26 @@ test('the same reader gets an unrelated hash the next day', function (): void {
         ->and($hashes[0])->not->toBe($hashes[1]);
 });
 
+test("yesterday's secret is gone after the first read of a new day", function (): void {
+    $post = Post::factory()->create();
+
+    readPost($post);
+    $yesterday = Cache::get('post-reads.secret');
+    $this->travelTo(today()->addDay()->addMinute());
+
+    expect($yesterday)->toBeString()
+        ->and(Cache::get('post-reads.secret'))->toBeNull();
+
+    readPost($post);
+
+    expect(Cache::get('post-reads.secret'))->toBeString()->not->toBe($yesterday);
+});
+
 test('old hashes are deleted', function (): void {
     $post = Post::factory()->create();
     DB::table('post_reads')->insert(['post_id' => $post->id, 'visitor' => str_repeat('a', 64), 'created_at' => now()->subDays(3)]);
 
-    Illuminate\Support\Lottery::alwaysWin();
     readPost($post);
-    Illuminate\Support\Lottery::determineResultNormally();
 
     expect(DB::table('post_reads')->pluck('visitor')->all())->not->toContain(str_repeat('a', 64))
         ->and(DB::table('post_reads')->count())->toBe(1);
