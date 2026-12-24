@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * The public site's languages. Turkish is the default: its URLs have no prefix (/about).
+ * The public site's languages. Turkish is the default: Its URLs have no prefix (/about).
  * English lives under /en (/en/about). Page names in URLs are English in both languages;
  * only the copy is translated. Route names follow the prefix rule: "about" for Turkish,
- * "en.about" for English. The admin area is not localized.
+ * "en.about" for English. The admin area isn't localized.
  */
 enum Locale: string
 {
@@ -30,7 +30,7 @@ enum Locale: string
     /**
      * The language of the current request. SetLocale sets it on the public routes; pages
      * outside them (admin, auth, unknown URLs) run in config('app.locale') and fall back
-     * to English if that is not one of the site's languages.
+     * to English if that isn't one of the site's languages.
      */
     public static function current(): self
     {
@@ -54,7 +54,7 @@ enum Locale: string
     /**
      * The language a URL path belongs to, for requests no route matched (an unknown
      * URL's error page): "en" and "en/..." are English, the admin area is English too
-     * (it is not localized), everything else is the default language.
+     * (it isn't localized), and everything else is the default language.
      */
     public static function fromPath(string $path): self
     {

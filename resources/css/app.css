@@ -77,7 +77,7 @@
 /*
  * Apple's guidelines ask for at least 44×44 pt under a finger. A control drawn smaller keeps
  * its look and gets an invisible area of that size around its center, on touch screens only.
- * A control placed absolute, fixed or sticky keeps its position; any other becomes relative,
+ * A control placed absolute, fixed, or sticky keeps its position; any other becomes relative,
  * so the area is measured from it.
  */
 @utility touch-hit {
@@ -100,10 +100,10 @@
 
 /*
  * Liquid Glass, as Apple's platforms draw their controls since 2025: a layer of frosted glass
- * that floats over the content, lets its colors through and catches light on its top edge.
+ * that floats over the content, lets its colors through, and catches light on its top edge.
  * Only for controls (the header, the tab bar, buttons, chips), never for the content itself.
- * Readers who turn on Reduce Transparency, or browsers without backdrop-filter, get a solid
- * surface instead; with Increase Contrast the edge turns solid.
+ * Readers who turn on "Reduce Transparency", or browsers without backdrop-filter, get a solid
+ * surface instead; with "Increase Contrast" the edge turns solid.
  */
 @utility glass {
   background-color: color-mix(in oklab, var(--background) var(--glass-fill, 62%), transparent);
@@ -219,11 +219,11 @@
 }
 
 /*
- * The soft edge behind a floating bar: what scrolls under it blurs step by step before the
+ * The soft edge behind a floating bar: What scrolls under it blurs step by step before the
  * glass covers it, so no line of text is cut in half. Two thin layers of blur, the stronger
  * one nearer the edge of the screen, and a fade so light that it leaves no band over a white
  * card. Fixed strips only as tall as the bars, below them and the notices (z-index 40); they
- * take no clicks. Next to the bars, not inside: glass does not blur what lies in glass.
+ * take no clicks. Next to the bars, not inside: Glass doesn't blur what lies in glass.
  */
 @utility scroll-edge {
   position: fixed;
@@ -274,7 +274,7 @@
     height: 6.5rem;
   }
 
-  /* At the top of the page nothing is under the bar yet: the blur comes with the first scroll. */
+  /* At the top of the page nothing is under the bar yet: The blur comes with the first scroll. */
   @supports (animation-timeline: scroll()) {
     &::before,
     &::after {
@@ -301,7 +301,7 @@
 /*
  * A picture's edge, drawn like the edge of `glass`: one fine line, see-through so it takes
  * the picture's own colors, and light caught under it along the top. Goes on a box that
- * holds the picture, is positioned and clips.
+ * holds the picture, is positioned, and clips.
  */
 @utility glass-rim {
   &::after {
@@ -328,7 +328,7 @@
 }
 
 /*
- * The foot of a picture that carries text and buttons: the picture blurs and fades into the
+ * The foot of a picture that carries text and buttons: The picture blurs and fades into the
  * card's color on the way down, from a little above, and what stands on it casts a shadow.
  * Needs an isolated, positioned parent that clips; the picture lies under it.
  */
@@ -397,7 +397,7 @@
 
 /*
  * The status line above the home page's title, colored by `data-phase` (Availability in
- * hero.tsx), on top of `glass`: the state's color tints the glass, its edge and the text,
+ * hero.tsx), on top of `glass`: The state's color tints the glass, its edge, and the text,
  * and a light of it drifts through. `--pace` sets the speed of the light and of the pulse
  * around the dot (`status-pulse`). Without motion only the color remains.
  */
@@ -488,9 +488,9 @@
 }
 
 /*
- * A small label: a status, a date, a tag, the kind of a thing (docs/layout.md). 28px high, or
+ * A small label: a status, a date, a tag, the kind of a thing (docs/layout.md). It's 28px high, or
  * taller when enlarged text needs a second line; `min-h-8` for one over a page title or to press.
- * Its surface comes from what it is on: `glass`, a tint or a border.
+ * Its surface comes from what it is on: `glass`, a tint, or a border.
  */
 @utility chip {
   display: inline-flex;
@@ -506,7 +506,7 @@
 }
 
 /*
- * A card a link on its page leads to (projects.tsx): it stops clear of the header and takes the
+ * A card a link on its page leads to (projects.tsx): It stops clear of the header and takes the
  * focus, drawn around it only for those who came by keyboard.
  */
 @utility jump-target {
@@ -523,7 +523,7 @@
  * The range input over a picture in two halves (alpine-split.tsx): unseen, as the handle is
  * drawn under it. Its thumb is a column over the whole height; under a finger only that is
  * grabbed, so the page still scrolls from anywhere else on the picture. It reaches half a thumb
- * past both sides, as a thumb stops at the ends: so its middle is always where the handle is.
+ * past both sides, as a thumb stops at the ends, so its middle is always where the handle is.
  */
 @utility split-range {
   position: absolute;
@@ -606,7 +606,7 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --field: oklch(0.62 0 0);
-  /* Settiny's own colours, for its drawing and its story page, as settiny.com's app.css sets
+  /* Settiny's own colors, for its drawing and its story page, as settiny.com's app.css sets
      them: mint for figures and marks, its mint main button, and a tone per game for the targets. */
   --settiny: oklch(0.44 0.095 158);
   --settiny-primary: oklch(0.84 0.16 158);
@@ -643,7 +643,7 @@
 .dark {
   --surface: oklch(0.205 0 0);
   --background: oklch(0.145 0 0);
-  /* A touch below white, so large text does not glare on the dark ground (NN/g, dark mode). */
+  /* A touch below white, so large text doesn't glare on the dark ground (NN/g, dark mode). */
   --foreground: oklch(0.95 0 0);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.95 0 0);
@@ -692,7 +692,7 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-/* Increase Contrast: the quiet text steps move toward the main color. */
+/* "Increase Contrast": The quiet text steps move toward the main color. */
 @media (prefers-contrast: more) {
   :root {
     --muted-foreground: oklch(0.4 0 0);
@@ -719,9 +719,9 @@
   }
 
   /*
-   * On iPhone and iPad the root size follows the reader's Text Size setting (Dynamic Type), so
+   * On iPhone and iPad the root size follows the reader's "Text Size" setting (Dynamic Type), so
    * everything sized in rem grows with it; the default is 17px, Apple's body size. Only there:
-   * on a Mac the same keyword is 13px. The shorthand resets the family and line height.
+   * On a Mac the same keyword is 13px. The shorthand resets the family and line height.
    */
   @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
     html {
@@ -835,7 +835,7 @@ html.dark:has(.admin-root) {
 }
 
 /*
- * With enlarged text a long word or button label can be wider than a phone: there it breaks
+ * With enlarged text a long word or button label can be wider than a phone: There it breaks
  * onto a second line instead of pushing the page sideways. Nothing changes where it fits.
  */
 @layer components {
@@ -856,7 +856,7 @@ html.dark:has(.admin-root) {
 
 /*
  * While the post editor's floating Save bar shows (post-form.tsx, below xl), the page keeps
- * its height free: the line being typed and a focused field stop above it, and so do toasts.
+ * its height free: The line being typed and a focused field stop above it, and so do toasts.
  */
 @media (width < 80rem) {
   html:has([data-save-bar]) {
@@ -870,11 +870,11 @@ html.dark:has(.admin-root) {
 
 /*
  * A post's rendered Markdown (pages/site/post.tsx and the admin preview). The HTML comes
- * from App\Markdown\MarkdownRenderer, so it is styled by element here.
+ * from App\Markdown\MarkdownRenderer, so it's styled by element here.
  *
  * Set for long reading: 17px text at a 1.625 line height, in a column of about 75
  * characters. Running text is a step softer than the headings, so the headings
- * lead the eye and a full screen of text does not glare. Vertical rhythm is in em, so it
+ * lead the eye, and a full screen of text doesn't glare. Vertical rhythm is in em, so it
  * follows the text size; headings sit closer to the text they introduce than to the text
  * before them.
  */
@@ -889,7 +889,7 @@ html.dark:has(.admin-root) {
 
   /*
    * Running text stops at about 75 characters a line (Baymard: 50-75); the face averages
-   * 7.5px a character at this size, so 34rem. Code, tables and images keep the full column.
+   * 7.5px a character at this size, so 34rem. Code, tables, and images keep the full column.
    */
   .post-body > :is(p, ul, ol, dl, blockquote, h2, h3, h4, h5, h6) {
     @apply max-w-[34rem];
@@ -1055,7 +1055,7 @@ html.dark:has(.admin-root) {
 
   /*
    * Code and tables that scroll sideways show a soft edge on the side with more to see:
-   * the two covers move with the content (local), the two shades stay put (scroll), so a
+   * The two covers move with the content (local), the two shades stay put (scroll), so a
    * shade shows only where the content runs past the box. Focusable when they scroll
    * (useScrollableRegions in post.tsx), with the usual ring.
    */
@@ -1221,6 +1221,7 @@ html.dark:has(.admin-root) {
   }
 }
 
+/* The reading line's one pulse when a post has been read to the end (pages/site/post.tsx). */
 @keyframes reading-done {
   0%,
   100% {
@@ -1278,13 +1279,13 @@ html.dark:has(.admin-root) {
 /*
  * The words over the five screens (components/site/home/hero.tsx), and what is behind them: the
  * light of the screens and the lines of their edges. Both have the grid of the screens, so that a
- * light stands behind its screen and a line meets its edge. On a phone only the two screens of
+ * light stands behind its screen, and a line meets its edge. On a phone only the two screens of
  * the first row show theirs.
  */
 @utility opening {
   position: relative;
   --a: 17%;
-  /* On white, lighter shades: where two lights meet they stay clear and do not turn grey. */
+  /* On white, lighter shades: Where two lights meet, they stay clear and don't turn gray. */
   --web: var(--color-sky-400);
   --game: var(--color-orange-400);
   --desktop: var(--color-indigo-400);
@@ -1446,7 +1447,7 @@ html.dark:has(.admin-root) {
     --x: 56%;
   }
 
-  /* A grain too fine to see: it breaks the steps of so faint a gradient. */
+  /* A grain too fine to see: It breaks the steps of so faint a gradient. */
   &::after {
     content: '';
     position: absolute;
@@ -1485,7 +1486,7 @@ html.dark:has(.admin-root) {
   }
 }
 
-/* The quiet half of the sentence is matte: the feet of its letters take the light under them. */
+/* The quiet half of the sentence is matte: The feet of its letters take the light under them. */
 @utility opening-matte {
   color: var(--subtle);
 
@@ -1540,7 +1541,7 @@ html.dark:has(.admin-root) {
  * The five screens under the heading (components/site/home/every-screen.tsx). They draw
  * themselves once, one after another, then the dot has its turn on each, `--turn` by `--turn`,
  * and all is still within five seconds. A pointer over a card adds the turn a second time, so
- * that leaving it starts nothing; under names of its own (`-again`), as browsers do not agree on
+ * that leaving it starts nothing; under names of its own (`-again`), as browsers don't agree on
  * which of two animations with one name is the new one.
  */
 @utility screens {
@@ -1858,9 +1859,9 @@ html.dark:has(.admin-root) {
 }
 
 /*
- * The same drawings on the home page's cards (components/site/home/product-picture.tsx): nothing
+ * The same drawings on the home page's cards (components/site/home/product-picture.tsx): Nothing
  * in them loops; their lines draw themselves once, when the card has been seen, and stay. Finished
- * from the start on paper, without JavaScript or with less motion.
+ * from the start on paper, without JavaScript, or with less motion.
  */
 @utility drawing-once {
   & :is(g, path, circle, rect) {
@@ -1988,7 +1989,7 @@ html.dark:has(.admin-root) {
     inset 0 1px 0 rgb(255 255 255 / 0.3),
     0 14px 34px -14px var(--tint);
 
-  /* Light sweeps over it once there is nothing left to fill in. */
+  /* Light sweeps over it once there's nothing left to fill in. */
   &::before {
     content: '';
     position: absolute;
@@ -2051,7 +2052,7 @@ html.dark:has(.admin-root) {
   }
 }
 
-/* The letter leans back, folds into a plane's outline and is gone to the top right. */
+/* The letter leans back, folds into a plane's outline, and is gone to the top right. */
 @keyframes letter-fold {
   0% {
     transform: perspective(1200px);

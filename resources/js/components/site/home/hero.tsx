@@ -28,9 +28,9 @@ const SCALE_LABELS = ['00:00', '06:00', '12:00', '18:00'];
 /* -------------------------------------------------------------------------- */
 
 /**
- * A status line above the title: at the desk, away from it, asleep or off for the weekend,
- * and what that means for a message. Each state has its own color and its own pace: a light
- * drifts through the glass and the dot pulses, briskly at the desk, like slow breath while
+ * A status line above the title: at the desk, away from it, asleep, or off for the weekend,
+ * and what that means for a message. Each state has its own color and its own pace: A light
+ * drifts through the glass, and the dot pulses, briskly at the desk, like slow breath while
  * asleep (`status-pill` in app.css). Prerendered as at the desk; the client glides to the
  * state of the moment after mount.
  */
@@ -60,14 +60,14 @@ export function Availability() {
 }
 
 /**
- * The heading's second line, with its last words lit: they name what the cards below show. Its
- * full stop is the dot that is on each of them (home/every-screen.tsx). The quiet half takes
+ * The heading's second line, with its last words lit: They name what the cards below show. Its
+ * period is the dot that is on each of them (home/every-screen.tsx). The quiet half takes
  * a little of the light of the cards (`opening-matte` in app.css).
  */
 function Eyebrow() {
   const { eyebrow, mark } = useMessages().hero;
 
-  // A translation whose sentence does not end in its mark is shown as written.
+  // A translation whose sentence doesn't end in its mark is shown as written.
   if (!eyebrow.endsWith(mark)) return <span className="text-subtle block">{eyebrow}</span>;
 
   return (
@@ -83,7 +83,7 @@ function Eyebrow() {
 
 /**
  * The light the cards below throw up behind the words, each in its own color, and the lines of
- * their edges, drawn on upwards: the canvas and the cards are one drawing. A card under the
+ * their edges, drawn on upward: The canvas and the cards are one drawing. A card under the
  * pointer turns its light up (`opening` in app.css).
  */
 function Light() {
@@ -109,7 +109,7 @@ function Actions() {
   const routes = useRoutes();
 
   // The first step a visitor with a project should take comes first; the products, the
-  // proof, second. The products are on this page: a plain anchor needs no Inertia visit.
+  // proof, second. The products are on this page: A plain anchor needs no Inertia visit.
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:gap-2">
       <Button asChild size="lg" className="max-sm:h-12">
@@ -136,9 +136,9 @@ function Actions() {
 const middleOf = (start: number, end: number) => `${((start + end) / 48) * 100}%`;
 
 /**
- * 24 bars, one per hour of the owner's day, in the colors of the states (StatusDot): blue and
- * under a moon while asleep, tall and green at work (grey at the weekend), a cup over the
- * evening. The bar of this hour glows. Purely visual: the same facts are written out in text
+ * Twenty-four bars, one per hour of the owner's day, in the colors of the states (StatusDot): blue and
+ * under a moon while asleep, tall and green at work (gray on the weekend), a cup over the
+ * evening. The bar of this hour glows. Purely visual: The same facts are written out in text
  * next to it, so the whole chart is hidden from assistive tech.
  */
 function DayStrip({ currentHour, weekend }: { currentHour: number | null; weekend: boolean }) {
@@ -192,7 +192,7 @@ function DayStrip({ currentHour, weekend }: { currentHour: number | null; weeken
 /**
  * Three cells under the intro, like the numbered strip on laravel.com/cloud: the time in
  * the owner's city, whether they are probably at their desk, and their working day. Their
- * labels are small text, not headings: each cell is a region named by its label, so the
+ * labels are small text, not headings: Each cell is a region named by its label, so the
  * page's headings stay its sections.
  */
 function Day() {
@@ -217,7 +217,7 @@ function Day() {
   const shown = mine ? visitorTime : time;
 
   return (
-    // Stacked until lg: three cells with the md gutter leave too little room for the clock.
+    // Stacked until lg: Three cells with the md gutter leave too little room for the clock.
     <Cells columns={3} from="lg">
       <section
         aria-labelledby="hero-time-title"

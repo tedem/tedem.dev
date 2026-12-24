@@ -81,7 +81,7 @@ function woffTables(woff) {
   return { flavor, tables };
 }
 
-/** An sfnt (TTF/OTF) file from its tables. Checksums are left at zero: satori does not read them. */
+/** An sfnt (TTF/OTF) file from its tables. Checksums are left at zero: satori doesn't read them. */
 function sfnt(flavor, tables) {
   // Tables are listed in byte order of their tags, as the sfnt spec asks.
   const tags = [...tables.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
@@ -171,10 +171,10 @@ export function titleSize(title) {
   return 48;
 }
 
-/** About two lines of the summary: satori cannot clamp text set in more than one colour. */
+/** About two lines of the summary: satori can't clamp text set in more than one color. */
 const LEAD_CHARACTERS = 160;
 
-/** The text cut at a word before `limit` characters, with an ellipsis, if it is longer. */
+/** The text cut at a word before `limit` characters, with an ellipsis, if it's longer. */
 export function shorten(text, limit) {
   if (text.length <= limit) return text;
   const cut = text.slice(0, limit + 1).replace(/\s+\S*$/u, '');
@@ -183,7 +183,7 @@ export function shorten(text, limit) {
 }
 
 /**
- * The summary's first sentence (or the part before a colon) in full colour, the rest
+ * The summary's first sentence (or the part before a colon) in full color, the rest
  * muted, as the post page sets its lead (Lead in post.tsx).
  */
 export function lead(text) {
@@ -250,7 +250,7 @@ export function lights(width, height, spots) {
   };
 }
 
-/** A labelled detail on a card of its own: the label above, the value under it. */
+/** A labeled detail on a card of its own: the label above, the value under it. */
 function detail({ label, value }) {
   return surface(
     { flexDirection: 'column', flexGrow: 1, gap: 8, padding: `18px ${INSET}px 20px` },
@@ -260,7 +260,7 @@ function detail({ label, value }) {
 }
 
 /**
- * The card: the floating header, a body and a row of details.
+ * The card: the floating header, a body, and a row of details.
  *
  *   site     the address on the right of the header
  *   eyebrow  a line above the title (the path back to the list), or null
@@ -328,7 +328,7 @@ export function card({
     h(
       'div',
       { display: 'flex', alignItems: 'center', flexGrow: 1, gap: 40, paddingLeft: INSET },
-      // The eyebrow, the title and the summary.
+      // The eyebrow, the title, and the summary.
       h(
         'div',
         { display: 'flex', flexDirection: 'column', flexGrow: 1, flexShrink: 1, flexBasis: 0 },

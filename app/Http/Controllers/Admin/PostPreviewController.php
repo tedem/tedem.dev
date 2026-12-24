@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Renders unsaved Markdown for the editor's Preview tab, with the same renderer as the
+ * Renders unsaved Markdown for the editor's "Preview" tab, with the same renderer as the
  * public post page, so the preview matches what will be published.
  */
 final class PostPreviewController extends Controller

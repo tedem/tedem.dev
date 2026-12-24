@@ -21,7 +21,7 @@ return [
     ],
 
     // The projects page lists this account's public repositories (App\Support\GitHubRepositories).
-    // The token is optional: without one GitHub allows 60 requests an hour, plenty with the cache.
+    // The token is optional: Without one, GitHub allows 60 requests an hour, plenty with the cache.
     'github' => [
         'username' => env('GITHUB_USERNAME', 'tedem'),
         'token' => env('GITHUB_TOKEN'),

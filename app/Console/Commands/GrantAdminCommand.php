@@ -10,8 +10,8 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 /**
- * Granting also marks the email address as verified: whoever can run this on the server
- * vouches for the account, and verification mail may not be set up yet (it is not when
+ * Granting also marks the email address as verified: Whoever can run this on the server
+ * vouches for the account, and verification mail may not be set up yet (it isn't when
  * MAIL_MAILER=log, and LOG_LEVEL=warning keeps the link out of the log too).
  */
 #[Description('Let a user manage posts in the admin area, or take that away with --revoke')]

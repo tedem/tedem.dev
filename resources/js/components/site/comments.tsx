@@ -15,7 +15,7 @@ import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 're
  * Comments under a post: the approved ones (replies one level deep), then a form. New
  * comments wait for review in the admin area (App\Http\Controllers\Admin\CommentController),
  * so a sent form turns into a thank-you note instead of showing the comment at once.
- * Bodies are plain text: React escapes them and `whitespace-pre-line` keeps line breaks.
+ * Bodies are plain text: React escapes them, and `whitespace-pre-line` keeps line breaks.
  * Web addresses in them become links marked rel="ugc nofollow", since readers wrote them.
  */
 
@@ -23,7 +23,7 @@ import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 're
 const MAX_LENGTH = 2000;
 
 /** Keep in step with App\Http\Controllers\Site\CommentController::HONEYPOT. */
-// Deliberately meaningless: browser autofill and password managers fill fields named like
+// Deliberately meaningless: Browser autofill and password managers fill fields named like
 // "website" or "url" even when hidden, which would drop real readers' comments.
 const HONEYPOT = 'hp_field';
 
@@ -280,7 +280,7 @@ function CommentForm({
     [HONEYPOT]: '',
   });
 
-  // The server's messages are not localized; every error is worded here instead.
+  // The server's messages aren't localized; every error is worded here instead.
   const errors = {
     name: form.errors.author_name && t.comments.errors.name,
     email: form.errors.author_email && t.comments.errors.email,
@@ -319,7 +319,7 @@ function CommentForm({
         {title}
       </h3>
 
-      {/* Honeypot: off-screen, out of the tab order and opted out of autofill, so only bots fill it in. */}
+      {/* Honeypot: off-screen, out of the tab order, and opted out of autofill, so only bots fill it in. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${id}-${HONEYPOT}`}>Leave this field empty</label>
         <input

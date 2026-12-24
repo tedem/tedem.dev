@@ -35,7 +35,7 @@ function partOfDay(hour: number): keyof typeof SKIES {
   return hour < 17 ? 'day' : 'dusk';
 }
 
-/** Stars around the moon's path: x, y and radius in the arc's drawing, and when each twinkles. */
+/** Stars around the moon's path: x, y, and radius in the arc's drawing, and when each twinkles. */
 const STARS = [
   [18, 14, 1, 0],
   [44, 40, 0.8, 1.4],

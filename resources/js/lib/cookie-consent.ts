@@ -4,8 +4,8 @@ import { useSyncExternalStore } from 'react';
  * The visitor's cookie choices, kept in one first-party cookie so the server can render
  * the page with the right state (no banner flash for visitors who already chose).
  *
- * Categories are listed in OPTIONAL_CATEGORIES. Adding one (e.g. 'analytics') means adding
- * it here, to the server's CookieConsent parser and to the copy in i18n/messages; then gate
+ * Categories are listed in OPTIONAL_CATEGORIES. Adding one (for example 'analytics') means adding
+ * it here, to the server's CookieConsent parser, and to the copy in i18n/messages; then gate
  * the feature with `hasConsent('analytics')`.
  */
 
@@ -74,7 +74,7 @@ export function hasConsent(category: ConsentCategory): boolean {
   return getChoices()?.[category] === true;
 }
 
-/** Stores the choice, closes the settings and tells every gated feature about it. */
+/** Stores the choice, closes the settings, and tells every gated feature about it. */
 export function saveConsent(choices: ConsentChoices): void {
   const value = encodeURIComponent(JSON.stringify({ v: CONSENT_VERSION, ...choices }));
   const secure = window.location.protocol === 'https:' ? ';Secure' : '';

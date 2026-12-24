@@ -3,7 +3,7 @@ import type { ComponentType, SVGProps } from 'react';
 
 /*
  * Who I am, in one place. The home page sections and the /about page both read from here,
- * so a change to the bio, stack or links shows up everywhere at once.
+ * so a change to the bio, stack, or links shows up everywhere at once.
  */
 
 export type Fact = {
@@ -39,15 +39,15 @@ export const WORDMARK = 'tedem';
 export const NAME = 'Medet';
 
 /**
- * Full name: the data controller in the Privacy Policy, the party in the Terms of Service,
- * the home page's title and the author as search engines see them (JSON-LD Person).
+ * Full name: the data controller in the privacy policy, the party in the terms of service,
+ * the home page's title, and the author as search engines see them (JSON-LD Person).
  */
 export const LEGAL_NAME = 'Medet Erdal';
 
-// Experience grows by itself: enter the year you started (month is 0-based, so 0 = January).
+// Experience grows by itself: Enter the year you started (month is 0-based, so 0 = January).
 export const CAREER_START = new Date(2012, 0, 1);
 
-/** Group labels are translated: see `profile.stackGroups` in i18n/messages. */
+/** Group labels are translated: See `profile.stackGroups` in i18n/messages. */
 export const STACK_GROUPS: readonly StackGroup[] = [
   { key: 'languages', items: ['Rust', 'Go', 'TypeScript', 'JavaScript', 'PHP', 'Swift'] },
   { key: 'frameworks', items: ['React', 'Next.js', 'Laravel', 'SwiftUI', 'Tailwind CSS'] },
@@ -55,7 +55,7 @@ export const STACK_GROUPS: readonly StackGroup[] = [
   { key: 'tooling', items: ['Docker', 'Git'] },
 ];
 
-/** What I am learning and building with most right now; marked on /about. */
+/** What I'm learning and building with most right now; marked on /about. */
 export const CURRENT_FOCUS: readonly string[] = ['Rust', 'Go'];
 
 /** Every stack item as one flat list (the structured data in content/schema.ts). */
@@ -67,7 +67,7 @@ export const MAILTO = `mailto:${EMAIL}`;
 /** A mailto: link with the subject line filled in ("Project inquiry", in the page's language). */
 export const mailtoWithSubject = (subject: string) => `${MAILTO}?subject=${encodeURIComponent(subject)}`;
 
-// TODO: set your usual working hours (24h clock, owner's timezone, end is exclusive).
+// TODO: Set your usual working hours (24h clock, owner's timezone, end is exclusive).
 export const WORKING_HOURS = { start: 9, end: 18 } as const;
 
 /** True during working hours on a weekday, in the owner's timezone. */
@@ -75,7 +75,7 @@ export function isAtDesk(hour: number, isWeekend: boolean) {
   return !isWeekend && hour >= WORKING_HOURS.start && hour < WORKING_HOURS.end;
 }
 
-/** Hours (owner's time) when the owner is asleep: the site says so and the clock turns dark. */
+/** Hours (owner's time) when the owner is asleep: The site says so, and the clock turns dark. */
 export const SLEEP_HOURS = { start: 1, end: 8 } as const;
 
 /** What the owner is most likely doing: asleep, at the desk, off for the weekend, or away. */
@@ -87,7 +87,7 @@ export function ownerPhase(hour: number, isWeekend: boolean): OwnerPhase {
   return isAtDesk(hour, isWeekend) ? 'atDesk' : 'away';
 }
 
-/** The day the home page celebrates (owner's timezone); no year, so the site does not give an age. */
+/** The day the home page celebrates (owner's timezone); no year, so the site doesn't give an age. */
 export const BIRTHDAY = { month: 1, day: 1 } as const;
 
 /** 9 -> "09:00". */

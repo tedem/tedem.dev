@@ -17,7 +17,7 @@ use Phiki\Theme\Theme;
 /**
  * Turns a post's Markdown into HTML, close to what GitHub renders for a .md file:
  * GitHub Flavored Markdown (tables, task lists, strikethrough, autolinks), footnotes,
- * linkable headings and highlighted code blocks.
+ * linkable headings, and highlighted code blocks.
  *
  * Raw HTML is allowed, because only admins (users with `is_admin`) can write posts;
  * `javascript:` and similar links are still dropped.
@@ -29,7 +29,7 @@ use Phiki\Theme\Theme;
 final class MarkdownRenderer
 {
     /**
-     * Part of the cache key for rendered posts (Post::html()): bump it when the HTML this
+     * Part of the cache key for rendered posts (Post::html()): Bump it when the HTML this
      * class produces changes, so cached posts are rendered again.
      */
     public const int VERSION = 3;
@@ -37,7 +37,7 @@ final class MarkdownRenderer
     private ?MarkdownConverter $converter = null;
 
     /**
-     * @param  list<non-empty-string>  $internalHosts  The site's own hosts: links to them are not external.
+     * @param  list<non-empty-string>  $internalHosts  The site's own hosts: Links to them aren't external.
      */
     public function __construct(private readonly array $internalHosts = []) {}
 
@@ -76,7 +76,7 @@ final class MarkdownRenderer
             ],
             'heading_permalink' => [
                 'html_class' => 'heading-permalink',
-                // The id goes on the heading, not on the "#" link: the link is hidden from
+                // The ID goes on the heading, not on the "#" link: The link is hidden from
                 // assistive tech, and a link to #id would otherwise move focus into it.
                 'apply_id_to_heading' => true,
                 'id_prefix' => '',
@@ -93,7 +93,7 @@ final class MarkdownRenderer
         $environment->addExtension(new FootnoteExtension);
         $environment->addExtension(new ExternalLinkExtension);
         $environment->addExtension(new HeadingPermalinkExtension);
-        // Light colours inline, dark colours as --phiki-dark-* variables that app.css switches to.
+        // Light colors inline, dark colors as --phiki-dark-* variables that app.css switches to.
         $environment->addExtension(new PhikiExtension(['light' => Theme::GithubLight, 'dark' => Theme::GithubDark]));
 
         return $this->converter = new MarkdownConverter($environment);

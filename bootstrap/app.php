@@ -23,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', CookieConsent::COOKIE]);
 
-        // Signed-in users who open a guest page (e.g. /admin/login) go to the admin dashboard.
+        // Signed-in users who open a guest page (for example /admin/login) go to the admin dashboard.
         $middleware->redirectUsersTo(fn (): string => route('admin.dashboard'));
 
         // Global, not web-only, so 404s for unknown URLs get the headers too.

@@ -43,7 +43,7 @@ const ICONS = {
 } satisfies Record<Tone, unknown>;
 
 /**
- * Where the notes appear, bottom right: render it once in a layout. Each note stays four
+ * Where the notes appear, bottom right: Render it once in a layout. Each note stays four
  * seconds, longer while the pointer is on it, and can be swiped away to the right.
  */
 export function Toaster() {

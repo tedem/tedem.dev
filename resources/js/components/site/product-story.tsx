@@ -17,17 +17,17 @@ import type { ReactNode } from 'react';
  * come on the page: the intro with a scene of the product, the figures, the problem and the answer, how it was built,
  * and a closing pair of cells with the next story. Each product brings its own copy
  * (i18n/messages, productPages)
- * and its own colour, as a Tone of literal class names so Tailwind sees them.
+ * and its own color, as a Tone of literal class names so Tailwind sees them.
  */
 
 export type Tone = {
-  /** Text in the product's colour: figures, icons. */
+  /** Text in the product's color: figures, icons. */
   text: string;
-  /** The main button, in the product's colour or its own main button's. */
+  /** The main button, in the product's color or its own main button's. */
   button: string;
-  /** A thin frame in the product's colour: the version tag. */
+  /** A thin frame in the product's color: the version tag. */
   border: string;
-  /** The CSS variable of the colour, for the soft wash behind the answer. */
+  /** The CSS variable of the color, for the soft wash behind the answer. */
   wash: string;
 };
 
@@ -221,7 +221,7 @@ export function StoryCraft({
 /**
  * The last row: something of the product's, if there is any left to show, beside the next
  * product with a story; alone, that one takes the whole row, its button at the far end. The way
- * to a project of one's own is the footer's card, right below, so it is not repeated here.
+ * to a project of one's own is the footer's card, right below, so it isn't repeated here.
  */
 export function StoryClose({ next, children }: { next: FeaturedProject; children?: ReactNode }) {
   const t = useMessages();

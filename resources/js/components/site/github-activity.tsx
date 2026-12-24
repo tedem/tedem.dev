@@ -5,7 +5,7 @@ import { type CSSProperties, useEffect, useMemo, useRef } from 'react';
 
 /*
  * The GitHub contribution calendar, drawn as GitHub draws it on a profile: a column per week,
- * Sunday at the top, a square per day in five greens, the months above and Monday, Wednesday
+ * Sunday at the top, a square per day in five greens, the months above, and Monday, Wednesday,
  * and Friday beside. Each square names its day and count on hover; to assistive tech the
  * whole calendar is one image with the year's total, as 371 squares read one by one help no one.
  * On a narrow screen it scrolls sideways and opens on the latest weeks.
@@ -77,7 +77,7 @@ export function GitHubActivity({ calendar, className }: { calendar: GitHubContri
     const weeks = Math.ceil((offset + days.length) / 7);
 
     // A month is named above the first week whose Sunday (or first day) falls in it.
-    // A month too close to the next one (the part month the year starts in) is left unnamed.
+    // A month too close to the next one (the partial month the year starts in) is left unnamed.
     const months: { week: number; name: string }[] = [];
     let previous: number | undefined;
     for (let week = 0; week < weeks; week++) {
@@ -136,7 +136,7 @@ export function GitHubActivity({ calendar, className }: { calendar: GitHubContri
             );
           })}
 
-          {/* Monday, Wednesday and Friday, on GitHub's rows. No height of their own, as the text is
+          {/* Monday, Wednesday, and Friday, on GitHub's rows. No height of their own, as the text is
               taller than the smallest square and would make those rows higher than the others. */}
           {copy.weekdays.map((name, index) => (
             <span

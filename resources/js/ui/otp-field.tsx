@@ -2,8 +2,8 @@ import { useId, useState, type ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * A code of a few digits, one box per digit. It is a single field underneath, so pasting,
- * the phone's offer of a code from a message and the keyboard all work as in any field; the
+ * A code of a few digits, one box per digit. It's a single field underneath, so pasting,
+ * the phone's offer of a code from a message, and the keyboard all work as in any field; the
  * boxes only draw what is typed and where the next digit goes.
  */
 export function OtpField({

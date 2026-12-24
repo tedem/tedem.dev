@@ -12,8 +12,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * What the owner is working on now, written by hand in the admin (next to statuses) and
- * shown on the welcome pages until it is changed or cleared. Unlike a status it does not
- * expire; unlike the GitHub repositories it can name private work. There is one at most.
+ * shown on the welcome pages until it's changed or cleared. Unlike a status, it doesn't
+ * expire; unlike the GitHub repositories, it can name private work. There is one at most.
  *
  * @property int $id
  * @property string $title

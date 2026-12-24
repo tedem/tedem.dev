@@ -4,7 +4,7 @@ import type { Ref } from 'react';
 /**
  * The pill behind the chosen item of a bar, moved by useGlidingPill. It goes inside that item,
  * which is positioned and has the class `group/glide`; the bar is `isolate`, so the pill
- * passes under every label. Held down, it lifts a little and its rim catches more light.
+ * passes under every label. Held down, it lifts a little, and its rim catches more light.
  */
 export function GlidingPill({ ref, className }: { ref: Ref<HTMLSpanElement>; className?: string }) {
   return (

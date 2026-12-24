@@ -64,7 +64,7 @@ void createInertiaApp({
 initializeTheme();
 
 // Inertia looks up the #fragment as the URL spells it, so a heading with Turkish letters
-// (#kullan%C4%B1m) is not found and the page jumps to the top: when a page opens with it, and
+// (#kullan%C4%B1m) isn't found, and the page jumps to the top: when a page opens with it, and
 // when a "#" link on the page is followed (Inertia resets the scroll on that popstate). Look it
 // up decoded once Inertia has had its turn; the page's smooth scrolling carries it there.
 // Plain ASCII fragments are left to Inertia.

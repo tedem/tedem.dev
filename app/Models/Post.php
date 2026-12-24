@@ -105,7 +105,7 @@ final class Post extends Model
     }
 
     /**
-     * The post's h2 and h3 headings, for its table of contents. The ids are the ones the
+     * The post's h2 and h3 headings, for its table of contents. The IDs are the ones the
      * Markdown renderer gives the headings, so the entries link straight to them.
      *
      * @return list<array{level: int, id: string, text: string}>
@@ -167,8 +167,8 @@ final class Post extends Model
     }
 
     /**
-     * The day the post last changed after it went out, or null if it has not. A post written
-     * as a draft and published later has an earlier updated_at; that is not an update.
+     * The day the post last changed after it went out, or null if it hasn't. A post written
+     * as a draft and published later has an earlier updated_at; that isn't an update.
      */
     public function revisedOn(): ?string
     {

@@ -7,7 +7,7 @@ import { useRef, useState } from 'react';
 /*
  * Quotes in a wide card over the day's three (home/hero.tsx) and built like them: a small
  * label, where it was said across from it, the words at the foot. One at a time (`hero.quotes`
- * in i18n/messages). The bar of the line on show fills up, and the next one comes when it is
+ * in i18n/messages). The bar of the line on show fills up, and the next one comes when it's
  * full; the bar is the clock, so it waits while the pointer or the keyboard focus is here, and
  * while the tab is in the background. Those who prefer less motion change the lines by hand.
  */
@@ -65,7 +65,7 @@ function Slide({ line, shown }: { line: Line; shown: boolean }) {
         </CellLabel>
         <span className="text-muted-foreground text-xs font-medium">{line.source}</span>
       </figcaption>
-      {/* The heading's two tones: the last words are lit. Clear of the buttons from lg. */}
+      {/* The heading's two tones: The last words are lit. Clear of the buttons from lg. */}
       <blockquote className="text-subtle max-w-3xl text-2xl/[1.2] font-medium tracking-[-0.035em] text-balance md:text-[2rem]/[1.15] lg:max-w-[min(48rem,100%-16rem)] lg:pointer-coarse:max-w-[min(48rem,100%-24rem)]">
         <p>
           {words([`“${lead[0]}`, ...lead.slice(1)], 0)}{' '}
@@ -132,7 +132,7 @@ export function Quotes() {
         className="absolute inset-0 -z-10 bg-[radial-gradient(60%_140%_at_100%_0%,var(--color-violet-500),transparent_70%)] opacity-[0.16] dark:opacity-20"
       />
 
-      {/* All of them in one cell, so it is as tall as the longest and nothing below moves. */}
+      {/* All of them in one cell, so it's as tall as the longest, and nothing below moves. */}
       <div className="grid w-full grid-cols-[minmax(0,1fr)]">
         {lines.map((line, index) => (
           <Slide key={line.lead} line={line} shown={index === shown} />
@@ -143,7 +143,7 @@ export function Quotes() {
         <button type="button" aria-label={previous} onClick={() => turn(-1)} className={control}>
           <ChevronLeft className="size-4" aria-hidden="true" />
         </button>
-        {/* A phone has no room for a 44 px button per line: there the bars only show the place, and
+        {/* A phone has no room for a 44px button per line: There the bars only show the place, and
             the arrows and a swipe turn the lines. Only the set on show runs its clock. */}
         <span aria-hidden="true" className="flex items-center gap-3 px-2 md:hidden">
           {lines.map((line, index) => (

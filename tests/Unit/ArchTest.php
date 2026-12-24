@@ -13,11 +13,11 @@ use App\Http\Controllers\Controller;
 // No debugging leftovers (dd, dump, var_dump, ...) and no deprecated PHP functions.
 arch('php')->preset()->php();
 
-// No eval, md5, unserialize and other risky functions.
+// No eval, md5, unserialize, and other risky functions.
 arch('security')->preset()->security();
 
 // Laravel conventions (controllers, requests, middleware where they belong).
-// RenderErrorPage reuses HandleInertiaRequests::share() on purpose: unknown URLs never
+// RenderErrorPage reuses HandleInertiaRequests::share() on purpose: Unknown URLs never
 // run route middleware, so the error page shares the same props through it.
 arch('laravel')->preset()->laravel()->ignoring(RenderErrorPage::class);
 

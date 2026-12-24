@@ -6,9 +6,9 @@ import { type CSSProperties, useEffect, useRef, useState } from 'react';
 
 /*
  * Alpine's forum index at the top of its story, light on one side of a handle and dark on the
- * other. The handle is drawn; what is dragged, tapped or moved with the arrow keys is a range
- * input lying over the picture. The first time it is seen it moves a little by itself, to show
- * that it can. Without JavaScript it is the picture, half and half.
+ * other. The handle is drawn; what is dragged, tapped, or moved with the arrow keys is a range
+ * input lying over the picture. The first time it's seen it moves a little by itself, to show
+ * that it can. Without JavaScript it's the picture, half and half.
  */
 
 /** Where it rests, in percent, how far it goes to show itself, and for how many milliseconds. */

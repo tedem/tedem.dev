@@ -97,7 +97,7 @@ export function initializeTheme(): void {
   // Set up system theme change listener
   mediaQuery()?.addEventListener('change', handleSystemThemeChange);
 
-  // Remember the current theme once preference cookies are allowed; forget it when they are not.
+  // Remember the current theme once preference cookies are allowed; forget it when they aren't.
   onConsentChange(({ preferences }) => (preferences ? persist(currentAppearance) : forget()));
 }
 

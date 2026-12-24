@@ -9,8 +9,8 @@ const drawn = new Set<FeaturedProjectKey>();
 /**
  * A product's drawing behind the top of its card, on a wash of its color that fades into the
  * card; `beside` the text instead, over the left half of a wide card. It draws itself once, when
- * enough of it is in view, `wait` ms late (`drawing-once` in app.css); who comes back to the page
- * finds it finished. From md only: on a phone it is not displayed, so it is neither laid out nor
+ * enough of it is in view, `wait` ms late (`drawing-once` in app.css); whoever comes back to the page
+ * finds it finished. From md only: On a phone it isn't displayed, so it's neither laid out nor
  * ever seen by the observer.
  */
 export function ProductPicture({

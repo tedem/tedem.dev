@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * The one size of a section's title, for the few that are not set by SectionHeader: 32px on a
+ * The one size of a section's title, for the few that aren't set by SectionHeader: 32px on a
  * phone and 40px above, clearly over the 24px of the largest card title. With enlarged text it
  * stops growing where a long word would no longer fit (page-intro.tsx does the same).
  */
@@ -13,7 +13,7 @@ export const sectionTitle =
 type SectionHeaderProps = {
   /** Id of the <h2>. The parent <section> points at it with aria-labelledby. */
   id: string;
-  /** Short label above the title, e.g. "Approach", or something drawn in its place. */
+  /** Short label above the title, for example "Approach", or something drawn in its place. */
   eyebrow: ReactNode;
   /** The title, set large. */
   title: ReactNode;

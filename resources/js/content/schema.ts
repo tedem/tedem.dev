@@ -3,14 +3,14 @@ import { LOCALES, type Locale } from '@/i18n';
 
 /*
  * schema.org structured data (JSON-LD) for the public pages. Every page gets one @graph
- * with the site, its author and the page itself; the nodes point at each other by @id,
+ * with the site, its author, and the page itself; the nodes point at each other by @id,
  * so search engines read them as one connected entity.
  */
 
 export type PageType = 'WebPage' | 'ProfilePage' | 'CollectionPage' | 'ContactPage' | 'BlogPosting';
 
 /**
- * A product of the owner's, for the JSON-LD: a site is a WebApplication, an app or a theme
+ * A product of the owner's, for the JSON-LD: A site is a WebApplication; an app, a theme, or a package is
  * a SoftwareApplication. Absolute URLs; `url` is null while there is nothing to visit yet.
  */
 export type ProductSchema = {
@@ -33,7 +33,7 @@ export type ArticleDates = {
 };
 
 type SchemaInput = {
-  /** Site root from Laravel's APP_URL, e.g. "https://tedem.dev". */
+  /** Site root from Laravel's APP_URL, for example "https://tedem.dev". */
   appUrl: string;
   siteName: string;
   locale: Locale;
@@ -46,7 +46,7 @@ type SchemaInput = {
   pageType: PageType;
   /** Required for a BlogPosting. */
   article?: ArticleDates;
-  /** The products a page lists (/projects): each becomes a node, the page an ItemList of them. */
+  /** The products a page lists (/projects): Each becomes a node, the page an ItemList of them. */
   products?: readonly ProductSchema[];
 };
 
@@ -101,7 +101,7 @@ export function buildSchema({
     isPartOf: { '@id': websiteId },
     // A profile page is about the person; every other page only names them in `about`.
     ...(pageType === 'ProfilePage' ? { mainEntity: { '@id': personId } } : { about: { '@id': personId } }),
-    // A post is an article in its own right: headline, dates and author.
+    // A post is an article in its own right: headline, dates, and author.
     ...(pageType === 'BlogPosting' && article
       ? {
           headline: title,

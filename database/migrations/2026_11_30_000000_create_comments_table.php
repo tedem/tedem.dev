@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('comments', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('post_id')->constrained()->cascadeOnDelete();
-            // One level of replies: a reply points to a top-level comment, never to another reply.
+            // One level of replies: A reply points to a top-level comment, never to another reply.
             $table->foreignId('parent_id')->nullable()->constrained('comments')->cascadeOnDelete();
             // Set when the site owner writes the comment from the admin area.
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();

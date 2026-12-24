@@ -79,7 +79,7 @@ function Brand() {
 
 /**
  * The band above the links, like "Ready to ship?" on laravel.com/cloud: the question,
- * a line under it and two buttons. Left out on the home and contact pages, which end
+ * a line under it, and two buttons. Left out on the home and contact pages, which end
  * with the same invitation.
  */
 function CallToAction() {
@@ -124,7 +124,7 @@ function CallToAction() {
 /**
  * Light / dark / system picker. Reuses the starter kit's useAppearance hook, so
  * the choice is stored and applied the same way as everywhere else in the app.
- * A toggle group of icon-only items: each has a name (aria-label) and a
+ * A toggle group of icon-only items: Each has a name (aria-label) and a
  * tooltip (title); Radix exposes the selected one to assistive tech.
  */
 function ThemeSwitch() {
@@ -206,7 +206,7 @@ function TerminalButton() {
 
 /**
  * The visitor's settings in one row of controls of the same height: language, theme,
- * sounds and the terminal. Kept apart from the links, so the two never mix.
+ * sounds, and the terminal. Kept apart from the links, so the two never mix.
  */
 function Preferences() {
   return (
@@ -220,8 +220,8 @@ function Preferences() {
 }
 
 /**
- * How the site is made, small: that its code is open, what it is built with, and the parts of
- * Laravel it uses. Picking a part, by tap, click or keyboard, says what it does here on the line
+ * How the site is made, small: that its code is open, what it's built with, and the parts of
+ * Laravel it uses. Picking a part, by tap, click, or keyboard, says what it does here on the line
  * under them, with a link to the file that shows it; pointing at one gives a first look.
  */
 function Source() {
@@ -336,7 +336,7 @@ export default function Footer() {
 
   // The brand with the visitor's settings beside it, then two short lists of links, then one
   // line with the copyright on the left and the accounts on the right. Contact details are in the
-  // invitation above (or on the page itself), so they are not repeated here.
+  // invitation above (or on the page itself), so they aren't repeated here.
   return (
     <footer className={cn('flex flex-col gap-3 pb-6 md:gap-4 md:pb-8', GUTTER)}>
       {showInvitation && <CallToAction />}
@@ -367,7 +367,7 @@ export default function Footer() {
             <nav aria-label={t.footer.columns.site}>
               <ul className="flex flex-wrap gap-x-6 gap-y-2">
                 <li>
-                  {/* A file, not a page: a plain link, so Inertia does not try to visit it. */}
+                  {/* A file, not a page: a plain link, so Inertia doesn't try to visit it. */}
                   <a href={routes.feed().url} type="application/atom+xml" className={link}>
                     {t.footer.feed}
                   </a>

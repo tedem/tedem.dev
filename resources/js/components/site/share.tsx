@@ -10,8 +10,8 @@ import type { ComponentType, SVGProps } from 'react';
 /*
  * Sharing a post: plain links to each network's own share page, opened in a new tab.
  * No widgets or scripts from those networks load here, so nothing is sent to them
- * unless the reader clicks (the Privacy Policy promises no third-party trackers).
- * Plus "copy link", and the device's own share sheet where the browser has one.
+ * unless the reader clicks (the privacy policy promises no third-party trackers).
+ * Plus "Copy link", and the device's own share sheet where the browser has one.
  */
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;

@@ -13,7 +13,7 @@ const alertVariants = variants(
   { variant: 'default' },
 );
 
-/** A message that stays in the page: a notice, or an error the form cannot show beside a field. */
+/** A message that stays in the page: a notice, or an error the form can't show beside a field. */
 export function Alert({ className, variant, ...props }: ComponentProps<'div'> & VariantProps<typeof alertVariants>) {
   return <div data-slot="alert" role="alert" className={cn(alertVariants({ variant }), className)} {...props} />;
 }

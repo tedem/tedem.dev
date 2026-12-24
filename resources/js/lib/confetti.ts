@@ -1,4 +1,4 @@
-/** The colors of the ring around the logo when there is a new status. */
+/** The colors of the ring around the logo when there's a new status. */
 const COLORS = ['#22c55e', '#3b82f6', '#a855f7', '#f59e0b'];
 
 const PIECES_PER_SIDE = 80;
@@ -19,7 +19,7 @@ type Piece = {
 
 const between = (min: number, max: number) => min + Math.random() * (max - min);
 
-/** Square pieces shot from one bottom corner of the screen towards its middle. */
+/** Square pieces shot from one bottom corner of the screen toward its middle. */
 function burst(width: number, height: number, side: 'left' | 'right'): Piece[] {
   const direction = side === 'left' ? 1 : -1;
 

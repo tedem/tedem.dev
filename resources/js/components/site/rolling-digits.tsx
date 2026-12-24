@@ -4,7 +4,7 @@ const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 /**
  * A number whose digits roll up to their new value when it changes, like the wheels of
- * a mechanical counter. Each digit is a one-line window over a column of 0–9 that slides
+ * a mechanical counter. Each digit is a one-line window over a column of 0-9 that slides
  * by whole lines; anything else (":", "%", spaces) is set as it is. Screen readers get the
  * plain value. Without motion the digits change in place.
  */

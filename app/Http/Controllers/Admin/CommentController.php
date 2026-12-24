@@ -14,7 +14,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Moderation: readers' comments wait here until approved, and can be corrected or deleted
+ * Moderation: Readers' comments wait here until approved, and can be corrected or deleted
  * at any time. Approving and replying have their own controllers (ApproveCommentController,
  * CommentReplyController).
  */
@@ -37,7 +37,7 @@ final class CommentController extends Controller
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
-        // Past the last page (the last comments there were approved or deleted): go to the
+        // Past the last page (the last comments there were approved or deleted): Go to the
         // last page that has any, rather than showing an empty list.
         if ($comments->isEmpty() && $comments->currentPage() > 1) {
             return to_route('admin.comments.index', array_filter([
@@ -78,7 +78,7 @@ final class CommentController extends Controller
     }
 
     /**
-     * Corrects a comment: a reader asks for their name to be shortened, or for a typo or a
+     * Corrects a comment: A reader asks for their name to be shortened, or for a typo or a
      * line to be changed. The comment keeps its date and its approval.
      */
     public function update(Request $request, Comment $comment): RedirectResponse

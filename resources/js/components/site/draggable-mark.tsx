@@ -25,12 +25,12 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 /**
  * The header's logo square, which can be picked up and thrown. Dragged, it follows the
  * pointer and leans into the movement; let go gently, it springs back. Thrown, it flies on
- * in that direction, bounces off the edges of the window, slows down, rests a moment and
+ * in that direction, bounces off the edges of the window, slows down, rests a moment, and
  * glides back to its place. It can be caught again mid-flight.
  *
- * A press that does not move stays a click on the link around it; a drag swallows that
- * click so the page does not change. Everything is written straight to the element's
- * transform, so React does not re-render while it moves. Without motion it still drags but
+ * A press that doesn't move stays a click on the link around it; a drag swallows that
+ * click so the page doesn't change. Everything is written straight to the element's
+ * transform, so React doesn't re-render while it moves. Without motion it still drags but
  * returns at once.
  */
 export function DraggableMark({ className }: { className?: string }) {
@@ -81,7 +81,7 @@ export function DraggableMark({ className }: { className?: string }) {
     let last = performance.now();
 
     // The window's edges, measured from the mark's home position. Rotation is ignored:
-    // the box is measured without it.
+    // The box is measured without it.
     const width = element.offsetWidth;
     const height = element.offsetHeight;
     const now = element.getBoundingClientRect();
@@ -133,7 +133,7 @@ export function DraggableMark({ className }: { className?: string }) {
 
   flyRef.current = fly;
 
-  // The dot of "//." looks towards the pointer, and dozes off (sinks and fades) when the
+  // The dot of "//." looks toward the pointer, and dozes off (sinks and fades) when the
   // pointer has been still for a while. Mouse and pen only; not without motion.
   useEffect(() => {
     if (reducedMotion()) return;
@@ -244,7 +244,7 @@ export function DraggableMark({ className }: { className?: string }) {
       onPointerMove={onPointerMove}
       onPointerUp={release}
       onPointerCancel={release}
-      // A drag ends with a click on the link; this one is not a visit.
+      // A drag ends with a click on the link; this one isn't a visit.
       onClickCapture={(event) => {
         if (!dragged.current) return;
         dragged.current = false;

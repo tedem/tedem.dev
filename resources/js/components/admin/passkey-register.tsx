@@ -35,7 +35,7 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
 
   const [showForm, setShowForm] = useState(false);
   const { register, isLoading, error, isSupported } = usePasskeyRegister({
-    // Explicit routes: the library's defaults (/user/passkeys) miss the /admin prefix.
+    // Explicit routes: The library's defaults (/user/passkeys) miss the /admin prefix.
     routes: {
       options: registrationOptions().url,
       submit: store().url,

@@ -39,7 +39,7 @@ import { type ComponentType, type CSSProperties, type SVGProps, useEffect, useRe
 /*
  * tedem.dev/x, /threads, /bluesky, /instagram, /github (Site\WelcomeController): the page a
  * platform's bio links to. It greets the visitor by where they came from, says what I last
- * worked on, then puts first what that platform's people come for (posts, products or code)
+ * worked on, then puts first what that platform's people come for (posts, products, or code),
  * and ends with the form, which tells me where the message came from. Every section is one
  * the site already has.
  */
@@ -56,9 +56,9 @@ type PlatformLook = {
   icon: Icon;
   /** The handle as the platform writes it. */
   handle: string;
-  /** The profile the bio is on, for the card's Follow. */
+  /** The profile the bio is on, for the card's "Follow" link. */
   profile: string;
-  /** The platform's own colour: the glow behind the card and what the visitor presses. */
+  /** The platform's own color: the glow behind the card and what the visitor presses. */
   accent: string;
   /** The row under the post, as the platform draws it; `like` is the one that can be pressed. */
   actions: readonly (Icon | 'like')[];
@@ -120,7 +120,7 @@ function prefersReducedMotion() {
 }
 
 /**
- * Minutes since the page opened, ticking: the post was written "now", and stays as old as
+ * Minutes since the page opened, ticking: The post was written "now", and stays as old as
  * the visit. Zero on the server and until the browser has mounted.
  */
 function useMinutesOpen() {
@@ -151,7 +151,7 @@ function Typing() {
   );
 }
 
-/** Eight sparks that fly out of the like when it is pressed, in the platform's colour. */
+/** Eight sparks that fly out of the like when it's pressed, in the platform's color. */
 function Burst() {
   return (
     <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-2.5 motion-reduce:hidden">
@@ -169,9 +169,9 @@ function Burst() {
 /**
  * The greeting as a pinned post, drawn the way the visitor's platform draws one: the mark as
  * the avatar with the owner's status on it, the handle they know with a way back to follow,
- * the row of actions. It is "written" first (the typing dots), then stays as old as the
- * visit. On a mouse it leans a little toward the pointer and a light follows it. The like
- * is real in the browser only: it fills, sparks, says thanks and is forgotten on leaving;
+ * the row of actions. It's "written" first (the typing dots), then stays as old as the
+ * visit. On a mouse it leans a little toward the pointer, and a light follows it. The like
+ * is real in the browser only: It fills, sparks, says thanks, and is forgotten on leaving;
  * nothing is counted or sent.
  */
 function PinnedPost({ look }: { look: PlatformLook }) {
@@ -321,7 +321,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
 }
 
 /**
- * The title with the name underlined by a stroke in the platform's colour, drawn as the
+ * The title with the name underlined by a stroke in the platform's color, drawn as the
  * page opens (at once for those who prefer less motion).
  */
 function Title({ title }: { title: string }) {
@@ -358,7 +358,7 @@ function Title({ title }: { title: string }) {
   );
 }
 
-/** "14:32 in Istanbul", ticking; blank until the browser knows the time. */
+/** "2:32 PM in Istanbul", ticking; blank until the browser knows the time. */
 function Clock() {
   const t = useMessages();
   const { city, clock } = useOwnerTime();
@@ -371,7 +371,7 @@ function Clock() {
 }
 
 /**
- * What I am working on, as written in the admin (App\Models\CurrentWork): a cell that leads
+ * What I'm working on, as written in the admin (App\Models\CurrentWork): a cell that leads
  * to it when it has a link, with a live dot so it reads as current.
  */
 function Now({ work }: { work: CurrentWork }) {
@@ -473,7 +473,7 @@ export default function WelcomePage({
         )}
         style={{ '--accent-color': look.accent } as CSSProperties}
       >
-        {/* The platform's colour, as a glow behind the card. */}
+        {/* The platform's color, as a glow behind the card. */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-16 right-0 -z-10 size-[32rem] rounded-full opacity-30 max-lg:hidden dark:opacity-25"

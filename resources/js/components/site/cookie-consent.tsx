@@ -27,7 +27,7 @@ type Category = ConsentCategory | 'necessary';
 /** The cookies behind each category, shown so the visitor can check them in the browser. */
 const COOKIES: Record<Category, readonly string[]> = {
   necessary: ['session', 'XSRF-TOKEN', 'cookie_consent'],
-  // Keep in step with lib/preference-storage.ts and the Privacy Policy.
+  // Keep in step with lib/preference-storage.ts and the privacy policy.
   preferences: ['appearance', 'sounds', 'terminal-theme', 'seen-statuses'],
 };
 
@@ -182,11 +182,11 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
 }
 
 /**
- * First-visit banner. Not modal: the page stays usable behind it, and it is a
- * labelled region so screen reader users can find it. Accept and reject sit side by side
- * at the same size; neither choice is hidden behind another step. On a phone it is tighter
+ * First-visit banner. Not modal: The page stays usable behind it, and it's a
+ * labeled region so screen reader users can find it. Accept and reject sit side by side
+ * at the same size; neither choice is hidden behind another step. On a phone it's tighter
  * (no label row, smaller padding) so it leaves most of the first screen to the page; held
- * sideways, it is a low, wide bar with the text beside the answers, clear of the notch.
+ * sideways, it's a low, wide bar with the text beside the answers, clear of the notch.
  */
 function Banner() {
   const t = useMessages();
@@ -197,7 +197,7 @@ function Banner() {
       aria-labelledby={titleId}
       className={cn(
         'fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 sm:inset-x-auto sm:left-6 sm:w-[25rem] md:bottom-6',
-        // Never over the header: on a short screen or with large text the text scrolls, the answers stay.
+        // Never over the header: On a short screen or with large text the text scrolls, and the answers stay.
         'glass glass-thick flex max-h-[calc(100dvh-84px-4.75rem)] flex-col overflow-hidden rounded-2xl max-sm:overflow-y-auto md:max-h-[calc(100dvh-6.5rem)]',
         'sideways:left-[max(0.75rem,env(safe-area-inset-left))] sideways:right-[max(0.75rem,env(safe-area-inset-right))] sideways:mx-auto sideways:w-auto sideways:max-w-4xl sideways:flex-row sideways:md:bottom-[max(0.75rem,env(safe-area-inset-bottom))]',
         'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300',
@@ -217,7 +217,7 @@ function Banner() {
         </p>
       </div>
 
-      {/* Accept and reject at the same size: neither answer is nudged. */}
+      {/* Accept and reject at the same size: Neither answer is nudged. */}
       <div className="border-border sideways:w-[min(50%,19rem)] sideways:justify-center sideways:gap-1 sideways:border-t-0 sideways:px-4 sideways:py-1 flex shrink-0 flex-col gap-3 border-t p-4 sm:p-6">
         <div className="sideways:gap-y-1 grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.75rem),1fr))] gap-2">
           <Button

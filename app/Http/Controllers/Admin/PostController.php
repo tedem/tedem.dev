@@ -81,7 +81,7 @@ final class PostController extends Controller
                 'slug' => $post->slug,
                 'description' => $post->description,
                 'body' => $post->body,
-                // The value a datetime-local input expects, in the app's timezone.
+                // The value a datetime-local input expects, in the app's time zone.
                 'publishedAt' => $post->published_at?->setTimezone(config('app.timezone'))->format('Y-m-d\TH:i'),
                 'status' => $this->status($post),
                 'url' => $post->isPublished() ? $post->url() : null,
@@ -123,6 +123,9 @@ final class PostController extends Controller
         };
     }
 
+    /**
+     * @return 'draft'|'scheduled'|'published'
+     */
     private function status(Post $post): string
     {
         return match (true) {

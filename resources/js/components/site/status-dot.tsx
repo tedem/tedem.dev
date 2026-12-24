@@ -10,8 +10,8 @@ const TONES: Record<OwnerPhase, string> = {
 
 /**
  * The small round dot that marks a live state, the same everywhere on the site: green when
- * the owner is available or at the desk, blue while asleep, violet at the weekend, amber
- * when away. `status-pill` in app.css uses the same colors. Decorative: the text next to it says the same thing.
+ * the owner is available or at the desk, blue while asleep, violet on the weekend, amber
+ * when away. `status-pill` in app.css uses the same colors. Decorative: The text next to it says the same thing.
  */
 export function StatusDot({ phase = 'atDesk', className }: { phase?: OwnerPhase; className?: string }) {
   return (

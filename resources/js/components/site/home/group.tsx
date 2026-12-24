@@ -26,7 +26,7 @@ export function Group({ className, children }: { className?: string; children: R
 
 /**
  * An item of a Group. On a phone a line over it, but for the first, starts where the text
- * does: after the gutter, a 40px mark and the 12px gap (see `groupRow`). A container, so that text
+ * does: after the gutter, a 40px mark, and the 12px gap (see `groupRow`). A container, so that text
  * enlarged on a narrow phone can move under the mark (`@max-3xs`), not be squeezed beside it.
  */
 export const groupItem =

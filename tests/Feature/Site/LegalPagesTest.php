@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Inertia\Testing\AssertableInertia as Assert;
 
 /*
- * The Terms of Service and the Privacy Policy share the site/legal page; the route tells
+ * The terms of service and the privacy policy share the site/legal page; the route tells
  * it which document to show. The copy itself lives in resources/js/i18n/legal.
  */
 

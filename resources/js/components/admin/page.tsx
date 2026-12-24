@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 /**
  * The frame of every admin page, so they all start the same way: the title, a line under
- * it and the page's actions, then the content, on cards, with the same padding everywhere.
+ * it, and the page's actions, then the content, on cards, with the same padding everywhere.
  */
 export default function AdminPage({
   title,

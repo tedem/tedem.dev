@@ -7,9 +7,9 @@ import type { CSSProperties, ReactNode } from 'react';
  * stands for, so that the card's own edge is the device. The label stands where that screen
  * keeps its title. The browser shows this very page, down to these five cards.
  *
- * One dot goes through all of them, first as the full stop of the heading: the headline's end,
+ * One dot goes through all of them, first as the period of the heading: the headline's end,
  * the place on the map, the ball, the caret, the axis of a part. The lines draw themselves once as the page opens,
- * then the dot makes one round and everything rests; under the pointer a card has its turn again
+ * then the dot makes one round, and everything rests; under the pointer a card has its turn again
  * (`screens` in app.css). Those who prefer less motion see it finished.
  *
  * The drawings are decorative, in the manner of the products' (components/site/projects/
@@ -21,7 +21,7 @@ const hair = 'color-mix(in oklab, var(--foreground) 16%, transparent)';
 /** A line that draws itself, `at` ms after the first of its card. */
 const line = (at = 0) => ({ 'data-line': '', pathLength: 1, style: { '--at': `${at}ms` } as CSSProperties });
 
-/** What fades in instead: fills, dots and dashed lines. */
+/** What fades in instead: fills, dots, and dashed lines. */
 const fade = (at = 0) => ({ 'data-fade': '', style: { '--at': `${at}ms` } as CSSProperties });
 
 const solid = { fill: 'currentColor', stroke: 'none' };
@@ -37,7 +37,7 @@ function Dot({ x, y, r = 5 }: { x: number; y: number; r?: number }) {
   );
 }
 
-/** This page in a browser: the heading, the words under it and the cards, on the same columns. */
+/** This page in a browser: the heading, the words under it, and the cards, on the same columns. */
 function Browser() {
   return (
     <>
@@ -117,7 +117,7 @@ function Platform({ x, y, width, at }: { x: number; y: number; width: number; at
   );
 }
 
-/** A game: the ball jumps along the dotted arcs, over to the flag. */
+/** A game: The ball jumps along the dotted arcs, over to the flag. */
 function Game() {
   return (
     <>
@@ -163,7 +163,7 @@ function Game() {
   );
 }
 
-/** Lines of code: where each starts, how long it is, and whether it is lit. */
+/** Lines of code: where each starts, how long it is, and whether it's lit. */
 const CODE = [
   [100, 62, true],
   [116, 96, false],
@@ -293,7 +293,7 @@ type Screen = 'web' | 'mobile' | 'game' | 'desktop' | 'cad';
 
 /**
  * In the order of the sentence next to them. The colors are those of the platforms further down
- * (home/about.tsx), but for the desktop: its violet is the light of the quotes right below.
+ * (home/about.tsx), but for the desktop: Its violet is the light of the quotes right below.
  */
 const SCREENS: readonly { key: Screen; box: string; place: string; label: string; draw: () => ReactNode }[] = [
   {

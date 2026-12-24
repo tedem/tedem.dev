@@ -39,7 +39,7 @@ function githubPage(string $image): string
     return '<head><meta property="og:image" content="'.$image.'" /></head>';
 }
 
-/** Another request's worth of the list: the cached one is dropped. */
+/** Another request's worth of the list: The cached one is dropped. */
 function forgetRepositories(): void
 {
     Cache::forget(GitHubRepositories::CACHE_KEY);

@@ -31,8 +31,8 @@ function Filler({ count }: { count: number }) {
 
 /**
  * The owner's products, all alike; then the newest GitHub
- * repositories (HomeController sends two) on a strip of their own, so code and products do
- * not blur together. Everything else is on /projects.
+ * repositories (HomeController sends two) on a strip of their own, so code and products don't
+ * blur together. Everything else is on /projects.
  */
 export default function Projects({ repositories }: { repositories: readonly GitHubRepository[] }) {
   const t = useMessages();

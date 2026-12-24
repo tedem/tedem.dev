@@ -37,7 +37,7 @@ export const AVEN_TONES = [
 
 type Commit = { hash: string; subject: string; at: number; refs?: string };
 
-/** A folder the terminal can stand in: what its prompt, `gs` and `gl` show there. */
+/** A folder the terminal can stand in: what its prompt, `gs`, and `gl` show there. */
 export type TerminalFolder = {
   name: string;
   ahead: number;

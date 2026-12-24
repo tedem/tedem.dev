@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
 
-/** A window over the page that keeps focus until it is closed. */
+/** A window over the page that keeps focus until it's closed. */
 export function Dialog(props: ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }

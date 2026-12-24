@@ -17,10 +17,10 @@ use Inertia\Response;
 /**
  * tedem.dev/x, /threads, /bluesky, /instagram, /github: the page a platform's bio links to.
  * It greets the visitor by where they came from, says what the owner is working on, then
- * shows what that platform's people come for first (posts, products or code) and the way to
+ * shows what that platform's people come for first (posts, products, or code) and the way to
  * write. Everything on it already exists on the site; only the greeting is the platform's.
  *
- * Kept out of search results (AddRobotsTag: it is no indexable page), as it repeats the
+ * Kept out of search results (AddRobotsTag: It isn't an indexable page), as it repeats the
  * home page; each address is still counted on its own by the site's analytics.
  */
 final class WelcomeController extends Controller

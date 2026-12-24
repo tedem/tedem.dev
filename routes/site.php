@@ -39,7 +39,7 @@ foreach (Locale::cases() as $locale) {
             Route::inertia('projects/settiny', 'site/products/settiny')->name('projects.settiny');
             Route::inertia('projects/alpine', 'site/products/alpine')->name('projects.alpine');
             Route::get('posts', [PostController::class, 'index'])->name('posts');
-            // The public id finds the post; the slug is for people and is corrected if it is out of date.
+            // The public ID finds the post; the slug is for people and is corrected if it's out of date.
             Route::get('posts/{slug}/{publicId}', [PostController::class, 'show'])
                 ->where(['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'publicId' => '[A-Za-z0-9]+'])
                 ->name('posts.show');
@@ -48,7 +48,7 @@ foreach (Locale::cases() as $locale) {
                 ->name('posts.comments.store');
             Route::get('contact', [ContactController::class, 'show'])->name('contact');
             Route::post('contact', [ContactController::class, 'store'])->name('contact.store');
-            // Posted, not linked: the number is only ever in this answer (see the controller).
+            // Posted, not linked: The number is only ever in this answer (see the controller).
             Route::post('contact/whatsapp', ContactWhatsAppController::class)
                 ->middleware('throttle:10,1')
                 ->name('contact.whatsapp');
@@ -59,6 +59,7 @@ foreach (Locale::cases() as $locale) {
             Route::get('{platform}', WelcomeController::class)
                 ->whereIn('platform', WelcomePlatform::values())
                 ->name('welcome');
+            // The same for everyone, like the crawler files below: no session, no cookies.
             Route::get('feed.xml', FeedController::class)
                 ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])
                 ->name('feed');

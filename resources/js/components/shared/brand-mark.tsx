@@ -1,10 +1,10 @@
 import { cn } from '@/lib/utils';
 
 /**
- * The "//." square of the logo, shared by the site header, the admin sidebar and the
+ * The "//." square of the logo, shared by the site header, the admin sidebar, and the
  * auth pages so the brand looks the same everywhere. Its corners are round in proportion
  * to its size, like an app icon's, and the favicon's (resources/og/icons.mjs) are the same;
- * only the site header draws it as a circle. Decorative: the link around it
+ * only the site header draws it as a circle. Decorative: The link around it
  * carries the name (WORDMARK in content/profile.ts). Size it with `className`.
  */
 export default function BrandMark({ className }: { className?: string }) {

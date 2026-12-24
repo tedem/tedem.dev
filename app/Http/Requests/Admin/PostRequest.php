@@ -14,7 +14,7 @@ use Illuminate\Validation\Rule;
 final class PostRequest extends FormRequest
 {
     /**
-     * Str::slug, with two changes for titles like "tedem.dev’i nasıl kurdum": apostrophes are
+     * Str::slug, with two changes for titles like "tedem.dev’i nasıl kurdum": Apostrophes are
      * dropped, so a Turkish suffix stays on its word ("dev’i" -> "devi"), and other punctuation
      * separates words instead of vanishing ("tedem.dev" -> "tedem-dev", not "tedemdev").
      * Turkish letters become their Latin look-alikes ("nasıl" -> "nasil").
@@ -49,7 +49,7 @@ final class PostRequest extends FormRequest
     }
 
     /**
-     * An empty slug comes from the title; any slug is normalised ("Hello World!" -> "hello-world").
+     * An empty slug comes from the title; any slug is normalized ("Hello World!" -> "hello-world").
      * Keep in step with slugify() in resources/js/components/admin/post-form.tsx.
      */
     protected function prepareForValidation(): void

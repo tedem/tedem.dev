@@ -34,7 +34,7 @@ function KindBadge({ icon: Icon, label }: { icon: ComponentType<SVGProps<SVGSVGE
 
 /*
  * The same tile before every repository's name: 24px in a box of 32px, as the product icons
- * carry a margin of their own, too. Decorative: the name follows.
+ * carry a margin of their own, too. Decorative: The name follows.
  */
 const icon = '-my-1.5 size-8 shrink-0 self-center';
 
@@ -75,7 +75,7 @@ export function LiveBadge() {
   );
 }
 
-/** "Coming soon" with an empty dot, for a product that is not out yet. */
+/** "Coming soon" with an empty dot, for a product that isn't out yet. */
 function SoonBadge() {
   const t = useMessages();
 

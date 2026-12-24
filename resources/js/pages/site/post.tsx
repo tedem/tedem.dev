@@ -47,7 +47,7 @@ const MIN_OUTLINE = 2;
 /**
  * A hairline on the header's bottom rule that fills as the article is read. Along with
  * it, the browser tab's title counts down the minutes left ("3 dk kaldı · Title"), says the
- * post was left half-read while the tab is in the background and welcomes the reader back.
+ * post was left half-read while the tab is in the background, and welcomes the reader back.
  * Reaching the end makes the line pulse once and shows a short thank-you. Decorative: the
  * scroll position already tells assistive tech where the reader is; the thank-you is a
  * polite status message.
@@ -69,7 +69,7 @@ function ReadingProgress({
   useEffect(() => {
     let frame = 0;
     // The page's own title, as the title callback in app.tsx writes it. Built here rather
-    // than read from document.title: after a visit from another page, the effect runs
+    // than read from document.title: After a visit from another page, the effect runs
     // before <Head> has replaced that page's title, so reading it would bring the old one back.
     const base = `${title} - ${name}`;
     let welcome: ReturnType<typeof setTimeout> | undefined;
@@ -157,7 +157,7 @@ function ReadingProgress({
       >
         <div className={cn('mx-auto max-w-7xl', GUTTER)}>
           <div className="mx-8 h-0.5">
-            {/* Scaled from the script alone: a scale-x-* class would multiply with it. */}
+            {/* Scaled from the script alone: A scale-x-* class would multiply with it. */}
             <div
               ref={bar}
               style={{ transform: 'scaleX(0)' }}
@@ -189,7 +189,7 @@ function ReadingProgress({
 /* -------------------------------------------------------------------------- */
 
 /**
- * The summary's first sentence (or the part before a colon) in full colour, the rest
+ * The summary's first sentence (or the part before a colon) in full color, the rest
  * muted, so the summary reads as a lead and its detail.
  */
 function Lead({ text }: { text: string }) {
@@ -204,7 +204,7 @@ function Lead({ text }: { text: string }) {
   );
 }
 
-/** A labelled detail under the title: a mono label above, the value under it. */
+/** A labeled detail under the title: a mono label above, the value under it. */
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
@@ -339,7 +339,7 @@ function OutlineLinks({
   );
 }
 
-/** A disclosure above the text on narrower screens, where there is no sidebar. */
+/** A disclosure above the text on narrower screens, where there's no sidebar. */
 function OutlineDisclosure({ outline }: { outline: readonly PostHeading[] }) {
   const t = useMessages();
 
@@ -373,14 +373,14 @@ function OutlineDisclosure({ outline }: { outline: readonly PostHeading[] }) {
 
 /**
  * The name readers know a code block's language by. The highlighter labels blocks with its
- * grammar's name, so ```bash, ```sh and ```zsh all arrive as "shellscript".
+ * grammar's name, so ```bash, ```sh, and ```zsh all arrive as "shellscript".
  */
 const LANGUAGE_LABELS: Record<string, string> = {
   shellscript: 'bash',
   docker: 'dockerfile',
 };
 
-/** Lucide's copy and check icons, as markup: the bars are built outside React. */
+/** Lucide's copy and check icons, as markup: The bars are built outside React. */
 const ICON_ATTRIBUTES =
   'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
 const COPY_ICON = `<svg ${ICON_ATTRIBUTES}><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
@@ -394,7 +394,7 @@ function languageLabel(language: string | undefined) {
 
 /**
  * Gives each code block a bar with its language and a copy button. The body is server
- * HTML, so this works on the DOM after it renders; a new post replaces the HTML and the
+ * HTML, so this works on the DOM after it renders; a new post replaces the HTML, and the
  * bars are added again.
  */
 function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: string) {
@@ -419,7 +419,7 @@ function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: strin
       const language = document.createElement('span');
       language.textContent = languageLabel(pre.dataset.language);
 
-      // An icon button: its name is read out and shown on hover. Copying swaps the icon
+      // An icon button: Its name is read out and shown on hover. Copying swaps the icon
       // for a tick and says "Copied" through a live region, then puts both back.
       const button = document.createElement('button');
       button.type = 'button';
@@ -447,7 +447,7 @@ function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: strin
             }, 2000),
           );
         } catch {
-          // Clipboard unavailable: leave the button as it is.
+          // Clipboard unavailable: Leave the button as it is.
         }
       });
 
@@ -524,7 +524,7 @@ function Subscribe() {
     <>
       <p className="text-muted-foreground text-sm/6 text-pretty">{t.posts.subscribe.text}</p>
       <Button asChild className="mt-6 w-full">
-        {/* Plain anchor: the feed is XML, not an Inertia page. */}
+        {/* Plain anchor: The feed is XML, not an Inertia page. */}
         <a href={routes.feed().url}>
           <Rss data-icon="inline-start" aria-hidden="true" />
           {t.posts.subscribe.action}
@@ -580,8 +580,8 @@ function useEdgeFades(box: React.RefObject<HTMLElement | null>) {
 
 /**
  * Beside the text on wide screens: contents with the progress under them, the author with
- * sharing, and the feed. Pinned under the site header; when it is taller than the window it
- * scrolls on its own and fades out where there is more. A control focused with the keyboard
+ * sharing, and the feed. Pinned under the site header; when it's taller than the window it
+ * scrolls on its own and fades out where there's more. A control focused with the keyboard
  * stops clear of the fades (scroll padding).
  */
 function Sidebar({ post, text, url }: { post: Post; text: React.RefObject<HTMLElement | null>; url: string }) {
@@ -716,7 +716,7 @@ function MorePosts({ newer, older }: { newer: PostSummary | null; older: PostSum
               <PostCard post={post} label={label} />
             </li>
           ))}
-          {/* Keeps the row whole when there is only one neighbour. */}
+          {/* Keeps the row whole when there's only one neighbor. */}
           {posts.length === 1 && <li aria-hidden="true" className="max-sm:hidden" />}
         </Cells>
       )}

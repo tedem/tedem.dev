@@ -1,11 +1,11 @@
 /*
  * Draws the image of the site's GitHub repository into .github/assets/social-preview.png:
  * the social preview GitHub shows when the repository is shared (uploaded by hand under
- * Settings → General → Social preview), and the picture at the top of README.md. The same
+ * "Settings → General → Social preview"), and the picture at the top of README.md. The same
  * card as the site's share images (resources/og/card.mjs), at the 1280x640 GitHub asks for.
  *
  * Run `npm run images` after changing the copy below or the card; then upload the new file
- * on GitHub as well, since the social preview is not read from the repository.
+ * on GitHub as well, since the social preview isn't read from the repository.
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';

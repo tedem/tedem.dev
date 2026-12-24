@@ -4,7 +4,7 @@
  * post's text as JSON on stdin ({ title, description, section, code, details, site }).
  *
  * The card is the top of the post's own page: the path back to the list, the title, the
- * summary as a lead and the details in a row (PostHeader in resources/js/pages/site/post.tsx).
+ * summary as a lead, and the details in a row (PostHeader in resources/js/pages/site/post.tsx).
  * The card itself is drawn by card.mjs.
  */
 import { readFileSync } from 'node:fs';

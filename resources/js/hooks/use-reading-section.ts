@@ -1,7 +1,7 @@
 import type { PostHeading } from '@/types';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
-/** The lower edge of the site header, in px: above it a text has scrolled away. */
+/** The lower edge of the site header, in px: Above it, a text has scrolled away. */
 const HEADER_EDGE = 68;
 
 /** How far below the top of the window a heading counts as "being read" (use-active-section.ts). */
@@ -14,7 +14,7 @@ type Reading = { reading: boolean; section: PostHeading | null };
 
 /**
  * For a post's contents in the header: whether the reader is inside the text (its title has
- * scrolled away and its end has not come yet) and which section they are in, null before the
+ * scrolled away, and its end hasn't come yet) and which section they're in, null before the
  * first. Measures at most once a frame and renders only on a change; `beforeToggle` runs just
  * before `reading` changes, while the header still looks as it did.
  */

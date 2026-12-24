@@ -41,8 +41,8 @@ function timeLeft(expiresAt: string) {
 }
 
 /**
- * "Now": what I am working on, shown on the welcome pages (tedem.dev/x and the rest) until
- * it is changed or cleared. Saving replaces it.
+ * "Now": what I'm working on, shown on the welcome pages (tedem.dev/x and the rest) until
+ * it's changed or cleared. Saving replaces it.
  */
 function CurrentWorkForm({
   currentWork,

@@ -22,7 +22,7 @@ import { cn } from '@/lib/utils';
 import { xsrfToken } from '@/lib/xsrf';
 
 /*
- * The post editor, shared by the create and edit pages. The body is Markdown; the Preview
+ * The post editor, shared by the create and edit pages. The body is Markdown; the "Preview"
  * tab renders it on the server with the same renderer as the public page, so what you see
  * there is what gets published.
  */
@@ -73,7 +73,7 @@ function statusFor(publishedAt: string, now: string): PostStatus {
 
 const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
 
-/** "27 Nov 2026, 18:30" from the field's value, which already is in the app's timezone. */
+/** "November 27, 2026, at 6:30 PM" from the field's value, which already is in the app's timezone. */
 function formatLocal(value: string) {
   const date = new Date(`${value}Z`);
 
@@ -203,9 +203,9 @@ function useAutoGrow(textarea: RefObject<HTMLTextAreaElement | null>, value: str
 }
 
 /**
- * Asks before leaving with unsaved changes: following a link inside the admin opens the
+ * Asks before leaving with unsaved changes: Following a link inside the admin opens the
  * dialog, and going on repeats that visit. Closing or reloading the tab can only show the
- * browser's own prompt. Saving and deleting are not leaving.
+ * browser's own prompt. Saving and deleting aren't leaving.
  */
 function UnsavedChangesGuard({ dirty }: { dirty: boolean }) {
   const [visit, setVisit] = useState<GlobalEvent<'before'>['detail']['visit'] | null>(null);
@@ -242,7 +242,7 @@ function UnsavedChangesGuard({ dirty }: { dirty: boolean }) {
       preserveScroll: visit.preserveScroll,
       preserveState: visit.preserveState,
       replace: visit.replace,
-      // Still here, for example without a connection: ask again next time.
+      // Still here, for example without a connection: Ask again next time.
       onFinish: () => (leaving.current = false),
     });
     setOpen(false);
@@ -323,7 +323,7 @@ function BodyEditor({
     <div className="grid min-w-0 grid-cols-1 gap-2">
       <Label htmlFor="body">Body</Label>
 
-      {/* One frame for the tabs, the toolbar, the text and the status line. It shows focus
+      {/* One frame for the tabs, the toolbar, the text, and the status line. It shows focus
           and errors for the textarea inside it, which has no border of its own. */}
       <div
         className={cn(
@@ -365,7 +365,7 @@ function BodyEditor({
           )}
         </div>
 
-        {/* Stays mounted in Preview so the form still submits the body. */}
+        {/* Stays mounted in "Preview" so the form still submits the body. */}
         <textarea
           ref={textarea}
           id="body"
@@ -428,7 +428,7 @@ function UnsavedNote({ className }: { className?: string }) {
 }
 
 /**
- * Below xl the settings are under the body, thousands of pixels down in a long post, so Save
+ * Below xl the settings are under the body, thousands of pixels down in a long post, so the save button
  * floats at the foot of the screen there instead, with what the writer must know beside it.
  */
 function SaveBar({
@@ -524,7 +524,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
             <BodyEditor body={body} lang={locale} onChange={setBody} error={errors.body} />
           </div>
 
-          {/* Beside the body on wide screens, it stays in view (Save included) while a long post scrolls. */}
+          {/* Beside the body on wide screens, it stays in view (the save button too) while a long post scrolls. */}
           <aside className="grid content-start gap-6 xl:sticky xl:top-24 xl:self-start">
             <div className="card p-gutter grid gap-6">
               <div className="flex items-center justify-between gap-2">

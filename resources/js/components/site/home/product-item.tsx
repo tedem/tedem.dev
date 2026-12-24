@@ -13,7 +13,7 @@ const KIND_ICONS = { website: Globe, app: AppWindow, theme: Palette, package: Pa
  * One product, as one link: to its story when it has one, otherwise to its own site. On a
  * phone a row (icon, name, one sentence, arrow); from md a card under a drawing of what it does,
  * that also says which kind it is and what it runs on. `className` places the card in the grid;
- * `wide` is for one that may span columns: its drawing stands beside the text, where there is
+ * `wide` is for one that may span columns: Its drawing stands beside the text, where there is
  * room for both (`@xl`). `wait` holds the drawing back a moment, in ms.
  */
 export function ProductItem({
@@ -30,7 +30,7 @@ export function ProductItem({
   const t = useMessages();
   const locale = useLocale();
   const story = useStoryUrl(project.key);
-  // An app links to its repository even before its release; a site that is not open yet has
+  // An app links to its repository even before its release; a site that isn't open yet has
   // nothing to link to.
   const linked = story !== null || project.kind === 'app' || project.status !== 'soon';
   const soon = project.status === 'soon';
@@ -56,7 +56,7 @@ export function ProductItem({
         {t.projects.kinds[kind]}
       </span>
 
-      {/* Decorative: the name follows. */}
+      {/* Decorative: The name follows. */}
       <img
         src={project.icon}
         alt=""
@@ -75,7 +75,7 @@ export function ProductItem({
       </span>
       {linked && !story && <span className="sr-only">{t.common.opensInNewTab}</span>}
 
-      {/* On a phone its parts sit in the row itself: "soon" under the text, the arrow at the end. */}
+      {/* On a phone its parts sit in the row itself: "Coming soon" under the text, the arrow at the end. */}
       <span className="col-span-full flex min-h-12 items-center justify-between gap-3 self-end pt-4 text-xs font-medium max-md:contents">
         <span
           className={cn(

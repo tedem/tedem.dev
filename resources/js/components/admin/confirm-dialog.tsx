@@ -9,13 +9,13 @@ type ConfirmDialogProps = {
   onOpenChange: (open: boolean) => void;
   /** The button that opens the dialog; left out when something else opens it. */
   trigger?: ReactNode;
-  /** The question, naming what it is about. */
+  /** The question, naming what it's about. */
   title: string;
   /** What happens after the confirming button, and whether it can be undone. */
   description: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
-  /** The confirmed work is running: the dialog stays until it ends. */
+  /** The confirmed work is running: The dialog stays until it ends. */
   busy?: boolean;
   /** Why the work failed; the dialog stays open to try again. */
   error?: string | null;
@@ -26,7 +26,7 @@ type ConfirmDialogProps = {
 
 /**
  * Asks before something is lost, in the site's own dialog instead of the browser's prompt.
- * Focus starts on Cancel, so Return alone never destroys anything.
+ * Focus starts on "Cancel", so Return alone never destroys anything.
  */
 export function ConfirmDialog({
   open,
@@ -54,7 +54,7 @@ export function ConfirmDialog({
         <DialogTrigger
           asChild
           data-confirm-trigger=""
-          // Safari does not focus a clicked button, so the opener is noted here.
+          // Safari doesn't focus a clicked button, so the opener is noted here.
           onClick={(event) => (opener.current = event.currentTarget)}
         >
           {trigger}
@@ -68,7 +68,7 @@ export function ConfirmDialog({
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           if (!trigger) opener.current = document.activeElement;
-          // With very large text the dialog scrolls: it starts at the question, not at its buttons.
+          // With very large text the dialog scrolls: It starts at the question, not at its buttons.
           cancel.current?.focus({ preventScroll: true });
         }}
         onCloseAutoFocus={(event) => {
@@ -116,7 +116,7 @@ function nearestNeighbor(rows: Element[]) {
   return row?.querySelector<HTMLElement>('[data-confirm-trigger]') ?? document.querySelector<HTMLElement>('main h1');
 }
 
-/** A button that asks first, then sends the delete request and stays busy until it is done. */
+/** A button that asks first, then sends the delete request and stays busy until it's done. */
 export function ConfirmDelete({
   action,
   trigger,

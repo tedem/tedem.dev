@@ -15,8 +15,8 @@ export type FilterTab = {
 
 /**
  * The tabs over an admin list, one per filter, each with how many items it holds. They are
- * links (the filter lives in the URL), so a filtered list can be reloaded, shared and
- * reached with Back. `aside` sits at the right end of the bar (a second filter). They sit
+ * links (the filter lives in the URL), so a filtered list can be reloaded, shared, and
+ * reached with "Back". `aside` sits at the right end of the bar (a second filter). They sit
  * on a glass capsule, the current one filled; on phones they share its width equally,
  * each count under its label, so none is cut off. With very large text there they take two rows.
  */

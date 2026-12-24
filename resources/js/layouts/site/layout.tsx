@@ -21,10 +21,10 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
   }, [locale]);
 
   // On the public site buttons are capsules and the outlined ones glass, as Liquid Glass
-  // draws them (app.css); the admin keeps its own. The tab bar, terminal and cookie notice
+  // draws them (app.css); the admin keeps its own. The tab bar, terminal, and cookie notice
   // sit inside too, so their buttons match.
   return (
-    // .site-root gives the public site its canvas, surfaces and rounder corners (app.css).
+    // .site-root gives the public site its canvas, surfaces, and rounder corners (app.css).
     <div className="site-root [&_[data-slot=button][data-variant=outline]]:glass [&_[data-slot=button]]:rounded-full">
       {/* One column on the canvas; cards and glass give the page its depth, not rules. */}
       <div className="lg:px-10">
@@ -49,7 +49,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         </div>
       </div>
 
-      {/* What passes under the bars softens before it is covered (app.css). */}
+      {/* What passes under the bars softens before it's covered (app.css). */}
       <div aria-hidden="true" className="scroll-edge scroll-edge-top" />
       <div aria-hidden="true" className="scroll-edge scroll-edge-bottom md:hidden" />
 

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 
 /*
  * The fiber-optic cable of Netwend's overview, as the app draws it while connected (Signal.tsx
- * in tedem/netwend): it comes in from the right in a dark jacket, ends in a metal ferrule, and
+ * in tedem/netwend): It comes in from the right in a dark jacket, ends in a metal ferrule, and
  * its glass strands fan out to the left, far ones soft and dim, near ones sharp. Light runs
  * inside the strands and blooms at their tips. On a canvas with additive light, so its box is
  * dark in both themes, like the app's. Draws only while on screen; one still frame for those
@@ -107,7 +107,7 @@ export function FiberCable({ className }: { className?: string }) {
         const y0 = f.y + strand.lane * f.r * 0.7;
         const x3 = strand.tipX * width;
         const y3 = strand.tipY * height + sway;
-        // Leaves the ferrule straight, then bends out towards its tip.
+        // Leaves the ferrule straight, then bends out toward its tip.
         const x1 = x0 - (x0 - x3) * 0.35;
         const x2 = x3 + (x0 - x3) * 0.3;
         const y2 = y3 + strand.bow * height;
@@ -165,7 +165,7 @@ export function FiberCable({ className }: { className?: string }) {
       }
       context.globalCompositeOperation = 'source-over';
 
-      // The glass: a body, light scattered from inside towards the tip, and a glint along the
+      // The glass: a body, light scattered from inside toward the tip, and a glint along the
       // top edge. Far strands are wider and fainter, as if out of focus.
       strands.forEach(({ z }, index) => {
         const [tx, ty] = at(index, 1);

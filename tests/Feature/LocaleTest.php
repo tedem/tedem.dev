@@ -7,7 +7,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 /*
  * The public site in Turkish (default, unprefixed) and English (/en). The language comes
- * from the route: SetLocale sets it, HandleInertiaRequests shares it with the page.
+ * from the route: SetLocale sets it, and HandleInertiaRequests shares it with the page.
  */
 
 dataset('pages', [

@@ -13,7 +13,7 @@ export default function Approach() {
       title={`${t.approach.titleStart} ${t.approach.titleEnd}`}
       description={t.approach.description}
     >
-      {/* An ordered list: the steps really are a sequence. */}
+      {/* An ordered list: The steps really are a sequence. */}
       <Cells as="ol" columns={principles.length} from="lg">
         {principles.map(({ title, detail }, index) => (
           <li

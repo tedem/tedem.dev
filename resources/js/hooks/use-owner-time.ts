@@ -79,9 +79,9 @@ export function useOwnerTime() {
     isWeekend: now ? ['Sat', 'Sun'].includes(formatters.weekday.format(now)) : null,
     /** The owner's birthday, where the owner is; false until mounted. */
     isBirthday: now !== null && formatters.date.format(now) === `${BIRTHDAY.month}/${BIRTHDAY.day}`,
-    /** Minutes the owner is ahead of the visitor (negative = behind). getTimezoneOffset() is minutes *behind* UTC. */
+    /** Minutes the owner is ahead of the visitor (negative = behind). getTimezoneOffset() is minutes behind UTC. */
     difference: now ? time.offset + now.getTimezoneOffset() : null,
-    /** Asleep, at the desk, weekend or away; null until mounted. */
+    /** Asleep, at the desk, weekend, or away; null until mounted. */
     phase: now
       ? ownerPhase(Number(formatters.hour.format(now)), ['Sat', 'Sun'].includes(formatters.weekday.format(now)))
       : null,

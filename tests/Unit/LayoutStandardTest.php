@@ -6,7 +6,7 @@ use Symfony\Component\Finder\Finder;
 
 /**
  * The measures of the interface come from docs/layout.md. This reads the class names of every
- * component and refuses a distance, text size or corner that is not on that page.
+ * component and refuses a distance, text size, or corner that isn't on that page.
  */
 
 /** Pictures and playthings, measured by what they show ("What stands outside" in docs/layout.md). */
@@ -30,10 +30,10 @@ const LAYOUT_STEPS = ['0', 'px', '0.5', '1', '1.5', '2', '3', '4', '6', '8', '10
 /** Steps only one file may use: the sides of the large button. */
 const LAYOUT_OWN_STEPS = ['ui/button.tsx' => ['5']];
 
-/** A drawing in a file with other parts: the days of the GitHub calendar are 10px squares. */
+/** A drawing in a file with other parts: The days of the GitHub calendar are 10px squares. */
 const LAYOUT_DRAWN = ['components/site/github-activity.tsx' => ['rounded-[2px]']];
 
-/** The large text sizes, each also as `min(<size>, …vw)` for narrow phones. */
+/** The large text sizes, each also as `min(<size>, ...vw)` for narrow phones. */
 const LAYOUT_LARGE_TEXT = ['2rem', '2.5rem', '3.5rem', '4.5rem'];
 
 /** @return array<string, string> What is wrong in a line, by class name. */
@@ -42,11 +42,11 @@ function layoutMistakes(string $code, string $file): array
     $steps = [...LAYOUT_STEPS, ...(LAYOUT_OWN_STEPS[$file] ?? [])];
     $mistakes = [];
 
-    // A class name starts after a quote, a space, a variant's colon or a minus.
+    // A class name starts after a quote, a space, a variant's colon, or a minus.
     preg_match_all('/(?<![\w\-])-?(gap|gap-x|gap-y|p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml)-(\[[^\]\s]+\]|[a-z]+|\d+(?:\.\d+)?)(?![\w.\-(])/', $code, $spacing, PREG_SET_ORDER);
 
     foreach ($spacing as [$class, , $step]) {
-        // calc() ties a distance to another one, so it is measured where that one is.
+        // calc() ties a distance to another one, so it's measured where that one is.
         if (! in_array($step, $steps, true) && ! str_starts_with($step, '[calc(') && ! str_starts_with($step, '[var(')) {
             $mistakes[$class] = 'is not a step of the scale';
         }

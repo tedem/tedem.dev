@@ -13,10 +13,10 @@ use Throwable;
 
 /**
  * The social preview images uploaded to the owner's GitHub repositories (a repository's
- * Settings, "Social preview"), for the projects page.
+ * "Settings", "Social preview"), for the projects page.
  *
- * GitHub's REST API does not give them and its GraphQL API needs a token, so the address is
- * read from the repository's own page (og:image). Only an uploaded image counts: the one
+ * GitHub's REST API doesn't give them, and its GraphQL API needs a token, so the address is
+ * read from the repository's own page (og:image). Only an uploaded image counts: The one
  * GitHub draws for the rest is on another host and is left out, and the page draws a cover
  * of its own instead. The images are copied to storage/app/og/repositories and served from
  * here (GitHubSocialImageController), so visitors' browsers never talk to GitHub.
@@ -36,7 +36,7 @@ final class GitHubSocialImages
 
     /**
      * File names by repository, copying the images that are new. A repository without an
-     * uploaded image has none; one GitHub did not answer for keeps the file it had.
+     * uploaded image has none; one GitHub didn't answer for keeps the file it had.
      *
      * @param  list<string>  $repositories
      * @return array<string, string>

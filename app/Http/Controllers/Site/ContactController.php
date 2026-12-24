@@ -51,7 +51,7 @@ final class ContactController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        // A bot filled in the hidden field: answer as if it worked, so it learns nothing.
+        // A bot filled in the hidden field: Answer as if it worked, so it learns nothing.
         if ($request->filled(self::HONEYPOT)) {
             Log::warning('Contact message dropped by the honeypot.', ['ip' => $request->ip()]);
 
@@ -80,7 +80,7 @@ final class ContactController extends Controller
                 source: WelcomePlatform::tryFrom((string) ($validated['source'] ?? ''))?->label(),
             ));
         } catch (Throwable $throwable) {
-            // Nothing is stored, so a message that could not be sent is lost: say so, and the
+            // Nothing is stored, so a message that couldn't be sent is lost: Say so, and the
             // page points to the address instead.
             report($throwable);
 

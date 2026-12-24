@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Process;
  * deploy:install and deploy:update only run other programs, so the tests fake them and
  * check what runs, in which order, and what happens when one fails.
  *
- * Stray processes are blocked: these commands run `git reset --hard` and
+ * Stray processes are blocked: These commands run `git reset --hard` and
  * `composer install --no-dev`, which must never reach the real working copy.
  */
 
