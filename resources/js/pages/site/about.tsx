@@ -60,8 +60,8 @@ function Intro() {
 /* -------------------------------------------------------------------------- */
 
 function AtAGlance() {
-  // Timezone, locale and offset come from Laravel; see use-owner-time.ts.
-  const { now, offsetLabel, clock, differenceLabel } = useOwnerTime();
+  // Timezone, locale, and offset come from Laravel; see use-owner-time.ts.
+  const { now, offsetLabel, clock, timeLabel, differenceLabel } = useOwnerTime();
   const t = useMessages();
   const years = yearsSince(CAREER_START, now ?? new Date());
   const time = clock && `${clock.hours}:${clock.minutes}`;
@@ -79,7 +79,7 @@ function AtAGlance() {
             {offsetLabel}
             {time && (
               <time dateTime={time} className="text-muted-foreground tabular-nums">
-                {time}
+                {timeLabel}
               </time>
             )}
           </span>

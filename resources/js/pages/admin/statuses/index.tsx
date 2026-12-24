@@ -27,10 +27,10 @@ type StatusesPageProps = {
   currentWorkLimits: { title: number; description: number };
 };
 
-const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
+const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
+  month: 'long',
+  hour: 'numeric',
   minute: '2-digit',
 });
 

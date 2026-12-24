@@ -163,7 +163,8 @@ const en = {
     atDesk: 'Probably at my desk',
     awayFromDesk: 'Off the clock; write and I reply first thing',
     workingHours: (start: string, end: string, city: string) =>
-      `I usually work ${start}–${end} ${city} time, on weekdays.`,
+      `I usually work ${start} to ${end} ${city} time, on weekdays.`,
+    range: (start: string, end: string) => `${start} to ${end}`,
     weekdays: (city: string) => `Weekdays, ${city} time`,
   },
 

@@ -1,5 +1,5 @@
 import { BIRTHDAY, ownerPhase } from '@/content/profile';
-import { LOCALES, type Messages, useMessages } from '@/i18n';
+import { formatTime, LOCALES, type Messages, useMessages } from '@/i18n';
 import { usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -68,13 +68,17 @@ export function useOwnerTime() {
   const parts = now ? formatters.clock.formatToParts(now) : null;
   const part = (type: 'hour' | 'minute') => parts?.find((p) => p.type === type)?.value ?? '';
 
+  const clock = parts ? { hours: part('hour'), minutes: part('minute') } : null;
+
   return {
     now,
     /** The owner's city, spelled for the page's language ("İstanbul" in Turkish). */
     city: t.profile.city,
     offsetLabel: formatUtcOffset(time.offset),
-    clock: parts ? { hours: part('hour'), minutes: part('minute') } : null,
-    /** 0-23 in the owner's timezone. */
+    clock,
+    /** The time as the page's language writes it: "3:30 PM", "15.30". `clock` always counts to 23. */
+    timeLabel: clock && formatTime(`${clock.hours}:${clock.minutes}`, locale),
+    /** The hour in the owner's timezone, 0-23. */
     hour: now ? Number(formatters.hour.format(now)) : null,
     isWeekend: now ? ['Sat', 'Sun'].includes(formatters.weekday.format(now)) : null,
     /** The owner's birthday, where the owner is; false until mounted. */

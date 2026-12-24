@@ -86,7 +86,7 @@ test("the image text is in the post's language", function (Locale $locale, strin
         ->site->toBe(parse_url(config('app.url'), PHP_URL_HOST));
 })->with([
     'Turkish' => [Locale::Turkish, 'Yazılar', ['Yayın', 'Okuma süresi', 'Yazar'], '29 Kas 2026', 'dk'],
-    'English' => [Locale::English, 'Posts', ['Published', 'Reading time', 'Author'], '29 Nov 2026', 'min'],
+    'English' => [Locale::English, 'Posts', ['Published', 'Reading time', 'Author'], 'November 29, 2026', 'min'],
 ]);
 
 test('an edited post gets a new image, and the old one is removed', function (): void {
