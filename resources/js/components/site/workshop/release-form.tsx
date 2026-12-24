@@ -1,0 +1,246 @@
+import { cell } from '@/components/site/cells';
+import { FEATURED_PROJECTS, type FeaturedProjectKey } from '@/content/projects';
+import { useMessages, useRoutes } from '@/i18n';
+import { useLegalNames } from '@/i18n/legal/titles';
+import { launchConfetti } from '@/lib/confetti';
+import { playSound } from '@/lib/sounds';
+import { cn } from '@/lib/utils';
+import { Link, useForm } from '@inertiajs/react';
+import { ArrowRight, CircleAlert } from 'lucide-react';
+import { Fragment, type Ref, useEffect, useId, useRef, useState } from 'react';
+
+/*
+ * The form on /workshop: pick a project, leave an address, and get one email when it's out. The
+ * address is deleted right after that (App\Http\Controllers\Admin\AnnounceReleaseController).
+ * The card is dark in both themes, so its colors are its own.
+ */
+
+/** Keep in step with Site\WorkshopController::HONEYPOT; meaningless on purpose, see comments.tsx. */
+const HONEYPOT = 'hp_field';
+
+const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ring-offset-black';
+
+/** "Details are in the {privacy}" with the policy linked. */
+function Notice({ text }: { text: string }) {
+  const routes = useRoutes();
+  const legal = useLegalNames();
+
+  return text.split(/(\{privacy\})/).map((part, index) => (
+    <Fragment key={index}>
+      {part === '{privacy}' ? (
+        <Link href={routes.privacy().url} className={cn('rounded-sm text-white underline underline-offset-4', ring)}>
+          {legal.privacy}
+        </Link>
+      ) : (
+        part
+      )}
+    </Fragment>
+  ));
+}
+
+export function ReleaseForm({
+  upcoming,
+  project,
+  onProject,
+  ref: field,
+}: {
+  /** The projects that aren't out yet; never empty. */
+  upcoming: readonly FeaturedProjectKey[];
+  project: FeaturedProjectKey;
+  onProject: (project: FeaturedProjectKey) => void;
+  /** The email field, for the projects on the road to lead to. */
+  ref: Ref<HTMLInputElement>;
+}) {
+  const copy = useMessages().workshop.form;
+  const routes = useRoutes();
+  const id = useId();
+  const [sent, setSent] = useState<string | null>(null);
+  const [trouble, setTrouble] = useState<'unreachable' | 'unexpected' | null>(null);
+  const [refusals, setRefusals] = useState(0);
+  const root = useRef<HTMLFormElement>(null);
+  const thanks = useRef<HTMLParagraphElement>(null);
+  const form = useForm<{ email: string; [HONEYPOT]: string }>({ email: '', [HONEYPOT]: '' });
+
+  const projects = FEATURED_PROJECTS.filter(({ key }) => upcoming.includes(key));
+
+  // The server's messages aren't localized; every error is worded here instead.
+  const refused = form.errors as Record<string, string | undefined>;
+  const error = trouble
+    ? copy.errors[trouble]
+    : refused.form === 'throttled'
+      ? copy.errors.throttled
+      : refused.project
+        ? copy.errors.project
+        : refused.email && copy.errors.email;
+
+  useEffect(() => {
+    if (sent) thanks.current?.focus({ preventScroll: true });
+  }, [sent]);
+
+  /** Says what went wrong on the way. False keeps Inertia from showing the answer itself. */
+  const fail = (what: 'unreachable' | 'unexpected') => {
+    setTrouble(what);
+    setRefusals((count) => count + 1);
+    return false;
+  };
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (form.processing) return;
+    setTrouble(null);
+
+    form.transform((data) => ({ ...data, project }));
+    form.post(routes.workshopStore().url, {
+      preserveScroll: true,
+      onSuccess: () => {
+        form.reset();
+        setSent(projects.find(({ key }) => key === project)?.name ?? '');
+        playSound('pop');
+        launchConfetti();
+      },
+      onNetworkError: () => fail('unreachable'),
+      onHttpException: () => fail('unexpected'),
+      onError: () => {
+        setRefusals((count) => count + 1);
+        requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus());
+      },
+    });
+  };
+
+  return (
+    <section
+      aria-labelledby={`${id}-title`}
+      className={cn(
+        cell,
+        'relative isolate flex flex-col overflow-hidden bg-neutral-950 text-white dark:bg-neutral-900',
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-24 -z-10 size-72 rounded-full bg-violet-500 opacity-40 blur-3xl"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 -left-24 -z-10 size-72 rounded-full bg-sky-500 opacity-25 blur-3xl"
+      />
+
+      <h2 id={`${id}-title`} className="text-2xl/8 font-medium tracking-[-0.03em]">
+        {copy.title}
+      </h2>
+      <p className="mt-3 text-sm/6 text-pretty text-white/70">{copy.text}</p>
+
+      <form ref={root} onSubmit={submit} noValidate className="mt-6 flex flex-1 flex-col gap-6">
+        {/* Honeypot: off-screen, out of the tab order, and opted out of autofill, so only bots fill it in. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+          <label htmlFor={`${id}-${HONEYPOT}`}>Leave this field empty</label>
+          <input
+            id={`${id}-${HONEYPOT}`}
+            name={HONEYPOT}
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            data-1p-ignore
+            data-lpignore="true"
+            data-bwignore
+            data-form-type="other"
+            value={form.data[HONEYPOT]}
+            onChange={(event) => form.setData(HONEYPOT, event.target.value)}
+          />
+        </div>
+
+        {/* Native radios, so the arrow keys move between them as usual. */}
+        <fieldset>
+          <legend className="sr-only">{copy.project}</legend>
+          <div className="flex flex-wrap gap-2">
+            {projects.map(({ key, name, icon }) => (
+              <label key={key} className="cursor-pointer">
+                <input
+                  type="radio"
+                  name="project"
+                  value={key}
+                  checked={project === key}
+                  onChange={() => {
+                    onProject(key);
+                    setSent(null);
+                    form.clearErrors();
+                  }}
+                  className="peer sr-only"
+                />
+                <span className="flex h-12 items-center gap-2 rounded-full border border-white/20 pr-4 pl-2 text-sm font-medium transition-colors peer-checked:border-white peer-checked:bg-white peer-checked:text-neutral-950 peer-focus-visible:ring-2 peer-focus-visible:ring-white peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-black hover:border-white/50">
+                  {icon && <img src={icon} alt="" className="size-8" />}
+                  {name}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="mt-auto flex flex-col gap-4">
+          <div aria-live="polite">
+            {sent !== null && (
+              <p ref={thanks} tabIndex={-1} className="text-lg font-medium tracking-[-0.02em] text-pretty outline-none">
+                {copy.sent(sent)}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <label htmlFor={`${id}-email`} className="sr-only">
+              {copy.email}
+            </label>
+            <input
+              ref={field}
+              id={`${id}-email`}
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={255}
+              placeholder={copy.email}
+              value={form.data.email}
+              onChange={(event) => {
+                form.setData('email', event.target.value);
+                form.clearErrors();
+                setTrouble(null);
+                setSent(null);
+              }}
+              aria-invalid={refused.email ? true : undefined}
+              aria-describedby={error ? `${id}-error` : `${id}-notice`}
+              className={cn(
+                'h-12 min-w-0 shrink-0 scroll-mt-28 rounded-full border border-white/20 bg-white/10 px-6 text-base text-white placeholder:text-white/60 aria-invalid:border-rose-300 sm:flex-1 sm:shrink',
+                ring,
+              )}
+            />
+            <button
+              type="submit"
+              // Not disabled, which would drop the keyboard focus; submit() ignores a second press.
+              aria-disabled={form.processing}
+              className={cn(
+                'flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-medium text-neutral-950 transition-[scale] duration-300 active:scale-97 aria-disabled:cursor-wait aria-disabled:opacity-60',
+                ring,
+              )}
+            >
+              {form.processing ? copy.sending : copy.submit}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          {error && (
+            <p
+              key={refusals}
+              id={`${id}-error`}
+              role="alert"
+              className="flex gap-1.5 text-xs leading-5 font-medium text-rose-300"
+            >
+              <CircleAlert className="mt-1 size-3 shrink-0" aria-hidden="true" />
+              {error}
+            </p>
+          )}
+          <p id={`${id}-notice`} className="text-xs leading-5 text-pretty text-white/70">
+            <Notice text={copy.notice} />
+          </p>
+        </div>
+      </form>
+    </section>
+  );
+}

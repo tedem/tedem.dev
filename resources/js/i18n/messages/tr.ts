@@ -13,6 +13,7 @@ const tr: Messages = {
     about: 'Hakkımda',
     projects: 'Projeler',
     posts: 'Yazılar',
+    workshop: 'Atölye',
     ask: 'Soru sor',
     contact: 'İletişim',
     main: 'Ana menü',
@@ -798,6 +799,49 @@ const tr: Messages = {
   },
 
   /** The question page (pages/site/ask.tsx, components/site/ask). */
+  workshop: {
+    title: 'Atölye.',
+    /** On the card of a product that isn't out yet, on /projects. */
+    follow: 'Atölyede gör',
+    description: 'Her iş bir fikirle yola çıkar. Hangisi hangi durakta, buradan bak.',
+    road: {
+      label: 'Projelerin yolu',
+      next: 'Sıradaki fikir',
+      /** Under a project's name: leads to the form. */
+      tellMe: 'Çıkınca haber ver',
+      stops: {
+        idea: { name: 'Fikir', text: 'Kâğıt üstünde' },
+        design: { name: 'Tasarım', text: 'Nasıl olacak?' },
+        build: { name: 'Yapım', text: 'Tezgâhta' },
+        polish: { name: 'Son rötuş', text: 'Neredeyse hazır' },
+        live: { name: 'Yayında', text: 'Yolun sonu, işin başı' },
+      },
+    },
+    journal: {
+      title: 'Atölye günlüğü',
+      text: 'Kısa notlar: Ne bitti, ne değişti?',
+      empty: 'İlk not yolda. Bir şey bitince ya da değişince buraya yazacağım.',
+    },
+    form: {
+      title: 'Varınca haber vereyim mi?',
+      /** Must stay true of Admin\AnnounceReleaseController. */
+      text: 'Projeyi seç, adresini bırak. Yayına çıkınca bir kez yazarım, sonra adresini silerim.',
+      project: 'Hangi proje?',
+      email: 'E-posta adresin',
+      submit: 'Haber ver',
+      sending: 'Gönderiliyor…',
+      sent: (project: string) => `Tamamdır. ${project} yayına çıkınca sana yazacağım.`,
+      notice: 'Adresin başka hiçbir şey için kullanılmaz. Ayrıntılar {privacy}nda.',
+      errors: {
+        email: 'Geçerli bir e-posta adresi yaz.',
+        project: 'Bu proje için artık haber listesi yok. Sayfayı yenileyip tekrar dene.',
+        throttled: 'Biraz hızlı gittin. Bir süre sonra tekrar dener misin?',
+        unreachable: 'Siteye ulaşılamadı. Bağlantını kontrol edip tekrar dene.',
+        unexpected: 'Adresin kaydedilemedi. Biraz sonra tekrar dene.',
+      },
+    },
+  },
+
   ask: {
     title: 'Bana bir soru sor.',
     description:

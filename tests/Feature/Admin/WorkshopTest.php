@@ -1,0 +1,157 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\Project;
+use App\Enums\Stage;
+use App\Http\Controllers\Admin\AnnounceReleaseController;
+use App\Mail\ProjectReleased;
+use App\Models\ProjectStage;
+use App\Models\ReleaseSubscriber;
+use App\Models\User;
+use App\Models\WorkshopNote;
+use Illuminate\Support\Facades\Mail;
+use Inertia\Testing\AssertableInertia as Assert;
+
+test('only admins can see and change the workshop', function (): void {
+    $note = WorkshopNote::factory()->create();
+    $subscriber = ReleaseSubscriber::factory()->create();
+
+    $this->get(route('admin.workshop.index'))->assertRedirect(route('login'));
+
+    $this->actingAs(User::factory()->create());
+
+    $this->get(route('admin.workshop.index'))->assertForbidden();
+    $this->put(route('admin.workshop.update', 'verim'), ['stage' => 'live'])->assertForbidden();
+    $this->post(route('admin.workshop.announce', 'verim'))->assertForbidden();
+    $this->delete(route('admin.workshop.subscribers.destroy', $subscriber))->assertForbidden();
+    $this->post(route('admin.workshop.notes.store'))->assertForbidden();
+    $this->delete(route('admin.workshop.notes.destroy', $note))->assertForbidden();
+
+    expect(ProjectStage::query()->count())->toBe(0)
+        ->and($note->fresh())->not->toBeNull()
+        ->and($subscriber->fresh())->not->toBeNull();
+});
+
+test('the page lists every project with those who wait for it', function (): void {
+    ReleaseSubscriber::factory()->create(['email' => 'ada@example.com']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.workshop.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('admin/workshop/index')
+            ->has('projects', count(Project::cases()))
+            ->where('projects.3.name', 'Verim')
+            ->where('projects.3.stage', 'build')
+            ->where('projects.3.subscribers.0.email', 'ada@example.com')
+            ->has('projects.0.subscribers', 0));
+});
+
+test('a project can be moved more than once, and nobody is written to', function (): void {
+    Mail::fake();
+    ReleaseSubscriber::factory()->create();
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->put(route('admin.workshop.update', 'verim'), ['stage' => 'polish'])->assertSessionHasNoErrors();
+    $this->put(route('admin.workshop.update', 'verim'), ['stage' => 'live'])->assertSessionHasNoErrors();
+
+    expect(ProjectStage::query()->sole()->stage)->toBe(Stage::Live);
+    Mail::assertNothingOutgoing();
+
+    $this->put(route('admin.workshop.update', 'verim'), ['stage' => 'moon'])->assertSessionHasErrors('stage');
+    $this->put(route('admin.workshop.update', 'nothing'), ['stage' => 'live'])->assertNotFound();
+});
+
+test('those who wait for a project hear once that it is out, and their addresses go', function (): void {
+    Mail::fake();
+    ProjectStage::query()->create(['project' => Project::Verim, 'stage' => Stage::Live]);
+    ReleaseSubscriber::factory()->create(['email' => 'ada@example.com']);
+    ReleaseSubscriber::factory()->create(['email' => 'joe@example.com', 'locale' => 'en']);
+    $other = ReleaseSubscriber::factory()->create(['project' => Project::Zipure]);
+
+    $this->actingAs(User::factory()->admin()->create())->post(route('admin.workshop.announce', 'verim'))->assertRedirect();
+
+    Mail::assertQueued(ProjectReleased::class, 2);
+    Mail::assertQueued(fn (ProjectReleased $mail): bool => $mail->hasTo('ada@example.com') && $mail->url === route('projects').'#verim');
+    Mail::assertQueued(fn (ProjectReleased $mail): bool => $mail->hasTo('joe@example.com') && $mail->url === route('en.projects').'#verim');
+    expect(ReleaseSubscriber::query()->pluck('id')->all())->toBe([$other->id]);
+});
+
+test('a project that is not out cannot be announced', function (): void {
+    Mail::fake();
+    ReleaseSubscriber::factory()->create();
+
+    $this->actingAs(User::factory()->admin()->create())->post(route('admin.workshop.announce', 'verim'))->assertConflict();
+
+    Mail::assertNothingOutgoing();
+    expect(ReleaseSubscriber::query()->count())->toBe(1);
+});
+
+test('an address stays when its email could not be sent', function (): void {
+    ProjectStage::query()->create(['project' => Project::Verim, 'stage' => Stage::Live]);
+    ReleaseSubscriber::factory()->create();
+    Mail::shouldReceive('to')->once()->andThrow(new RuntimeException('Down'));
+
+    $this->actingAs(User::factory()->admin()->create())->post(route('admin.workshop.announce', 'verim'))->assertRedirect();
+
+    expect(ReleaseSubscriber::query()->count())->toBe(1);
+});
+
+test('one press writes to a limited number', function (): void {
+    Mail::fake();
+    ProjectStage::query()->create(['project' => Project::Verim, 'stage' => Stage::Live]);
+    ReleaseSubscriber::factory()->count(AnnounceReleaseController::PER_PRESS + 2)->create();
+
+    $this->actingAs(User::factory()->admin()->create())->post(route('admin.workshop.announce', 'verim'));
+
+    expect(ReleaseSubscriber::query()->count())->toBe(2);
+});
+
+test('the email is in the language of the page and leaves its text as it is', function (): void {
+    $turkish = new ProjectReleased('Verim', 'tr', 'https://tedem.dev/projects#verim');
+    $english = new ProjectReleased('Verim', 'en', 'https://tedem.dev/en/projects#verim');
+
+    $turkish->assertHasSubject('Verim yayında');
+    $turkish->assertSeeInText('https://tedem.dev/projects#verim');
+
+    $english->assertHasSubject('Verim is out');
+    $english->assertSeeInText('your address has been deleted');
+});
+
+test('an address can be taken off the list', function (): void {
+    $subscriber = ReleaseSubscriber::factory()->create();
+
+    $this->actingAs(User::factory()->admin()->create())->delete(route('admin.workshop.subscribers.destroy', $subscriber))->assertRedirect();
+
+    expect(ReleaseSubscriber::query()->count())->toBe(0);
+});
+
+test('a note can be written and deleted', function (): void {
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->post(route('admin.workshop.notes.store'), [
+        'project' => '', 'body_tr' => 'Soru sayfası açıldı.', 'body_en' => 'The question page is open.', 'noted_on' => now()->toDateString(),
+    ])->assertSessionHasNoErrors();
+
+    $note = WorkshopNote::query()->sole();
+    expect($note)->project->toBeNull()->body_tr->toBe('Soru sayfası açıldı.');
+
+    $this->delete(route('admin.workshop.notes.destroy', $note))->assertRedirect();
+    expect(WorkshopNote::query()->count())->toBe(0);
+});
+
+test('an incomplete note is refused', function (array $overrides, string $field): void {
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.workshop.notes.store'), [
+            'project' => 'solo', 'body_tr' => 'Yeni', 'body_en' => 'New', 'noted_on' => now()->toDateString(), ...$overrides,
+        ])
+        ->assertSessionHasErrors($field);
+
+    expect(WorkshopNote::query()->count())->toBe(0);
+})->with([
+    'no Turkish' => [['body_tr' => ''], 'body_tr'],
+    'no English' => [['body_en' => ''], 'body_en'],
+    'unknown project' => [['project' => 'nothing'], 'project'],
+    'a day to come' => [['noted_on' => '2999-01-01'], 'noted_on'],
+]);

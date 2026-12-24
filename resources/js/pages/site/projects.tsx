@@ -10,7 +10,7 @@ import { SoloCheck } from '@/components/site/projects/solo-check';
 import SectionHeader from '@/components/site/section-header';
 import { Button } from '@/ui/button';
 import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
-import { formatPostDate, useLocale, useMessages, useStoryUrl } from '@/i18n';
+import { formatPostDate, useLocale, useMessages, useStoryUrl, useRoutes } from '@/i18n';
 import { Link } from '@inertiajs/react';
 import { cn } from '@/lib/utils';
 import { GitHubActivity } from '@/components/site/github-activity';
@@ -177,6 +177,7 @@ function SiblingButton({ sibling }: { sibling: NonNullable<FeaturedProject['sibl
  */
 function Product({ project }: { project: FeaturedProject }) {
   const t = useMessages();
+  const routes = useRoutes();
   const locale = useLocale();
   const copy = t.projects.items[project.key];
   const story = useStoryUrl(project.key);
@@ -297,6 +298,14 @@ function Product({ project }: { project: FeaturedProject }) {
                           <span className="sr-only"> {t.common.opensInNewTab}</span>
                           <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
                         </a>
+                      </Button>
+                    )}
+                    {project.status === 'soon' && (
+                      <Button variant="outline" asChild>
+                        <Link prefetch href={routes.workshop().url}>
+                          {t.workshop.follow}
+                          <ArrowRight data-icon="inline-end" aria-hidden="true" />
+                        </Link>
                       </Button>
                     )}
                     {project.siblings?.map((sibling) => (

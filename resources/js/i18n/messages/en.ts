@@ -23,6 +23,7 @@ const en = {
     about: 'About',
     projects: 'Projects',
     posts: 'Posts',
+    workshop: 'Workshop',
     ask: 'Ask me',
     contact: 'Contact',
     main: 'Main',
@@ -813,6 +814,49 @@ const en = {
   },
 
   /** The question page (pages/site/ask.tsx, components/site/ask). */
+  workshop: {
+    title: 'Workshop.',
+    /** On the card of a product that isn't out yet, on /projects. */
+    follow: 'See in the workshop',
+    description: 'Everything I make starts out as an idea. Here’s how far each one has come.',
+    road: {
+      label: 'The road of the projects',
+      next: 'The next idea',
+      /** Under a project's name: leads to the form. */
+      tellMe: 'Let me know',
+      stops: {
+        idea: { name: 'Idea', text: 'On paper' },
+        design: { name: 'Design', text: 'What will it be like?' },
+        build: { name: 'Build', text: 'On the bench' },
+        polish: { name: 'Polish', text: 'Almost there' },
+        live: { name: 'Live', text: 'Out, and still growing' },
+      },
+    },
+    journal: {
+      title: 'Workshop journal',
+      text: 'Short notes: What’s done, and what has changed?',
+      empty: 'The first note is on its way. When something is finished or changes, I’ll write it here.',
+    },
+    form: {
+      title: 'Want to hear when it’s out?',
+      /** Must stay true of Admin\AnnounceReleaseController. */
+      text: 'Pick a project and leave your address. I’ll write once when it’s out, and then delete your address.',
+      project: 'Which project?',
+      email: 'Your email address',
+      submit: 'Tell me',
+      sending: 'Sending...',
+      sent: (project: string) => `Done. I’ll write to you when ${project} is out.`,
+      notice: 'Your address isn’t used for anything else. Details are in the {privacy}.',
+      errors: {
+        email: 'Enter a valid email address.',
+        project: 'This project no longer has a list. Reload the page and try again.',
+        throttled: 'That was a little fast. Could you try again in a while?',
+        unreachable: 'The site couldn’t be reached. Check your connection and try again.',
+        unexpected: 'Your address couldn’t be saved. Try again in a moment.',
+      },
+    },
+  },
+
   ask: {
     title: 'Ask me anything.',
     description:

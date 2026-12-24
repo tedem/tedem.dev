@@ -18,6 +18,7 @@ use App\Http\Controllers\Site\QuestionController;
 use App\Http\Controllers\Site\RobotsController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\WelcomeController;
+use App\Http\Controllers\Site\WorkshopController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
@@ -47,6 +48,8 @@ foreach (Locale::cases() as $locale) {
             Route::post('posts/{slug}/{publicId}/comments', [CommentController::class, 'store'])
                 ->where(['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'publicId' => '[A-Za-z0-9]+'])
                 ->name('posts.comments.store');
+            Route::get('workshop', [WorkshopController::class, 'index'])->name('workshop');
+            Route::post('workshop', [WorkshopController::class, 'store'])->name('workshop.store');
             Route::get('ask', [QuestionController::class, 'index'])->name('ask');
             Route::post('ask', [QuestionController::class, 'store'])->name('ask.store');
             Route::get('contact', [ContactController::class, 'show'])->name('contact');
