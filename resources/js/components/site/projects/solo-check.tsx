@@ -13,7 +13,7 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
  * Its color fills the positioned box it is put in.
  */
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const FILES = 3;
 const REFUSED = 'feat: add a dark theme.';
 const PASSED = 'feat: add dark theme';
