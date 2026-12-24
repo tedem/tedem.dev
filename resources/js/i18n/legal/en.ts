@@ -12,7 +12,7 @@ const en = {
     title: LEGAL_TITLES.en.privacy,
     description: 'What personal data tedem.dev handles, why, for how long, and your rights over it.',
     path: 'privacy',
-    updated: '2026-12-11',
+    updated: '2026-12-24',
     summary: [
       'No advertising and no trackers. Visits are counted with Cloudflare Web Analytics, which uses no cookies and does not identify you; posts keep only a total read count, the same way.',
       'The server keeps short-lived logs (IP address, page, browser) for security; they are deleted after 14 days.',
@@ -55,7 +55,7 @@ const en = {
                   '1 year, or until you withdraw consent',
                 ],
                 [
-                  'Emails and contact form messages you send: your name, email address, the topic you pick and your message. Form messages are not kept on the site; they are forwarded to me as an email',
+                  'Emails and contact form messages you send: your name, email address, the topic you pick, your message, and the page’s language; from a welcome page (such as tedem.dev/x), also the platform you came from. Form messages aren’t kept on the site; they are forwarded to me as an email.',
                   'Reading and replying to your message',
                   'Legitimate interest; steps you asked for (KVKK art. 5/2-c, GDPR art. 6(1)(b))',
                   'Until the conversation is over, at most 2 years',
