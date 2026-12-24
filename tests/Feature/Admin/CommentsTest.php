@@ -120,7 +120,7 @@ test('admins can correct a comment without changing its date or approval', funct
         ->and($comment->created_at?->toDateTimeString())->toBe('2026-11-20 09:00:00');
 });
 
-test('a corrected comment still needs a name, an email and some text', function (): void {
+test('a corrected comment still needs a name, an email, and some text', function (): void {
     $comment = Comment::factory()->create();
 
     $this->actingAs(User::factory()->admin()->create())
@@ -128,7 +128,7 @@ test('a corrected comment still needs a name, an email and some text', function 
         ->assertSessionHasErrors(['author_name', 'author_email', 'body']);
 });
 
-test('the list is paged, fifty to a page, and says where it stands', function (): void {
+test('the list is paged, 50 to a page, and says where it stands', function (): void {
     Comment::factory()->count(51)->create();
 
     $this->actingAs(User::factory()->admin()->create());

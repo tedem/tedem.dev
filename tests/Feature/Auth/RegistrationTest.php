@@ -27,7 +27,7 @@ test('new users can register', function (): void {
     $response->assertRedirect(route('admin.dashboard', absolute: false));
 });
 
-test('the login page offers sign-up only while it is open', function (): void {
+test("the login page offers sign-up only while it's open", function (): void {
     $this->get(route('login'))->assertInertia(fn (Assert $page): Assert => $page->where('registerUrl', route('register')));
 
     config(['fortify.features' => array_values(array_diff(config('fortify.features'), [Features::registration()]))]);

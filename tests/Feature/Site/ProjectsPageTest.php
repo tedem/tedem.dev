@@ -131,7 +131,7 @@ test('an uploaded social image is copied once and served from this site', functi
         ->assertHeader('Cache-Control', 'immutable, max-age=31536000, public');
 });
 
-test("a new upload replaces the image, another repository's is left alone", function (): void {
+test("a new upload replaces the image, and another repository's is left alone", function (): void {
     $images = storage_path('app/og/repositories');
     File::ensureDirectoryExists($images);
     File::put("{$images}/alpine-000000000000.png", onePixelPng());
@@ -162,7 +162,7 @@ test('a repository without an uploaded image has none', function (string $image)
     'on another host' => 'https://example.com/image.png',
 ]);
 
-test('a file that is not an image is not kept', function (): void {
+test("a file that isn't an image isn't kept", function (): void {
     Http::fake([
         'api.github.com/*' => Http::response([githubRepository('odd')]),
         'https://github.com/tedem/odd' => Http::response(githubPage('https://repository-images.githubusercontent.com/1/odd')),
@@ -173,7 +173,7 @@ test('a file that is not an image is not kept', function (): void {
     expect(File::exists(storage_path('app/og/repositories')))->toBeFalse();
 });
 
-test("when a repository's page does not answer the image it had stays", function (): void {
+test("when a repository's page doesn't answer, the image it had stays", function (): void {
     File::ensureDirectoryExists(storage_path('app/og/repositories'));
     File::put(storage_path('app/og/repositories/kept-0123456789ab.png'), onePixelPng());
     Http::fake([
@@ -185,7 +185,7 @@ test("when a repository's page does not answer the image it had stays", function
         ->where('repositories.0.image', '/og/repositories/kept-0123456789ab.png'));
 });
 
-test('an image that is not there is not found', function (): void {
+test("an image that isn't there isn't found", function (): void {
     $this->get('/og/repositories/missing-0123456789ab.png')->assertNotFound();
 });
 
@@ -198,7 +198,7 @@ test('a token is sent when one is set', function (): void {
     Http::assertSent(fn (Request $request): bool => $request->hasHeader('Authorization', 'Bearer secret-token'));
 });
 
-test('when GitHub is down the last list it returned is shown', function (): void {
+test('when GitHub is down, the last list it returned is shown', function (): void {
     Cache::forever(GitHubRepositories::LAST_KNOWN_KEY, [[
         'name' => 'remembered',
         'description' => null,
@@ -299,7 +299,7 @@ test('with a token the contribution calendar is fetched once and sent as counts 
     Http::assertSentCount(2);
 });
 
-test('when GitHub cannot give the calendar the last one fetched is shown', function (): void {
+test("when GitHub can't give the calendar, the last one fetched is shown", function (): void {
     config(['services.github.token' => 'test-token']);
     $last = ['total' => 3, 'start' => '2025-12-07', 'counts' => [3], 'levels' => [4]];
     Cache::forever(GitHubContributions::LAST_KNOWN_KEY, $last);
@@ -313,7 +313,7 @@ test('when GitHub cannot give the calendar the last one fetched is shown', funct
         ->assertInertia(fn (Assert $page): Assert => $page->where('contributions', $last));
 });
 
-test('when GitHub has never given a calendar there is none', function (): void {
+test('when GitHub has never given a calendar, there is none', function (): void {
     config(['services.github.token' => 'test-token']);
     Http::fake([
         'api.github.com/graphql' => Http::response('Server error', 502),

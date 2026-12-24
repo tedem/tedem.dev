@@ -55,7 +55,7 @@ function layoutMistakes(string $code, string $file): array
     preg_match_all('/(?<![\w\-])space-[xy]-\S+?(?=[\s\'"`])/', $code, $spaces);
 
     foreach ($spaces[0] as $class) {
-        $mistakes[$class] = 'is a margin: use gap';
+        $mistakes[$class] = 'is a margin: Use gap';
     }
 
     preg_match_all('/(?<![\w\-])text-\[((?:min\()?[\d.]+(?:rem|px|em)[^\]\s]*)\]/', $code, $sizes, PREG_SET_ORDER);

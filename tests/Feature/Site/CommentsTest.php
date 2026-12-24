@@ -60,7 +60,7 @@ test('the post page shows approved comments and replies, never email addresses',
             ->missing('comments.0.author_email'));
 });
 
-test('a comment needs a name, a valid email address and a body', function (array $input, string $field): void {
+test('a comment needs a name, a valid email address, and a body', function (array $input, string $field): void {
     $post = Post::factory()->create();
 
     $this->post(commentUrl($post), validComment($input))->assertSessionHasErrors($field);
@@ -83,7 +83,7 @@ test('replies go to an approved top-level comment on the same post', function ()
     expect(Comment::query()->latest('id')->first()->parent_id)->toBe($parent->id);
 });
 
-test('a reply cannot go to a reply, a pending comment or another post', function (Closure $parent): void {
+test("a reply can't go to a reply, a pending comment, or another post", function (Closure $parent): void {
     $post = Post::factory()->create();
 
     $this->post(commentUrl($post), validComment(['parent_id' => $parent($post)->id]))
@@ -94,7 +94,7 @@ test('a reply cannot go to a reply, a pending comment or another post', function
     'another post' => [fn (Post $post) => Comment::factory()->create()],
 ]);
 
-test('drafts and scheduled posts cannot be commented on', function (Post $post): void {
+test("drafts and scheduled posts can't be commented on", function (Post $post): void {
     $this->post(commentUrl($post), validComment())->assertNotFound();
 })->with([
     'draft' => fn () => Post::factory()->draft()->create(),
@@ -114,7 +114,7 @@ test('the honeypot drops bot comments without saying so, and logs them', functio
     Log::shouldHaveReceived('warning')->once()->with('Comment dropped by the honeypot.', Mockery::type('array'));
 });
 
-test('a field named like an autofill target does not drop the comment', function (): void {
+test("a field named like an autofill target doesn't drop the comment", function (): void {
     $post = Post::factory()->create();
 
     $this->post(commentUrl($post), validComment(['website' => 'https://example.com']))->assertSessionHasNoErrors();
@@ -122,7 +122,7 @@ test('a field named like an autofill target does not drop the comment', function
     expect(Comment::query()->count())->toBe(1);
 });
 
-test('each IP may send three comments a minute and twenty a day', function (): void {
+test('each IP may send 3 comments a minute and 20 a day', function (): void {
     $post = Post::factory()->create();
 
     foreach (range(1, 3) as $attempt) {

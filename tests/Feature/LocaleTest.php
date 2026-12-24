@@ -32,7 +32,7 @@ test('every public page has a Turkish and an English address', function (string 
         ->assertInertia(fn (Assert $page): Assert => $page->component($component)->where('locale', 'en'));
 })->with('pages');
 
-test('the html element carries the page language', function (): void {
+test('the `<html>` element carries the page language', function (): void {
     $this->get('/')->assertSee('<html lang="tr"', false);
     $this->get('/en')->assertSee('<html lang="en"', false);
 });

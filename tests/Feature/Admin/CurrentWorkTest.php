@@ -10,7 +10,7 @@ use Inertia\Testing\AssertableInertia as Assert;
  * "Now" on the statuses page (Admin\CurrentWorkController): what the welcome pages show.
  */
 
-test('only admins can change now', function (): void {
+test('only admins can change "Now"', function (): void {
     $this->put(route('admin.current-work.update'), ['title' => 'talep.app'])->assertRedirect(route('login'));
 
     $this->actingAs(User::factory()->create());
@@ -21,7 +21,7 @@ test('only admins can change now', function (): void {
     expect(CurrentWork::query()->count())->toBe(0);
 });
 
-test('the statuses page carries now', function (): void {
+test('the statuses page carries "Now"', function (): void {
     CurrentWork::query()->create(['title' => 'talep.app', 'description_en' => 'Requests']);
 
     $this->actingAs(User::factory()->admin()->create())
@@ -33,7 +33,7 @@ test('the statuses page carries now', function (): void {
             ->where('currentWorkLimits.title', CurrentWork::TITLE_LENGTH));
 });
 
-test('saving replaces now and trims it', function (): void {
+test('saving replaces "Now" and trims it', function (): void {
     $admin = User::factory()->admin()->create();
 
     $this->actingAs($admin)
@@ -71,7 +71,7 @@ test('the first save trims and keeps empty fields empty', function (): void {
         ->and($work->description_en)->toBeNull();
 });
 
-test('now needs a title and an https link', function (array $data, string $field): void {
+test('"Now" needs a title and an HTTPS link', function (array $data, string $field): void {
     $this->actingAs(User::factory()->admin()->create())
         ->put(route('admin.current-work.update'), $data)
         ->assertSessionHasErrors($field);
@@ -81,11 +81,11 @@ test('now needs a title and an https link', function (array $data, string $field
     'no title' => [['title' => ''], 'title'],
     'title too long' => [['title' => str_repeat('a', CurrentWork::TITLE_LENGTH + 1)], 'title'],
     'not a link' => [['title' => 'talep.app', 'url' => 'talep'], 'url'],
-    'plain http' => [['title' => 'talep.app', 'url' => 'http://talep.app'], 'url'],
+    'plain HTTP' => [['title' => 'talep.app', 'url' => 'http://talep.app'], 'url'],
     'description too long' => [['title' => 'talep.app', 'description_en' => str_repeat('a', CurrentWork::DESCRIPTION_LENGTH + 1)], 'description_en'],
 ]);
 
-test('clearing takes now off the site', function (): void {
+test('clearing takes "Now" off the site', function (): void {
     CurrentWork::query()->create(['title' => 'talep.app']);
 
     $this->actingAs(User::factory()->admin()->create())

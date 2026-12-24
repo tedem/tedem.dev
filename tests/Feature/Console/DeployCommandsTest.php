@@ -113,7 +113,7 @@ test('another branch can be deployed', function (): void {
         ->toContain('git reset --hard origin/release');
 });
 
-test('install links storage, builds and migrates without generating a key that exists', function (): void {
+test('install links storage, builds, and migrates without generating a key that exists', function (): void {
     fakeProcesses();
     config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
 

@@ -31,7 +31,7 @@ test('name and email can be given as options', function (): void {
     expect(User::query()->where('email', 'owner@example.com')->exists())->toBeTrue();
 });
 
-test('it refuses passwords that do not match', function (): void {
+test("it refuses passwords that don't match", function (): void {
     $this->artisan('admin:create', ['--name' => 'Owner', '--email' => 'owner@example.com'])
         ->expectsQuestion('Password', 'a-long-password')
         ->expectsQuestion('Password again', 'another-password')

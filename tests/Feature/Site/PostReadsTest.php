@@ -45,7 +45,7 @@ test('different readers each count', function (): void {
     expect($post->refresh()->reads)->toBe(3);
 });
 
-test('reading one post does not use up the reader’s read of another', function (): void {
+test("reading one post doesn't use up the reader's read of another", function (): void {
     [$first, $second] = Post::factory()->count(2)->create();
 
     readPost($first);
@@ -55,7 +55,7 @@ test('reading one post does not use up the reader’s read of another', function
         ->and($second->refresh()->reads)->toBe(1);
 });
 
-test('bots and requests without a browser are not counted', function (string $agent): void {
+test("bots and requests without a browser aren't counted", function (string $agent): void {
     $post = Post::factory()->create();
 
     readPost($post, $agent)->assertNoContent();
@@ -64,13 +64,13 @@ test('bots and requests without a browser are not counted', function (string $ag
 })->with([
     'search engine' => ['Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'],
     'link preview' => ['Twitterbot/1.0'],
-    'facebook' => ['facebookexternalhit/1.1'],
+    'Facebook' => ['facebookexternalhit/1.1'],
     'headless browser' => ['Mozilla/5.0 HeadlessChrome/130.0'],
     'script' => ['curl/8.7.1'],
     'none' => [''],
 ]);
 
-test('admins reading their own posts are not counted', function (): void {
+test("admins reading their own posts aren't counted", function (): void {
     $post = Post::factory()->create();
 
     $this->actingAs(User::factory()->admin()->create());
@@ -79,14 +79,14 @@ test('admins reading their own posts are not counted', function (): void {
     expect($post->refresh()->reads)->toBe(0);
 });
 
-test('drafts and scheduled posts cannot be read', function (): void {
+test("drafts and scheduled posts can't be read", function (): void {
     readPost(Post::factory()->draft()->create())->assertNotFound();
     readPost(Post::factory()->scheduled()->create())->assertNotFound();
 
     expect(DB::table('post_reads')->count())->toBe(0);
 });
 
-test('counting a read does not change the post’s version', function (): void {
+test("counting a read doesn't change the post's version", function (): void {
     $post = Post::factory()->create(['updated_at' => now()->subDay()]);
     $updated = $post->updated_at->getTimestamp();
 

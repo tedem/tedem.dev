@@ -62,7 +62,7 @@ test('a published post has a share image, drawn once and then reused', function 
         && $process->command[1] === 'resources/og/post-image.mjs', 1);
 });
 
-test('the image text is in the post’s language', function (Locale $locale, string $section, array $labels, string $date, string $minutes): void {
+test("the image text is in the post's language", function (Locale $locale, string $section, array $labels, string $date, string $minutes): void {
     $inputs = fakeRenderer();
     $post = Post::factory()->create([
         'locale' => $locale,
@@ -89,7 +89,7 @@ test('the image text is in the post’s language', function (Locale $locale, str
     'English' => [Locale::English, 'Posts', ['Published', 'Reading time', 'Author'], '29 Nov 2026', 'min'],
 ]);
 
-test('an edited post gets a new image and the old one is removed', function (): void {
+test('an edited post gets a new image, and the old one is removed', function (): void {
     fakeRenderer();
     $post = Post::factory()->create();
     $this->get(route('posts.image', ['publicId' => $post->public_id]))->assertOk();
