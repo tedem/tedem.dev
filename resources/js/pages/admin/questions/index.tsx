@@ -1,0 +1,298 @@
+import InputError from '@/components/shared/form/input-error';
+import { Badge } from '@/ui/badge';
+import { Button } from '@/ui/button';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
+import { Textarea } from '@/ui/textarea';
+import { cn } from '@/lib/utils';
+import { answer, destroy, index, update } from '@/routes/admin/questions';
+import type { AdminPagination, AdminQuestion, QuestionFilter } from '@/types';
+import { ConfirmDelete } from '@/components/admin/confirm-dialog';
+import AdminPage from '@/components/admin/page';
+import FilterTabs from '@/components/admin/filter-tabs';
+import Pager from '@/components/admin/pager';
+import { Form, Head } from '@inertiajs/react';
+import { Check, ExternalLink, Lock, Mail, MessageCircleQuestion, Pencil, Reply, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+
+/*
+ * Questions from /ask. New ones land under "Pending"; answering one publishes both on the page
+ * of its language, unless its asker wanted a private answer. An asker who left an address gets
+ * the answer by email, once, and the address is removed. Editing corrects a question in place
+ * (a typo, something too personal for the site).
+ */
+
+type QuestionsPageProps = {
+  questions: AdminQuestion[];
+  pagination: AdminPagination;
+  filter: QuestionFilter;
+  counts: Record<QuestionFilter, number>;
+};
+
+const FILTERS: { value: QuestionFilter; label: string }[] = [
+  { value: 'pending', label: 'Pending' },
+  { value: 'answered', label: 'Answered' },
+  { value: 'all', label: 'All' },
+];
+
+const LANGUAGES: Record<AdminQuestion['locale'], string> = { tr: 'Turkish', en: 'English' };
+
+const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+});
+
+/** What saving the answer does, said before it's done. */
+function outcome({ isPrivate, email }: AdminQuestion) {
+  if (isPrivate) return email ? 'Goes only to the asker by email.' : "Private: It isn't shown on the site.";
+
+  return email ? 'Shows on the site and goes to the asker by email.' : 'Shows on the site.';
+}
+
+function AnswerForm({ question, onDone }: { question: AdminQuestion; onDone: () => void }) {
+  const id = `answer-${question.id}`;
+
+  return (
+    <Form
+      {...answer.form(question.id)}
+      options={{ preserveScroll: true }}
+      onSuccess={onDone}
+      className="mt-6 flex flex-col gap-6"
+    >
+      {({ processing, errors }) => (
+        <>
+          <div className="grid gap-2">
+            <Label htmlFor={id}>Answer</Label>
+            <Textarea
+              id={id}
+              name="answer"
+              rows={5}
+              required
+              autoFocus
+              lang={question.locale}
+              defaultValue={question.answer ?? ''}
+              aria-describedby={`${id}-outcome`}
+              className="min-h-20 resize-y"
+            />
+            <InputError message={errors.answer} />
+            <p id={`${id}-outcome`} className="text-muted-foreground text-xs">
+              {outcome(question)}
+            </p>
+          </div>
+          <div className="flex items-center justify-end gap-2">
+            <Button type="button" variant="ghost" size="sm" onClick={onDone}>
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" disabled={processing}>
+              <Reply data-icon="inline-start" aria-hidden="true" />
+              {question.answeredAt ? 'Save answer' : question.isPrivate ? 'Send answer' : 'Publish answer'}
+            </Button>
+          </div>
+        </>
+      )}
+    </Form>
+  );
+}
+
+function EditForm({ question, onDone }: { question: AdminQuestion; onDone: () => void }) {
+  const id = (field: string) => `question-${question.id}-${field}`;
+
+  return (
+    <Form
+      {...update.form(question.id)}
+      options={{ preserveScroll: true }}
+      onSuccess={onDone}
+      className="mt-6 flex flex-col gap-6"
+    >
+      {({ processing, errors }) => (
+        <>
+          <div className="grid gap-2">
+            <Label htmlFor={id('name')}>Name (optional)</Label>
+            <Input id={id('name')} name="name" defaultValue={question.name ?? ''} maxLength={80} />
+            <InputError message={errors.name} />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor={id('body')}>Question</Label>
+            <Textarea
+              id={id('body')}
+              name="body"
+              rows={3}
+              required
+              maxLength={500}
+              defaultValue={question.body}
+              className="min-h-20 resize-y"
+            />
+            <InputError message={errors.body} />
+          </div>
+          <div className="flex items-center justify-end gap-2">
+            <Button type="button" variant="ghost" size="sm" onClick={onDone}>
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" disabled={processing}>
+              <Check data-icon="inline-start" aria-hidden="true" />
+              Save changes
+            </Button>
+          </div>
+        </>
+      )}
+    </Form>
+  );
+}
+
+function QuestionCard({ question }: { question: AdminQuestion }) {
+  const [mode, setMode] = useState<'view' | 'answer' | 'edit'>('view');
+  const pending = question.answeredAt === null;
+  const name = question.name ?? 'Anonymous';
+
+  return (
+    <li className={cn('card p-gutter relative overflow-hidden', pending && 'ring-brand/40 ring-1')}>
+      {/* A pending question carries a bar in the brand color on its leading edge. */}
+      {pending && <span aria-hidden="true" className="bg-brand absolute inset-y-0 left-0 w-1" />}
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="font-medium">{name}</span>
+            <Badge variant={pending ? 'default' : 'outline'}>{pending ? 'Pending' : 'Answered'}</Badge>
+            <Badge variant="outline">{LANGUAGES[question.locale]}</Badge>
+            {question.isPrivate && (
+              <Badge variant="outline">
+                <Lock aria-hidden="true" />
+                Private
+              </Badge>
+            )}
+          </p>
+          {question.email && (
+            <a
+              href={`mailto:${question.email}`}
+              className="text-muted-foreground hover:text-foreground mt-1 inline-flex items-center gap-1.5 text-xs"
+            >
+              <Mail className="size-3" aria-hidden="true" />
+              {question.email}
+            </a>
+          )}
+        </div>
+
+        <div className="text-muted-foreground text-right text-xs">
+          <time dateTime={question.createdAt} className="tabular-nums">
+            {DATE_FORMAT.format(new Date(question.createdAt))}
+          </time>
+          {question.url && (
+            <a
+              href={question.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-foreground mt-1 flex items-center justify-end gap-1.5"
+            >
+              View on the site
+              <ExternalLink className="size-3" aria-hidden="true" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          )}
+        </div>
+      </div>
+
+      {mode === 'edit' ? (
+        <EditForm question={question} onDone={() => setMode('view')} />
+      ) : (
+        <p className="mt-4 text-base leading-6 font-medium break-words whitespace-pre-line">{question.body}</p>
+      )}
+
+      {mode === 'answer' && <AnswerForm question={question} onDone={() => setMode('view')} />}
+
+      {question.answer && mode !== 'answer' && (
+        <p className="bg-muted/60 mt-4 rounded-lg px-4 py-3 text-sm leading-6 break-words whitespace-pre-line">
+          {question.answer}
+        </p>
+      )}
+
+      {/* The answer is saved, but its email never left: The address would be gone otherwise. */}
+      {!pending && question.email && (
+        <p className="text-destructive mt-4 text-xs font-medium">
+          The email with the answer couldn't be sent. Save the answer again to retry.
+        </p>
+      )}
+
+      {mode === 'view' && (
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <Button type="button" variant={pending ? 'default' : 'outline'} size="sm" onClick={() => setMode('answer')}>
+            <Reply data-icon="inline-start" aria-hidden="true" />
+            {pending ? 'Answer' : 'Edit answer'}
+          </Button>
+
+          <Button type="button" variant="ghost" size="sm" onClick={() => setMode('edit')}>
+            <Pencil data-icon="inline-start" aria-hidden="true" />
+            Edit question
+          </Button>
+
+          <ConfirmDelete
+            action={destroy(question.id)}
+            title={question.name ? `Delete the question by ${question.name}?` : 'Delete this anonymous question?'}
+            description={
+              <>
+                <p className="text-foreground line-clamp-3">“{question.body}”</p>
+                <p>
+                  {pending ? 'The question is' : 'The question and its answer are'} deleted for good. This can't be
+                  undone.
+                </p>
+              </>
+            }
+            confirmLabel="Delete question"
+            trigger={
+              <Button type="button" variant="ghost" size="sm" className="text-destructive ml-auto">
+                <Trash2 data-icon="inline-start" aria-hidden="true" />
+                Delete
+              </Button>
+            }
+          />
+        </div>
+      )}
+    </li>
+  );
+}
+
+export default function QuestionsIndex({ questions, pagination, filter, counts }: QuestionsPageProps) {
+  return (
+    <>
+      <Head title="Questions" />
+
+      <AdminPage title="Questions" description="Visitors' questions appear on the site once you answer them.">
+        <div>
+          <FilterTabs
+            label="Filter questions"
+            tabs={FILTERS.map(({ value, label }) => ({
+              key: value,
+              label,
+              count: counts[value],
+              href: index({ query: { status: value } }).url,
+              active: value === filter,
+              urgent: value === 'pending',
+            }))}
+          />
+
+          {questions.length === 0 ? (
+            <div className="border-border text-muted-foreground p-gutter flex flex-col items-center gap-2 rounded-2xl border border-dashed text-center text-sm md:p-8">
+              <MessageCircleQuestion className="size-4" aria-hidden="true" />
+              {filter === 'pending' ? 'Nothing waiting for an answer.' : 'No questions yet.'}
+            </div>
+          ) : (
+            <>
+              <ul className="flex flex-col gap-3 md:gap-4">
+                {questions.map((question) => (
+                  <QuestionCard key={question.id} question={question} />
+                ))}
+              </ul>
+              <Pager pagination={pagination} label="Question pages" />
+            </>
+          )}
+        </div>
+      </AdminPage>
+    </>
+  );
+}
+
+QuestionsIndex.layout = {
+  breadcrumbs: [{ title: 'Questions', href: index() }],
+};

@@ -1,3 +1,4 @@
+import { AskInvite } from '@/components/site/ask/invite';
 import { Form, letterCard, WhatsApp } from '@/components/site/contact-form';
 import { GUTTER, PAGE_BOTTOM } from '@/components/site/container';
 import { Sky } from '@/components/site/home/day-scenes';
@@ -21,8 +22,8 @@ import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
  * /contact is built around one action: writing to the owner. Under the intro, the form takes
  * the wide column, and beside it sits what else a first message needs: the address with
  * buttons to write or copy it, the owner's status right now, and WhatsApp when the server has
- * a number. The other accounts follow in one row, and how a project goes closes the page. All
- * copy comes from i18n/messages.
+ * a number. A question without a project is sent on to /ask, the other accounts follow in one
+ * row, and how a project goes closes the page. All copy comes from i18n/messages.
  */
 
 /** A card of the narrow column beside the form, with the room of a small card. */
@@ -270,7 +271,7 @@ function Elsewhere() {
   );
 }
 
-/** The form beside the address and status, the accounts under both. */
+/** The form beside the address and status, then the way to /ask and the accounts under both. */
 function Contact({ whatsapp }: { whatsapp: boolean }) {
   return (
     <div className={cn('flex flex-col gap-3 md:gap-4', GUTTER)}>
@@ -282,6 +283,7 @@ function Contact({ whatsapp }: { whatsapp: boolean }) {
           {whatsapp && <WhatsApp className="md:p-gutter" />}
         </aside>
       </div>
+      <AskInvite />
       <Elsewhere />
     </div>
   );

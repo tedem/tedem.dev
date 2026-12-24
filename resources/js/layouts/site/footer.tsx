@@ -11,7 +11,7 @@ import { LEGAL_NAME, mailtoWithSubject, SOCIALS, WORDMARK } from '@/content/prof
 import { LARAVEL_PARTS, REPOSITORY, sourceUrl, STACK } from '@/content/source';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { useGlidingPill } from '@/hooks/use-gliding-pill';
-import { useMessages, useRoutes, useSitePages } from '@/i18n';
+import { useMessages, useNavigationPages, useRoutes } from '@/i18n';
 import { useLegalTitles } from '@/i18n/legal/titles';
 import { Link, usePage } from '@inertiajs/react';
 import { openCookieSettings } from '@/lib/cookie-consent';
@@ -80,7 +80,7 @@ function Brand() {
 /**
  * The band above the links, like "Ready to ship?" on laravel.com/cloud: the question,
  * a line under it, and two buttons. Left out on the home and contact pages, which end
- * with the same invitation.
+ * with the same invitation, and on the question page, which has its own.
  */
 function CallToAction() {
   const t = useMessages();
@@ -327,12 +327,13 @@ function Source() {
 export default function Footer() {
   const t = useMessages();
   const routes = useRoutes();
-  const pages = useSitePages();
+  const pages = useNavigationPages();
   const legal = useLegalTitles();
   const { url, component } = usePage();
   const path = url.split(/[?#]/)[0];
   // Not on the pages that end with an invitation or a form of their own.
-  const showInvitation = path !== routes.home().url && path !== routes.contact().url && component !== 'site/welcome';
+  const showInvitation =
+    path !== routes.home().url && path !== routes.contact().url && !['site/welcome', 'site/ask'].includes(component);
 
   // The brand with the visitor's settings beside it, then two short lists of links, then one
   // line with the copyright on the left and the accounts on the right. Contact details are in the

@@ -1,3 +1,4 @@
+import { AskInvite } from '@/components/site/ask/invite';
 import { StatusDot } from '@/components/site/status-dot';
 import { cell, CellLabel, Cells, HomeSection } from '@/components/site/home/section';
 import { Button } from '@/ui/button';
@@ -128,6 +129,10 @@ export default function Contact() {
     <HomeSection id="contact" eyebrow={t.nav.contact} title={t.contact.title} description={t.contact.description}>
       <Cells columns={1}>
         <EmailCard />
+      </Cells>
+
+      <Cells columns={1}>
+        <AskInvite />
       </Cells>
 
       {/* The accounts, one cell each, in a grid of their own under the address. */}

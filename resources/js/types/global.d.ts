@@ -19,6 +19,8 @@ declare module '@inertiajs/core' {
       cookieConsent: ConsentChoices | null;
       /** Comments waiting for approval, on admin pages for admins; null elsewhere. */
       pendingComments: number | null;
+      /** Questions waiting for an answer, in the same places. */
+      pendingQuestions: number | null;
       /** The owner's statuses still up, oldest first (the header logo's story); empty in the admin. */
       statuses: SiteStatus[];
       sidebarOpen: boolean;

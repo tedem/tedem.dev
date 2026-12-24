@@ -23,6 +23,7 @@ const en = {
     about: 'About',
     projects: 'Projects',
     posts: 'Posts',
+    ask: 'Ask me',
     contact: 'Contact',
     main: 'Main',
     menu: 'Navigation menu',
@@ -808,6 +809,115 @@ const en = {
       ],
       elsewhereEyebrow: 'Elsewhere',
       elsewhereTitle: 'Find me elsewhere.',
+    },
+  },
+
+  /** The question page (pages/site/ask.tsx, components/site/ask). */
+  ask: {
+    title: 'Ask me anything.',
+    description:
+      'Whatever you’re curious about: short or long, easy or hard. You don’t need the right moment or the right words.',
+    /** Under the title; each must stay true of what the site does. */
+    promises: ['No name needed', 'Only I read it at first', 'It can stay off the site'],
+    anonymous: 'Anonymous',
+    form: {
+      title: 'What’s on your mind?',
+      body: 'Your question',
+      placeholder: 'I’ve always wondered...',
+      idea: 'Give me an idea',
+      /** Questions for those who don't know where to begin. */
+      ideas: [
+        'How did you get into software?',
+        'What do you do when you’re stuck?',
+        'What would you learn first if you started over today?',
+        'Did you ever think about quitting?',
+        'What’s the hardest part of shipping a product alone?',
+        'How did Settiny come about?',
+        'Which tool can’t you give up, and why?',
+        'How do I finish a project I started?',
+      ],
+      color: 'Color of your note',
+      colors: { yellow: 'Yellow', pink: 'Pink', violet: 'Violet', blue: 'Blue', green: 'Green' },
+      /** One of these beside the button, as the question grows. */
+      cheer: {
+        empty: 'Take your time.',
+        started: 'Good start, keep going.',
+        ready: 'Ready. You can send it just as it is.',
+      },
+      name: 'Your name (optional)',
+      nameHint: 'Leave it empty and your question shows as “Anonymous”.',
+      email: 'Email (optional)',
+      emailPrivate: 'Email',
+      emailHint: 'I write once, when I answer, and then delete your address.',
+      private: 'Don’t publish it, answer only me',
+      privateHint: 'My answer comes only to your inbox.',
+      characters: (count: number, max: number) => `${count.toLocaleString('en-US')}/${max.toLocaleString('en-US')}`,
+      notice:
+        'If I answer, your question is published on this page, with your name if you gave one. What I keep, and for how long, is in the {privacy}.',
+      noticePrivate:
+        'Neither your question nor my answer is published on the site. What I keep, and for how long, is in the {privacy}.',
+      submit: 'Drop it in the jar',
+      sending: 'Sending...',
+      errors: {
+        body: (min: number, max: number) =>
+          `Your question needs ${inWords(min)} to ${max.toLocaleString('en-US')} characters.`,
+        name: 'Your name can be up to 80 characters long.',
+        email: 'Enter a valid email address.',
+        emailPrivate: 'I need your email address to answer only you.',
+        throttled: 'That was a little fast. Could you try again a little later?',
+        unreachable: 'The site couldn’t be reached. What you wrote is still here; check your connection and try again.',
+        unexpected: 'Your question couldn’t be sent. What you wrote is still here; try again in a little while.',
+      },
+    },
+    sent: {
+      title: (name: string) => (name ? `I’m glad you asked, ${name}.` : 'I’m glad you asked.'),
+      text: 'Your question is in the jar, and it reached me.',
+      page: 'If I answer it, you’ll find both on this page.',
+      email: 'If I answer it, I’ll email you, and you’ll find it on this page too.',
+      private: 'If I answer it, I’ll only email you; it won’t show here.',
+      again: 'Ask another question',
+    },
+    jar: {
+      label: 'The question jar',
+      title: (count: number) =>
+        count === 0
+          ? 'The jar is waiting for you.'
+          : `${capital(inWords(count))} ${count === 1 ? 'question' : 'questions'} answered.`,
+      empty: 'No answered questions yet. The white notes hold ideas; the first colored one could be yours.',
+      text: 'Pull one out and see what someone asked.',
+      pull: 'Pull one out',
+      another: 'Pull another one',
+      idea: 'Pull out an idea',
+    },
+    answers: {
+      eyebrow: 'Answers',
+      title: 'What people asked, and what I said.',
+      description: 'Newest first. Maybe someone already asked yours.',
+      more: (count: number) => `Show ${inWords(count)} more`,
+    },
+    steps: {
+      eyebrow: 'Rest easy',
+      title: 'What happens after you ask?',
+      description: 'No surprises. This is the way your question goes.',
+      items: [
+        {
+          title: 'Only I see it at first',
+          text: 'Your question lands in my admin area, not on the site. Your IP address isn’t stored with it.',
+        },
+        {
+          title: 'I read it and write an answer',
+          text: 'I read every question myself. I may not get to answer them all; those I don’t answer aren’t published.',
+        },
+        {
+          title: 'You decide where it goes',
+          text: 'The answer is published on this page or, if you asked for that, comes only to your inbox. If you change your mind, write to me, and I’ll take it down.',
+        },
+      ],
+    },
+    invite: {
+      title: 'Just have a question?',
+      text: 'It doesn’t have to be about a project. Ask whatever you’re curious about, without a name if you like.',
+      action: 'Ask a question',
     },
   },
 

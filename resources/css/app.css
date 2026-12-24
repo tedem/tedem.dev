@@ -2224,3 +2224,72 @@ html.dark:has(.admin-root) {
     stroke-dashoffset: 0;
   }
 }
+
+/*
+ * The question jar (components/site/ask). A note falls through the neck and settles, or leaves
+ * the same way; `--neck` and `--mouth` are how far the jar's mouth is from where the note lies.
+ */
+@utility ask-paper {
+  /* Repeated, so the paper wins over the plain field's own fill. */
+  &&& {
+    background-color: color-mix(in oklab, var(--tint) 14%, var(--surface));
+  }
+}
+
+@utility ask-glow {
+  background: radial-gradient(70% 60% at 50% 45%, var(--tint), transparent);
+  opacity: 0.12;
+
+  @variant dark {
+    opacity: 0.16;
+  }
+}
+
+@keyframes jar-drop {
+  0% {
+    transform: translate(var(--neck), calc(var(--mouth) - 160px)) rotate(-160deg);
+    animation-timing-function: ease-in;
+  }
+  45% {
+    transform: translate(var(--neck), var(--mouth)) rotate(-60deg);
+    animation-timing-function: ease-in;
+  }
+  75% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  87% {
+    transform: translateY(-14px) rotate(6deg);
+    animation-timing-function: ease-in;
+  }
+}
+
+@keyframes jar-lift {
+  55% {
+    transform: translate(var(--neck), var(--mouth)) rotate(20deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--neck), calc(var(--mouth) - 130px)) rotate(40deg);
+    opacity: 0;
+  }
+}
+
+@keyframes jar-lid {
+  20%,
+  60% {
+    transform: translate(74px, -6px) rotate(18deg);
+  }
+}
+
+@keyframes jar-shake {
+  25% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+  75% {
+    transform: rotate(-1deg);
+  }
+}

@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { CircleDashed, FileText, LayoutGrid, MessageSquare } from 'lucide-react';
+import { CircleDashed, FileText, LayoutGrid, MessageCircleQuestion, MessageSquare } from 'lucide-react';
 import AppLogo from '@/components/admin/logo';
 import { NavMain } from '@/components/admin/nav-main';
 import { NavUser } from '@/components/admin/nav-user';
@@ -15,6 +15,7 @@ import {
 import { dashboard } from '@/routes/admin';
 import { index as commentsIndex } from '@/routes/admin/comments';
 import { index as postsIndex } from '@/routes/admin/posts';
+import { index as questionsIndex } from '@/routes/admin/questions';
 import { index as statusesIndex } from '@/routes/admin/statuses';
 import type { NavItem } from '@/types';
 
@@ -25,7 +26,7 @@ const postsItem: NavItem = { title: 'Posts', href: postsIndex(), icon: FileText,
 const statusesItem: NavItem = { title: 'Statuses', href: statusesIndex(), icon: CircleDashed };
 
 export function AdminSidebar() {
-  const { auth, pendingComments } = usePage().props;
+  const { auth, pendingComments, pendingQuestions } = usePage().props;
 
   const commentsItem: NavItem = {
     title: 'Comments',
@@ -35,7 +36,17 @@ export function AdminSidebar() {
     badge: { count: pendingComments ?? 0, label: 'pending' },
   };
 
-  const mainNavItems = auth.user.is_admin ? [dashboardItem, postsItem, statusesItem, commentsItem] : [dashboardItem];
+  const questionsItem: NavItem = {
+    title: 'Questions',
+    href: questionsIndex(),
+    icon: MessageCircleQuestion,
+    matchPrefix: true,
+    badge: { count: pendingQuestions ?? 0, label: 'pending' },
+  };
+
+  const mainNavItems = auth.user.is_admin
+    ? [dashboardItem, postsItem, statusesItem, commentsItem, questionsItem]
+    : [dashboardItem];
 
   return (
     <Sidebar collapsible="icon" variant="floating">

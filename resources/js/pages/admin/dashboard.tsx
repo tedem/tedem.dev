@@ -5,11 +5,23 @@ import { dashboard } from '@/routes/admin';
 import { edit as editAppearance } from '@/routes/admin/appearance';
 import { index as commentsIndex } from '@/routes/admin/comments';
 import { create as createPost, index as postsIndex } from '@/routes/admin/posts';
+import { index as questionsIndex } from '@/routes/admin/questions';
 import { edit as editProfile } from '@/routes/admin/profile';
 import { edit as editSecurity } from '@/routes/admin/security';
 import type { InertiaLinkProps } from '@inertiajs/react';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Eye, FilePen, FileText, KeyRound, MessageSquare, Palette, Plus, UserRound } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Eye,
+  FilePen,
+  FileText,
+  KeyRound,
+  MessageCircleQuestion,
+  MessageSquare,
+  Palette,
+  Plus,
+  UserRound,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 type Overview = {
@@ -17,6 +29,7 @@ type Overview = {
   scheduled: number;
   drafts: number;
   pendingComments: number;
+  pendingQuestions: number;
   reads: number;
   topPosts: { id: number; title: string; url: string; reads: number }[];
 };
@@ -84,7 +97,7 @@ function Stat({
 }
 
 function Overview({ overview }: { overview: Overview }) {
-  const { pendingComments, published, scheduled, drafts, reads, topPosts } = overview;
+  const { pendingComments, pendingQuestions, published, scheduled, drafts, reads, topPosts } = overview;
 
   return (
     <>
@@ -93,7 +106,7 @@ function Overview({ overview }: { overview: Overview }) {
           Overview
         </h2>
 
-        <ul className={cn(cells, 'sm:grid-cols-2 xl:grid-cols-4')}>
+        <ul className={cn(cells, 'sm:grid-cols-2 xl:grid-cols-5 sm:max-xl:[&>:last-child]:col-span-2')}>
           <Stat
             label="Pending comments"
             value={pendingComments}
@@ -101,6 +114,14 @@ function Overview({ overview }: { overview: Overview }) {
             href={commentsIndex({ query: { status: 'pending' } })}
             icon={MessageSquare}
             attention={pendingComments > 0}
+          />
+          <Stat
+            label="Pending questions"
+            value={pendingQuestions}
+            hint={pendingQuestions > 0 ? 'Waiting for your answer' : 'All caught up'}
+            href={questionsIndex({ query: { status: 'pending' } })}
+            icon={MessageCircleQuestion}
+            attention={pendingQuestions > 0}
           />
           <Stat
             label="Published posts"

@@ -306,6 +306,7 @@ export function Terminal() {
     { names: ['~', '/', 'home', 'ana-sayfa', 'anasayfa'], label: { tr: '~', en: '~' }, href: routes.home().url },
     { names: ['about', 'hakkimda', 'hakkımda'], label: { tr: 'hakkimda', en: 'about' }, href: routes.about().url },
     { names: ['posts', 'yazilar', 'yazılar', 'blog'], label: { tr: 'yazilar', en: 'posts' }, href: routes.posts().url },
+    { names: ['ask', 'sor', 'soru-sor'], label: { tr: 'sor', en: 'ask' }, href: routes.ask().url },
     {
       names: ['contact', 'iletisim', 'iletişim'],
       label: { tr: 'iletisim', en: 'contact' },
