@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Mail\ContactMessage;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -39,6 +40,22 @@ test('a message is mailed to the owner with the sender as reply-to', function ()
         && $mail->hasReplyTo('ada@example.com', 'Ada Lovelace')
         && $mail->topic === 'mobile'
         && $mail->language === 'tr');
+});
+
+test("an empty recipient sends messages to the site's own address", function (): void {
+    $before = [env('CONTACT_RECIPIENT'), env('MAIL_FROM_ADDRESS')];
+    Env::getRepository()->set('CONTACT_RECIPIENT', '');
+    Env::getRepository()->set('MAIL_FROM_ADDRESS', 'site@example.test');
+
+    try {
+        expect(require config_path('contact.php'))->recipient->toBe('site@example.test');
+    } finally {
+        foreach (['CONTACT_RECIPIENT', 'MAIL_FROM_ADDRESS'] as $index => $name) {
+            $before[$index] === null
+                ? Env::getRepository()->clear($name)
+                : Env::getRepository()->set($name, (string) $before[$index]);
+        }
+    }
 });
 
 test('the message mail renders the sender and the text', function (): void {
