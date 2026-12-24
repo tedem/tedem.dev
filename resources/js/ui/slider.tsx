@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 /**
  * A slider with one thumb, on Radix's primitive: dragged, pressed anywhere on its track, or
  * moved with the arrow, Page, and Home/End keys. The filled part takes the text color of the
- * slider, so `text-…` tints it. The name goes on the thumb, which is what gets the focus.
+ * slider, so `text-...` tints it. The name goes on the thumb, which is what gets the focus.
  */
 export function Slider({
   className,

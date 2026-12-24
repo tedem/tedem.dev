@@ -406,7 +406,7 @@ export function AimPreview({ tools }: { tools: ReactNode }) {
   const edpi = dpiValue && sensitivityValue ? dpiValue * sensitivityValue : null;
   const cm360 = edpi ? turnLength(edpi) : null;
   const format = (value: number | null, digits: number) =>
-    value === null ? '–' : new Intl.NumberFormat(intl, { maximumFractionDigits: digits }).format(value);
+    value === null ? '-' : new Intl.NumberFormat(intl, { maximumFractionDigits: digits }).format(value);
 
   const figure = 'text-[min(2rem,9vw)]/none font-medium tracking-[-0.04em] tabular-nums md:text-[2.5rem]/none';
   const name = 'text-muted-foreground text-xs font-medium';

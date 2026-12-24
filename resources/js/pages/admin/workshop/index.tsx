@@ -205,7 +205,7 @@ export default function WorkshopIndex({ projects, notes, today, maxLength }: Wor
                     title="Delete this note?"
                     description={
                       <>
-                        <p className="text-foreground line-clamp-3">“{note.bodyEn}”</p>
+                        <p className="text-foreground line-clamp-3">"{note.bodyEn}"</p>
                         <p>It leaves the site at once and is deleted for good. This can't be undone.</p>
                       </>
                     }

@@ -994,7 +994,7 @@ html.dark:has(.admin-root) {
 
   .post-body blockquote::before {
     @apply text-muted-foreground/50 absolute top-0 -left-[0.55em] leading-[1.45];
-    content: '“';
+    content: '"';
   }
 
   .post-body blockquote > * + * {
