@@ -31,7 +31,7 @@ const STATUSES: { value: PostFilter; label: string; empty: string }[] = [
   { value: 'published', label: 'Published', empty: 'Nothing published yet.' },
 ];
 
-const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const DATE_FORMAT = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const formatDate = (iso: string | null) => (iso ? DATE_FORMAT.format(new Date(iso)) : '—');
 

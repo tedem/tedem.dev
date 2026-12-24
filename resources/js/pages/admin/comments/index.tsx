@@ -45,11 +45,11 @@ const FILTERS: { value: CommentFilter; label: string }[] = [
   { value: 'all', label: 'All' },
 ];
 
-const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
+const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
-  month: 'short',
+  month: 'long',
   year: 'numeric',
-  hour: '2-digit',
+  hour: 'numeric',
   minute: '2-digit',
 });
 

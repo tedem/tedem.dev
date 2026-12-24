@@ -361,11 +361,11 @@ function Title({ title }: { title: string }) {
 /** "2:32 PM in Istanbul", ticking; blank until the browser knows the time. */
 function Clock() {
   const t = useMessages();
-  const { city, clock } = useOwnerTime();
+  const { city, timeLabel } = useOwnerTime();
 
   return (
     <span className="text-muted-foreground text-xs font-medium tabular-nums" suppressHydrationWarning>
-      {clock ? t.welcome.post.clock(city, `${clock.hours}:${clock.minutes}`) : '\u00a0'}
+      {timeLabel ? t.welcome.post.clock(city, timeLabel) : '\u00a0'}
     </span>
   );
 }

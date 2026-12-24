@@ -157,7 +157,8 @@ const tr: Messages = {
     asleep: 'Uyuyorum; uyanınca ilk mesajını okurum',
     weekend: 'Hafta sonu; yazarsan pazartesi dönerim',
     awayFromDesk: 'Mesai dışındayım; yazarsan ilk iş dönerim',
-    workingHours: (start, end, city) => `Hafta içi genellikle ${city} saatiyle ${start}–${end} arası çalışıyorum.`,
+    workingHours: (start, end, city) => `Hafta içi genellikle ${city} saatiyle ${start}-${end} arası çalışıyorum.`,
+    range: (start, end) => `${start}-${end}`,
     weekdays: (city) => `Hafta içi, ${city} saatiyle`,
   },
 

@@ -98,9 +98,9 @@ final class PostImage
         $minutes = $post->readingMinutes();
         // "29 Kas 2026" / "November 29, 2026", as formatPostDate() writes it on the page.
         $published = $post->published_at === null ? null : (string) new IntlDateFormatter(
-            $turkish ? 'tr_TR' : 'en_GB',
+            $turkish ? 'tr_TR' : 'en_US',
             timezone: 'UTC',
-            pattern: 'd MMM y',
+            pattern: $turkish ? 'd MMM y' : 'MMMM d, y',
         )->format($post->published_at);
 
         return [

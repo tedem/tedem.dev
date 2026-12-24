@@ -10,10 +10,10 @@ import PageIntro from '@/components/site/page-intro';
 import { sectionTitle } from '@/components/site/section-header';
 import { Button } from '@/ui/button';
 import { SocialGlow } from '@/components/site/social-glow';
-import { EMAIL, formatHour, MAILTO, mailtoWithSubject, SOCIALS, WORKING_HOURS } from '@/content/profile';
+import { EMAIL, MAILTO, mailtoWithSubject, SOCIALS, WORKING_HOURS } from '@/content/profile';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useOwnerTime } from '@/hooks/use-owner-time';
-import { useMessages } from '@/i18n';
+import { formatHour, useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 
@@ -154,8 +154,9 @@ function DayBar({ hour, minutes, resting }: { hour: number | null; minutes: numb
 function Status() {
   const t = useMessages();
   const page = t.contact.page;
-  // Timezone, locale and offset come from Laravel; see use-owner-time.ts. All null until mounted.
-  const { city, offsetLabel, clock, hour, phase, isWeekend, differenceLabel } = useOwnerTime();
+  // Timezone, locale, and offset come from Laravel; see use-owner-time.ts. All null until mounted.
+  const { city, offsetLabel, clock, timeLabel, hour, phase, isWeekend, differenceLabel } = useOwnerTime();
+  const locale = useLocale();
   const time = clock && `${clock.hours}:${clock.minutes}`;
   const statuses = {
     atDesk: t.time.atDesk,
@@ -173,11 +174,11 @@ function Status() {
         {time && (
           <Sky time={time} className="top-48 right-1/2 w-[min(78%,20rem)] translate-x-1/2 md:right-1/2 xl:right-1/2" />
         )}
-        <p className="mt-8 text-[3.5rem]/none font-medium tracking-[-0.05em]">
+        <p className="mt-8 text-[3.5rem]/none font-medium tracking-[-0.05em] max-[22.5rem]:text-5xl/none">
           <span className="sr-only">{t.time.localTimeIn(city)}: </span>
-          {time ? (
+          {time && timeLabel ? (
             <time dateTime={time}>
-              <RollingDigits value={time} />
+              <RollingDigits value={timeLabel} />
             </time>
           ) : (
             '--:--'
@@ -203,7 +204,7 @@ function Status() {
         <p className="flex items-baseline justify-between gap-4 text-sm">
           <span className="text-muted-foreground">{t.contact.workingHoursLabel}</span>
           <span className="font-medium tabular-nums">
-            {formatHour(WORKING_HOURS.start)}–{formatHour(WORKING_HOURS.end)}
+            {t.time.range(formatHour(WORKING_HOURS.start, locale), formatHour(WORKING_HOURS.end, locale))}
           </span>
         </p>
         <DayBar hour={hour} minutes={Number(clock?.minutes ?? 0)} resting={isWeekend ?? false} />

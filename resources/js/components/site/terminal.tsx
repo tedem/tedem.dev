@@ -157,7 +157,7 @@ export function Terminal() {
   const routes = useRoutes();
   const { alternates } = usePage().props;
   const { resolvedAppearance, updateAppearance } = useAppearance();
-  const { city, clock, phase, offsetLabel } = useOwnerTime();
+  const { city, timeLabel, phase, offsetLabel } = useOwnerTime();
 
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
@@ -425,7 +425,7 @@ export function Terminal() {
         return print('output', t.terminal.ping[phase ?? 'away']);
       case 'date':
       case 'time':
-        return print('output', `${city} ${clock ? `${clock.hours}:${clock.minutes}` : '--:--'} (${offsetLabel})`);
+        return print('output', `${city} ${timeLabel ?? '--:--'} (${offsetLabel})`);
       case 'theme': {
         if (!['light', 'dark', 'system'].includes(rest)) return print('error', t.terminal.themeUsage);
         updateAppearance(rest as Appearance);

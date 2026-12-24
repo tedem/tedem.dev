@@ -71,13 +71,14 @@ function statusFor(publishedAt: string, now: string): PostStatus {
   return publishedAt <= now ? 'published' : 'scheduled';
 }
 
-const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+const DATE_FORMAT = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const TIME_FORMAT = new Intl.DateTimeFormat('en-US', { timeStyle: 'short', timeZone: 'UTC' });
 
 /** "November 27, 2026, at 6:30 PM" from the field's value, which already is in the app's timezone. */
 function formatLocal(value: string) {
   const date = new Date(`${value}Z`);
 
-  return Number.isNaN(date.getTime()) ? value : DATE_FORMAT.format(date);
+  return Number.isNaN(date.getTime()) ? value : `${DATE_FORMAT.format(date)}, at ${TIME_FORMAT.format(date)}`;
 }
 
 /**

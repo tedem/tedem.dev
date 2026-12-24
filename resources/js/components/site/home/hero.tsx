@@ -10,9 +10,9 @@ import { Quotes } from '@/components/site/home/quotes';
 import { Button } from '@/ui/button';
 import { formatUtcOffset, useOwnerTime } from '@/hooks/use-owner-time';
 import { useState } from 'react';
-import { useMessages, useRoutes } from '@/i18n';
+import { formatHour, formatTime, type Locale, useLocale, useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
-import { formatHour, NAME, SLEEP_HOURS, WORKING_HOURS } from '@/content/profile';
+import { NAME, SLEEP_HOURS, WORKING_HOURS } from '@/content/profile';
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowDown, ArrowRight, Coffee, Moon } from 'lucide-react';
 
@@ -21,7 +21,10 @@ import { ArrowDown, ArrowRight, Coffee, Moon } from 'lucide-react';
 /* -------------------------------------------------------------------------- */
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
-const SCALE_LABELS = ['00:00', '06:00', '12:00', '18:00'];
+const SCALE_LABELS: Record<Locale, readonly string[]> = {
+  tr: ['00.00', '06.00', '12.00', '18.00'],
+  en: ['Midnight', '6:00 AM', 'Noon', '6:00 PM'],
+};
 
 /* -------------------------------------------------------------------------- */
 /* Intro                                                                      */
@@ -181,7 +184,7 @@ function DayStrip({ currentHour, weekend }: { currentHour: number | null; weeken
       </div>
 
       <div className="text-muted-foreground mt-3 grid grid-cols-4 text-xs font-medium">
-        {SCALE_LABELS.map((label) => (
+        {SCALE_LABELS[useLocale()].map((label) => (
           <span key={label}>{label}</span>
         ))}
       </div>
@@ -198,6 +201,7 @@ function DayStrip({ currentHour, weekend }: { currentHour: number | null; weeken
 function Day() {
   const { city, offsetLabel, clock, hour, phase, differenceLabel, isWeekend } = useOwnerTime();
   const { offset } = usePage().props.time;
+  const locale = useLocale();
   const [mine, setMine] = useState(false);
   const [spinning, setSpinning] = useState(false);
   // The visitor's UTC offset in minutes (getTimezoneOffset counts the other way).
@@ -252,7 +256,7 @@ function Day() {
           <p className="text-right text-[2rem] leading-none font-medium tracking-[-0.04em] tabular-nums">
             {shown ? (
               <time dateTime={shown}>
-                <RollingDigits value={shown} />
+                <RollingDigits value={formatTime(shown, locale)} />
               </time>
             ) : (
               // Placeholder until the browser knows the time; keeps the cell from jumping.
@@ -300,7 +304,7 @@ function Day() {
         <div className="mt-auto">
           <DayStrip currentHour={hour} weekend={isWeekend ?? false} />
           <p className="text-muted-foreground mt-4 text-sm text-pretty">
-            {t.time.workingHours(formatHour(WORKING_HOURS.start), formatHour(WORKING_HOURS.end), city)}{' '}
+            {t.time.workingHours(formatHour(WORKING_HOURS.start, locale), formatHour(WORKING_HOURS.end, locale), city)}{' '}
             {t.contact.replyTime}
           </p>
         </div>

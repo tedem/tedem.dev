@@ -29,7 +29,7 @@ export const DEFAULT_LOCALE: Locale = 'tr';
 /** `label` in the language itself; `intl` is the BCP 47 tag for Intl and schema.org; `og` is Open Graph's form. */
 export const LOCALES: Record<Locale, { label: string; intl: string; og: string }> = {
   tr: { label: 'Türkçe', intl: 'tr-TR', og: 'tr_TR' },
-  en: { label: 'English', intl: 'en-GB', og: 'en_GB' },
+  en: { label: 'English', intl: 'en-US', og: 'en_US' },
 };
 
 const MESSAGES: Record<Locale, Messages> = { tr, en };
@@ -136,11 +136,29 @@ export function useSitePages(): readonly SitePage[] {
 const DATE_FORMATS = Object.fromEntries(
   Object.entries(LOCALES).map(([locale, { intl }]) => [
     locale,
-    new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
+    new Intl.DateTimeFormat(intl, {
+      day: 'numeric',
+      month: locale === 'en' ? 'long' : 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }),
   ]),
 ) as Record<Locale, Intl.DateTimeFormat>;
 
 /** "2026-11-26" -> "November 26, 2026" / "26 Kas 2026". */
 export function formatPostDate(day: string, locale: Locale) {
   return DATE_FORMATS[locale].format(new Date(`${day}T00:00:00Z`));
+}
+
+/** "15:30" -> "3:30 PM" / "15.30". */
+export function formatTime(time: string, locale: Locale) {
+  if (locale === 'tr') return time.replace(':', '.');
+
+  const [hours, minutes] = time.split(':');
+  return `${Number(hours) % 12 || 12}:${minutes} ${Number(hours) < 12 ? 'AM' : 'PM'}`;
+}
+
+/** 9 -> "9:00 AM" / "09.00". */
+export function formatHour(hour: number, locale: Locale) {
+  return formatTime(`${String(hour).padStart(2, '0')}:00`, locale);
 }
