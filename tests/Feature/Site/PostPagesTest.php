@@ -22,7 +22,7 @@ test('the posts page lists published posts, newest first', function (): void {
             ->missing('posts.0.html'));
 });
 
-test('a post page shows rendered markdown and its neighbours', function (): void {
+test('a post page shows rendered Markdown and its neighbors', function (): void {
     $older = Post::factory()->create(['published_at' => now()->subDays(3)]);
     $post = Post::factory()->create([
         'slug' => 'middle',
@@ -44,7 +44,7 @@ test('a post page shows rendered markdown and its neighbours', function (): void
             ->where('newer.slug', $newer->slug));
 });
 
-test('drafts and scheduled posts are not found', function (): void {
+test("drafts and scheduled posts aren't found", function (): void {
     $draft = Post::factory()->draft()->create();
     $scheduled = Post::factory()->scheduled()->create();
 
@@ -70,20 +70,20 @@ test('renaming a post keeps its old link working', function (): void {
     $this->get($post->url())->assertOk();
 });
 
-test('codes that are not a post are not found', function (): void {
+test("codes that aren't a post aren't found", function (): void {
     Post::factory()->create();
 
     $this->get(route('posts.show', ['slug' => 'any', 'publicId' => 'zzzzzz']))->assertNotFound();
 });
 
-test('every post gets its own six-character code when it is created', function (): void {
+test("every post gets its own six-character code when it's created", function (): void {
     $posts = Post::factory()->count(5)->create();
 
     expect($posts->pluck('public_id')->unique())->toHaveCount(5)
         ->each->toMatch('/^[A-Za-z0-9]{6}$/');
 });
 
-test('a post keeps its code when it is edited', function (): void {
+test("a post keeps its code when it's edited", function (): void {
     $post = Post::factory()->create();
     $code = $post->public_id;
 
@@ -128,7 +128,7 @@ test('a post page lists its h2 and h3 headings for the table of contents', funct
         ]));
 });
 
-test('a post page counts words, characters and parts of the post', function (): void {
+test('a post page counts words, characters, and parts of the post', function (): void {
     $post = Post::factory()->create(['body' => "## Başlık\n\nTürkiye’de çalışıyorum, end-to-end. [link](https://example.com)\n\n```php\necho 1;\n```\n\n![alt](/a.png)"]);
 
     $this->get($post->url())

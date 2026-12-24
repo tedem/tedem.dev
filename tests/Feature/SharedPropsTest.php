@@ -9,7 +9,7 @@ use Inertia\Testing\AssertableInertia as Assert;
  * resources/js/types/global.d.ts; keep both in step when one changes.
  */
 
-test('the owner clock is shared as a timezone and a UTC offset in minutes', function (): void {
+test('the owner clock is shared as a time zone and a UTC offset in minutes', function (): void {
     config(['app.timezone' => 'Europe/Istanbul']);
 
     $this->get(route('home'))
@@ -36,7 +36,7 @@ test('cookie consent from another version or malformed is ignored', function (st
         ->assertInertia(fn (Assert $page): Assert => $page->where('cookieConsent', null));
 })->with([
     'old version' => json_encode(['v' => 0, 'preferences' => true]),
-    'not json' => '{nope',
+    'not JSON' => '{nope',
     'not an object' => '"yes"',
 ]);
 

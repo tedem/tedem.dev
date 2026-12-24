@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('unknown urls render the error page with a 404', function (): void {
+test('unknown URLs render the error page with a 404', function (): void {
     $this->get('/this-page-does-not-exist')
         ->assertNotFound()
         ->assertInertia(fn (Assert $page): Assert => $page
@@ -14,7 +14,7 @@ test('unknown urls render the error page with a 404', function (): void {
             ->has('appUrl'));
 });
 
-test('the error page has the asset version of the other pages, so leaving it is not a full load', function (): void {
+test("the error page has the asset version of the other pages, so leaving it isn't a full load", function (): void {
     $version = null;
     $this->get('/')->assertInertia(function (Assert $page) use (&$version): void {
         $version = $page->toArray()['version'];
@@ -56,13 +56,13 @@ test('server errors keep the debug screen when debug is on', function (): void {
         ->assertSee('Boom');
 });
 
-test('json requests keep a json error body', function (): void {
+test('JSON requests keep a JSON error body', function (): void {
     $this->getJson('/this-page-does-not-exist')
         ->assertNotFound()
         ->assertJsonStructure(['message']);
 });
 
-test('an unknown url gets the error page in the language of its path', function (string $url, string $locale): void {
+test('an unknown URL gets the error page in the language of its path', function (string $url, string $locale): void {
     $this->get($url)
         ->assertNotFound()
         ->assertSee("<html lang=\"{$locale}\"", false)

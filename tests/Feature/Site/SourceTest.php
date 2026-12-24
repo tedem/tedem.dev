@@ -17,7 +17,7 @@ it('links each Laravel part in the footer to a file that uses it', function (): 
     foreach ($parts as [, $name, $file]) {
         expect(base_path($file))->toBeFile()
             ->and(str_contains(mb_strtolower((string) file_get_contents(base_path($file))), mb_strtolower($name)))
-            ->toBeTrue("{$file} does not mention {$name}.");
+            ->toBeTrue("{$file} doesn't mention {$name}.");
     }
 });
 

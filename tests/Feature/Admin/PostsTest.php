@@ -11,7 +11,7 @@ test('guests are sent to the login page', function (): void {
     $this->get(route('admin.posts.index'))->assertRedirect(route('login'));
 });
 
-test('users without admin rights cannot manage posts', function (): void {
+test("users without admin rights can't manage posts", function (): void {
     $this->actingAs(User::factory()->create());
 
     $this->get(route('admin.posts.index'))->assertForbidden();
@@ -55,7 +55,7 @@ test('admins can create a post, with the slug taken from the title', function ()
     $response->assertRedirect(route('admin.posts.edit', $post));
 });
 
-test('the public id cannot be set from the form', function (): void {
+test("the public ID can't be set from the form", function (): void {
     $post = Post::factory()->create();
     $code = $post->public_id;
     $this->actingAs(User::factory()->admin()->create());
@@ -93,7 +93,7 @@ test('slugs from Turkish titles keep their words', function (string $title, stri
     'version numbers' => ['PHP 8.6 & Laravel 13', 'php-8-6-laravel-13'],
 ]);
 
-test('a typed slug is normalised by the same rules', function (): void {
+test('a typed slug is normalized by the same rules', function (): void {
     $this->actingAs(User::factory()->admin()->create());
 
     $this->post(route('admin.posts.store'), [
@@ -189,7 +189,7 @@ test('admins can delete a post', function (): void {
     expect(Post::query()->count())->toBe(0);
 });
 
-test('the preview renders markdown like the public page', function (): void {
+test('the preview renders Markdown like the public page', function (): void {
     $this->actingAs(User::factory()->admin()->create());
 
     $this->postJson(route('admin.posts.preview'), ['body' => "## Title\n\n- [x] done\n\n```php\necho 1;\n```"])

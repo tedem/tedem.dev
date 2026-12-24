@@ -14,7 +14,7 @@ test('it grants and revokes admin rights', function (): void {
     expect($user->refresh()->is_admin)->toBeFalse();
 });
 
-test('granting verifies the email address, revoking leaves it verified', function (): void {
+test('granting verifies the email address, and revoking leaves it verified', function (): void {
     $user = User::factory()->unverified()->create(['email' => 'owner@example.com']);
 
     $this->artisan('admin:grant', ['email' => 'owner@example.com'])
@@ -26,7 +26,7 @@ test('granting verifies the email address, revoking leaves it verified', functio
     expect($user->refresh()->hasVerifiedEmail())->toBeTrue();
 });
 
-test('revoking does not verify an unverified email address', function (): void {
+test("revoking doesn't verify an unverified email address", function (): void {
     $user = User::factory()->unverified()->create(['email' => 'reader@example.com', 'is_admin' => true]);
 
     $this->artisan('admin:grant', ['email' => 'reader@example.com', '--revoke' => true])->assertSuccessful();
@@ -37,6 +37,6 @@ test('it fails for an unknown email', function (): void {
     $this->artisan('admin:grant', ['email' => 'nobody@example.com'])->assertFailed();
 });
 
-test('new accounts are not admins', function (): void {
+test("new accounts aren't admins", function (): void {
     expect(User::factory()->create()->is_admin)->toBeFalse();
 });

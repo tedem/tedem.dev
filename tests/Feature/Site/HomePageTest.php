@@ -12,7 +12,7 @@ test('the home page can be rendered', function (): void {
         ->assertInertia(fn (Assert $page): Assert => $page->component('site/home'));
 });
 
-test('site pages share only statuses that have not expired, oldest first', function (): void {
+test("site pages share only statuses that haven't expired, oldest first", function (): void {
     Status::factory()->expired()->create(['body' => 'Gone']);
     Status::factory()->create(['body' => 'Second', 'created_at' => now()->subHour()]);
     Status::factory()->create(['body' => 'First', 'created_at' => now()->subHours(3)]);
@@ -25,7 +25,7 @@ test('site pages share only statuses that have not expired, oldest first', funct
             ->where('statuses.1.body', 'Second'));
 });
 
-test('admin pages do not load statuses', function (): void {
+test("admin pages don't load statuses", function (): void {
     Status::factory()->create();
 
     $this->actingAs(User::factory()->admin()->create())

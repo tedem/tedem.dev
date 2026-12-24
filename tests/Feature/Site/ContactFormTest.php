@@ -57,7 +57,7 @@ test('the English form says which language the message came in', function (): vo
     Mail::assertQueued(ContactMessage::class, fn (ContactMessage $mail): bool => $mail->language === 'en');
 });
 
-test('a message needs a name, an email address, a known topic and a few words', function (array $overrides, string $field): void {
+test('a message needs a name, an email address, a known topic, and a few words', function (array $overrides, string $field): void {
     Mail::fake();
 
     $this->post(route('contact.store'), validMessage($overrides))->assertSessionHasErrors($field);
@@ -94,7 +94,7 @@ test('a sender is held to a few messages a minute', function (): void {
     Mail::assertQueuedCount(2);
 });
 
-test('a message that cannot be sent is reported as failed', function (): void {
+test("a message that can't be sent is reported as failed", function (): void {
     // A mail server that refuses the connection; the sync queue sends during the request.
     config([
         'queue.default' => 'sync',
@@ -127,7 +127,7 @@ test('the WhatsApp button is answered with the wa.me link', function (): void {
         ->assertHeader('X-Inertia-Location', 'https://wa.me/905551234567?text='.rawurlencode('Merhaba Medet, bir proje hakkında yazıyorum.'));
 });
 
-test('the WhatsApp link cannot be fetched with a plain visit', function (): void {
+test("the WhatsApp link can't be fetched with a plain visit", function (): void {
     config(['contact.whatsapp' => '905551234567']);
 
     $this->get('/contact/whatsapp')->assertStatus(405);

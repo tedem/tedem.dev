@@ -20,7 +20,7 @@ function atom(string $time): string
     return Date::parse($time)->toAtomString();
 }
 
-test('the feed is an atom document', function (): void {
+test('the feed is an Atom document', function (): void {
     $this->get(route('feed'))
         ->assertOk()
         ->assertHeader('Content-Type', 'application/atom+xml; charset=UTF-8');
@@ -80,7 +80,7 @@ test('an entry is updated only by changes after it went out', function (string $
     'edited later' => ['2026-11-21 10:00:00', '2026-11-21 10:00:00'],
 ]);
 
-test('the feed keeps the latest twenty posts', function (): void {
+test('the feed keeps the latest 20 posts', function (): void {
     Post::factory()->count(21)->create();
 
     expect(feed('feed')->xpath('a:entry'))->toHaveCount(20);

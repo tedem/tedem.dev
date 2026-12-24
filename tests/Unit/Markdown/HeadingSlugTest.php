@@ -9,7 +9,7 @@ use App\Markdown\MarkdownRenderer;
  * capital "İ" must not leave a combining dot (U+0307) behind.
  */
 
-test('a heading starting with a dotted capital gets a plain id', function (string $heading, string $id): void {
+test('a heading starting with a dotted capital gets a plain ID', function (string $heading, string $id): void {
     $html = (new MarkdownRenderer)->render("## {$heading}");
 
     preg_match('/<h2 id="([^"]*)"/', $html, $match);
@@ -28,7 +28,7 @@ test('other headings keep their letters', function (): void {
         ->toContain('id="iso-ve-ılık"');
 });
 
-test('the id is on the heading, not on the hidden "#" link', function (): void {
+test('the ID is on the heading, not on the hidden "#" link', function (): void {
     $html = (new MarkdownRenderer)->render('## MariaDB');
 
     expect($html)->toContain('<h2 id="mariadb">')

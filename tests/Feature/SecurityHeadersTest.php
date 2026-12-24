@@ -14,7 +14,7 @@ test('pages send the security headers', function (string $header, string $value)
     $this->get(route('home'))->assertHeader($header, $value);
 })->with('security headers');
 
-test('404s for unknown urls send the security headers', function (string $header, string $value): void {
+test('404s for unknown URLs send the security headers', function (string $header, string $value): void {
     $this->get('/this-page-does-not-exist')->assertNotFound()->assertHeader($header, $value);
 })->with('security headers');
 
@@ -27,18 +27,18 @@ test('the permissions policy leaves passkeys and the clipboard allowed', functio
         ->not->toContain('clipboard');
 });
 
-test('hsts is sent over https in production', function (): void {
+test('HSTS is sent over HTTPS in production', function (): void {
     app()->detectEnvironment(fn (): string => 'production');
 
     $this->get('https://localhost/')->assertHeader('Strict-Transport-Security', 'max-age=31536000');
 });
 
-test('hsts is not sent over plain http', function (): void {
+test("HSTS isn't sent over plain HTTP", function (): void {
     app()->detectEnvironment(fn (): string => 'production');
 
     $this->get('http://localhost/')->assertHeaderMissing('Strict-Transport-Security');
 });
 
-test('hsts is not sent outside production', function (): void {
+test("HSTS isn't sent outside production", function (): void {
     $this->get('https://localhost/')->assertHeaderMissing('Strict-Transport-Security');
 });

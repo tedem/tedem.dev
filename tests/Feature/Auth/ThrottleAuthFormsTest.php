@@ -21,7 +21,7 @@ test('registration allows five attempts a minute per IP', function (): void {
         ->assertRedirect();
 });
 
-test('registration allows twenty attempts an hour per IP', function (): void {
+test('registration allows 20 attempts an hour per IP', function (): void {
     foreach (range(1, 4) as $minute) {
         foreach (range(1, 5) as $attempt) {
             $this->post(route('register.store'))->assertRedirect();
@@ -49,7 +49,7 @@ test('password reset links allow five requests a minute per IP', function (): vo
     $this->post(route('password.email'), ['email' => 'nobody7@example.com'])->assertRedirect();
 });
 
-test('other auth forms are not throttled by it', function (): void {
+test("other auth forms aren't throttled by it", function (): void {
     foreach (range(1, 8) as $attempt) {
         $this->get(route('register'))->assertOk();
     }

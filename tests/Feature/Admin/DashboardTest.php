@@ -53,7 +53,7 @@ test('users who may not manage posts only get the account shortcuts', function (
             ->where('pendingComments', null));
 });
 
-test('the pending comment count is not shared outside the admin', function (): void {
+test("the pending comment count isn't shared outside the admin", function (): void {
     Comment::factory()->for(Post::factory())->pending()->create();
 
     $this->actingAs(User::factory()->admin()->create())

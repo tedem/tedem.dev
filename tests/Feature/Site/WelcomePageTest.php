@@ -60,12 +60,12 @@ test('only the GitHub page asks for the contribution calendar', function (): voi
     $this->get('/github')->assertInertia(fn (Assert $page): Assert => $page->where('contributions.total', 1));
 });
 
-test('an address that is no platform is not a welcome page', function (): void {
+test("an address that is no platform isn't a welcome page", function (): void {
     $this->get('/facebook')->assertNotFound();
     $this->get('/en/facebook')->assertNotFound();
 });
 
-test("now is what the admin wrote, in the page's language", function (): void {
+test("\"Now\" is what the admin wrote, in the page's language", function (): void {
     $this->travelTo('2026-12-13 10:00:00');
 
     CurrentWork::query()->create([
