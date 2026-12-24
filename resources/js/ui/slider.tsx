@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 export function Slider({
   className,
   'aria-label': label,
-  'aria-labelledby': labelledBy,
+  'aria-labelledby': labeledBy,
   'aria-valuetext': valueText,
   ...props
 }: ComponentProps<typeof SliderPrimitive.Root> & { 'aria-valuetext'?: string }) {
@@ -28,7 +28,7 @@ export function Slider({
       </SliderPrimitive.Track>
       <SliderPrimitive.Thumb
         aria-label={label}
-        aria-labelledby={labelledBy}
+        aria-labelledby={labeledBy}
         aria-valuetext={valueText}
         className="focus-visible:ring-ring focus-visible:ring-offset-background block h-5 w-7 cursor-grab rounded-full bg-white shadow-[0_2px_8px_rgb(0_0_0/0.28),0_0_0_0.5px_rgb(0_0_0/0.12)] transition-[scale] duration-200 outline-none hover:scale-105 focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-115 active:cursor-grabbing motion-reduce:transition-none"
       />

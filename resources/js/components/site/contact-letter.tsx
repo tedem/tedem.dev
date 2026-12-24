@@ -103,8 +103,8 @@ export function Stamp({ topic, ready }: { topic: Topic | ''; ready: boolean }) {
 export const fieldBox =
   'relative rounded-lg border border-field bg-background/50 transition-[border-color,box-shadow] duration-300 focus-within:border-(--tint) focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--tint)_22%,transparent),0_12px_36px_-12px_color-mix(in_oklab,var(--tint)_60%,transparent)] has-aria-invalid:border-destructive has-aria-invalid:focus-within:border-destructive has-aria-invalid:focus-within:shadow-[0_0_0_4px_color-mix(in_oklab,var(--destructive)_20%,transparent)]';
 
-/** A tick that is drawn once what it stands by is right. */
-export function Tick({ shown }: { shown: boolean }) {
+/** A check mark that is drawn once what it stands by is right. */
+export function CheckMark({ shown }: { shown: boolean }) {
   return (
     <span
       aria-hidden="true"
@@ -146,7 +146,7 @@ export function LetterField({
           {label}
         </label>
       </span>
-      <Tick shown={valid} />
+      <CheckMark shown={valid} />
     </div>
   );
 }
