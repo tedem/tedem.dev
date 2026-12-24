@@ -10,7 +10,6 @@ const tr: LegalDocuments = {
     title: LEGAL_TITLES.tr.privacy,
     description:
       'tedem.dev’in hangi kişisel verileri, neden ve ne kadar süreyle işlediği ve bu verilerle ilgili hakların.',
-    path: 'gizlilik',
     updated: '2026-12-24',
     summary: [
       'Reklam yok, izleyici yok. Ziyaretler Cloudflare Web Analytics ile çerezsiz ve seni tanımadan sayılır; yazılar da aynı şekilde yalnızca toplam okunma sayılarını tutar.',
@@ -209,7 +208,6 @@ const tr: LegalDocuments = {
   terms: {
     title: LEGAL_TITLES.tr.terms,
     description: 'tedem.dev’i kullanma kuralları: içerik sahipliği, kabul edilebilir kullanım, hesaplar ve sorumluluk.',
-    path: 'koşullar',
     updated: '2026-11-28',
     summary: [
       'Siteyi okumak ücretsiz; lütfen adil kullan.',

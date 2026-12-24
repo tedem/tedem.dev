@@ -11,7 +11,6 @@ const en = {
   privacy: {
     title: LEGAL_TITLES.en.privacy,
     description: 'What personal data tedem.dev handles, why, for how long, and your rights over it.',
-    path: 'privacy',
     updated: '2026-12-24',
     summary: [
       'No advertising and no trackers. Visits are counted with Cloudflare Web Analytics, which uses no cookies and does not identify you; posts keep only a total read count, the same way.',
@@ -220,7 +219,6 @@ const en = {
   terms: {
     title: LEGAL_TITLES.en.terms,
     description: 'The rules for using tedem.dev: content ownership, acceptable use, accounts and liability.',
-    path: 'terms',
     updated: '2026-11-28',
     summary: [
       'The site is free to read; please use it fairly.',
