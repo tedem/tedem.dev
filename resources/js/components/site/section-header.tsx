@@ -25,7 +25,7 @@ type SectionHeaderProps = {
 };
 
 /**
- * How every section opens: a small mono label, the title set large, and the description
+ * How every section opens: a small label, the title set large, and the description
  * under it in a smaller, softer size.
  */
 export default function SectionHeader({ id, eyebrow, title, description, action, className }: SectionHeaderProps) {

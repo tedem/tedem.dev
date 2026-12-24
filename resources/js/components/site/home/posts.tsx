@@ -79,7 +79,7 @@ export default function Posts({ latest }: { latest: readonly PostSummary[] }) {
               className={cn(index === 0 && latest.length % 2 === 1 && 'md:max-lg:col-span-full')}
             />
           ))}
-          {/* Fills the row when there are fewer than three posts, so no rule is left open. */}
+          {/* Fills the row when there are fewer than three posts, so the row stays complete. */}
           {latest.length < 3 && (
             <li aria-hidden="true" className="max-lg:hidden" style={{ gridColumn: `span ${3 - latest.length}` }} />
           )}

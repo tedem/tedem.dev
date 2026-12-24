@@ -96,7 +96,7 @@ final class FortifyServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($throttleKey);
         });
 
-        // Registration stays open, so bots are slowed per IP: a burst limit and an hourly cap.
+        // When registration is open, bots are slowed per IP: a burst limit and an hourly cap.
         // The keys differ because limits that share a key share one counter.
         RateLimiter::for('register', fn (Request $request): array => [
             Limit::perMinute(5)->by('minute|'.$request->ip()),

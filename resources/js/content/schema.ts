@@ -20,7 +20,7 @@ export type ProductSchema = {
   url: string | null;
   description: string;
   image?: string;
-  /** What it runs on: an operating system for an app, the software a theme is for. */
+  /** What it runs on: an operating system for an app, the software a theme or a package is for. */
   platform?: string;
 };
 
@@ -99,7 +99,7 @@ export function buildSchema({
     description,
     inLanguage: language,
     isPartOf: { '@id': websiteId },
-    // A profile page is about the person; every other page is still authored by them.
+    // A profile page is about the person; every other page only names them in `about`.
     ...(pageType === 'ProfilePage' ? { mainEntity: { '@id': personId } } : { about: { '@id': personId } }),
     // A post is an article in its own right: headline, dates and author.
     ...(pageType === 'BlogPosting' && article

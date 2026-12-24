@@ -22,7 +22,7 @@ const GITHUB = SOCIALS.find((social) => social.label === 'GitHub');
 const LONE_OF_TWO = FEATURED_PROJECTS.length % 2 === 1;
 const LAST_ROW = FEATURED_PROJECTS.length % COLUMNS;
 
-/** Cells that fill the last row of a grid of `count` from lg, so no rule is left open. */
+/** Cells that fill the last row of a grid of `count` from lg, so the row stays complete. */
 function Filler({ count }: { count: number }) {
   const open = (COLUMNS - (count % COLUMNS)) % COLUMNS;
 

@@ -44,7 +44,7 @@ function listUrl(status: PostFilter, locale: Locale | null) {
   return index({ query }).url;
 }
 
-/** "All · Türkçe · English": which language's posts the list shows. */
+/** "All languages · Türkçe · English": which language's posts the list shows. */
 function LanguageFilter({ filter }: { filter: PostsPageProps['filter'] }) {
   const options: { value: Locale | null; label: string }[] = [
     { value: null, label: 'All languages' },

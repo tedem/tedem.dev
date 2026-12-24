@@ -187,8 +187,8 @@ export function useMarkdownKeys(textarea: RefObject<HTMLTextAreaElement | null>,
 }
 
 /**
- * The button row. One tab stop: arrow keys move between the buttons (the ARIA toolbar
- * pattern), so tabbing from the title into the body is not twenty presses long.
+ * The button row. One tab stop: Arrow keys move between the buttons (the ARIA toolbar
+ * pattern), so tabbing from the title into the body isn't 14 presses long.
  */
 export function MarkdownToolbar({
   textarea,

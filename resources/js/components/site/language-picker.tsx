@@ -30,8 +30,8 @@ function useLanguages() {
 }
 
 /**
- * The header's language menu: a globe and the current language, opening a flat, ruled
- * panel with both languages, the current one ticked. The room in the button is a part of the
+ * The header's language menu: a globe and the current language, opening a glass
+ * panel with both languages, the current one checked. The room in the button is a part of the
  * gutter, 12px at its sides and 8px between, so it gives way with enlarged text.
  */
 export function LanguageMenu() {

@@ -8,8 +8,8 @@ import { ArrowUpRight, BookMarked, Star } from 'lucide-react';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 
 /*
- * The cells of the home page's repositories, each one link, laid out like the post cells beside
- * them (components/site/home/posts.tsx), and the badges that say whether a product is out.
+ * The cells of the home page's repositories, each one link, laid out like the post cells
+ * (components/site/home/posts.tsx), and the badges that say whether a product is out.
  */
 
 const body = cn(cell, 'group flex h-full w-full flex-col');

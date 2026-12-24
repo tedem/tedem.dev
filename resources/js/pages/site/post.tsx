@@ -19,10 +19,10 @@ import { ArrowRight, ListTree, Rss } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 /*
- * One post, laid out like a printed page in a frame: ruled edges, a header with the
- * title, a summary and labelled details, then the text with a sidebar beside it on wide
- * screens (contents, reading progress, author, sharing, subscribing), each part split off
- * by a rule. After it: the comments and more posts, in the same frame. The text itself
+ * One post, laid out like a printed page on the canvas: a header with the
+ * title, a summary, and labeled details, then the text with a sidebar beside it on wide
+ * screens (contents, reading progress, author, sharing, subscribing), all of it on
+ * cards. After it: the comments and more posts, on cards too. The text itself
  * is styled by .post-body in app.css; the HTML comes from App\Markdown\MarkdownRenderer,
  * and only admins can write posts.
  */

@@ -27,7 +27,7 @@ final class WelcomeController extends Controller
 {
     private const int LATEST_POSTS = 3;
 
-    /** As on the home page: with the four products, two fill the second row of three. */
+    /** As on the home page: Beside the strip's text, two repositories fill a row of three. */
     private const int LATEST_REPOSITORIES = 2;
 
     public function __invoke(

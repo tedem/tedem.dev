@@ -3,7 +3,7 @@ import type { LegalDocumentKey } from '@/i18n/legal/types';
 
 /*
  * Just the names of the legal documents, for the links to them on every page (footer,
- * comment form). Kept apart from the full texts so those load only with the legal page;
+ * comment form, contact form). Kept apart from the full texts so those load only with the legal page;
  * the documents take their titles from here.
  */
 

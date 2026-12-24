@@ -14,7 +14,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table): void {
-            // Who may manage posts. Registration stays open, so new accounts start without it;
+            // Who may manage posts. Registration can be open, so new accounts start without it;
             // grant it with `php artisan admin:grant {email}`.
             $table->boolean('is_admin')->default(false)->after('password');
         });

@@ -16,8 +16,8 @@ final class HomeController extends Controller
     private const int LATEST_POSTS = 3;
 
     /**
-     * Repositories after the featured projects in the home page's projects section: with
-     * the four products, two fill the second row of three.
+     * Repositories on a strip of their own under the featured projects. Beside the strip's
+     * text, two of them fill a row of three.
      */
     private const int LATEST_REPOSITORIES = 2;
 

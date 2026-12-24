@@ -22,11 +22,6 @@ const en = {
     getInTouch: 'Get in touch',
   },
 
-  /**
-   * Path names shown after "~/" in navigation and section headings. Decoration only:
-   * the URLs themselves are English in both languages (/about, /en/about).
-   */
-
   language: { label: 'Language' },
 
   common: {

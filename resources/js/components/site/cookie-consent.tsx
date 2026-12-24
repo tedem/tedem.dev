@@ -38,7 +38,7 @@ const focusRing =
 /* Parts                                                                      */
 /* -------------------------------------------------------------------------- */
 
-/** The small mono label that opens the banner and the dialog, like the cell labels on the home page. */
+/** The small label that opens the banner and the dialog, like the cell labels on the home page. */
 function Eyebrow({ className }: { className?: string }) {
   const t = useMessages();
 

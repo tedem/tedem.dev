@@ -735,8 +735,8 @@
 /*
  * The public site's surfaces, as Apple's platforms layer them: a soft canvas, content on
  * raised cards of their own (--surface), controls of glass floating over both. Scoped with
- * :has() to pages that render the site layout (.site-root), menus and dialogs included,
- * so the admin keeps its own flat, square look.
+ * :has() to pages that render the site layout (.site-root) or the admin's (.admin-root), menus and dialogs included,
+ * so a page without either keeps the plain tokens above.
  */
 /* The public site and the admin share the Liquid Glass canvas: a gray ground, opaque
    white cards for content, glass for controls. */
@@ -1188,7 +1188,6 @@ html.dark:has(.admin-root) {
   }
 }
 
-/* The reading line's one pulse when a post has been read to the end (pages/site/post.tsx). */
 /* The status line's light, from one end of the pill to the other, then a rest. */
 @keyframes status-drift {
   0% {

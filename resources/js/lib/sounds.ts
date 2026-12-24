@@ -58,7 +58,7 @@ function noise(context: AudioContext, at: number, length: number, frequency: num
   source.start(at);
 }
 
-/** A short falling tone. */
+/** A short tone that glides from one pitch to another. */
 function tone(context: AudioContext, at: number, from: number, to: number, length: number, volume: number) {
   const oscillator = context.createOscillator();
   oscillator.type = 'sine';

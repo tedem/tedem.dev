@@ -55,7 +55,6 @@ foreach (Locale::cases() as $locale) {
             // Both legal pages share one component; the copy lives in resources/js/i18n/legal.
             Route::inertia('terms-of-service', 'site/legal', ['document' => 'terms'])->name('terms');
             Route::inertia('privacy-policy', 'site/legal', ['document' => 'privacy'])->name('privacy');
-            // The same for everyone, like the crawler files below: no session, no cookies.
             // The page a platform's bio links to (tedem.dev/x); only the platforms listed match.
             Route::get('{platform}', WelcomeController::class)
                 ->whereIn('platform', WelcomePlatform::values())

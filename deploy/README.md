@@ -133,12 +133,12 @@ Once per server. **Next to another site, skip to
 
 Google Cloud → Compute Engine → VM instances → **Create instance**:
 
-| Setting      | Value                                    | Why                                                                                                    |
-| ------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Region       | `europe-west` (near most visitors)       | Latency to the origin; Cloudflare covers the rest.                                                     |
-| Machine type | **e2-medium** (2 vCPU, 4 GB) or larger   | A deploy runs `npm ci` and two Vite builds (about 1 GB at peak) beside PHP-FPM, PostgreSQL and SSR.    |
-| Boot disk    | **Debian 13 (trixie)**, balanced, 20 GB+ | The site itself needs a few GB (`node_modules`, builds, logs); the rest leaves room for a second site. |
-| Firewall     | **Allow HTTP** and **Allow HTTPS**       | Opens TCP 80 and 443. SSH (22) is open by default. UDP 443 for HTTP/3 comes next.                      |
+| Setting          | Value                                              | Why                                                                                                    |
+| ---------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **Region**       | a `europe-west` region (near most visitors)        | Latency to the origin; Cloudflare covers the rest.                                                     |
+| **Machine type** | **e2-medium** (2 vCPU, 4 GB) or larger             | A deploy runs `npm ci` and two Vite builds (about 1 GB at peak) beside PHP-FPM, PostgreSQL, and SSR.   |
+| **Boot disk**    | **Debian 13 (trixie)**, balanced, 20 GB+           | The site itself needs a few GB (`node_modules`, builds, logs); the rest leaves room for a second site. |
+| **Firewall**     | **Allow HTTP traffic** and **Allow HTTPS traffic** | Opens TCP 80 and 443. SSH (22) is open by default. UDP 443 for HTTP/3 comes next.                      |
 
 Two sites on one server need 4 GB at least; a third, 8 GB (e2-standard-2).
 
@@ -167,8 +167,8 @@ metadata), then bring the system up to date and let it install security updates 
 ```bash
 sudo apt update && sudo apt full-upgrade -y
 sudo apt install -y unattended-upgrades
-sudo dpkg-reconfigure -plow unattended-upgrades     # answer Yes
-timedatectl                                         # Time zone: Etc/UTC (the app counts in UTC)
+sudo dpkg-reconfigure -plow unattended-upgrades     # answer "Yes"
+timedatectl                                         # Time zone: Etc/UTC (the app sets its own: Europe/Istanbul)
 ```
 
 Debian's security updates then install every day; `sudo reboot` after a kernel update
@@ -480,8 +480,8 @@ curl -skI --resolve tedem.dev:443:127.0.0.1 -H 'Accept-Encoding: br' https://ted
 curl -sk --resolve unknown.example:443:127.0.0.1 https://unknown.example/; echo "exit $?"
 ```
 
-- `200`: nginx, PHP-FPM, the app and the database answer.
-- `1`: the home page arrives rendered, heading and all (without SSR it has none until
+- `200`: nginx, PHP-FPM, and the app answer.
+- `1`: The home page arrives rendered, heading and all (without SSR it has none until
   JavaScript runs).
 - `200` for the login page: the page with the largest headers gets through nginx (a `502`
   here is the header-size limit, see [Troubleshooting](#troubleshooting)).
@@ -537,8 +537,8 @@ only, through the hosts file. Nothing changes for visitors, and the certificate 
 
    ```bash
    echo '127.0.0.1 tedem.dev www.tedem.dev' | sudo tee -a /etc/hosts
-   for path in / /about /projects /posts /contact /terms-of-service /privacy-policy /feed.xml \
-     /en /en/about /en/projects /en/posts /en/contact /en/terms-of-service /en/privacy-policy /en/feed.xml \
+   for path in / /about /projects /projects/settiny /projects/alpine /posts /contact /terms-of-service /privacy-policy /feed.xml \
+     /en /en/about /en/projects /en/projects/settiny /en/projects/alpine /en/posts /en/contact /en/terms-of-service /en/privacy-policy /en/feed.xml \
      /sitemap.xml /robots.txt /up; do
      curl -s -o /dev/null -w "%{http_code} $path\n" "https://tedem.dev$path"
    done
@@ -838,7 +838,7 @@ database now and then: a backup that was never restored is not known to work.
 
 ### Monitoring
 
-- **Uptime**: `https://tedem.dev/up` answers 200 when the app and its database work. Add it
+- **Uptime**: `https://tedem.dev/up` answers `200` when the app works. Add it
   to an uptime monitor (UptimeRobot, Better Stack) that alerts you.
 - **Errors**: `storage/logs/laravel-*.log`; there is no error tracker.
 - **Certificate**: certbot renews 30 days before expiry; Let's Encrypt no longer mails, so
@@ -851,29 +851,29 @@ database now and then: a backup that was never restored is not known to work.
 
 - Security updates install on their own ([1.3](#13-first-login-and-updates)). Reboot when
   `/var/run/reboot-required` exists; every service comes back by itself.
-- Other updates, PHP's minor releases among them: `sudo apt update && sudo apt upgrade`, then
+- Other updates, PHP's patch releases among them: `sudo apt update && sudo apt upgrade`, then
   check the site.
-- Node.js and PHP major versions change with the code (`composer.json`, `package.json`):
-  install the new one next to the old, move the pool and unit over, deploy, then remove it.
+- New major versions of Node.js and new minor ones of PHP change with the code (`composer.json`, `package.json`):
+  Install the new one next to the old, move the pool and unit over, deploy, then remove it.
 
 ## Troubleshooting
 
-| Symptom                                       | Likely cause                                         | What to do                                                                                            |
-| --------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Cloudflare error 521 or 522                   | nginx down, or the firewall closes 443               | `systemctl status nginx`; the VM's HTTPS firewall box                                                 |
-| Cloudflare error 526                          | the certificate expired or does not cover the name   | `sudo certbot certificates`; renew ([3.4](#34-after-the-switch))                                      |
-| 502 Bad Gateway                               | PHP-FPM pool down, or headers too large              | `systemctl status php8.6-fpm`; `/var/log/nginx/error.log` names the cause                             |
-| The maintenance page stays                    | a `deploy:update` step failed                        | read its output, fix, run it again; `php artisan up` brings the site back as it is                    |
-| Pages arrive empty until JavaScript runs      | the SSR server is down                               | `php artisan inertia:check-ssr`, `journalctl -u tedem-ssr`                                            |
-| No password-reset or contact form email       | mail is not set up, or Resend refused it             | check `storage/logs/laravel.log`; [Contact form and WhatsApp](#contact-form-and-whatsapp)             |
-| A `.env` change does nothing                  | the config is cached                                 | `php artisan optimize`                                                                                |
-| "Permission denied" in `storage/`             | a command ran as root or your user                   | run Artisan as `deploy`; `sudo chown -R deploy:www-data /var/www/tedem.dev/storage`                   |
-| Share images fail (500 on `/og/posts/…`)      | `node` missing, or `storage/app/og` not writable     | `node -v` as `deploy`; the permissions line above                                                     |
-| The projects page shows an old list           | GitHub unreachable, rate limited or token expired    | the log's `GitHub repositories could not be fetched.` line ([Token](#token))                          |
-| No contribution calendar on the projects page | no `GITHUB_TOKEN`, or GitHub never answered with it  | set the token ([Token](#token)); the log's `GitHub contributions could not be fetched.` line says why |
-| Browser stays on `h2` with the proxy off      | UDP 443 closed, or no `quic reuseport` on the server | the firewall rule of [1.1](#11-create-the-vm); `grep -Rl 'quic reuseport' /etc/nginx/sites-enabled/`  |
-| A deploy is killed (exit code 137)            | out of memory during the build                       | `free -h`: add swap ([1.4](#14-swap)) or a larger machine; deploy one site at a time                  |
-| `git fetch` asks for a password or fails      | the deploy key or `~/.ssh/config` entry is missing   | `ssh -T git@github-tedem` as `deploy` should greet you by repository                                  |
+| Symptom                                       | Likely cause                                         | What to do                                                                                           |
+| --------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Cloudflare error 521 or 522                   | nginx down, or the firewall closes 443               | `systemctl status nginx`; the VM's HTTPS firewall box                                                |
+| Cloudflare error 526                          | the certificate expired or doesn't cover the name    | `sudo certbot certificates`; renew ([3.4](#34-after-the-switch))                                     |
+| 502 Bad Gateway                               | PHP-FPM pool down, or headers too large              | `systemctl status php8.6-fpm`; `/var/log/nginx/error.log` names the cause                            |
+| The maintenance page stays                    | a `deploy:update` step failed                        | read its output, fix, run it again; `php artisan up` brings the site back as it is                   |
+| Pages arrive empty until JavaScript runs      | the SSR server is down                               | `php artisan inertia:check-ssr`, `journalctl -u tedem-ssr`                                           |
+| No password-reset or contact form email       | mail isn't set up, or Resend refused it              | check `storage/logs/laravel-*.log`; [Contact form and WhatsApp](#contact-form-and-whatsapp)          |
+| A `.env` change does nothing                  | the config is cached                                 | `php artisan optimize`                                                                               |
+| "Permission denied" in `storage/`             | a command ran as root or your user                   | run Artisan as `deploy`; `sudo chown -R deploy:www-data /var/www/tedem.dev/storage`                  |
+| Share images fail (`500` on `/og/posts/...`)  | `node` missing, or `storage/app/og` not writable     | `node -v` as `deploy`; the permissions line above                                                    |
+| The projects page shows an old list           | GitHub unreachable, rate limited, or token expired   | the log's "GitHub repositories couldn't be fetched." line ([Token](#token))                          |
+| No contribution calendar on the projects page | no `GITHUB_TOKEN`, or GitHub never answered with it  | set the token ([Token](#token)); the log's "GitHub contributions couldn't be fetched." line says why |
+| Browser stays on `h2` with the proxy off      | UDP 443 closed, or no `quic reuseport` on the server | the firewall rule of [1.1](#11-create-the-vm); `grep -Rl 'quic reuseport' /etc/nginx/sites-enabled/` |
+| A deploy is killed (exit code 137)            | out of memory during the build                       | `free -h`: Add swap ([1.4](#14-swap)) or a larger machine; deploy one site at a time                 |
+| `git fetch` asks for a password or fails      | the deploy key or `~/.ssh/config` entry is missing   | `ssh -T git@github-tedem` as `deploy` should greet you by repository                                 |
 
 ## Removing the site
 

@@ -13,7 +13,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Statuses: short lines the home page shows like a story for a day. Posting one puts it up
+ * Statuses: short lines the site shows like a story for a day. Posting one puts it up
  * at once; deleting takes it down early. Expired ones stay listed here.
  */
 final class StatusController extends Controller
