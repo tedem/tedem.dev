@@ -17,6 +17,7 @@ const en = {
       'The server keeps short-lived logs (IP address, page, browser) for security; they are deleted after 14 days.',
       'Only the cookies the site needs; if you allow it, your preferences such as the theme are remembered too.',
       'If you write to me by email, through the contact form, or on WhatsApp, your message is used only to reply to you; form messages aren’t kept on the site.',
+      'On the question page, your name and email are optional. Your email address is used only to send you the answer and is deleted once that is sent.',
     ],
     sections: [
       {
@@ -66,6 +67,18 @@ const en = {
                   'While the post is online, or until you ask for removal',
                 ],
                 [
+                  'Questions from the question page: your question, the note color you pick, the page’s language, whether it may be published, and, if you give them, your name and email address',
+                  'Reading and answering your question, sending you the answer by email once if you want that, and, unless you asked for it to stay private, publishing the question, your name if given, and the answer on the site; the email address is never shown.',
+                  'Your request for an answer (KVKK art. 5/2-c, GDPR art. 6(1)(b)); legitimate interest for moderation',
+                  'The email address until the answer is sent or the question is deleted; the rest until the question is deleted or you ask for removal',
+                ],
+                [
+                  'Form limits: when you use the contact form, the comment form, or the question page, your IP address and how many times you sent something; not linked to your message.',
+                  'Stopping spam and too many messages in a short time',
+                  'Legitimate interest (KVKK art. 5/2-f, GDPR art. 6(1)(f))',
+                  'The count is valid for one day; an expired record is deleted at the latest when the site is next updated.',
+                ],
+                [
                   'Read counts: your IP address and browser, together with the post, hashed one way with a random key that is made for the day and deleted the next; the IP address itself isn’t stored.',
                   'When you really read a post (staying on it for a while and scrolling into it), adding one to its total read count, counting the same person once a day',
                   'Legitimate interest (KVKK art. 5/2-f, GDPR art. 6(1)(f))',
@@ -88,6 +101,7 @@ const en = {
           },
           'Personal data isn’t used for automated decisions or profiling.',
           'Once approved, a comment and the name you gave are public on the post’s page; comments that aren’t approved are deleted.',
+          'Once answered, a question, the name you gave, if any, and the answer are public on the question page. If you tick “Don’t publish it, answer only me”, none of them is published.',
         ],
       },
       {
@@ -164,7 +178,7 @@ const en = {
             list: [
               'Hosting: The site runs on a virtual server at Google Cloud Platform, which processes the data above only to run that server.',
               'Network and security: Every request to the site passes through Cloudflare’s network before it reaches the server. Cloudflare processes your IP address and request details to serve the site quickly from a location near you, cache its files, and block attacks. If a page fails to load, your browser may report the error to Cloudflare (Network Error Logging). It also counts visits with Cloudflare Web Analytics: Cloudflare adds a small script, loaded from static.cloudflareinsights.com, to every page, and your browser sends the visit statistics described above to tedem.dev, where Cloudflare receives them. Cloudflare adds no cookies and processes the data only to provide these services.',
-              'Email: Messages you send are stored by my email provider. Messages from the contact form reach me as an email sent through Resend, which processes them only to deliver them.',
+              'Email: Messages you send are stored by my email provider. Messages from the contact form reach me as an email sent through Resend, and an answer to your question is sent to you the same way; Resend processes them only to deliver them.',
               'WhatsApp: If you press the WhatsApp button, you move to WhatsApp (Meta), whose own privacy policy covers what you write there. Your phone number and messages are used only to reply to you.',
               'Authorities: only when the law requires it',
             ],
@@ -219,7 +233,7 @@ const en = {
   terms: {
     title: LEGAL_TITLES.en.terms,
     description: 'The rules for using tedem.dev: content ownership, acceptable use, accounts, and liability.',
-    updated: '2026-11-28',
+    updated: '2026-12-24',
     summary: [
       'The site is free to read; please use it fairly.',
       'Posts and design are mine; quote them with a link back.',
@@ -286,6 +300,14 @@ const en = {
             ],
           },
           'You keep the rights to what you write and are responsible for it. By sending a comment, you allow it to be shown, with the name you gave, on the site. To have one of your comments removed, write to {email}.',
+        ],
+      },
+      {
+        id: 'questions',
+        title: 'Questions',
+        blocks: [
+          'The rules for comments apply on the question page too. Questions may go unanswered or be deleted without a reason; before one is published, typos may be corrected and personal details taken out.',
+          'By sending a question, you allow it to be shown on the site with its answer, and with your name if you gave one, unless you asked for it to stay private. To have it removed, write to {email}.',
         ],
       },
       {

@@ -7,14 +7,16 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Comment;
 use App\Models\Post;
+use App\Models\Question;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The admin home: what needs attention (comments waiting for approval, drafts) and how
- * the posts are doing. Users who may not manage posts only get the account shortcuts.
+ * The admin home: what needs attention (comments waiting for approval, questions waiting for
+ * an answer, drafts) and how the posts are doing. Users who may not manage posts only get the
+ * account shortcuts.
  */
 final class DashboardController extends Controller
 {
@@ -34,6 +36,7 @@ final class DashboardController extends Controller
                 'scheduled' => Post::query()->where('published_at', '>', $now)->count(),
                 'drafts' => Post::query()->whereNull('published_at')->count(),
                 'pendingComments' => Comment::query()->pending()->count(),
+                'pendingQuestions' => Question::query()->pending()->count(),
                 'reads' => (int) Post::query()->sum('reads'),
                 'topPosts' => Post::query()
                     ->published()

@@ -54,8 +54,8 @@ const TRAILING_PUNCTUATION = /[.,;:!?'")\]}]+$/u;
 /** Reader-written links: not endorsed (ugc, nofollow), and the new tab can't reach back. */
 const UGC_REL = 'ugc nofollow noopener noreferrer';
 
-/** A comment body with its web addresses turned into links. Everything else stays text. */
-function Linkified({ text }: { text: string }) {
+/** A text with its web addresses turned into links, by default a reader's. Everything else stays text. */
+export function Linkified({ text, rel = UGC_REL }: { text: string; rel?: string }) {
   const parts: ReactNode[] = [];
   let last = 0;
 
@@ -73,7 +73,7 @@ function Linkified({ text }: { text: string }) {
         key={start}
         href={url}
         target="_blank"
-        rel={UGC_REL}
+        rel={rel}
         className={cn(
           'text-foreground decoration-foreground/30 hover:decoration-foreground underline underline-offset-4',
           focusRing,

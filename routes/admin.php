@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\AnswerQuestionController;
 use App\Http\Controllers\Admin\ApproveCommentController;
 use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\CommentReplyController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Admin\CurrentWorkController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PostPreviewController;
+use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Admin\Settings\ProfileController;
 use App\Http\Controllers\Admin\Settings\SecurityController;
 use App\Http\Controllers\Admin\StatusController;
@@ -56,6 +58,9 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::post('comments/{comment}/replies', CommentReplyController::class)->name('comments.reply');
             Route::patch('comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
             Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+
+            Route::resource('questions', QuestionController::class)->only(['index', 'update', 'destroy']);
+            Route::put('questions/{question}/answer', AnswerQuestionController::class)->name('questions.answer');
         });
     });
 });

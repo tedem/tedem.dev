@@ -14,6 +14,7 @@ use App\Http\Controllers\Site\PostController;
 use App\Http\Controllers\Site\PostImageController;
 use App\Http\Controllers\Site\PostReadController;
 use App\Http\Controllers\Site\ProjectController;
+use App\Http\Controllers\Site\QuestionController;
 use App\Http\Controllers\Site\RobotsController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\WelcomeController;
@@ -46,6 +47,8 @@ foreach (Locale::cases() as $locale) {
             Route::post('posts/{slug}/{publicId}/comments', [CommentController::class, 'store'])
                 ->where(['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'publicId' => '[A-Za-z0-9]+'])
                 ->name('posts.comments.store');
+            Route::get('ask', [QuestionController::class, 'index'])->name('ask');
+            Route::post('ask', [QuestionController::class, 'store'])->name('ask.store');
             Route::get('contact', [ContactController::class, 'show'])->name('contact');
             Route::post('contact', [ContactController::class, 'store'])->name('contact.store');
             // Posted, not linked: The number is only ever in this answer (see the controller).

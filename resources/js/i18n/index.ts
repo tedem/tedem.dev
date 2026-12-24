@@ -4,7 +4,9 @@ import * as routesTr from '@/routes';
 import * as routesEn from '@/routes/en';
 import { show as showEn } from '@/routes/en/posts';
 import { store as storeCommentEn } from '@/routes/en/posts/comments';
+import { store as storeQuestionEn } from '@/routes/en/ask';
 import { store as storeContactEn, whatsapp as whatsappEn } from '@/routes/en/contact';
+import { store as storeQuestionTr } from '@/routes/ask';
 import { store as storeContactTr, whatsapp as whatsappTr } from '@/routes/contact';
 import { show as showTr } from '@/routes/posts';
 import { alpine as alpineTr, settiny as settinyTr } from '@/routes/projects';
@@ -41,12 +43,14 @@ type SiteRoutes = {
   projectsSettiny: () => { url: string };
   projectsAlpine: () => { url: string };
   posts: () => { url: string };
+  ask: () => { url: string };
   contact: () => { url: string };
   terms: () => { url: string };
   privacy: () => { url: string };
   feed: () => { url: string };
   post: (args: { slug: string; publicId: string }) => { url: string };
   comment: (args: { slug: string; publicId: string }) => { url: string };
+  askStore: () => { url: string };
   contactStore: () => { url: string };
   contactWhatsapp: () => { url: string };
 };
@@ -59,12 +63,14 @@ const ROUTES: Record<Locale, SiteRoutes> = {
     projectsSettiny: settinyTr,
     projectsAlpine: alpineTr,
     posts: routesTr.posts,
+    ask: routesTr.ask,
     contact: routesTr.contact,
     terms: routesTr.terms,
     privacy: routesTr.privacy,
     feed: routesTr.feed,
     post: showTr,
     comment: storeCommentTr,
+    askStore: storeQuestionTr,
     contactStore: storeContactTr,
     contactWhatsapp: whatsappTr,
   },
@@ -75,12 +81,14 @@ const ROUTES: Record<Locale, SiteRoutes> = {
     projectsSettiny: settinyEn,
     projectsAlpine: alpineEn,
     posts: routesEn.posts,
+    ask: routesEn.ask,
     contact: routesEn.contact,
     terms: routesEn.terms,
     privacy: routesEn.privacy,
     feed: routesEn.feed,
     post: showEn,
     comment: storeCommentEn,
+    askStore: storeQuestionEn,
     contactStore: storeContactEn,
     contactWhatsapp: whatsappEn,
   },
@@ -129,6 +137,19 @@ export function useSitePages(): readonly SitePage[] {
     { label: t.nav.posts, href: routes.posts().url },
     { label: t.nav.contact, href: routes.contact().url },
   ];
+}
+
+/**
+ * The same pages and the question page before the last one, for the header and the footer. It
+ * isn't one of the five: The phone's tab bar has no room for a sixth, and `extra` lets the header
+ * leave it out where the window is narrow.
+ */
+export function useNavigationPages(): readonly (SitePage & { extra?: boolean })[] {
+  const t = useMessages();
+  const routes = useRoutes();
+  const pages = useSitePages();
+
+  return [...pages.slice(0, -1), { label: t.nav.ask, href: routes.ask().url, extra: true }, ...pages.slice(-1)];
 }
 
 // UTC on both ends: "2026-11-26" is a calendar day, not an instant, and must not shift

@@ -13,6 +13,7 @@ const tr: Messages = {
     about: 'Hakkımda',
     projects: 'Projeler',
     posts: 'Yazılar',
+    ask: 'Soru sor',
     contact: 'İletişim',
     main: 'Ana menü',
     menu: 'Gezinme menüsü',
@@ -793,6 +794,110 @@ const tr: Messages = {
       ],
       elsewhereEyebrow: 'Hesaplar',
       elsewhereTitle: 'Başka yerlerde de varım.',
+    },
+  },
+
+  /** The question page (pages/site/ask.tsx, components/site/ask). */
+  ask: {
+    title: 'Bana bir soru sor.',
+    description:
+      'Merak ettiğin ne varsa: kısa ya da uzun, kolay ya da zor. Doğru anı ya da doğru cümleyi beklemen gerekmiyor.',
+    /** Under the title; each must stay true of what the site does. */
+    promises: ['Adını yazman gerekmez', 'Sorunu önce yalnızca ben okurum', 'İstersen hiç yayımlanmaz'],
+    anonymous: 'İsimsiz',
+    form: {
+      title: 'Aklında ne var?',
+      body: 'Sorun',
+      placeholder: 'Hep merak etmişimdir…',
+      idea: 'Fikir ver',
+      /** Questions for those who don't know where to begin. */
+      ideas: [
+        'Yazılıma nasıl başladın?',
+        'Bir yerde tıkandığında ne yaparsın?',
+        'Bugün sıfırdan başlasan önce ne öğrenirdin?',
+        'Hiç bırakmayı düşündüğün oldu mu?',
+        'Tek başına ürün çıkarmanın en zor yanı ne?',
+        'Settiny nasıl ortaya çıktı?',
+        'Vazgeçemediğin araç hangisi, neden?',
+        'Başladığım projeyi nasıl bitiririm?',
+      ],
+      color: 'Kâğıdının rengi',
+      colors: { yellow: 'Sarı', pink: 'Pembe', violet: 'Mor', blue: 'Mavi', green: 'Yeşil' },
+      /** One of these beside the button, as the question grows. */
+      cheer: {
+        empty: 'Acele yok.',
+        started: 'Güzel gidiyor, devam et.',
+        ready: 'Hazır. Olduğu gibi gönderebilirsin.',
+      },
+      name: 'Adın (isteğe bağlı)',
+      nameHint: 'Boş bırakırsan sorun “İsimsiz” görünür.',
+      email: 'E-posta (isteğe bağlı)',
+      emailPrivate: 'E-posta',
+      emailHint: 'Cevaplayınca bir kez yazarım, sonra adresini silerim.',
+      private: 'Sitede yayımlama, yalnızca bana yaz',
+      privateHint: 'Cevabım yalnızca e-postana gelir.',
+      characters: (count: number, max: number) => `${count.toLocaleString('tr-TR')}/${max.toLocaleString('tr-TR')}`,
+      notice:
+        'Cevaplarsam sorun, yazdıysan adınla birlikte bu sayfada yayımlanır. Neyi, ne kadar sakladığım {privacy}nda yazıyor.',
+      noticePrivate: 'Sorun da cevabım da sitede yayımlanmaz. Neyi, ne kadar sakladığım {privacy}nda yazıyor.',
+      submit: 'Kavanoza at',
+      sending: 'Gönderiliyor…',
+      errors: {
+        body: (min: number, max: number) => `Sorun ${min} ile ${max.toLocaleString('tr-TR')} karakter arasında olmalı.`,
+        name: 'Adın en fazla 80 karakter olabilir.',
+        email: 'Geçerli bir e-posta adresi yaz.',
+        emailPrivate: 'Cevabı yalnızca sana yazabilmem için e-posta adresin gerekiyor.',
+        throttled: 'Biraz hızlı gittin. Bir süre sonra tekrar dener misin?',
+        unreachable: 'Siteye ulaşılamadı. Yazdıkların duruyor; bağlantını kontrol edip tekrar dene.',
+        unexpected: 'Sorun gönderilemedi. Yazdıkların duruyor; biraz sonra tekrar dene.',
+      },
+    },
+    sent: {
+      title: (name: string) => (name ? `İyi ki sordun, ${name}.` : 'İyi ki sordun.'),
+      text: 'Sorun kavanozda, bana ulaştı.',
+      page: 'Cevaplarsam ikisini de bu sayfada bulursun.',
+      email: 'Cevaplarsam e-postana yazarım, bu sayfada da bulursun.',
+      private: 'Cevaplarsam yalnızca e-postana yazarım; burada görünmez.',
+      again: 'Bir soru daha sor',
+    },
+    jar: {
+      label: 'Soru kavanozu',
+      title: (count: number) => (count === 0 ? 'Kavanoz seni bekliyor.' : `${count} soru cevaplandı.`),
+      empty: 'Henüz cevaplanmış soru yok. Beyaz kâğıtlarda fikirler var; renkli ilk kâğıt seninki olsun.',
+      text: 'Birini çek, bakalım kim ne sormuş.',
+      pull: 'Bir tane çek',
+      another: 'Bir tane daha çek',
+      idea: 'Bir fikir çek',
+    },
+    answers: {
+      eyebrow: 'Cevaplar',
+      title: 'Sorulanlar ve cevaplarım.',
+      description: 'En yenisi en üstte. Belki seninki çoktan sorulmuştur.',
+      more: (count: number) => `${count} soru daha göster`,
+    },
+    steps: {
+      eyebrow: 'İçin rahat olsun',
+      title: 'Sorduktan sonra ne olur?',
+      description: 'Sürpriz yok. Sorunun yolu şöyle.',
+      items: [
+        {
+          title: 'Önce yalnızca ben görürüm',
+          text: 'Sorun yönetim panelime düşer, sitede görünmez. IP adresin soruyla birlikte saklanmaz.',
+        },
+        {
+          title: 'Okurum, cevabımı yazarım',
+          text: 'Her soruyu kendim okurum. Hepsini cevaplayamayabilirim; cevaplamadıklarım yayımlanmaz.',
+        },
+        {
+          title: 'Kararı sen verirsin',
+          text: 'Cevap bu sayfada yayımlanır ya da istediysen yalnızca e-postana gelir. Fikrini değiştirirsen bana yaz, kaldırırım.',
+        },
+      ],
+    },
+    invite: {
+      title: 'Bir sorun mu var?',
+      text: 'Proje olması gerekmez. Merak ettiğini yaz, istersen adını bile verme.',
+      action: 'Soru sor',
     },
   },
 

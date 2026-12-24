@@ -74,6 +74,39 @@ export type AdminComment = {
 
 export type CommentFilter = 'pending' | 'approved' | 'all';
 
+/** The paper a question on /ask is written on. */
+export type NoteColor = 'yellow' | 'pink' | 'violet' | 'blue' | 'green';
+
+/** An answered question as the public page gets it (App\Models\Question::toPublic()). */
+export type AnsweredQuestion = {
+  id: number;
+  /** Null when asked without a name. */
+  name: string | null;
+  body: string;
+  color: NoteColor;
+  answer: string;
+  /** "2026-12-24" */
+  answeredAt: string;
+};
+
+/** A question in the admin list. Dates are ISO 8601. */
+export type AdminQuestion = {
+  id: number;
+  locale: Locale;
+  name: string | null;
+  /** Null when none was given, and once the answer was sent to it. */
+  email: string | null;
+  body: string;
+  isPrivate: boolean;
+  answer: string | null;
+  createdAt: string;
+  answeredAt: string | null;
+  /** Where it stands on the site; null while it's unanswered, or private. */
+  url: string | null;
+};
+
+export type QuestionFilter = 'pending' | 'answered' | 'all';
+
 /** Where a paginated admin list stands (App\Http\Controllers\Admin\CommentController). */
 export type AdminPagination = {
   page: number;

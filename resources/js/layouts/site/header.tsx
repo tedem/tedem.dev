@@ -6,7 +6,7 @@ import { DraggableMark } from '@/components/site/draggable-mark';
 import { StatusStory } from '@/components/site/status-story';
 import { Button } from '@/ui/button';
 import { WORDMARK } from '@/content/profile';
-import { useMessages, useRoutes, useSitePages } from '@/i18n';
+import { type SitePage, useMessages, useNavigationPages, useRoutes, useSitePages } from '@/i18n';
 import { useGlidingPill } from '@/hooks/use-gliding-pill';
 import { useReadingSection } from '@/hooks/use-reading-section';
 import type { Post, PostHeading } from '@/types';
@@ -47,9 +47,8 @@ function isActive(href: string, path: string, isHome: boolean) {
   return path === target || path.startsWith(`${target}/`);
 }
 
-/** The position of the current page in the bars' list, null when it isn't one of them (404, legal pages). */
-function useCurrentPage() {
-  const pages = useSitePages();
+/** The position of the current page in a bar's list, null when it isn't one of them (404, legal pages). */
+function useCurrentPage(pages: readonly SitePage[]) {
   const { url } = usePage();
   const path = url.split(/[?#]/)[0];
   const current = pages.findIndex(({ href }, index) => isActive(href, path, index === 0));
@@ -155,14 +154,14 @@ function Logo({ reading }: { reading: boolean }) {
 }
 
 function NavigationLinks({ className }: { className?: string }) {
-  const navigation = useSitePages();
-  const current = useCurrentPage();
+  const navigation = useNavigationPages();
+  const current = useCurrentPage(navigation);
   const pill = useGlidingPill(current);
 
   return (
     <>
       {/* Keyed by position: the same elements in both languages, which the pill counts on. */}
-      {navigation.map(({ label, href }, index) => (
+      {navigation.map(({ label, href, extra }, index) => (
         <Link
           prefetch
           key={index}
@@ -174,6 +173,7 @@ function NavigationLinks({ className }: { className?: string }) {
               ? 'text-foreground'
               : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5 active:bg-foreground/10',
             focusRing,
+            extra && 'max-xl:hidden',
             className,
           )}
         >
@@ -361,7 +361,7 @@ const TAB_ICONS: readonly LucideIcon[] = [House, UserRound, FolderGit2, Newspape
 export function TabBar() {
   const t = useMessages();
   const pages = useSitePages();
-  const current = useCurrentPage();
+  const current = useCurrentPage(pages);
   const pill = useGlidingPill(current);
 
   return (

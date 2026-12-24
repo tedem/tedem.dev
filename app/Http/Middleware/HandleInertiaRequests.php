@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\Locale;
 use App\Models\Comment;
+use App\Models\Question;
 use App\Models\Status;
 use App\Support\CookieConsent;
 use Illuminate\Http\Request;
@@ -57,6 +58,10 @@ final class HandleInertiaRequests extends Middleware
             // Comments waiting for approval, for the admin sidebar's badge; null outside the admin.
             'pendingComments' => fn (): ?int => $request->routeIs('admin.*') && $request->user()?->can('manage-posts')
                 ? Comment::query()->pending()->count()
+                : null,
+            // Questions waiting for an answer, for the badge beside them there.
+            'pendingQuestions' => fn (): ?int => $request->routeIs('admin.*') && $request->user()?->can('manage-posts')
+                ? Question::query()->pending()->count()
                 : null,
             // The owner's statuses still up, for the story on the header's logo; none in the admin.
             'statuses' => fn (): array => $request->routeIs('admin.*')

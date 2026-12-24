@@ -123,4 +123,4 @@ A corner inside another is the outer one less the distance between them, so the 
 
 ## What stands outside
 
-Drawings and playthings are pictures, measured by what they show: the product drawings and live scenes, the screens in the hero, the terminal (it counts in characters), the logo game, the clock, and the contact form's stamp. The test names their files. What stands around them follows this page.
+Drawings and playthings are pictures, measured by what they show: the product drawings and live scenes, the screens in the hero, the terminal (it counts in characters), the logo game, the clock, the question jar, and the contact form's stamp. The test names their files. What stands around them follows this page.
