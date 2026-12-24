@@ -23,7 +23,7 @@ export default function DeleteUser() {
     <SettingsSection title="Delete account" description="Delete your account and all of its resources">
       <div className="border-destructive/30 bg-destructive/[0.03] flex flex-col items-start gap-6 rounded-xl border p-4">
         <div className="flex flex-col gap-2">
-          <p className="text-destructive text-sm font-medium">This cannot be undone</p>
+          <p className="text-destructive text-sm font-medium">This can't be undone</p>
           <p className="text-muted-foreground text-sm">Your account and everything in it are deleted for good.</p>
         </div>
 

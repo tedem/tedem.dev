@@ -87,7 +87,7 @@ final readonly class GitHubRepositories
 
             return $repositories;
         } catch (Throwable $throwable) {
-            Log::warning('GitHub repositories could not be fetched.', ['exception' => $throwable->getMessage()]);
+            Log::warning("GitHub repositories couldn't be fetched.", ['exception' => $throwable->getMessage()]);
 
             /** @var list<Repository> */
             return Cache::get(self::LAST_KNOWN_KEY, []);

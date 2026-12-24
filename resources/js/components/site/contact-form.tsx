@@ -16,7 +16,7 @@ import {
 import { Button } from '@/ui/button';
 import { EMAIL } from '@/content/profile';
 import { useMessages, useRoutes } from '@/i18n';
-import { useLegalTitles } from '@/i18n/legal/titles';
+import { useLegalNames } from '@/i18n/legal/titles';
 import { launchConfetti } from '@/lib/confetti';
 import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
@@ -85,7 +85,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 function Notice() {
   const t = useMessages();
   const routes = useRoutes();
-  const legal = useLegalTitles();
+  const legal = useLegalNames();
 
   return t.contact.form.notice.split(/(\{privacy\})/).map((part, index) => (
     <Fragment key={index}>
@@ -358,8 +358,8 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
         {/* Native radios, drawn as chips: Arrow keys move between them as usual. */}
         <fieldset aria-describedby={errors.topic ? `${id}-topic-error` : undefined}>
           <legend className="text-sm font-medium">{copy.topic}</legend>
-          {/* One row only where the card itself is wide enough for every name; the page's width does
-              not tell, as the card shares it with the column beside it from lg. */}
+          {/* One row only where the card itself is wide enough for every name; the page's width doesn't
+              tell, as the card shares it with the column beside it from lg. */}
           <div className="@container mt-2">
             <div className="grid grid-cols-2 gap-2 @lg:grid-cols-3 @2xl:grid-cols-6">
               {TOPICS.map((option) => {

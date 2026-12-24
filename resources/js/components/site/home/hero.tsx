@@ -324,7 +324,7 @@ export default function Hero() {
   return (
     <section id="hero" aria-labelledby="hero-title" className="relative isolate overflow-x-clip">
       {/* Open on the canvas, as every other page starts (page-intro.tsx), on the columns of the
-          cards that follow: from lg the status stands over the first, the words over the second. */}
+          cards that follow: From lg the status stands over the first, the words over the second. */}
       <Container
         className={cn('opening flex flex-col gap-6 pb-10 lg:grid lg:grid-cols-7 lg:gap-x-4 lg:pb-12', PAGE_TOP)}
       >

@@ -8,11 +8,22 @@ import type { LegalDocumentKey } from '@/i18n/legal/types';
  */
 
 export const LEGAL_TITLES: Record<Locale, Record<LegalDocumentKey, string>> = {
-  tr: { privacy: 'Gizlilik Politikası', terms: 'Kullanım Koşulları' },
-  en: { privacy: 'Privacy Policy', terms: 'Terms of Service' },
+  tr: { privacy: 'Gizlilik politikası', terms: 'Kullanım koşulları' },
+  en: { privacy: 'Privacy policy', terms: 'Terms of service' },
 };
 
-/** The legal documents' names in the current page's language. */
+/** The same names inside a sentence, where they aren't titles. */
+const LEGAL_NAMES: typeof LEGAL_TITLES = {
+  tr: { privacy: 'gizlilik politikası', terms: 'kullanım koşulları' },
+  en: { privacy: 'privacy policy', terms: 'terms of service' },
+};
+
+/** The legal documents' titles in the current page's language. */
 export function useLegalTitles(): Record<LegalDocumentKey, string> {
   return LEGAL_TITLES[useLocale()];
+}
+
+/** Their names inside a sentence, such as a form's notice. */
+export function useLegalNames(): Record<LegalDocumentKey, string> {
+  return LEGAL_NAMES[useLocale()];
 }

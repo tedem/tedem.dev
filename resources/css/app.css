@@ -929,7 +929,7 @@ html.dark:has(.admin-root) {
   }
 
   /* Shown only on hover, so on touch screens it would be an unseen target at the end of
-     every heading: leave it out there. */
+     every heading: Leave it out there. */
   @media (hover: none) {
     .post-body .heading-permalink {
       @apply hidden;
@@ -1033,7 +1033,7 @@ html.dark:has(.admin-root) {
   }
 
   /* The copy button: an icon in a circle, concentric with the bar's right corner. On touch
-     screens the bar grows to 44px, so the box does not cut the button's touch area. */
+     screens the bar grows to 44px, so the box doesn't cut the button's touch area. */
   .post-body .code-block-bar button {
     @apply touch-hit hover:bg-muted hover:text-foreground focus-visible:ring-ring flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset data-copied:text-emerald-600 dark:data-copied:text-emerald-400;
   }

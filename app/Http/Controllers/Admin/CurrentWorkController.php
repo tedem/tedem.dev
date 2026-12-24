@@ -46,7 +46,7 @@ final class CurrentWorkController extends Controller
             }
         });
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Now updated.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('"Now" updated.')]);
 
         return back();
     }
@@ -55,7 +55,7 @@ final class CurrentWorkController extends Controller
     {
         CurrentWork::query()->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Now cleared.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('"Now" cleared.')]);
 
         return back();
     }

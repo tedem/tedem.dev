@@ -613,8 +613,8 @@ export function Terminal() {
               : 'top-[20%] translate-y-0 sm:max-w-2xl',
           )}
         >
-          {/* The window's title bar: drag it to move the window, double-click it to zoom. Its
-              measures are the Mac's own: 16px corners, 14px lights, the folder and the title
+          {/* The window's title bar: Drag it to move the window, double-click it to zoom. Its
+              measures are the Mac's own: 16px corners, 14px lights, and the folder and the title
               beside them; the light / dark switch on the right is the site's. */}
           <div
             onPointerDown={onBarPointerDown}

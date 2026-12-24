@@ -44,11 +44,11 @@ const tr: LegalDocuments = {
                   'Zorunlu çerezler',
                   'Oturum, formları sahte isteklere karşı koruma, çerez tercihini hatırlama',
                   'Meşru menfaat; sitenin çalışması için zorunlu',
-                  'Aşağıdaki Çerezler bölümüne bak',
+                  'Aşağıdaki “Çerezler” bölümüne bak',
                 ],
                 [
                   'Tercihler (çerez ve tarayıcının yerel depolaması): tema, sesler, terminal görünümü ve hangi durumları gördüğün',
-                  'Seçtiklerini ziyaretler arasında hatırlamak. Tema çerezi dışındakiler yalnızca tarayıcında kalır, sunucuya gönderilmez',
+                  'Seçtiklerini ziyaretler arasında hatırlamak. Tema çerezi dışındakiler yalnızca tarayıcında kalır, sunucuya gönderilmez.',
                   'Açık rızan (KVKK md. 5/1, GDPR md. 6(1)(a))',
                   '1 yıl ya da rızanı geri alana kadar',
                 ],
@@ -60,24 +60,24 @@ const tr: LegalDocuments = {
                 ],
                 [
                   'Yorumlar: adın, e-posta adresin ve yorumun',
-                  'Yorumu incelendikten sonra adınla yayımlamak; e-posta adresi hiçbir zaman gösterilmez, yalnızca sana özelden yanıt vermek ya da kötüye kullanımla ilgilenmek için kullanılır',
+                  'Yorumu incelendikten sonra adınla yayımlamak; e-posta adresi hiçbir zaman gösterilmez, yalnızca sana özelden yanıt vermek ya da kötüye kullanımla ilgilenmek için kullanılır.',
                   'Yayımlanma talebin (KVKK md. 5/2-c, GDPR md. 6(1)(b)); moderasyon için meşru menfaat',
                   'Yazı yayında kaldıkça ya da kaldırılmasını isteyene kadar',
                 ],
                 [
-                  'Okunma sayısı: IP adresin ve tarayıcı bilgin, yazıyla birlikte, o güne özel ve ertesi gün silinen rastgele bir anahtarla tek yönlü özetlenir (hash); IP adresinin kendisi saklanmaz',
+                  'Okunma sayısı: IP adresin ve tarayıcı bilgin, yazıyla birlikte, o güne özel ve ertesi gün silinen rastgele bir anahtarla tek yönlü özetlenir (hash); IP adresinin kendisi saklanmaz.',
                   'Bir yazıyı gerçekten okuduğunda (sayfada bir süre kalıp yazının bir kısmını geçtiğinde) toplam okunma sayısını bir artırmak, aynı kişiyi aynı gün bir kez saymak',
                   'Meşru menfaat (KVKK md. 5/2-f, GDPR md. 6(1)(f))',
-                  'Özet 2 gün; yazının toplam okunma sayısı kalıcıdır ama kimseyle ilişkilendirilemez',
+                  'Özet 2 gün; yazının toplam okunma sayısı kalıcıdır ama kimseyle ilişkilendirilemez.',
                 ],
                 [
-                  'Ziyaret istatistikleri: açtığın sayfa (sorgu dizesi olmadan), geldiğin sayfa, tarayıcın, işletim sistemin ve cihaz türün, ülken ve sayfanın ne kadar hızlı yüklendiği. Çerez ya da tanımlayıcı kullanılmaz; ziyaretler seninle ilişkilendirilemez',
+                  'Ziyaret istatistikleri: açtığın sayfa (sorgu dizesi olmadan), geldiğin sayfa, tarayıcın, işletim sistemin ve cihaz türün, ülken ve sayfanın ne kadar hızlı yüklendiği. Çerez ya da tanımlayıcı kullanılmaz; ziyaretler seninle ilişkilendirilemez.',
                   'Siteye kaç kişinin geldiğini, hangi sayfaların okunduğunu ve sitenin ne kadar hızlı olduğunu görmek',
                   'Meşru menfaat (KVKK md. 5/2-f, GDPR md. 6(1)(f))',
-                  'Cloudflare tüm kayıtları 7 gün, sonra yaklaşık %10’luk bir örneklemi tutar; istatistikler en fazla 6 ay geriye gider',
+                  'Cloudflare tüm kayıtları 7 gün, sonra yaklaşık %10’luk bir örneklemi tutar; istatistikler en fazla 6 ay geriye gider.',
                 ],
                 [
-                  'Hesap verileri, yalnızca kayıt olursan: ad, e-posta, parola (özetlenmiş olarak), iki adımlı doğrulama ve passkey verileri',
+                  'Hesap verileri, yalnızca kayıt olursan: ad, e-posta, parola (özetlenmiş olarak), iki adımlı doğrulama ve geçiş anahtarı verileri',
                   'Yönetim paneline giriş',
                   'Sözleşmenin kurulması ve ifası (KVKK md. 5/2-c, GDPR md. 6(1)(b))',
                   'Hesap silinene kadar',
@@ -151,28 +151,28 @@ const tr: LegalDocuments = {
         blocks: [
           {
             list: [
-              'Barındırma: site, Google Cloud Platform üzerindeki bir sanal sunucuda çalışır; Google yukarıdaki verileri yalnızca bu sunucuyu çalıştırmak için işler.',
-              'Ağ ve güvenlik: siteye gelen her istek, sunucuya ulaşmadan önce Cloudflare’in ağından geçer. Cloudflare; IP adresini ve istek bilgilerini siteyi sana yakın bir noktadan hızlı sunmak, dosyaları önbellekte tutmak ve saldırıları engellemek için işler. Bir sayfa yüklenemezse tarayıcın bu hatayı (Network Error Logging) Cloudflare’e bildirebilir. Ziyaretleri de Cloudflare Web Analytics ile sayar: Cloudflare her sayfaya static.cloudflareinsights.com’dan yüklenen küçük bir script ekler; tarayıcın yukarıda anlatılan ziyaret istatistiklerini tedem.dev’e gönderir ve Cloudflare bunları orada alır. Cloudflare çerez eklemez ve verileri yalnızca bu hizmetler için işler.',
-              'E-posta: gönderdiğin mesajlar e-posta sağlayıcımda saklanır. İletişim formundan gelen mesajlar bana Resend üzerinden e-posta olarak iletilir; Resend onları yalnızca bu gönderim için işler.',
+              'Barındırma: Site, Google Cloud Platform üzerindeki bir sanal sunucuda çalışır; Google yukarıdaki verileri yalnızca bu sunucuyu çalıştırmak için işler.',
+              'Ağ ve güvenlik: Siteye gelen her istek, sunucuya ulaşmadan önce Cloudflare’in ağından geçer. Cloudflare; IP adresini ve istek bilgilerini siteyi sana yakın bir noktadan hızlı sunmak, dosyaları önbellekte tutmak ve saldırıları engellemek için işler. Bir sayfa yüklenemezse tarayıcın bu hatayı (Network Error Logging) Cloudflare’e bildirebilir. Ziyaretleri de Cloudflare Web Analytics ile sayar: Cloudflare her sayfaya static.cloudflareinsights.com’dan yüklenen küçük bir script ekler; tarayıcın yukarıda anlatılan ziyaret istatistiklerini tedem.dev’e gönderir ve Cloudflare bunları orada alır. Cloudflare çerez eklemez ve verileri yalnızca bu hizmetler için işler.',
+              'E-posta: Gönderdiğin mesajlar e-posta sağlayıcımda saklanır. İletişim formundan gelen mesajlar bana Resend üzerinden e-posta olarak iletilir; Resend onları yalnızca bu gönderim için işler.',
               'WhatsApp: WhatsApp düğmesine basarsan WhatsApp’a (Meta) geçersin; orada yazdıkların için WhatsApp’ın kendi gizlilik politikası geçerlidir. Telefon numaran ve mesajların yalnızca sana yanıt vermek için kullanılır.',
-              'Resmi makamlar: yalnızca kanunen zorunlu olduğunda.',
+              'Resmî makamlar: yalnızca kanunen zorunlu olduğunda.',
             ],
           },
-          'Bu sağlayıcılar verileri Türkiye dışında saklayabilir. Bu aktarımlar KVKK’nın 9. maddesinin ve uygulandığı durumlarda GDPR’ın V. bölümünün öngördüğü güvencelere, örneğin standart sözleşmelere dayanır.',
+          'Bu sağlayıcılar verileri Türkiye dışında saklayabilir. Bu aktarımlar KVKK’nin 9. maddesinin ve uygulandığı durumlarda GDPR’nin V. bölümünün öngördüğü güvencelere, örneğin standart sözleşmelere dayanır.',
         ],
       },
       {
         id: 'security',
         title: 'Güvenlik',
         blocks: [
-          'Site yalnızca HTTPS üzerinden sunulur. Parolalar özetlenerek saklanır, oturumlar şifrelenir, giriş ve kayıt denemeleri sınırlandırılır; hesaplarda iki adımlı doğrulama ve passkey kullanılabilir. Hiçbir sistem kusursuz değildir; bir sorun bulursan lütfen {email} adresine bildir.',
+          'Site yalnızca HTTPS üzerinden sunulur. Parolalar özetlenerek saklanır, oturumlar şifrelenir, giriş ve kayıt denemeleri sınırlandırılır; hesaplarda iki adımlı doğrulama ve geçiş anahtarı kullanılabilir. Hiçbir sistem kusursuz değildir; bir sorun bulursan lütfen {email} adresine bildir.',
         ],
       },
       {
         id: 'rights',
         title: 'Hakların',
         blocks: [
-          'KVKK’nın 11. maddesi ve uygulandığı durumlarda GDPR uyarınca:',
+          'KVKK’nin 11. maddesi ve uygulandığı durumlarda GDPR uyarınca:',
           {
             list: [
               'kişisel verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme;',
@@ -185,7 +185,7 @@ const tr: LegalDocuments = {
               'GDPR kapsamında ayrıca işlemenin kısıtlanmasını isteme, işlemeye itiraz etme, verilerini taşınabilir biçimde alma ve rızanı istediğin zaman geri alma haklarına sahipsin.',
             ],
           },
-          'Başvurularını {email} adresine gönderebilirsin; ücretsiz ve en geç 30 gün içinde yanıtlanır. Ayrıca Kişisel Verileri Koruma Kurulu’na ya da AB’de bulunuyorsan kendi ülkendeki veri koruma otoritesine şikâyette bulunabilirsin.',
+          'Başvurularını {email} adresine gönderebilirsin; ücretsiz ve en geç 30 gün içinde yanıtlanır. Ayrıca Kişisel Verileri Koruma Kuruluna ya da AB’de bulunuyorsan kendi ülkendeki veri koruma otoritesine şikâyette bulunabilirsin.',
         ],
       },
       {
@@ -226,7 +226,7 @@ const tr: LegalDocuments = {
       },
       {
         id: 'content',
-        title: 'İçerik ve fikri haklar',
+        title: 'İçerik ve fikrî haklar',
         blocks: [
           'Aksi belirtilmedikçe sitedeki yazılar, metinler, tasarım ve görseller {owner}’a aittir ve 5846 sayılı Fikir ve Sanat Eserleri Kanunu başta olmak üzere telif hukuku ile korunur.',
           {
@@ -269,12 +269,12 @@ const tr: LegalDocuments = {
           'Yorumlar yayımlanmadan önce incelenir; gerekçe gösterilmeden reddedilebilir ya da istendiği zaman kaldırılabilir. Yorum yazarken:',
           {
             list: [
-              'saygılı ol ve yazının konusundan uzaklaşma;',
-              'reklam, spam, hukuka aykırı içerik ya da başkalarının kişisel verilerini paylaşma;',
-              'kendini başkası gibi gösterme.',
+              'Saygılı ol ve yazının konusundan uzaklaşma.',
+              'Reklam, spam, hukuka aykırı içerik ya da başkalarının kişisel verilerini paylaşma.',
+              'Kendini başkası gibi gösterme.',
             ],
           },
-          'Yazdıkların üzerindeki haklar sende kalır ve içeriğinden sen sorumlusun. Yorum göndererek, yorumunun verdiğin adla sitede gösterilmesine izin vermiş olursun. Yorumlarından birinin kaldırılmasını istersen {email} adresine yaz.',
+          'Yazdıkların üzerindeki haklar sende kalır ve içeriğinden sen sorumlusun. Yorum göndererek yorumunun verdiğin adla sitede gösterilmesine izin vermiş olursun. Yorumlarından birinin kaldırılmasını istersen {email} adresine yaz.',
         ],
       },
       {

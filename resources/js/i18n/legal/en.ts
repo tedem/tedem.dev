@@ -13,10 +13,10 @@ const en = {
     description: 'What personal data tedem.dev handles, why, for how long, and your rights over it.',
     updated: '2026-12-24',
     summary: [
-      'No advertising and no trackers. Visits are counted with Cloudflare Web Analytics, which uses no cookies and does not identify you; posts keep only a total read count, the same way.',
+      'No advertising and no trackers. Visits are counted with Cloudflare Web Analytics, which uses no cookies and doesn’t identify you; posts keep only a total read count, the same way.',
       'The server keeps short-lived logs (IP address, page, browser) for security; they are deleted after 14 days.',
       'Only the cookies the site needs; if you allow it, your preferences such as the theme are remembered too.',
-      'If you write to me by email, through the contact form or on WhatsApp, your message is used only to reply to you; form messages are not kept on the site.',
+      'If you write to me by email, through the contact form, or on WhatsApp, your message is used only to reply to you; form messages aren’t kept on the site.',
     ],
     sections: [
       {
@@ -45,40 +45,40 @@ const en = {
                   'Necessary cookies',
                   'Sessions, protecting forms against forged requests, remembering your cookie choice',
                   'Legitimate interest; strictly necessary for the site',
-                  'See Cookies below',
+                  'See “Cookies” below',
                 ],
                 [
-                  'Preferences (a cookie and your browser’s local storage): theme, sounds, terminal look and which statuses you have seen',
-                  'Remembering your choices between visits. Apart from the theme cookie, they stay in your browser and are never sent to the server',
+                  'Preferences (a cookie and your browser’s local storage): theme, sounds, terminal look, and which statuses you’ve seen',
+                  'Remembering your choices between visits. Apart from the theme cookie, they stay in your browser and are never sent to the server.',
                   'Your consent (KVKK art. 5/1, GDPR art. 6(1)(a))',
-                  '1 year, or until you withdraw consent',
+                  'One year, or until you withdraw consent',
                 ],
                 [
                   'Emails and contact form messages you send: your name, email address, the topic you pick, your message, and the page’s language; from a welcome page (such as tedem.dev/x), also the platform you came from. Form messages aren’t kept on the site; they are forwarded to me as an email.',
                   'Reading and replying to your message',
                   'Legitimate interest; steps you asked for (KVKK art. 5/2-c, GDPR art. 6(1)(b))',
-                  'Until the conversation is over, at most 2 years',
+                  'Until the conversation is over, at most two years',
                 ],
                 [
-                  'Comments: your name, email address and comment',
-                  'Publishing the comment under your name after review; the email address is never shown and is used only to answer you in private or to deal with abuse',
+                  'Comments: your name, email address, and comment',
+                  'Publishing the comment under your name after review; the email address is never shown and is used only to answer you in private or to deal with abuse.',
                   'Your request to publish it (KVKK art. 5/2-c, GDPR art. 6(1)(b)); legitimate interest for moderation',
                   'While the post is online, or until you ask for removal',
                 ],
                 [
-                  'Read counts: your IP address and browser, together with the post, hashed one way with a random key that is made for the day and deleted the next; the IP address itself is not stored',
+                  'Read counts: your IP address and browser, together with the post, hashed one way with a random key that is made for the day and deleted the next; the IP address itself isn’t stored.',
                   'When you really read a post (staying on it for a while and scrolling into it), adding one to its total read count, counting the same person once a day',
                   'Legitimate interest (KVKK art. 5/2-f, GDPR art. 6(1)(f))',
-                  'The hash for 2 days; the post’s total read count stays, but cannot be tied to anyone',
+                  'The hash for two days; the post’s total read count stays, but can’t be tied to anyone.',
                 ],
                 [
-                  'Visit statistics: the page you open (without its query string), the page you came from, your browser, operating system and device type, your country, and how fast the page loaded. No cookie or identifier is used, so visits cannot be tied to you',
-                  'Seeing how many people visit, which pages they read and how fast the site is',
+                  'Visit statistics: the page you open (without its query string), the page you came from, your browser, operating system, and device type, your country, and how fast the page loaded. No cookie or identifier is used, so visits can’t be tied to you.',
+                  'Seeing how many people visit, which pages they read, and how fast the site is',
                   'Legitimate interest (KVKK art. 5/2-f, GDPR art. 6(1)(f))',
-                  'Cloudflare keeps full records for 7 days, then a sample of about 10%; statistics go back at most 6 months',
+                  'Cloudflare keeps full records for seven days, then a sample of about 10%; statistics go back at most six months.',
                 ],
                 [
-                  'Account data, only if you register: name, email, password (stored hashed), two-factor and passkey data',
+                  'Account data, only if you register: name, email, password (stored hashed), and two-factor and passkey data',
                   'Signing in to the admin area',
                   'Performance of a contract (KVKK art. 5/2-c, GDPR art. 6(1)(b))',
                   'Until the account is deleted',
@@ -86,8 +86,8 @@ const en = {
               ],
             },
           },
-          'Personal data is not used for automated decisions or profiling.',
-          'Once approved, a comment and the name you gave are public on the post’s page; comments that are not approved are deleted.',
+          'Personal data isn’t used for automated decisions or profiling.',
+          'Once approved, a comment and the name you gave are public on the post’s page; comments that aren’t approved are deleted.',
         ],
       },
       {
@@ -97,12 +97,12 @@ const en = {
           {
             list: [
               'No visitor profiles and no advertising. The only statistics are the visit statistics and the total read count described above, and no cookie is used for either.',
-              'No social media widgets or embedded content that reports back to other companies.',
-              'Fonts and all other files are served from the site’s own address (tedem.dev). The one exception is Cloudflare’s Web Analytics script, described below; your browser makes no requests to any other outside font, script or content service.',
+              'No social media widgets or embedded content that reports back to other companies',
+              'Fonts and all other files are served from the site’s own address (tedem.dev). The one exception is Cloudflare’s Web Analytics script, described below; your browser makes no requests to any other outside font, script, or content service.',
               'Your data is never sold or rented to anyone.',
             ],
           },
-          'Links to other sites (GitHub, LinkedIn and others) are plain links. Once you follow one, that site’s own privacy policy applies.',
+          'Links to other sites (GitHub, LinkedIn, and others) are plain links. Once you follow one, that site’s own privacy policy applies.',
         ],
       },
       {
@@ -118,20 +118,20 @@ const en = {
                   'tedem-session',
                   'Necessary',
                   'Keeps your session (and your sign-in, if you have an account)',
-                  '2 hours of inactivity',
+                  'Two hours of inactivity',
                 ],
                 [
                   'XSRF-TOKEN',
                   'Necessary',
                   'Protects forms against cross-site request forgery',
-                  '2 hours of inactivity',
+                  'Two hours of inactivity',
                 ],
-                ['cookie_consent', 'Necessary', 'Remembers your cookie choice', 'About 6 months'],
-                ['appearance', 'Preference', 'Remembers your theme (also kept in local storage)', '1 year'],
+                ['cookie_consent', 'Necessary', 'Remembers your cookie choice', 'About six months'],
+                ['appearance', 'Preference', 'Remembers your theme (also kept in local storage)', 'One year'],
               ],
             },
           },
-          'Necessary cookies cannot be turned off, as the site does not work without them. The preference cookie is set only with your consent, which you can give or withdraw at any time in {cookieSettings}. Withdrawing it deletes the stored theme.',
+          'Necessary cookies can’t be turned off, as the site doesn’t work without them. The preference cookie is set only with your consent, which you can give or withdraw at any time in {cookieSettings}. Withdrawing it deletes the stored theme.',
           'The site also writes these preferences to your browser’s local storage (localStorage). They are never sent to the server and are stored only if you consented to preferences; without consent a choice lasts for the current visit only. Withdrawing consent deletes them all:',
           {
             table: {
@@ -148,7 +148,7 @@ const en = {
                 [
                   'seen-statuses',
                   'Preference',
-                  'Remembers which statuses you have seen (status numbers only)',
+                  'Remembers which statuses you’ve seen (status numbers only)',
                   'Until you clear it or withdraw consent',
                 ],
               ],
@@ -162,11 +162,11 @@ const en = {
         blocks: [
           {
             list: [
-              'Hosting: the site runs on a virtual server at Google Cloud Platform, which processes the data above only to run that server.',
-              'Network and security: every request to the site passes through Cloudflare’s network before it reaches the server. Cloudflare processes your IP address and request details to serve the site quickly from a location near you, cache its files and block attacks. If a page fails to load, your browser may report the error to Cloudflare (Network Error Logging). It also counts visits with Cloudflare Web Analytics: Cloudflare adds a small script, loaded from static.cloudflareinsights.com, to every page, and your browser sends the visit statistics described above to tedem.dev, where Cloudflare receives them. Cloudflare adds no cookies and processes the data only to provide these services.',
-              'Email: messages you send are stored by my email provider. Messages from the contact form reach me as an email sent through Resend, which processes them only to deliver them.',
-              'WhatsApp: if you press the WhatsApp button, you move to WhatsApp (Meta), whose own privacy policy covers what you write there. Your phone number and messages are used only to reply to you.',
-              'Authorities: only when the law requires it.',
+              'Hosting: The site runs on a virtual server at Google Cloud Platform, which processes the data above only to run that server.',
+              'Network and security: Every request to the site passes through Cloudflare’s network before it reaches the server. Cloudflare processes your IP address and request details to serve the site quickly from a location near you, cache its files, and block attacks. If a page fails to load, your browser may report the error to Cloudflare (Network Error Logging). It also counts visits with Cloudflare Web Analytics: Cloudflare adds a small script, loaded from static.cloudflareinsights.com, to every page, and your browser sends the visit statistics described above to tedem.dev, where Cloudflare receives them. Cloudflare adds no cookies and processes the data only to provide these services.',
+              'Email: Messages you send are stored by my email provider. Messages from the contact form reach me as an email sent through Resend, which processes them only to deliver them.',
+              'WhatsApp: If you press the WhatsApp button, you move to WhatsApp (Meta), whose own privacy policy covers what you write there. Your phone number and messages are used only to reply to you.',
+              'Authorities: only when the law requires it',
             ],
           },
           'These providers may store data outside Turkey. Such transfers rely on the safeguards required by KVKK article 9 and, where it applies, Chapter V of the GDPR, such as standard contractual clauses.',
@@ -186,14 +186,14 @@ const en = {
           'Under KVKK article 11 and, where it applies, the GDPR, you can:',
           {
             list: [
-              'learn whether your personal data is processed, and request information about it;',
-              'learn the purpose of the processing and whether the data is used accordingly;',
-              'know the third parties, in Turkey or abroad, to whom it is transferred;',
-              'have incomplete or inaccurate data corrected, and have data deleted or destroyed;',
-              'ask for those corrections and deletions to be passed on to the third parties who received the data;',
-              'object to a result against you that arises only from automated analysis;',
-              'claim compensation for damage caused by unlawful processing;',
-              'under the GDPR, also restrict processing, object to it, receive your data in a portable format, and withdraw consent at any time.',
+              'learn whether your personal data is processed, and request information about it',
+              'learn the purpose of the processing and whether the data is used accordingly',
+              'know the third parties, in Turkey or abroad, to whom it is transferred',
+              'have incomplete or inaccurate data corrected, and have data deleted or destroyed',
+              'ask for those corrections and deletions to be passed on to the third parties who received the data',
+              'object to a result against you that arises only from automated analysis',
+              'claim compensation for damage caused by unlawful processing',
+              'under the GDPR, also restrict processing, object to it, receive your data in a portable format, and withdraw consent at any time',
             ],
           },
           'Send requests to {email}. They are answered free of charge and within 30 days at the latest. You may also complain to the Turkish Personal Data Protection Authority (KVKK) or, in the EU, to your local data protection authority.',
@@ -203,7 +203,7 @@ const en = {
         id: 'children',
         title: 'Children',
         blocks: [
-          'The site is not aimed at children, and accounts are not meant for anyone under 18. If you believe a child has sent personal data, write to {email} and it will be deleted.',
+          'The site isn’t aimed at children, and accounts aren’t meant for anyone under 18. If you believe a child has sent personal data, write to {email}, and it will be deleted.',
         ],
       },
       {
@@ -218,20 +218,20 @@ const en = {
 
   terms: {
     title: LEGAL_TITLES.en.terms,
-    description: 'The rules for using tedem.dev: content ownership, acceptable use, accounts and liability.',
+    description: 'The rules for using tedem.dev: content ownership, acceptable use, accounts, and liability.',
     updated: '2026-11-28',
     summary: [
       'The site is free to read; please use it fairly.',
       'Posts and design are mine; quote them with a link back.',
       'Code snippets in posts are free to use in your own projects.',
-      'Everything is shared as is, as personal opinion and without warranty.',
+      'Everything is shared as is, as personal opinion, and without warranty.',
     ],
     sections: [
       {
         id: 'about',
         title: 'About these terms',
         blocks: [
-          'These terms apply to tedem.dev and all of its pages (“the site”), run by {owner}. By using the site you agree to them; if you do not, please do not use it.',
+          'These terms apply to tedem.dev and all of its pages (“the site”), run by {owner}. By using the site, you agree to them; if you don’t, please don’t use it.',
           'The {privacy} explains how personal data is handled and is part of these terms.',
         ],
       },
@@ -239,7 +239,7 @@ const en = {
         id: 'content',
         title: 'Content and ownership',
         blocks: [
-          'Unless stated otherwise, the posts, text, design and images on the site belong to {owner} and are protected by copyright, including the Turkish Law No. 5846 on Intellectual and Artistic Works.',
+          'Unless stated otherwise, the posts, text, design, and images on the site belong to {owner} and are protected by copyright, including the Turkish Law No. 5846 on Intellectual and Artistic Works.',
           {
             list: [
               'You may quote short excerpts, with credit and a link to the original page.',
@@ -257,10 +257,10 @@ const en = {
           'When using the site, do not:',
           {
             list: [
-              'try to break into it, disrupt it or test its security without permission (security reports are welcome at {email});',
-              'send automated requests that burden the server, or get around its rate limits;',
-              'create accounts in bulk or by automated means;',
-              'use the content to mislead people or to pretend to be {owner}.',
+              'try to break into it, disrupt it, or test its security without permission (security reports are welcome at {email})',
+              'send automated requests that burden the server, or get around its rate limits',
+              'create accounts in bulk or by automated means',
+              'use the content to mislead people or to pretend to be {owner}',
             ],
           },
           'Access may be blocked for anyone who breaks these rules.',
@@ -270,7 +270,7 @@ const en = {
         id: 'accounts',
         title: 'Accounts',
         blocks: [
-          'The admin area exists to run the site. Creating an account gives no right to publish content. You are responsible for keeping your sign-in details safe. Accounts that break these terms, or that are not used, may be suspended or deleted without notice.',
+          'The admin area exists to run the site. Creating an account gives no right to publish content. You are responsible for keeping your sign-in details safe. Accounts that break these terms, or that aren’t used, may be suspended or deleted without notice.',
         ],
       },
       {
@@ -280,9 +280,9 @@ const en = {
           'Comments are reviewed before they appear, and may be declined or removed at any time without a reason. When you comment:',
           {
             list: [
-              'be respectful, and stay on the topic of the post;',
-              'do not post advertising, spam, illegal content, or other people’s personal data;',
-              'do not pretend to be someone else.',
+              'Be respectful, and stay on the topic of the post.',
+              'Don’t post advertising, spam, illegal content, or other people’s personal data.',
+              'Don’t pretend to be someone else.',
             ],
           },
           'You keep the rights to what you write and are responsible for it. By sending a comment, you allow it to be shown, with the name you gave, on the site. To have one of your comments removed, write to {email}.',
@@ -292,21 +292,21 @@ const en = {
         id: 'links',
         title: 'Links to other sites',
         blocks: [
-          'The site links to other sites for convenience. {owner} does not control them and is not responsible for their content or practices.',
+          'The site links to other sites for convenience. {owner} doesn’t control them and isn’t responsible for their content or practices.',
         ],
       },
       {
         id: 'warranty',
         title: 'No warranty',
         blocks: [
-          'Content is personal opinion and experience, may go out of date, and is not professional advice. The site is provided “as is” and “as available”, without any warranty that it is accurate, complete or always available.',
+          'Content is personal opinion and experience, may go out of date, and isn’t professional advice. The site is provided “as is” and “as available,” without any warranty that it is accurate, complete, or always available.',
         ],
       },
       {
         id: 'liability',
         title: 'Limitation of liability',
         blocks: [
-          'To the extent the law allows, {owner} is not liable for damage arising from the use of the site or its content, or from being unable to use it. Nothing in these terms limits liability that the law does not allow to be limited, such as liability for intent or gross negligence.',
+          'To the extent the law allows, {owner} isn’t liable for damage arising from the use of the site or its content, or from being unable to use it. Nothing in these terms limits liability that the law doesn’t allow to be limited, such as liability for intent or gross negligence.',
         ],
       },
       {

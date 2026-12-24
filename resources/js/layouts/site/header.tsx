@@ -195,7 +195,7 @@ function Actions() {
       <LanguageMenu />
 
       {/* Only the owner has an account (registration is off), so visitors get no login
-          button; signed in, the owner gets a way back to the admin. Below lg it is an icon,
+          button; signed in, the owner gets a way back to the admin. Below lg it's an icon,
           like the language beside it, which leaves room for the name of a post's section. */}
       {auth.user && (
         <Button variant="outline" size="sm" asChild className="max-lg:size-8 max-lg:px-0">
@@ -207,8 +207,8 @@ function Actions() {
       )}
 
       {/* The contact page, not a mailto: link, which does nothing without a mail app; the
-          page has the address to copy and the other ways to reach me. Below lg there
-          is no room for it, and the menu's or the tab bar's Contact link does this job. */}
+          page has the address to copy and the other ways to reach me. Below lg there's
+          no room for it, and the menu's or the tab bar's "Contact" link does this job. */}
       <Button asChild size="sm" className="max-lg:hidden">
         <Link href={routes.contact().url}>
           {t.nav.getInTouch}

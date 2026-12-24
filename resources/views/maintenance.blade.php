@@ -1,13 +1,13 @@
 {{--
   Shown while deploy:update runs (`php artisan down --render=maintenance`). Laravel renders
   it once when the site goes down and serves the stored HTML, so it must not depend on the
-  built assets, the database or the session: everything is inline, colors included (the
+  built assets, the database, or the session: Everything is inline, colors included (the
   site's own, from resources/css/app.css). Both languages, side by side, since the request's
   language is unknown here.
 
   The browser loads the page again by the Refresh header Laravel sends with it, from the
   --refresh of App\Console\Commands\DeployUpdateCommand. The bar only says that work goes on:
-  nobody knows how long is left, and it has to look the same after each of those reloads.
+  Nobody knows how long is left, and it has to look the same after each of those reloads.
 --}}
 @php
     // The "//." mark as resources/og/icons.mjs draws it, for the page and for the tab's icon.

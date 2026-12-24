@@ -2,6 +2,7 @@ import BrandMark from '@/components/shared/brand-mark';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/dialog';
 import { mailtoWithSubject, WORDMARK } from '@/content/profile';
 import { type Locale, useLocale, useMessages } from '@/i18n';
+import { inWords } from '@/i18n/messages/en';
 import { readPreference, writePreference } from '@/lib/preference-storage';
 import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
@@ -77,9 +78,16 @@ function writeSeen(ids: number[]) {
 /** "three hours ago" in the page's language. */
 function ago(iso: string | null, locale: Locale, now: number) {
   if (!iso) return '';
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' });
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'long' });
   const minutes = Math.round((new Date(iso).getTime() - now) / 60_000);
-  return Math.abs(minutes) < 60 ? format.format(minutes, 'minute') : format.format(Math.round(minutes / 60), 'hour');
+  const parts =
+    Math.abs(minutes) < 60
+      ? format.formatToParts(minutes, 'minute')
+      : format.formatToParts(Math.round(minutes / 60), 'hour');
+
+  return parts
+    .map(({ type, value }) => (type === 'integer' && locale === 'en' ? inWords(Number(value)) : value))
+    .join('');
 }
 
 const control =

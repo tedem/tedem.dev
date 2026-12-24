@@ -14,6 +14,7 @@ import {
   type LegalTable,
   useLegalDocument,
 } from '@/i18n/legal';
+import { useLegalNames } from '@/i18n/legal/titles';
 import { openCookieSettings } from '@/lib/cookie-consent';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
@@ -52,8 +53,7 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
 function useRichText() {
   const t = useMessages();
   const routes = useRoutes();
-  const terms = useLegalDocument('terms');
-  const privacy = useLegalDocument('privacy');
+  const names = useLegalNames();
 
   const tokens: Record<string, ReactNode> = {
     owner: LEGAL_NAME,
@@ -64,12 +64,12 @@ function useRichText() {
     ),
     terms: (
       <Link href={routes.terms().url} className={inlineLink}>
-        {terms.title}
+        {names.terms}
       </Link>
     ),
     privacy: (
       <Link href={routes.privacy().url} className={inlineLink}>
-        {privacy.title}
+        {names.privacy}
       </Link>
     ),
     cookieSettings: (

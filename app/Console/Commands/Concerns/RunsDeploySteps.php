@@ -27,7 +27,7 @@ trait RunsDeploySteps
             return false;
         }
 
-        $this->components->error('APP_ENV is local: deploy commands only run on the server.');
+        $this->components->error('APP_ENV is local: Deploy commands only run on the server.');
 
         return true;
     }
@@ -48,7 +48,7 @@ trait RunsDeploySteps
         // Before the build: Wayfinder reads the routes during it and must not see a stale route cache.
         $this->step('Clearing caches', ['php', 'artisan', 'optimize:clear']);
         $this->step('Building assets', ['npm', 'run', 'build:ssr']);
-        $this->step('Caching config, routes and views', ['php', 'artisan', 'optimize']);
+        $this->step('Caching config, routes, and views', ['php', 'artisan', 'optimize']);
     }
 
     /**

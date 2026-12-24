@@ -183,7 +183,7 @@ export function DraggableMark({ className }: { className?: string }) {
     // Stops the browser starting its own drag of the link (and selecting text) instead.
     if (event.pointerType === 'mouse') event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    stop(); // Caught mid-flight or on its way home: it stays where it is.
+    stop(); // Caught mid-flight or on its way home: It stays where it is.
     drag.current = {
       startX: event.clientX,
       startY: event.clientY,

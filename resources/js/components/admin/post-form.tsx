@@ -108,9 +108,9 @@ function describeSave({
             from,
             to,
             label: 'Unpublish',
-            effect: 'No date: saving takes the post off the site and keeps it as a draft.',
+            effect: 'No date: Saving takes the post off the site and keeps it as a draft.',
           }
-        : { from, to, label: 'Save as draft', effect: 'No date: saving cancels the schedule and keeps it as a draft.' };
+        : { from, to, label: 'Save as draft', effect: 'No date: Saving cancels the schedule and keeps it as a draft.' };
   }
 
   if (to === 'scheduled') {
@@ -254,7 +254,7 @@ function UnsavedChangesGuard({ dirty }: { dirty: boolean }) {
       open={open}
       onOpenChange={setOpen}
       title="Leave without saving?"
-      description="Your changes to this post are not saved and will be lost."
+      description="Your changes to this post aren't saved and will be lost."
       confirmLabel="Discard changes"
       cancelLabel="Keep editing"
       onConfirm={leave}
@@ -389,11 +389,11 @@ function BodyEditor({
           <div id="body-preview" className="px-gutter min-h-112 py-4" aria-live="polite" aria-busy={loading}>
             {loading && (
               <p className="text-muted-foreground flex items-center gap-2 text-sm">
-                <Spinner /> Rendering…
+                <Spinner /> Rendering...
               </p>
             )}
             {!loading && failed && (
-              <p className="text-destructive text-sm">The preview could not be rendered. Try again.</p>
+              <p className="text-destructive text-sm">The preview couldn't be rendered. Try again.</p>
             )}
             {!loading && !failed && (
               // Rendered on the server by App\Markdown\MarkdownRenderer, like the public page.
@@ -449,7 +449,7 @@ function SaveBar({
       className="glass glass-thick sticky bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-10 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl py-1.5 pr-1.5 pl-4 xl:hidden"
     >
       {processing ? (
-        <span className="text-muted-foreground text-xs">Saving…</span>
+        <span className="text-muted-foreground text-xs">Saving...</span>
       ) : failed ? (
         <p className="text-destructive text-xs font-medium" role="alert">
           Not saved. Check the marked fields.
@@ -642,7 +642,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                 lang={locale}
                 className="min-h-24 resize-y"
               />
-              <p className="text-muted-foreground text-xs">Shown in post lists, search results and link previews.</p>
+              <p className="text-muted-foreground text-xs">Shown in post lists, search results, and link previews.</p>
               <InputError message={errors.description} />
             </div>
           </aside>

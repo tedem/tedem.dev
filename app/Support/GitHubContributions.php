@@ -91,7 +91,7 @@ final class GitHubContributions
 
             return $calendar;
         } catch (Throwable $throwable) {
-            Log::warning('GitHub contributions could not be fetched.', ['exception' => $throwable->getMessage()]);
+            Log::warning("GitHub contributions couldn't be fetched.", ['exception' => $throwable->getMessage()]);
 
             /** @var Calendar|null */
             return Cache::get(self::LAST_KNOWN_KEY);
