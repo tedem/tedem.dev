@@ -104,7 +104,7 @@ function ico(images) {
     const entry = 6 + i * 16;
     header.writeUInt8(size >= 256 ? 0 : size, entry);
     header.writeUInt8(size >= 256 ? 0 : size, entry + 1);
-    header.writeUInt16LE(1, entry + 4); // colour planes
+    header.writeUInt16LE(1, entry + 4); // color planes
     header.writeUInt16LE(32, entry + 6); // bits per pixel
     header.writeUInt32LE(data.length, entry + 8);
     header.writeUInt32LE(offset, entry + 12);
@@ -124,5 +124,5 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   writeFileSync(out('icon-192.png'), png(plain, 192));
   writeFileSync(out('icon-512.png'), png(plain, 512));
 
-  console.log('Wrote favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png and icon-512.png to public/.');
+  console.log('Wrote favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, and icon-512.png to public/.');
 }

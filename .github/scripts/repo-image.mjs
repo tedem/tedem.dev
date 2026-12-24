@@ -31,7 +31,7 @@ await writeCard(
       h(
         'span',
         {},
-        'Turkish and English pages, a Markdown blog, my products and an admin area, all rendered on the server.',
+        'Turkish and English pages, a Markdown blog, my products, and an admin area, all rendered on the server.',
       ),
     ],
     details: [
