@@ -11,7 +11,7 @@ const tr: LegalDocuments = {
     description:
       'tedem.dev’in hangi kişisel verileri, neden ve ne kadar süreyle işlediği ve bu verilerle ilgili hakların.',
     path: 'gizlilik',
-    updated: '2026-12-11',
+    updated: '2026-12-24',
     summary: [
       'Reklam yok, izleyici yok. Ziyaretler Cloudflare Web Analytics ile çerezsiz ve seni tanımadan sayılır; yazılar da aynı şekilde yalnızca toplam okunma sayılarını tutar.',
       'Sunucu, güvenlik için kısa süreli kayıtlar (IP adresi, sayfa, tarayıcı) tutar; bunlar 14 gün sonra silinir.',
@@ -54,7 +54,7 @@ const tr: LegalDocuments = {
                   '1 yıl ya da rızanı geri alana kadar',
                 ],
                 [
-                  'Gönderdiğin e-postalar ve iletişim formu mesajları: adın, e-posta adresin, seçtiğin konu ve mesajın. Form mesajları sitede saklanmaz, bana e-posta olarak iletilir',
+                  'Gönderdiğin e-postalar ve iletişim formu mesajları: adın, e-posta adresin, seçtiğin konu, mesajın ve sayfanın dili; bir karşılama sayfasından (örneğin tedem.dev/x) yazdıysan geldiğin platform da. Form mesajları sitede saklanmaz, bana e-posta olarak iletilir.',
                   'Mesajını okumak ve yanıtlamak',
                   'Meşru menfaat; talebin üzerine atılan adımlar (KVKK md. 5/2-c, GDPR md. 6(1)(b))',
                   'Yazışma bitene kadar, en fazla 2 yıl',
