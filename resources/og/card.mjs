@@ -25,8 +25,8 @@ export const HEIGHT = 630;
 const BACKGROUND = '#f6f6f7'; // --background, oklch(0.972 0.002 286)
 const SURFACE = '#ffffff'; // --surface
 export const FOREGROUND = '#0a0a0a'; // --foreground, oklch(0.145 0 0)
-export const MUTED = '#737373'; // --muted-foreground, oklch(0.556 0 0)
-export const SUBTLE = '#999999'; // --subtle, oklch(0.65 0 0)
+export const MUTED = '#696969'; // --muted-foreground, oklch(0.52 0 0)
+export const SUBTLE = '#868686'; // --subtle, oklch(0.62 0 0)
 const EDGE = 'rgba(10, 10, 10, 0.06)'; // the hairline of the `card` utility
 const MARK_BACKGROUND = '#171717'; // --accent-foreground, oklch(0.205 0 0)
 const MARK_FOREGROUND = '#f5f5f5'; // --accent, oklch(0.97 0 0)
@@ -179,7 +179,7 @@ export function shorten(text, limit) {
   if (text.length <= limit) return text;
   const cut = text.slice(0, limit + 1).replace(/\s+\S*$/u, '');
 
-  return `${cut.replace(/[\s,;:.…-]+$/u, '')}…`;
+  return `${cut.replace(/[\s,;:.…-]+$/u, '')}...`;
 }
 
 /**
