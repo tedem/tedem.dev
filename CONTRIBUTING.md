@@ -9,7 +9,7 @@ The [shared contributing rules](https://github.com/tedem/.github/blob/main/CONTR
 
 [README.md](README.md) explains the installation and lists the checks. `npm install` also sets up the Git hooks, which [Solo](https://github.com/tedem/solo) runs as `solo.config.js` sets them:
 
-- **pre-commit:** looks for secrets, conflict markers, debug leftovers, whitespace, clashing file names, large files, a missing lock file and a made-up author's address. Then it formats the staged files and runs Rector and Pint on the PHP ones.
+- **pre-commit:** looks for secrets, conflict markers, debug leftovers, whitespace, clashing file names, large files, a missing lock file, and a made-up author's address, and checks the writing style of Markdown and text files. Then it formats the staged files and runs Rector and Pint on the PHP ones.
 - **commit-msg:** checks the message.
 - **pre-push:** stops a push that rewrites `main`, looks for merges, unfinished or unsigned commits and refused messages, then runs PHPStan, TypeScript and the tests.
 
@@ -35,7 +35,7 @@ Solo cannot see everything. Whoever writes the message still checks that the typ
 
 The shared rules decide. Here, "whoever uses the project" is a visitor of the site, or its owner in admin:
 
-- **The project's code** is `app/`, `bootstrap/`, `config/`, `database/`, `lang/`, `resources/` and `routes/`. A commit that changes it is never a `chore`.
+- **The project's code** is `app/`, `bootstrap/`, `config/`, `database/`, `public/`, `resources/`, and `routes/`. A commit that changes it is never a `chore`.
 - **Tools that only check the code** (`phpstan.neon`, `rector.php`, `pint.json`, `solo.config.js`) are `chore`.
 - **Deploy commands and `deploy/`** are `ci`, unless the mistake reached visitors: a login page that returned `502` is `fix`.
 - **Changes taken from the starter kit** are described as this site's own: `fix: keep encoded redirects and falsy db options`.
