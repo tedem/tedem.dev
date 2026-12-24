@@ -212,8 +212,8 @@ function CommentCard({ comment }: { comment: AdminComment }) {
         <p className="text-muted-foreground bg-muted/60 mt-4 flex gap-1.5 rounded-lg px-4 py-3 text-xs leading-5">
           <CornerDownRight className="mt-1 size-3 shrink-0" aria-hidden="true" />
           <span>
-            Reply to <span className="text-foreground font-medium">{comment.parent.name}</span>: “
-            {comment.parent.excerpt}”
+            Reply to <span className="text-foreground font-medium">{comment.parent.name}</span>: "
+            {comment.parent.excerpt}"
           </span>
         </p>
       )}
@@ -254,7 +254,7 @@ function CommentCard({ comment }: { comment: AdminComment }) {
             title={`Delete the ${isReply ? 'reply' : 'comment'} by ${comment.name}?`}
             description={
               <>
-                <p className="text-foreground line-clamp-3">“{comment.body}”</p>
+                <p className="text-foreground line-clamp-3">"{comment.body}"</p>
                 <p>
                   {isReply ? 'The reply is' : 'The comment and any replies to it are'} deleted for good. This can't be
                   undone.

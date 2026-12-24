@@ -68,9 +68,9 @@ function Slide({ line, shown }: { line: Line; shown: boolean }) {
       {/* The heading's two tones: The last words are lit. Clear of the buttons from lg. */}
       <blockquote className="text-subtle max-w-3xl text-2xl/[1.2] font-medium tracking-[-0.035em] text-balance md:text-[2rem]/[1.15] lg:max-w-[min(48rem,100%-16rem)] lg:pointer-coarse:max-w-[min(48rem,100%-24rem)]">
         <p>
-          {words([`“${lead[0]}`, ...lead.slice(1)], 0)}{' '}
+          {words([`"${lead[0]}`, ...lead.slice(1)], 0)}{' '}
           <span className="text-foreground">
-            {words([...mark.slice(0, -1), `${mark[mark.length - 1]}”`], lead.length)}
+            {words([...mark.slice(0, -1), `${mark[mark.length - 1]}"`], lead.length)}
           </span>
         </p>
       </blockquote>

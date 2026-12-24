@@ -9,13 +9,13 @@ const tr: LegalDocuments = {
   privacy: {
     title: LEGAL_TITLES.tr.privacy,
     description:
-      'tedem.dev’in hangi kişisel verileri, neden ve ne kadar süreyle işlediği ve bu verilerle ilgili hakların.',
+      "tedem.dev'in hangi kişisel verileri, neden ve ne kadar süreyle işlediği ve bu verilerle ilgili hakların.",
     updated: '2026-12-24',
     summary: [
       'Reklam yok, izleyici yok. Ziyaretler Cloudflare Web Analytics ile çerezsiz ve seni tanımadan sayılır; yazılar da aynı şekilde yalnızca toplam okunma sayılarını tutar.',
       'Sunucu, güvenlik için kısa süreli kayıtlar (IP adresi, sayfa, tarayıcı) tutar; bunlar 14 gün sonra silinir.',
       'Yalnızca sitenin ihtiyaç duyduğu çerezler; izin verirsen tema gibi tercihlerin de hatırlanır.',
-      'Bana e-postayla, iletişim formuyla ya da WhatsApp’tan yazarsan mesajın yalnızca sana yanıt vermek için kullanılır; form mesajları sitede saklanmaz.',
+      "Bana e-postayla, iletişim formuyla ya da WhatsApp'tan yazarsan mesajın yalnızca sana yanıt vermek için kullanılır; form mesajları sitede saklanmaz.",
       'Soru sayfasında adın da e-postan da isteğe bağlıdır. E-postan yalnızca cevabı sana göndermek için kullanılır ve gönderilince silinir.',
       'Atölye sayfasında e-postanı bırakırsan yalnızca seçtiğin projenin çıktığını bir kez haber vermek için kullanılır ve gönderilince silinir.',
     ],
@@ -24,7 +24,7 @@ const tr: LegalDocuments = {
         id: 'controller',
         title: 'Veri sorumlusu',
         blocks: [
-          'tedem.dev, İstanbul’da yaşayan {owner} tarafından yürütülen kişisel bir web sitesidir. Burada anlatılan kişisel veriler için 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) ve uygulandığı durumlarda AB Genel Veri Koruma Tüzüğü (GDPR) kapsamında veri sorumlusu {owner}’dır.',
+          "tedem.dev, İstanbul'da yaşayan {owner} tarafından yürütülen kişisel bir web sitesidir. Burada anlatılan kişisel veriler için 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) ve uygulandığı durumlarda AB Genel Veri Koruma Tüzüğü (GDPR) kapsamında veri sorumlusu {owner}'dır.",
           'Bu politika ya da verilerinle ilgili her konuda {email} adresine yazabilirsin.',
         ],
       },
@@ -46,7 +46,7 @@ const tr: LegalDocuments = {
                   'Zorunlu çerezler',
                   'Oturum, formları sahte isteklere karşı koruma, çerez tercihini hatırlama',
                   'Meşru menfaat; sitenin çalışması için zorunlu',
-                  'Aşağıdaki “Çerezler” bölümüne bak',
+                  'Aşağıdaki "Çerezler" bölümüne bak',
                 ],
                 [
                   'Tercihler (çerez ve tarayıcının yerel depolaması): tema, sesler, terminal görünümü ve hangi durumları gördüğün',
@@ -80,7 +80,7 @@ const tr: LegalDocuments = {
                 ],
                 [
                   'Form sınırları: iletişim formunu, yorum formunu, soru sayfasını ya da atölyeyi kullandığında IP adresin ve gönderim sayın; mesajınla ilişkilendirilmez.',
-                  'Kısa sürede çok sayıda gönderimi ve spam’i engellemek',
+                  "Kısa sürede çok sayıda gönderimi ve spam'i engellemek",
                   'Meşru menfaat (KVKK md. 5/2-f, GDPR md. 6(1)(f))',
                   'Sayım 1 gün geçerlidir; süresi dolan kayıt en geç sitenin bir sonraki güncellemesinde silinir.',
                 ],
@@ -94,7 +94,7 @@ const tr: LegalDocuments = {
                   'Ziyaret istatistikleri: açtığın sayfa (sorgu dizesi olmadan), geldiğin sayfa, tarayıcın, işletim sistemin ve cihaz türün, ülken ve sayfanın ne kadar hızlı yüklendiği. Çerez ya da tanımlayıcı kullanılmaz; ziyaretler seninle ilişkilendirilemez.',
                   'Siteye kaç kişinin geldiğini, hangi sayfaların okunduğunu ve sitenin ne kadar hızlı olduğunu görmek',
                   'Meşru menfaat (KVKK md. 5/2-f, GDPR md. 6(1)(f))',
-                  'Cloudflare tüm kayıtları 7 gün, sonra yaklaşık %10’luk bir örneklemi tutar; istatistikler en fazla 6 ay geriye gider.',
+                  "Cloudflare tüm kayıtları 7 gün, sonra yaklaşık %10'luk bir örneklemi tutar; istatistikler en fazla 6 ay geriye gider.",
                 ],
                 [
                   'Hesap verileri, yalnızca kayıt olursan: ad, e-posta, parola (özetlenmiş olarak), iki adımlı doğrulama ve geçiş anahtarı verileri',
@@ -107,7 +107,7 @@ const tr: LegalDocuments = {
           },
           'Kişisel veriler otomatik karar verme ya da profilleme için kullanılmaz.',
           'Onaylanan bir yorum ve verdiğin ad, yazının sayfasında herkese açık olur; onaylanmayan yorumlar silinir.',
-          'Cevaplanan bir soru, varsa verdiğin ad ve cevap, soru sayfasında herkese açık olur. “Sitede yayımlama, yalnızca bana yaz” seçeneğini işaretlersen hiçbiri yayımlanmaz.',
+          'Cevaplanan bir soru, varsa verdiğin ad ve cevap, soru sayfasında herkese açık olur. "Sitede yayımlama, yalnızca bana yaz" seçeneğini işaretlersen hiçbiri yayımlanmaz.',
         ],
       },
       {
@@ -173,13 +173,13 @@ const tr: LegalDocuments = {
           {
             list: [
               'Barındırma: Site, Google Cloud Platform üzerindeki bir sanal sunucuda çalışır; Google yukarıdaki verileri yalnızca bu sunucuyu çalıştırmak için işler.',
-              'Ağ ve güvenlik: Siteye gelen her istek, sunucuya ulaşmadan önce Cloudflare’in ağından geçer. Cloudflare; IP adresini ve istek bilgilerini siteyi sana yakın bir noktadan hızlı sunmak, dosyaları önbellekte tutmak ve saldırıları engellemek için işler. Bir sayfa yüklenemezse tarayıcın bu hatayı (Network Error Logging) Cloudflare’e bildirebilir. Ziyaretleri de Cloudflare Web Analytics ile sayar: Cloudflare her sayfaya static.cloudflareinsights.com’dan yüklenen küçük bir script ekler; tarayıcın yukarıda anlatılan ziyaret istatistiklerini tedem.dev’e gönderir ve Cloudflare bunları orada alır. Cloudflare çerez eklemez ve verileri yalnızca bu hizmetler için işler.',
+              "Ağ ve güvenlik: Siteye gelen her istek, sunucuya ulaşmadan önce Cloudflare'in ağından geçer. Cloudflare; IP adresini ve istek bilgilerini siteyi sana yakın bir noktadan hızlı sunmak, dosyaları önbellekte tutmak ve saldırıları engellemek için işler. Bir sayfa yüklenemezse tarayıcın bu hatayı (Network Error Logging) Cloudflare'e bildirebilir. Ziyaretleri de Cloudflare Web Analytics ile sayar: Cloudflare her sayfaya static.cloudflareinsights.com'dan yüklenen küçük bir script ekler; tarayıcın yukarıda anlatılan ziyaret istatistiklerini tedem.dev'e gönderir ve Cloudflare bunları orada alır. Cloudflare çerez eklemez ve verileri yalnızca bu hizmetler için işler.",
               'E-posta: Gönderdiğin mesajlar e-posta sağlayıcımda saklanır. İletişim formundan gelen mesajlar bana Resend üzerinden e-posta olarak iletilir, soruna verilen cevap ve bir projenin çıktığı haberi de sana aynı yolla gönderilir; Resend bunları yalnızca bu gönderim için işler.',
-              'WhatsApp: WhatsApp düğmesine basarsan WhatsApp’a (Meta) geçersin; orada yazdıkların için WhatsApp’ın kendi gizlilik politikası geçerlidir. Telefon numaran ve mesajların yalnızca sana yanıt vermek için kullanılır.',
+              "WhatsApp: WhatsApp düğmesine basarsan WhatsApp'a (Meta) geçersin; orada yazdıkların için WhatsApp'ın kendi gizlilik politikası geçerlidir. Telefon numaran ve mesajların yalnızca sana yanıt vermek için kullanılır.",
               'Resmî makamlar: yalnızca kanunen zorunlu olduğunda.',
             ],
           },
-          'Bu sağlayıcılar verileri Türkiye dışında saklayabilir. Bu aktarımlar KVKK’nin 9. maddesinin ve uygulandığı durumlarda GDPR’nin V. bölümünün öngördüğü güvencelere, örneğin standart sözleşmelere dayanır.',
+          "Bu sağlayıcılar verileri Türkiye dışında saklayabilir. Bu aktarımlar KVKK'nin 9. maddesinin ve uygulandığı durumlarda GDPR'nin V. bölümünün öngördüğü güvencelere, örneğin standart sözleşmelere dayanır.",
         ],
       },
       {
@@ -193,7 +193,7 @@ const tr: LegalDocuments = {
         id: 'rights',
         title: 'Hakların',
         blocks: [
-          'KVKK’nin 11. maddesi ve uygulandığı durumlarda GDPR uyarınca:',
+          "KVKK'nin 11. maddesi ve uygulandığı durumlarda GDPR uyarınca:",
           {
             list: [
               'kişisel verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme;',
@@ -206,7 +206,7 @@ const tr: LegalDocuments = {
               'GDPR kapsamında ayrıca işlemenin kısıtlanmasını isteme, işlemeye itiraz etme, verilerini taşınabilir biçimde alma ve rızanı istediğin zaman geri alma haklarına sahipsin.',
             ],
           },
-          'Başvurularını {email} adresine gönderebilirsin; ücretsiz ve en geç 30 gün içinde yanıtlanır. Ayrıca Kişisel Verileri Koruma Kuruluna ya da AB’de bulunuyorsan kendi ülkendeki veri koruma otoritesine şikâyette bulunabilirsin.',
+          "Başvurularını {email} adresine gönderebilirsin; ücretsiz ve en geç 30 gün içinde yanıtlanır. Ayrıca Kişisel Verileri Koruma Kuruluna ya da AB'de bulunuyorsan kendi ülkendeki veri koruma otoritesine şikâyette bulunabilirsin.",
         ],
       },
       {
@@ -228,7 +228,7 @@ const tr: LegalDocuments = {
 
   terms: {
     title: LEGAL_TITLES.tr.terms,
-    description: 'tedem.dev’i kullanma kuralları: içerik sahipliği, kabul edilebilir kullanım, hesaplar ve sorumluluk.',
+    description: "tedem.dev'i kullanma kuralları: içerik sahipliği, kabul edilebilir kullanım, hesaplar ve sorumluluk.",
     updated: '2026-12-24',
     summary: [
       'Siteyi okumak ücretsiz; lütfen adil kullan.',
@@ -241,7 +241,7 @@ const tr: LegalDocuments = {
         id: 'about',
         title: 'Bu koşullar hakkında',
         blocks: [
-          'Bu koşullar, {owner} tarafından yürütülen tedem.dev ve tüm sayfaları (“site”) için geçerlidir. Siteyi kullanarak bu koşulları kabul etmiş olursun; kabul etmiyorsan lütfen siteyi kullanma.',
+          'Bu koşullar, {owner} tarafından yürütülen tedem.dev ve tüm sayfaları ("site") için geçerlidir. Siteyi kullanarak bu koşulları kabul etmiş olursun; kabul etmiyorsan lütfen siteyi kullanma.',
           'Kişisel verilerin nasıl işlendiğini anlatan {privacy} bu koşulların bir parçasıdır.',
         ],
       },
@@ -249,7 +249,7 @@ const tr: LegalDocuments = {
         id: 'content',
         title: 'İçerik ve fikrî haklar',
         blocks: [
-          'Aksi belirtilmedikçe sitedeki yazılar, metinler, tasarım ve görseller {owner}’a aittir ve 5846 sayılı Fikir ve Sanat Eserleri Kanunu başta olmak üzere telif hukuku ile korunur.',
+          "Aksi belirtilmedikçe sitedeki yazılar, metinler, tasarım ve görseller {owner}'a aittir ve 5846 sayılı Fikir ve Sanat Eserleri Kanunu başta olmak üzere telif hukuku ile korunur.",
           {
             list: [
               'Kaynak göstererek ve özgün sayfaya bağlantı vererek kısa alıntılar yapabilirsin.',
@@ -310,14 +310,14 @@ const tr: LegalDocuments = {
         id: 'links',
         title: 'Diğer sitelere bağlantılar',
         blocks: [
-          'Site, kolaylık olsun diye başka sitelere bağlantı verir. Bu siteler {owner}’ın kontrolünde değildir; içeriklerinden ve uygulamalarından {owner} sorumlu değildir.',
+          "Site, kolaylık olsun diye başka sitelere bağlantı verir. Bu siteler {owner}'ın kontrolünde değildir; içeriklerinden ve uygulamalarından {owner} sorumlu değildir.",
         ],
       },
       {
         id: 'warranty',
         title: 'Garanti yoktur',
         blocks: [
-          'İçerik kişisel görüş ve deneyimdir, zamanla güncelliğini yitirebilir ve profesyonel tavsiye niteliği taşımaz. Site, doğru, eksiksiz ya da her zaman erişilebilir olduğuna dair hiçbir garanti verilmeden “olduğu gibi” ve “erişilebildiği ölçüde” sunulur.',
+          'İçerik kişisel görüş ve deneyimdir, zamanla güncelliğini yitirebilir ve profesyonel tavsiye niteliği taşımaz. Site, doğru, eksiksiz ya da her zaman erişilebilir olduğuna dair hiçbir garanti verilmeden "olduğu gibi" ve "erişilebildiği ölçüde" sunulur.',
         ],
       },
       {

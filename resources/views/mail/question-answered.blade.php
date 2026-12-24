@@ -2,7 +2,7 @@
 @if ($language === 'tr')
 Merhaba,
 
-tedem.dev’de sorduğun soruya cevap verdim.
+tedem.dev'de sorduğun soruya cevap verdim.
 
 Sorun:
 {!! $question !!}
@@ -33,10 +33,10 @@ My answer:
 @if ($url)
 On the site: {!! $url !!}
 @else
-This question and its answer aren’t published on the site.
+This question and its answer aren't published on the site.
 @endif
 
-This is the only email sent for this question; your address has been removed from it. If you didn’t ask it, you can ignore this message.
+This is the only email sent for this question; your address has been removed from it. If you didn't ask it, you can ignore this message.
 
 Medet
 @endif

@@ -73,7 +73,7 @@ function CurrentWorkForm({
         {currentWork && (
           <ConfirmDelete
             action={clearCurrentWork()}
-            title={`Clear “${currentWork.title}”?`}
+            title={`Clear "${currentWork.title}"?`}
             description="The card leaves the welcome pages at once, and its texts are deleted for good. This can't be undone."
             confirmLabel="Clear Now"
             trigger={
@@ -246,7 +246,7 @@ export default function StatusesIndex({
                     title="Delete this status?"
                     description={
                       <>
-                        <p className="text-foreground line-clamp-3">“{status.body}”</p>
+                        <p className="text-foreground line-clamp-3">"{status.body}"</p>
                         <p>
                           {status.isActive
                             ? 'It leaves the home page at once and is deleted for good.'

@@ -118,7 +118,7 @@ export function QuoteSelection({ container, url }: { container: RefObject<HTMLEl
   if (!selected) return null;
 
   const link = fragmentUrl(url, selected.text);
-  const share = `https://x.com/intent/post?text=${encodeURIComponent(`“${selected.text}”`)}&url=${encodeURIComponent(link)}`;
+  const share = `https://x.com/intent/post?text=${encodeURIComponent(`"${selected.text}"`)}&url=${encodeURIComponent(link)}`;
   const copied = status === 'copied';
   const button =
     'flex h-9 items-center gap-2 rounded-full pr-4 pl-3 text-sm font-medium whitespace-nowrap transition-colors outline-none hover:bg-foreground/8 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset pointer-coarse:h-[max(2.25rem,44px)] max-[22.5rem]:gap-1.5 max-[22.5rem]:pr-3 max-[22.5rem]:text-xs max-[22.5rem]:[&_svg]:size-3';

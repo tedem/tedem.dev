@@ -34,7 +34,7 @@ export default function PasskeyItem({ passkey }: { passkey: Passkey }) {
 
       <ConfirmDelete
         action={destroy(passkey.id)}
-        title={`Remove “${passkey.name}”?`}
+        title={`Remove "${passkey.name}"?`}
         description="You'll no longer be able to sign in with this passkey. You can add a new one at any time."
         confirmLabel="Remove passkey"
         trigger={

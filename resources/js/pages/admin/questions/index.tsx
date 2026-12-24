@@ -232,7 +232,7 @@ function QuestionCard({ question }: { question: AdminQuestion }) {
             title={question.name ? `Delete the question by ${question.name}?` : 'Delete this anonymous question?'}
             description={
               <>
-                <p className="text-foreground line-clamp-3">“{question.body}”</p>
+                <p className="text-foreground line-clamp-3">"{question.body}"</p>
                 <p>
                   {pending ? 'The question is' : 'The question and its answer are'} deleted for good. This can't be
                   undone.

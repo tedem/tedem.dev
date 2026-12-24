@@ -139,7 +139,7 @@ test('the mail is plain text in the language of the question', function (): void
 
     $private = new QuestionAnswered('Why?', 'Because.', 'en');
     $private->assertHasSubject('Your question has an answer');
-    $private->assertSeeInText('aren’t published on the site');
+    $private->assertSeeInText("aren't published on the site");
 });
 
 test('an answer needs some text', function (): void {
