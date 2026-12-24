@@ -25,8 +25,6 @@ export type LegalDocument = {
   title: string;
   /** For search results and link previews. */
   description: string;
-  /** Path name shown after "~/"; decoration only. */
-  path: string;
   /** Calendar day of the last change, "YYYY-MM-DD". */
   updated: string;
   /** Plain-language points shown before the full text. */
