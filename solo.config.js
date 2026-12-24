@@ -6,6 +6,12 @@ export default defineConfig({
   commitMessage: {
     style: 'strict',
     rules: {
+      // Where this site's code is. `public/` has the icons and the showcase pages that visitors see.
+      'type-fits-files': [
+        2,
+        'always',
+        { app: ['{app,bootstrap,config,database,public,resources,routes}/**', '!public/.htaccess'] },
+      ],
       // The names of this site's own products and of the platforms it links to.
       'names-spelled-by-makers': [
         2,
@@ -42,6 +48,8 @@ export default defineConfig({
   fileSize: '5 MB',
   lockfile: true,
   author: true,
+  // One writing style in the lines a commit adds to Markdown and text files.
+  text: { style: 'strict' },
   staged: {
     '**/*': ['vp check --fix'],
     '**/*.php': ['vendor/bin/rector process', 'vendor/bin/pint'],
