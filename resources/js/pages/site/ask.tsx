@@ -1,3 +1,5 @@
+import askImageEn from '@/../images/og/ask-en.png';
+import askImageTr from '@/../images/og/ask-tr.png';
 import { Answers, PulledNote } from '@/components/site/ask/answers';
 import { AskForm, type AskFormHandle } from '@/components/site/ask/form';
 import { Jar, JAR_ROOM, type JarNote, noteColors } from '@/components/site/ask/jar';
@@ -8,10 +10,11 @@ import { HomeSection } from '@/components/site/home/section';
 import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
 import { Button } from '@/ui/button';
-import { useMessages } from '@/i18n';
+import { type Locale, useMessages } from '@/i18n';
 import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import type { AnsweredQuestion, NoteColor } from '@/types';
+import { usePage } from '@inertiajs/react';
 import { Check, Lightbulb, Shuffle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -22,6 +25,9 @@ import { useEffect, useRef, useState } from 'react';
  * a question. All copy comes from i18n/messages (`ask`), and every promise in it must stay true
  * of what the server does (App\Http\Controllers\Site\QuestionController).
  */
+
+/** The page's own share image, per language. Drawn by resources/og/ask-image.mjs (`npm run images`). */
+const SHARE_IMAGES: Record<Locale, string> = { tr: askImageTr, en: askImageEn };
 
 /** White notes in the jar, more of them while they're all there is. */
 const IDEAS = 3;
@@ -192,12 +198,20 @@ function Steps() {
 }
 
 export default function AskPage({ questions }: { questions: AnsweredQuestion[] }) {
+  const { appUrl, locale } = usePage().props;
   const t = useMessages();
   const copy = t.ask;
 
   return (
     <>
-      <Metadata title={t.nav.ask} description={copy.description} />
+      <Metadata
+        title={t.nav.ask}
+        description={copy.description}
+        image={{
+          url: new URL(SHARE_IMAGES[locale], appUrl).toString(),
+          alt: `${copy.title} ${copy.promises.join('. ')}.`,
+        }}
+      />
 
       <PageIntro title={copy.title} lead={copy.description}>
         <ul role="list" className="flex flex-wrap gap-2">
