@@ -18,7 +18,7 @@ use RuntimeException;
  * The site shows a static maintenance page while the update runs: the asset build replaces
  * public/build, so pages cannot be served halfway through. If a step fails after that, the
  * site stays in maintenance mode rather than serving half-updated code; fix the cause and
- * run the command again (or `php artisan up` to bring the previous state back).
+ * run the command again (or `php artisan up` to bring the site back as it is).
  */
 #[Description('Update the application on the server to the latest commit on main')]
 #[Signature('deploy:update

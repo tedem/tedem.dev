@@ -56,7 +56,7 @@ export default defineConfig({
   },
 
   // Checks that are too slow for every commit but must pass before code leaves this machine:
-  // static analysis (PHP and TypeScript) and the test suite. Skip once with `git push --no-verify`.
+  // static analysis (PHP and TypeScript) and the test suite.
   prePush: ['composer types:check', 'npm run types:check', 'php artisan test --compact'],
 
   // Pushes go straight to `main`, which the server pulls from: its history is never rewritten,

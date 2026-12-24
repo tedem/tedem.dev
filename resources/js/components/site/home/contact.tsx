@@ -130,7 +130,7 @@ export default function Contact() {
         <EmailCard />
       </Cells>
 
-      {/* The accounts, one cell each, ruled from the address above. */}
+      {/* The accounts, one cell each, in a grid of their own under the address. */}
       <h3 className="sr-only">{t.common.elsewhere}</h3>
       <Cells as="ul" columns={SOCIALS.length} from="lg" className="grid-cols-2">
         {SOCIALS.map((social) => (

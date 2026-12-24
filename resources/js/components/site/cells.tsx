@@ -45,7 +45,7 @@ export function Cells({
 /** One cell: a card (app.css) with room inside, more of it from md. */
 export const cell = 'card min-w-0 p-gutter md:p-8';
 
-/** The small mono label at the top of a cell, with an optional two-digit index. */
+/** The small label at the top of a cell, with an optional two-digit index. */
 export function CellLabel({ index, id, children }: { index?: number; id?: string; children: ReactNode }) {
   return (
     <p id={id} className="text-muted-foreground flex items-center gap-3 text-xs font-medium">

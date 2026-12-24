@@ -35,7 +35,7 @@ final class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        // Only admins write and publish posts; registration is open, so this is not every user.
+        // Only admins write and publish posts; registration can be open, so this isn't every user.
         Gate::define('manage-posts', fn (User $user): bool => $user->is_admin);
     }
 

@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A short status from the site owner, shown on the home page like a story: a line or two
+ * A short status from the site owner, shown on the site like a story: a line or two
  * of text that stays up for a day (LIFETIME_HOURS) and then disappears from the site.
  *
  * @property int $id

@@ -108,9 +108,6 @@ final class PostController extends Controller
     }
 
     /**
-     * @return 'draft'|'scheduled'|'published'
-     */
-    /**
      * Narrows a post query to one status, as status() names them.
      *
      * @param  Builder<Post>  $query
