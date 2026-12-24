@@ -63,7 +63,7 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
   };
 
   if (!isSupported) {
-    return <div className="text-muted-foreground text-sm">Passkeys are not supported in this browser.</div>;
+    return <div className="text-muted-foreground text-sm">Passkeys aren't supported in this browser.</div>;
   }
 
   if (!showForm) {
@@ -83,7 +83,7 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g., MacBook Pro, iPhone"
+          placeholder="For example, MacBook Pro or iPhone"
           className="border-foreground/20 block w-full"
           autoFocus
         />

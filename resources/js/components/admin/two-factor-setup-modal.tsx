@@ -209,7 +209,7 @@ export default function TwoFactorSetupModal({
     if (showVerificationStep) {
       return {
         title: 'Verify authentication code',
-        description: 'Enter the 6-digit code from your authenticator app',
+        description: 'Enter the six-digit code from your authenticator app',
         buttonText: 'Continue',
       };
     }

@@ -4,6 +4,14 @@
  * a name are functions.
  */
 
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+
+/** 3 -> "three", 14 -> "14": Zero through nine are spelled out in running text. */
+export const inWords = (count: number) => WORDS[count] ?? count.toLocaleString('en-US');
+
+/** The same at the start of a text: "Three". */
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 const en = {
   layout: {
     topOfPage: 'Top of the page',
@@ -38,7 +46,7 @@ const en = {
 
   footer: {
     sounds: { label: 'Sounds', on: 'Turn sounds on', off: 'Turn sounds off' },
-    sayHelloText: 'Open to new projects, questions and good ideas.',
+    sayHelloText: 'Open to new projects, questions, and good ideas.',
     rights: 'All rights reserved.',
     backToTop: 'Back to top',
     theme: { label: 'Theme', light: 'Light', dark: 'Dark', system: 'System' },
@@ -56,7 +64,7 @@ const en = {
       about: {
         flexible: 'GitHub data is refreshed in the background.',
         pool: 'Repository images are fetched all at once.',
-        queue: 'Contact messages are sent from a queue.',
+        queue: 'Contact messages are ready for a queue, but go out at once here.',
         limiter: 'Sign-in attempts are limited.',
         scope: 'Tells published posts from drafts.',
         fortify: 'The admin can be opened with a passkey.',
@@ -90,34 +98,34 @@ const en = {
     save: 'Save choices',
     settingsTitle: 'Cookie settings',
     settingsText: 'Choose which cookies this site may set. You can change this at any time from the footer.',
-    policyLink: 'Read the Privacy Policy',
+    policyLink: 'Read the privacy policy',
     alwaysOn: 'Always on',
     on: 'On',
     off: 'Off',
     categories: {
       necessary: {
         title: 'Necessary',
-        text: 'Keep the site secure and working: they protect forms from forged requests and remember this choice.',
+        text: 'Keep the site secure and working: They protect forms from forged requests and remember this choice.',
       },
       preferences: {
         title: 'Preferences',
-        text: 'Remember your theme, sounds and terminal look, and which statuses you have seen, between visits.',
+        text: 'Remember your theme, sounds, and terminal look, and which statuses you’ve seen, between visits.',
       },
     },
   },
 
   // TODO: Replace the placeholder bio with your own, here and in tr.ts.
   profile: {
-    lead: 'I build software for the web, mobile, games and the desktop, from the database and API to the screen people use every day.',
-    body: 'I care about accessibility, performance and maintainable code, and I like owning a feature from the first idea to production.',
+    lead: 'I build software for the web, mobile, games, and the desktop, from the database and API to the screen people use every day.',
+    body: 'I care about accessibility, performance, and maintainable code, and I like owning a feature from the first idea to production.',
     role: 'Software developer',
     /** The home page's title after the name: what the owner builds, for search results. */
-    headline: 'Web, mobile, game and desktop developer',
-    location: 'İstanbul, Turkey',
+    headline: 'Web, mobile, game, and desktop developer',
+    location: 'Istanbul, Turkey',
     focus: 'Rust and Go',
     /** The owner's city, as shown next to the clock. */
     city: 'Istanbul',
-    aboutDescription: 'Who I am, what I do and the tools I reach for.',
+    aboutDescription: 'Who I am, what I do, and the tools I reach for.',
     focusAreas: [
       { label: 'Web', value: 'Sites and web apps that load fast and that anyone can use with ease.' },
       { label: 'Mobile', value: 'Apps for iOS and Android, published on the stores.' },
@@ -206,7 +214,7 @@ const en = {
         },
         {
           lead: 'The Republic asks of you generations free in thought,',
-          mark: 'conscience and learning.',
+          mark: 'conscience, and learning.',
           author: 'Mustafa Kemal Atatürk',
           source: 'To teachers, Ankara, August 25, 1924',
         },
@@ -215,8 +223,8 @@ const en = {
     eyebrow: 'From idea to product, on every screen.',
     // The end of `eyebrow` that is lit; the five cards below show it (components/site/home/hero.tsx).
     mark: 'on every screen.',
-    greeting: "Hi, I'm",
-    intro: 'I build software for the web, mobile, games and the desktop, and make CAD drawings and 3D models.',
+    greeting: 'Hi, I’m',
+    intro: 'I build software for the web, mobile, games, and the desktop, and make CAD drawings and 3D models.',
     /** Follows `intro`, and is lit as the end of the heading is. */
     introEnd: 'From the first sketch to the finished thing, all in one pair of hands.',
     talkProject: 'Let’s talk about your project',
@@ -230,20 +238,20 @@ const en = {
     title: 'Building the web, end to end.',
     years: (count: number) => `${count}+ years`,
     description: (years: number) =>
-      `I have been building software for over ${years} years. I carry an idea's design, back end and release myself, and whatever the screen, I like making things that stay simple and last.`,
-    foundation: 'Behind the software: the API, the database, the servers and the release pipeline.',
+      `I’ve been building software for over ${years} years. I carry an idea’s design, back end, and release myself, and whatever the screen, I like making things that stay simple and last.`,
+    foundation: 'Behind the software: the API, the database, the servers, and the release pipeline.',
     whatIDo: 'What I do',
   },
 
   /** /projects and the home page's projects section (pages/site/projects.tsx). */
   projects: {
-    title: 'Things I have made.',
+    title: 'Things I’ve made.',
     description: 'Products I run, and the code I keep in the open.',
     homeTitle: 'My own products. My best reference.',
     homeDescription: 'The products I run, and the code I share on GitHub.',
     products: 'Products',
     productsText: 'Built and run by me.',
-    productsDetail: 'Websites, apps, themes and a developer tool: some live, some on the way.',
+    productsDetail: 'Websites, apps, themes, and a developer tool: some live, some on the way.',
     openSource: 'Open source',
     /** Names the row of links to the products and the repositories, for screen readers. */
     jump: 'Jump to a project',
@@ -258,7 +266,7 @@ const en = {
     onMyBBMods: 'View on MyBB Mods',
     /** The terminal on Solo's card (components/site/projects/solo-check.tsx), for screen readers. */
     soloCheck:
-      'Solo checks a commit in a terminal: the files pass, the message “feat: add a dark theme.” is refused for its period and its article, and the commit goes through once both are gone.',
+      'Solo checks a commit in a terminal: The files pass, the message “feat: add a dark theme.” is refused for its period and its article, and the commit goes through once both are gone.',
     tryAven: 'Try Aven',
     onMarketplace: 'Install in VS Code',
     /** A button to the same product for other software ("Flarum 2 version"). */
@@ -273,19 +281,19 @@ const en = {
     noDescription: 'No description yet.',
     updated: 'Updated',
     language: 'Language',
-    stars: (count: number) => (count === 1 ? '1 star' : `${count} stars`),
+    stars: (count: number) => (count === 1 ? 'One star' : `${capital(inWords(count))} stars`),
     activity: {
       total: (count: string) => `${count} contributions in the last year`,
       day: (count: number, date: string) =>
         count === 0
           ? `No contributions on ${date}`
-          : `${count} ${count === 1 ? 'contribution' : 'contributions'} on ${date}`,
+          : `${capital(inWords(count))} ${count === 1 ? 'contribution' : 'contributions'} on ${date}`,
       label: (count: string) => `GitHub contribution calendar: ${count} contributions in the last year`,
       weekdays: ['Mon', 'Wed', 'Fri'],
       less: 'Less',
       more: 'More',
     },
-    emptyTitle: 'GitHub could not be reached just now.',
+    emptyTitle: 'GitHub couldn’t be reached just now.',
     emptyDetail: 'The repositories are all on GitHub in the meantime.',
     version: (version: string) => `Version ${version}`,
     /** Settiny's figures and its eDPI piece, on its story page (pages/site/products/settiny.tsx). */
@@ -313,25 +321,25 @@ const en = {
     /** `short` is the one sentence on the home page; `summary` is for /projects. */
     items: {
       settiny: {
-        short: 'Brings the settings, crosshairs and gear of professional players together.',
+        short: 'Brings the settings, crosshairs, and gear of professional players together.',
         summary:
-          'The settings, crosshairs and gear of the pros in Counter-Strike 2, VALORANT and other shooters, with a profile of your own, a community forum and a team finder, in eleven languages.',
+          'The settings, crosshairs, and gear of the pros in Counter-Strike 2, VALORANT, and other shooters, with a profile of your own, a community forum, and a team finder, in 11 languages.',
         tags: ['Esports', 'Game settings', 'Community'],
       },
       defter: {
-        short: 'Brings CRM, bookkeeping and stock together in one panel for small businesses.',
+        short: 'Brings CRM, bookkeeping, and stock together in one panel for small businesses.',
         summary:
-          'CRM, bookkeeping and stock for small businesses in one panel: customers, quotes, invoices and what is in the warehouse, with e-Invoice, e-Archive and e-Despatch built in.',
+          'CRM, bookkeeping, and stock for small businesses in one panel: customers, quotes, invoices, and what’s in the warehouse, with e-Invoice, e-Archive, and e-Despatch built in.',
         tags: ['CRM', 'Bookkeeping', 'e-Invoicing'],
       },
       alpine: {
         short: 'Gives MyBB and Flarum forums a modern theme, free of charge.',
         summary:
-          'A modern, all-in-one theme for MyBB\u00a01.8 and Flarum\u00a02: every page redesigned, light and dark mode, a phone-friendly layout and community features built in. Free, with more in the Pro editions.',
+          'A modern, all-in-one theme for MyBB\u00a01.8 and Flarum\u00a02: every page redesigned, light and dark mode, a phone-friendly layout, and community features built in. Free, with more in the Pro editions.',
         tags: ['MyBB', 'Flarum', 'Dark mode'],
       },
       verim: {
-        short: 'Keeps the crops, yields and costs of your fields in one digital ledger.',
+        short: 'Keeps the crops, yields, and costs of your fields in one digital ledger.',
         summary:
           'A digital ledger for farm fields: fields taken from the land registry by block and parcel, crop history and yield per season, every job with its inputs and cost, shared with your team.',
         tags: ['Farming', 'Land registry', 'Cost tracking'],
@@ -339,19 +347,19 @@ const en = {
       zipure: {
         short: 'Clears macOS and Windows clutter out of ZIP archives on your Mac.',
         summary:
-          'A Mac app that clears `__MACOSX`, `.DS_Store`, `Thumbs.db` and other macOS and Windows clutter out of ZIP archives: it recompresses nothing, never touches the original and verifies every result.',
+          'A Mac app that clears `__MACOSX`, `.DS_Store`, `Thumbs.db`, and other macOS and Windows clutter out of ZIP archives: It recompresses nothing, never touches the original, and verifies every result.',
         tags: ['macOS', 'Swift', 'SwiftUI'],
       },
       netwend: {
         short: 'Measures and explains network latency and loss on macOS and Windows.',
         summary:
-          'Network diagnostics for macOS and Windows: latency, jitter, loss, bufferbloat, the route and DNS, measured and explained, with Cloudflare WARP or a local proxy for chosen apps or the whole computer.',
+          'Network diagnostics for macOS and Windows: latency, jitter, loss, bufferbloat, the route, and DNS, measured and explained, with Cloudflare WARP or a local proxy for chosen apps or the whole computer.',
         tags: ['Rust', 'Tauri', 'Network diagnostics'],
       },
       solo: {
         short: 'Catches bad commit messages and leaked keys before they get into Git.',
         summary:
-          'Git hooks, commit message rules and staged file checks in one package with one config file: it catches badly written messages, leaked keys and conflict markers before they are committed. This site uses it too.',
+          'Git hooks, commit message rules, and staged file checks in one package with one config file: It catches badly written messages, leaked keys, and conflict markers before they are committed. This site uses it too.',
         tags: ['Git', 'npm', 'JavaScript'],
       },
       aven: {
@@ -366,11 +374,11 @@ const en = {
   /** Welcome pages, one per platform bio (pages/site/welcome.tsx, App\Enums\WelcomePlatform). */
   welcome: {
     title: (name: string) => `Welcome, I’m ${name}.`,
-    intro: 'I design and build products for the web, mobile, games and the desktop.',
+    intro: 'I design and build products for the web, mobile, games, and the desktop.',
     below: {
-      posts: 'Below are my latest posts, my products and the quickest way to write to me.',
-      products: 'Below are my products, my latest posts and the quickest way to write to me.',
-      code: 'Below are my GitHub contributions of the last year, my products and the quickest way to write to me.',
+      posts: 'Below are my latest posts, my products, and the quickest way to write to me.',
+      products: 'Below are my products, my latest posts, and the quickest way to write to me.',
+      code: 'Below are my GitHub contributions of the last year, my products, and the quickest way to write to me.',
     },
     from: {
       x: 'From X',
@@ -385,7 +393,7 @@ const en = {
       time: 'now',
       minutes: (count: number) => `${count}m`,
       follow: 'Follow',
-      text: 'You clicked the link in my bio, welcome! Here you’ll find what I make, what I’ve written lately and how to reach me. If you have an idea in mind, write below; I read every message myself.',
+      text: 'You clicked the link in my bio, welcome! Here you’ll find what I make, what I’ve written lately, and how to reach me. If you have an idea in mind, write below; I read every message myself.',
       like: 'Like',
       star: 'Star',
       thanks: 'Thanks!',
@@ -397,7 +405,7 @@ const en = {
     activity: {
       eyebrow: 'GitHub',
       title: 'The code I wrote in the last year.',
-      description: 'Each square is a day: the darker it is, the more I contributed that day.',
+      description: 'Each square is a day: The darker it is, the more I contributed that day.',
     },
   },
 
@@ -408,24 +416,25 @@ const en = {
     settiny: {
       eyebrow: 'Product story',
       title: 'The pros’ settings, in one place.',
-      lead: 'Settiny keeps the settings and gear of esports players together. With 2.0 it opened up to everyone: set up a profile of your own, ask the community, find a team, carry your settings from one game to another. I make it on my own, from the idea and the design to the code and the server.',
+      lead: 'Settiny keeps the settings and gear of esports players together. With 2.0 it opened up to everyone: Set up a profile of your own, ask the community, find a team, carry your settings from one game to another. I make it on my own, from the idea and the design to the code and the server.',
       description:
-        'The story of Settiny: pro players’ settings and gear, the player profiles, community and team finder of 2.x, and a move that lost no address on the way.',
+        'The story of Settiny: pro players’ settings and gear, the player profiles, community, and team finder of 2.x, and a move that lost no address on the way.',
       figuresLabel: 'In figures',
       problem: {
         label: 'The problem',
         title: 'Settings were scattered everywhere.',
-        text: 'To learn a pro’s sensitivity or crosshair, you went through videos, stream recordings and forum threads one by one, and still could not tell whether the value you found was current.',
+        text: 'To learn a pro’s sensitivity or crosshair, you went through videos, stream recordings, and forum threads one by one, and still couldn’t tell whether the value you found was current.',
       },
       solution: {
         label: 'The answer',
         title: 'One page for every player.',
-        text: 'Settiny shows each player’s sensitivity, crosshair code, video settings and gear on one page, with the date of the last update. Put two players side by side, or copy a crosshair code in one click.',
+        text: 'Settiny shows each player’s sensitivity, crosshair code, video settings, and gear on one page, with the date of the last update. Put two players side by side, or copy a crosshair code in one click.',
       },
       release: {
         eyebrow: 'Version 2.5',
         title: 'From watching to playing.',
-        description: '1.x showed the pros. With 2.0, everyone who comes to the site can have a place of their own.',
+        description:
+          'Version 1.x showed the pros. With 2.0, everyone who comes to the site can have a place of their own.',
         items: [
           {
             title: 'Your player profile',
@@ -437,7 +446,7 @@ const en = {
           },
           {
             title: 'Eleven languages',
-            text: 'English and Turkish, plus German, French, Spanish, Portuguese, Polish, Russian, Ukrainian, Azerbaijani and Japanese.',
+            text: 'English and Turkish, plus German, French, Spanish, Portuguese, Polish, Russian, Ukrainian, Azerbaijani, and Japanese.',
           },
           { title: 'A safe account', text: 'Sign-in with a passkey, and two-factor authentication.' },
         ],
@@ -446,7 +455,7 @@ const en = {
         eyebrow: 'How I built it',
         title: 'Without losing an address.',
         description:
-          '2.0 runs on a new server, on a new database. Every page Google knew and every link people had shared had to keep working after the move.',
+          'Version 2.0 runs on a new server, on a new database. Every page Google knew and every link people had shared had to keep working after the move.',
         items: [
           'Every address of 1.x either opens or moves for good (301) to its new counterpart. I checked that with a command that opens every page in turn.',
           'The data moved from MySQL to PostgreSQL with a command that counts the rows on both sides and compares them.',
@@ -461,9 +470,9 @@ const en = {
       title: 'Today’s look for MyBB and Flarum forums.',
       /** The button to the showcase page, where the theme slides over the software's own look. */
       compare: (platform: string) => `Compare with standard ${platform}`,
-      lead: 'Alpine is an all-in-one theme for forums: made for MyBB\u00a01.8, and now on Flarum\u00a02 too. It redesigns every page of the forum, works in light and dark mode and feels at home on a phone. The community features members expect today come built in. Free, with more in the Pro editions.',
+      lead: 'Alpine is an all-in-one theme for forums: made for MyBB\u00a01.8, and now on Flarum\u00a02 too. It redesigns every page of the forum, works in light and dark mode, and feels at home on a phone. The community features members expect today come built in. Free, with more in the Pro editions.',
       description:
-        'The story of Alpine: a theme for MyBB 1.8 and Flarum 2 with every page redesigned, light and dark mode and a phone-friendly layout, free with Pro editions.',
+        'The story of Alpine: a theme for MyBB 1.8 and Flarum 2 with every page redesigned, light and dark mode, and a phone-friendly layout, free with Pro editions.',
       figuresLabel: 'In figures',
       figures: [
         { value: '2', label: 'forum platforms: MyBB\u00a01.8 and Flarum\u00a02' },
@@ -474,7 +483,7 @@ const en = {
       problem: {
         label: 'The problem',
         title: 'MyBB’s look stood still.',
-        text: 'MyBB is solid, free forum software, but the default theme of 1.8 is hard to use on a phone. For notifications, reactions or dark mode, forum owners hunted for separate plugins and tried to make them fit together.',
+        text: 'MyBB is solid, free forum software, but the default theme of 1.8 is hard to use on a phone. For notifications, reactions, or dark mode, forum owners hunted for separate plugins and tried to make them fit together.',
       },
       solution: {
         label: 'The answer',
@@ -530,24 +539,24 @@ const en = {
         description:
           'MyBB builds its pages from hundreds of templates, and plugins bring their own. Alpine had to tie them all to one look.',
         items: [
-          'Every color is a CSS variable: a forum owner can re-color the whole theme from one stylesheet, without rebuilding it.',
+          'Every color is a CSS variable: A forum owner can recolor the whole theme from one stylesheet, without rebuilding it.',
           'A compatibility layer that answers MyBB’s own markup makes plugins’ pages match the theme too, in light and dark mode.',
-          'Accessibility was planned from the start: one main heading per page, labelled fields, keyboard focus always visible, and respect for “reduce motion”.',
+          'Accessibility was planned from the start: one main heading per page, labeled fields, keyboard focus always visible, and respect for the **Reduce motion** setting.',
           'License keys are checked on the forum’s own server; nothing is sent anywhere.',
-          'The Flarum version is not a port of the MyBB code: it is an extension written for Flarum\u00a02 from the start, carrying the same design language and features over.',
+          'The Flarum version isn’t a port of the MyBB code: It’s an extension written for Flarum\u00a02 from the start, carrying the same design language and features over.',
         ],
         stackLabel: 'Built with',
       },
       customize: {
         title: 'Change its colors from one file.',
-        text: 'On MyBB, alpine-custom.css in the Admin CP loads after the theme’s styles; a few lines like these are enough, with no rebuild. On Flarum, Admin → Appearance → Custom Styles does the same.',
+        text: 'On MyBB, `alpine-custom.css` in the Admin CP loads after the theme’s styles; a few lines like these are enough, with no rebuild. On Flarum, **Admin → Appearance → Custom Styles** does the same.',
       },
       flarum: {
         eyebrow: 'Flarum 2',
         title: 'The same theme, now on Flarum.',
         description:
           'Alpine for Flarum brings the same look to Flarum\u00a02: every page redesigned, light and dark mode, a phone layout with a bottom tab bar. Free, with more in Pro. It installs with Composer, and its code is on GitHub.',
-        shot: 'The discussion list with Alpine for Flarum in light mode: tags, statistics and trending discussions',
+        shot: 'The discussion list with Alpine for Flarum in light mode: tags, statistics, and trending discussions',
         phone: 'Dark mode on a phone, with the tab bar at the bottom',
         tiers: [
           {
@@ -556,7 +565,7 @@ const en = {
               'The whole theme, light and dark mode',
               'A bottom tab bar on phones',
               'The author’s column beside each post',
-              'Drafts, spoiler and callout blocks',
+              'Drafts, spoiler blocks, and callout blocks',
               'Recent replies and related discussions',
             ],
           },
@@ -584,7 +593,7 @@ const en = {
     },
     tab: {
       left: (minutes: number) => `${minutes} min left`,
-      paused: 'Half read…',
+      paused: 'Half read...',
       welcome: 'Welcome back',
       finished: 'All done. Thanks for reading.',
     },
@@ -609,10 +618,10 @@ const en = {
     updated: 'Updated',
     latest: 'Latest',
     readPost: 'Read post',
-    comments: (count: number) => (count === 1 ? '1 comment' : `${count} comments`),
+    comments: (count: number) => (count === 1 ? 'One comment' : `${capital(inWords(count))} comments`),
     search: {
       label: 'Search posts',
-      placeholder: 'Search titles and descriptions…',
+      placeholder: 'Search titles and descriptions...',
       shortcut: 'Press / to search',
       clear: 'Clear search',
       results: (count: number, total: number) => `${count} of ${total}`,
@@ -620,7 +629,7 @@ const en = {
       emptyText: 'Try a shorter or different word.',
     },
     sort: { label: 'Sort', newest: 'Newest', oldest: 'Oldest' },
-    readingTime: 'Read time',
+    readingTime: 'Reading time',
     author: 'Author',
     onThisPage: 'On this page',
     openContents: (section: string) => `${section}, open contents`,
@@ -644,7 +653,7 @@ const en = {
       title: 'Share this post',
       on: (name: string) => `Share on ${name}`,
       email: 'Email',
-      native: 'Share…',
+      native: 'Share...',
       emailBody: (title: string, url: string) => `${title}\n\n${url}`,
     },
     rail: {
@@ -652,15 +661,16 @@ const en = {
       done: 'Done. Thanks for reading!',
       notStarted: 'Not started yet',
     },
-    reads: (count: number, formatted: string) => (count === 1 ? '1 read' : `${formatted} reads`),
+    reads: (count: number, formatted: string) =>
+      count < 10 ? `${inWords(count)} ${count === 1 ? 'read' : 'reads'}` : `${formatted} reads`,
   },
 
   /** Comments under a post (components/site/comments.tsx). */
   comments: {
     title: 'Comments',
-    count: (count: number) => (count === 1 ? '1 comment' : `${count} comments`),
+    count: (count: number) => (count === 1 ? 'One comment' : `${capital(inWords(count))} comments`),
     emptyTitle: 'No comments yet.',
-    emptyText: 'Questions, corrections and second opinions are all welcome.',
+    emptyText: 'Questions, corrections, and second opinions are all welcome.',
     author: 'Author',
     reply: 'Reply',
     replyTo: (name: string) => `Reply to ${name}`,
@@ -672,20 +682,20 @@ const en = {
       email: 'Email',
       emailHint: 'Never shown. Only used if I need to answer in private.',
       body: 'Comment',
-      bodyPlaceholder: 'A thought, a question or a correction…',
+      bodyPlaceholder: 'A thought, a question, or a correction...',
       submit: 'Send comment',
       submitReply: 'Send reply',
-      sending: 'Sending…',
-      characters: (count: number, max: number) => `${count} / ${max}`,
+      sending: 'Sending...',
+      characters: (count: number, max: number) => `${count.toLocaleString('en-US')} / ${max.toLocaleString('en-US')}`,
       notice:
         'Comments appear after review. Sending one means you agree to the {terms}; the {privacy} explains how your data is handled.',
     },
     errors: {
       name: 'Enter your name (up to 80 characters).',
       email: 'Enter a valid email address.',
-      body: (max: number) => `Write a comment of 2 to ${max} characters.`,
+      body: (max: number) => `Write a comment of 2 to ${max.toLocaleString('en-US')} characters.`,
       parent: 'That comment can no longer be replied to.',
-      throttled: 'That is a lot of comments in a short time. Please try again a little later.',
+      throttled: 'That’s a lot of comments in a short time. Please try again a little later.',
     },
     sent: {
       title: 'Thanks, your comment is in.',
@@ -699,15 +709,15 @@ const en = {
     label: 'Approach',
     titleStart: 'Thought first.',
     titleEnd: 'Craft always.',
-    description: "A clear process makes room for good surprises. Here's how I like to get there.",
+    description: 'A clear process makes room for good surprises. Here’s how I like to get there.',
   },
 
   contact: {
     title: 'Have a good one in mind?',
-    description: "Web, mobile, a game or something else. Let's talk about your project and see if we're a good fit.",
+    description: 'Web, mobile, a game, or something else. Let’s talk about your project and see if we’re a good fit.',
     availabilityAway: 'Away from my desk, still open to new projects',
     availabilityAsleep: 'Asleep right now, your message is the first thing I read in the morning',
-    availabilityWeekend: 'It is the weekend; your message is the first thing I read on Monday',
+    availabilityWeekend: 'It’s the weekend; your message is the first thing I read on Monday',
     availability: 'Available for new projects',
     replyTime: 'I usually reply within 24 hours.',
     emailSubject: 'Project inquiry',
@@ -716,7 +726,7 @@ const en = {
     copyAddress: 'Copy address',
     copied: 'Copied',
     copiedMessage: 'Email address copied to clipboard',
-    copyError: 'Could not copy the email address. Use the email link instead.',
+    copyError: 'Couldn’t copy the email address. Use the email link instead.',
     startEmail: 'Start an email',
     replyTimeLabel: 'Reply time',
     replyWithin: '24 hours',
@@ -725,7 +735,7 @@ const en = {
     form: {
       eyebrow: 'Message',
       title: 'Tell me in a few lines.',
-      description: 'Fill in the form and my reply comes to your inbox.',
+      description: 'Fill in the form, and my reply comes to your inbox.',
       topic: 'What do you want to build?',
       topics: {
         web: 'Web',
@@ -739,17 +749,17 @@ const en = {
       email: 'Email',
       emailHint: 'My reply goes to this address.',
       message: 'Your message',
-      messagePlaceholder: 'What you want to build, when it needs to be ready, examples if you have any…',
-      characters: (count: number, max: number) => `${count}/${max}`,
-      notice: 'Your message reaches me only as an email; the site does not keep it. Details in the {privacy}.',
+      messagePlaceholder: 'What you want to build, when it needs to be ready, examples if you have any...',
+      characters: (count: number, max: number) => `${count.toLocaleString('en-US')}/${max.toLocaleString('en-US')}`,
+      notice: 'Your message reaches me only as an email; the site doesn’t keep it. Details in the {privacy}.',
       submit: 'Send',
-      sending: 'Sending…',
+      sending: 'Sending...',
       sentTitle: 'Your message is in.',
       sentText: 'I usually reply to your email within 24 hours.',
       again: 'Write another message',
       sentThanks: (name: string) => (name ? `Thank you, ${name}!` : 'Thank you!'),
       ready: 'Ready to send',
-      left: (count: number) => (count === 1 ? '1 step left' : `${count} steps left`),
+      left: (count: number) => (count === 1 ? 'One step left' : `${capital(inWords(count))} steps left`),
       /** Buttons under the message, each starting a line of it. */
       starters: [
         { label: 'What you want', line: 'What I want to build: ' },
@@ -763,16 +773,16 @@ const en = {
         name: 'Enter your name.',
         email: 'Enter a valid email address.',
         topic: 'Pick a topic.',
-        message: (min: number, max: number) => `Your message needs ${min} to ${max} characters.`,
-        throttled: 'That was a little fast. Could you try again in a few minutes?',
-        failed: (email: string) => `Your message could not be sent just now. Could you write to ${email} directly?`,
-        /** No answer from the server, then one that was not expected. */
-        unreachable:
-          'The site could not be reached. What you wrote is still here; check your connection and try again.',
+        message: (min: number, max: number) =>
+          `Your message needs ${min} to ${max.toLocaleString('en-US')} characters.`,
+        throttled: 'That was a little fast. Could you try again a little later?',
+        failed: (email: string) => `Your message couldn’t be sent just now. Could you write to ${email} directly?`,
+        /** No answer from the server, then one that wasn't expected. */
+        unreachable: 'The site couldn’t be reached. What you wrote is still here; check your connection and try again.',
         unexpected: (email: string) =>
-          `Your message could not be sent. What you wrote is still here; try again, or write to ${email}.`,
+          `Your message couldn’t be sent. What you wrote is still here; try again, or write to ${email}.`,
         retry: 'Try again',
-        whatsapp: 'WhatsApp could not be opened. Check your connection and try again.',
+        whatsapp: 'WhatsApp couldn’t be opened. Check your connection and try again.',
       },
     },
     page: {
@@ -788,12 +798,12 @@ const en = {
       steps: [
         {
           title: 'Write',
-          text: 'Tell me about the project, the goal and the timeline you have in mind, in a few sentences.',
+          text: 'Tell me about the project, the goal, and the timeline you have in mind, in a few sentences.',
         },
         { title: 'Talk', text: 'I reply within 24 hours; if it helps, we set up a short call.' },
         {
           title: 'Start',
-          text: 'Once scope and timeline are clear I get to work, and you hear from me at every step.',
+          text: 'Once scope and timeline are clear, I get to work, and you hear from me at every step.',
         },
       ],
       elsewhereEyebrow: 'Elsewhere',
@@ -818,7 +828,7 @@ const en = {
     step: (count: number) => `Step ${count}`,
     nowFocus: 'Current focus',
     stackText:
-      'My current focus is Rust and Go: services that start fast, command-line tools and systems that stay calm under load. On the web I keep working with TypeScript, React and Laravel.',
+      'My current focus is Rust and Go: services that start fast, command-line tools, and systems that stay calm under load. On the web I keep working with TypeScript, React, and Laravel.',
     elsewhereText: 'Find me on these, or write to me directly.',
   },
 
@@ -827,8 +837,8 @@ const en = {
     new: 'New status',
     open: 'View statuses',
     openNew: 'View new status',
-    count: (count: number) => `${count} ${count === 1 ? 'status' : 'statuses'}`,
-    title: (name: string) => `${name}'s status`,
+    count: (count: number) => `${inWords(count)} ${count === 1 ? 'status' : 'statuses'}`,
+    title: (name: string) => `${name}’s status`,
     help: 'Tap the right side for the next one and the left for the previous; hold to pause. Arrow keys and space work too.',
     previous: 'Previous status',
     next: 'Next status',
@@ -842,7 +852,7 @@ const en = {
   },
 
   terminal: {
-    minimize: 'Minimise',
+    minimize: 'Minimize',
     zoom: 'Zoom',
     unzoom: 'Restore size',
     restore: 'Bring the terminal back',
@@ -884,22 +894,22 @@ const en = {
     },
     noSuchFile: (file: string) => `cat: ${file}: no such file`,
     noSuchPage: (page: string) => `cd: no such page: ${page}`,
-    going: (page: string) => `Opening ${page}…`,
+    going: (page: string) => `Opening ${page}...`,
     copied: 'Email address copied to the clipboard.',
-    copyFailed: 'Could not copy; here it is:',
+    copyFailed: 'Couldn’t copy; here it is:',
     themeSet: (theme: string) => `Theme: ${theme}`,
-    themeUsage: 'usage: theme light | dark | system',
-    langUsage: 'usage: lang tr | en',
-    mail: 'Opening an email draft…',
+    themeUsage: 'Usage: theme light | dark | system',
+    langUsage: 'Usage: lang tr | en',
+    mail: 'Opening an email draft...',
     logo: 'Thrown. Catch it if you can.',
     whoami: 'A visitor. A curious one, if you found the terminal.',
     ping: {
       atDesk: 'tedem replies: at the desk, probably typing something.',
       away: 'tedem replies, with some delay: away from the desk.',
       weekend: 'tedem: weekend mode. Packets will be delivered on Monday.',
-      asleep: 'zzz… no reply. tedem is asleep; your message is the first thing read in the morning.',
+      asleep: 'zzz... no reply. tedem is asleep; your message is the first thing read in the morning.',
     },
-    hire: 'Great call. Opening an email draft…',
+    hire: 'Great call. Opening an email draft...',
     sudo: 'tedem will report this incident. (Kidding. Try sudo hire tedem.)',
     rm: 'Nice try.',
     hello: 'Hello! Thanks for coming all the way here.',
@@ -911,11 +921,11 @@ const en = {
     label: (status: number) => `Error ${status}`,
     403: {
       title: 'Access denied',
-      message: "This page exists, but you don't have access to it.",
+      message: 'This page exists, but you don’t have access to it.',
     },
     404: {
       title: 'Page not found',
-      message: 'The page you are looking for does not exist or has moved.',
+      message: 'The page you’re looking for doesn’t exist or has moved.',
     },
     500: {
       title: 'Something went wrong',

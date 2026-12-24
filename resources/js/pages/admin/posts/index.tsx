@@ -89,7 +89,7 @@ export default function PostsIndex({ posts, filter, counts }: PostsPageProps) {
 
       <AdminPage
         title="Posts"
-        description="Write in Markdown; publish now, later or keep as a draft."
+        description="Write in Markdown; publish now or later, or keep it as a draft."
         actions={
           <Button asChild>
             <Link href={create()}>

@@ -99,7 +99,7 @@ final class GitHubSocialImages
         }
 
         if (in_array(null, $bodies, true)) {
-            Log::warning('GitHub social images could not all be fetched.', ['repositories' => array_keys($bodies, null, true)]);
+            Log::warning("GitHub social images couldn't all be fetched.", ['repositories' => array_keys($bodies, null, true)]);
         }
 
         return $bodies;
@@ -124,7 +124,7 @@ final class GitHubSocialImages
             File::ensureDirectoryExists($this->directory());
             File::replace("{$this->directory()}/{$file}", $image);
         } catch (Throwable $throwable) {
-            Log::warning('A GitHub social image could not be saved.', ['exception' => $throwable->getMessage()]);
+            Log::warning("A GitHub social image couldn't be saved.", ['exception' => $throwable->getMessage()]);
 
             return null;
         }

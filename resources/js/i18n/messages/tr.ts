@@ -54,7 +54,7 @@ const tr: Messages = {
       about: {
         flexible: 'GitHub verileri arka planda tazeleniyor.',
         pool: 'Depo görselleri aynı anda çekiliyor.',
-        queue: 'İletişim mesajları kuyruktan gidiyor.',
+        queue: 'İletişim mesajları kuyruğa hazır, burada ise hemen gidiyor.',
         limiter: 'Giriş denemeleri sınırlı.',
         scope: 'Yayındaki yazıları taslaklardan ayırıyor.',
         fortify: 'Yönetim paneline geçiş anahtarıyla girilebiliyor.',
@@ -87,14 +87,14 @@ const tr: Messages = {
     settingsTitle: 'Çerez ayarları',
     settingsText:
       'Bu sitenin hangi çerezleri kullanabileceğini seç. Kararını istediğin zaman alt bilgiden değiştirebilirsin.',
-    policyLink: 'Gizlilik Politikası’nı oku',
+    policyLink: 'Gizlilik politikasını oku',
     alwaysOn: 'Her zaman açık',
     on: 'Açık',
     off: 'Kapalı',
     categories: {
       necessary: {
         title: 'Zorunlu',
-        text: 'Siteyi güvende ve çalışır tutar: formları sahte isteklere karşı korur ve bu seçimini hatırlar.',
+        text: 'Siteyi güvende ve çalışır tutar: Formları sahte isteklere karşı korur ve bu seçimini hatırlar.',
       },
       preferences: {
         title: 'Tercihler',
@@ -104,7 +104,7 @@ const tr: Messages = {
   },
 
   profile: {
-    lead: 'Web, mobil, oyun ve masaüstü için yazılım geliştiriyorum: veritabanından ve API’den, insanların her gün dokunduğu ekrana kadar.',
+    lead: 'Web, mobil, oyun ve masaüstü için yazılım geliştiriyorum: veri tabanından ve API’den, insanların her gün dokunduğu ekrana kadar.',
     body: 'Herkesin rahatça kullanabildiği, hızlı açılan ve yıllar sonra da okunabilen işler çıkarmaya önem veriyorum; bir özelliği ilk fikirden yayına kadar sahiplenmeyi seviyorum.',
     role: 'Yazılım geliştirici',
     headline: 'Web, mobil, oyun ve masaüstü geliştirici',
@@ -114,7 +114,7 @@ const tr: Messages = {
     aboutDescription: 'Kimim, ne yapıyorum, hangi araçlarla çalışıyorum.',
     focusAreas: [
       { label: 'Web', value: 'Hızlı açılan, herkesin rahatça kullandığı siteler ve web uygulamaları.' },
-      { label: 'Mobil', value: 'iOS ve Android için, mağazada yayınlanan uygulamalar.' },
+      { label: 'Mobil', value: 'iOS ve Android için, mağazada yayımlanan uygulamalar.' },
       { label: 'Oyun', value: 'İlk fikirden oynanabilir sürüme, oynaması keyifli oyunlar.' },
       { label: 'Masaüstü ve araçlar', value: 'Masaüstü uygulamaları ve günlük işi kısaltan küçük araçlar.' },
       { label: '3D ve CAD', value: 'Teknik çizimler ve ölçüsüne göre tasarlanmış 3D modeller.' },
@@ -137,7 +137,7 @@ const tr: Messages = {
     ],
     stackGroups: {
       languages: 'Diller',
-      frameworks: 'Framework’ler',
+      frameworks: 'Frameworkler',
       platform: 'Platform ve veri',
       tooling: 'Araçlar',
     },
@@ -154,7 +154,7 @@ const tr: Messages = {
     localTimeIn: (city) => `${city} yerel saati`,
     atDesk: 'Büyük ihtimalle masamdayım',
     // Off the desk, each status says when a message gets an answer.
-    asleep: 'Uyuyorum; uyanınca ilk mesajını okurum',
+    asleep: 'Uyuyorum; uyanınca ilk senin mesajını okurum',
     weekend: 'Hafta sonu; yazarsan pazartesi dönerim',
     awayFromDesk: 'Mesai dışındayım; yazarsan ilk iş dönerim',
     workingHours: (start, end, city) => `Hafta içi genellikle ${city} saatiyle ${start}-${end} arası çalışıyorum.`,
@@ -229,23 +229,23 @@ const tr: Messages = {
   },
 
   aboutSection: {
-    title: 'Veritabanından ekrana, baştan sona.',
+    title: 'Veri tabanından ekrana, baştan sona.',
     years: (count) => `${count}+ yıl`,
     description: (years: number) =>
       `${years} yılı aşkın süredir yazılım geliştiriyorum. Bir fikrin tasarımını, arka ucunu ve yayınını tek elden taşıyorum; ekran ne olursa olsun sade ve uzun ömürlü işler çıkarmayı seviyorum.`,
-    foundation: 'Yazılımların arkasında: API, veritabanı, sunucu ve yayın altyapısı.',
+    foundation: 'Yazılımların arkasında: API, veri tabanı, sunucu ve yayın altyapısı.',
     whatIDo: 'Neler yapıyorum',
   },
 
   /** /projects and the home page's projects section (pages/site/projects.tsx). */
   projects: {
     title: 'Yaptığım şeyler.',
-    description: 'Yayında olan ürünlerim ve açıkta tuttuğum kodlar.',
+    description: 'Yürüttüğüm ürünler ve açıkta tuttuğum kodlar.',
     homeTitle: 'Kendi ürünlerim. En iyi referansım.',
-    homeDescription: 'Yayındaki ürünlerim ve GitHub’da paylaştığım kodlar.',
+    homeDescription: 'Yürüttüğüm ürünler ve GitHub’da paylaştığım kodlar.',
     products: 'Ürünler',
     productsText: 'Kendim kurup yürüttüğüm ürünler.',
-    productsDetail: 'Web siteleri, uygulamalar, temalar ve geliştiriciler için bir araç: kimi yayında, kimi yolda.',
+    productsDetail: 'Web siteleri, uygulamalar, temalar ve geliştiriciler için bir araç: Kimi yayında, kimi yolda.',
     openSource: 'Açık kaynak',
     /** Names the row of links to the products and the repositories, for screen readers. */
     jump: 'Bir projeye git',
@@ -260,7 +260,7 @@ const tr: Messages = {
     onMyBBMods: 'MyBB Mods’ta gör',
     /** The terminal on Solo's card (components/site/projects/solo-check.tsx), for screen readers. */
     soloCheck:
-      'Solo bir terminalde commit’i denetliyor: dosyalar geçiyor, “feat: add a dark theme.” mesajı sondaki nokta ve “a” yüzünden geri çevriliyor, düzeltilince commit atılıyor.',
+      'Solo bir terminalde commiti denetliyor: Dosyalar geçiyor, “feat: add a dark theme.” mesajı sondaki nokta ve “a” yüzünden geri çevriliyor, düzeltilince commit atılıyor.',
     tryAven: 'Aven’i dene',
     onMarketplace: 'VS Code’a kur',
     buy: (edition: string) => `${edition} satın al`,
@@ -278,7 +278,7 @@ const tr: Messages = {
     stars: (count: number) => `${count} yıldız`,
     activity: {
       total: (count: string) => `Son bir yılda ${count} katkı`,
-      day: (count: number, date: string) => (count === 0 ? `${date}: katkı yok` : `${date}: ${count} katkı`),
+      day: (count: number, date: string) => (count === 0 ? `${date}: Katkı yok` : `${date}: ${count} katkı`),
       label: (count: string) => `GitHub katkı takvimi: son bir yılda ${count} katkı`,
       weekdays: ['Pzt', 'Çar', 'Cum'],
       less: 'Az',
@@ -314,13 +314,13 @@ const tr: Messages = {
       settiny: {
         short: 'Profesyonel oyuncuların ayarlarını, nişangâhlarını ve ekipmanlarını bir araya getirir.',
         summary:
-          'Counter-Strike 2, VALORANT ve diğer nişancı oyunlarında profesyonellerin ayarları, nişangâhları ve ekipmanları; kendi profilin, topluluk forumu ve takım bulucu da dahil, on bir dilde.',
+          'Counter-Strike 2, VALORANT ve diğer nişancı oyunlarında profesyonellerin ayarları, nişangâhları ve ekipmanları; kendi profilin, topluluk forumu ve takım bulucu da dâhil, on bir dilde.',
         tags: ['E-spor', 'Oyun ayarları', 'Topluluk'],
       },
       defter: {
         short: 'KOBİ’ler için CRM, ön muhasebe ve stoku tek panelde toplar.',
         summary:
-          'KOBİ’ler için CRM, ön muhasebe ve stok tek panelde: müşteriler, teklifler, faturalar ve depodaki ürünler; e-Fatura, e-Arşiv ve e-İrsaliye dahil.',
+          'KOBİ’ler için CRM, ön muhasebe ve stok tek panelde: müşteriler, teklifler, faturalar ve depodaki ürünler; e-Fatura, e-Arşiv ve e-İrsaliye dâhil.',
         tags: ['CRM', 'Ön muhasebe', 'e-Fatura'],
       },
       alpine: {
@@ -338,25 +338,25 @@ const tr: Messages = {
       zipure: {
         short: 'Mac’inde ZIP arşivlerini macOS ve Windows artıklarından temizler.',
         summary:
-          'ZIP arşivlerini `__MACOSX`, `.DS_Store`, `Thumbs.db` gibi macOS ve Windows artıklarından temizleyen bir Mac uygulaması: hiçbir şeyi yeniden sıkıştırmaz, özgün arşive dokunmaz ve her sonucu doğrular.',
+          'ZIP arşivlerini `__MACOSX`, `.DS_Store`, `Thumbs.db` gibi macOS ve Windows artıklarından temizleyen bir Mac uygulaması: Hiçbir şeyi yeniden sıkıştırmaz, özgün arşive dokunmaz ve her sonucu doğrular.',
         tags: ['macOS', 'Swift', 'SwiftUI'],
       },
       netwend: {
         short: 'macOS ve Windows’ta ağındaki gecikmeyi ve paket kaybını ölçüp açıklar.',
         summary:
-          'macOS ve Windows için ağ tanılama: gecikme, jitter, paket kaybı, bufferbloat, rota ve DNS ölçülüp açıklanır; seçtiğin uygulamalar ya da tüm bilgisayar Cloudflare WARP veya yerel bir proxy üzerinden geçebilir.',
+          'macOS ve Windows için ağ tanılama: Gecikme, jitter, paket kaybı, bufferbloat, rota ve DNS ölçülüp açıklanır; seçtiğin uygulamalar ya da tüm bilgisayar Cloudflare WARP veya yerel bir proxy üzerinden geçebilir.',
         tags: ['Rust', 'Tauri', 'Ağ tanılama'],
       },
       solo: {
-        short: 'Hatalı commit mesajlarını ve unutulan anahtarları commit’ten önce yakalar.',
+        short: 'Hatalı commit mesajlarını ve unutulan anahtarları committen önce yakalar.',
         summary:
-          'Git kancaları, commit mesajı kuralları ve commit öncesi dosya denetimleri tek pakette, tek ayar dosyasıyla: hatalı mesajları, unutulan anahtarları ve çakışma işaretlerini commit’e girmeden yakalar. Bu site de onu kullanıyor.',
+          'Git kancaları, commit mesajı kuralları ve commit öncesi dosya denetimleri tek pakette, tek ayar dosyasıyla: Hatalı mesajları, unutulan anahtarları ve çakışma işaretlerini commite girmeden yakalar. Bu site de onu kullanıyor.',
         tags: ['Git', 'npm', 'JavaScript'],
       },
       aven: {
         short: 'Apple Terminal ve VS Code’a sakin, su yeşili bir tema getirir.',
         summary:
-          'Apple Terminal ve VS Code için sakin, su yeşili bir tema: açık ve koyu modu var. Terminal’de renklerin yanında sade bir zsh istemi ve kısa Git komutları da geliyor, görünüm macOS ile birlikte değişiyor. Ücretsiz ve açık kaynak.',
+          'Apple Terminal ve VS Code için sakin, su yeşili bir tema: Açık ve koyu modu var. Terminal’de renklerin yanında sade bir zsh istemi ve kısa Git komutları da geliyor, görünüm macOS ile birlikte değişiyor. Ücretsiz ve açık kaynak.',
         tags: ['Terminal', 'VS Code', 'Koyu mod'],
       },
     },
@@ -407,9 +407,9 @@ const tr: Messages = {
     settiny: {
       eyebrow: 'Ürün hikâyesi',
       title: 'Profesyonellerin ayarları, tek yerde.',
-      lead: 'Settiny, e-spor oyuncularının ayarlarını ve ekipmanlarını bir arada tutan bir site. 2.0 ile herkese açıldı: kendi profilini kurabilir, toplulukta soru sorabilir, takım bulabilir, ayarlarını bir oyundan diğerine taşıyabilirsin. Fikrinden tasarımına, kodundan sunucusuna tek başıma yapıyorum.',
+      lead: 'Settiny, e-spor oyuncularının ayarlarını ve ekipmanlarını bir arada tutan bir site. 2.0 ile herkese açıldı: Kendi profilini kurabilir, toplulukta soru sorabilir, takım bulabilir, ayarlarını bir oyundan diğerine taşıyabilirsin. Fikrinden tasarımına, kodundan sunucusuna tek başıma yapıyorum.',
       description:
-        'Settiny’nin hikâyesi: profesyonel oyuncuların ayarları ve ekipmanları, 2.x ile gelen oyuncu profilleri, topluluk ve takım bulucu, ve hiçbir adresi kaybetmeden yapılan geçiş.',
+        'Settiny’nin hikâyesi: profesyonel oyuncuların ayarları ve ekipmanları; 2.x ile gelen oyuncu profilleri, topluluk ve takım bulucu; hiçbir adresi kaybetmeden yapılan geçiş.',
       figuresLabel: 'Rakamlarla',
       problem: {
         label: 'Sorun',
@@ -438,14 +438,14 @@ const tr: Messages = {
             title: 'On bir dil',
             text: 'Türkçe ve İngilizcenin yanında Almanca, Fransızca, İspanyolca, Portekizce, Lehçe, Rusça, Ukraynaca, Azerbaycanca ve Japonca.',
           },
-          { title: 'Hesabın güvende', text: 'Passkey ile giriş ve iki adımlı doğrulama.' },
+          { title: 'Hesabın güvende', text: 'Geçiş anahtarıyla giriş ve iki adımlı doğrulama.' },
         ],
       },
       craft: {
         eyebrow: 'Nasıl yaptım',
         title: 'Hiçbir adres kaybolmadan.',
         description:
-          '2.0 yeni bir sunucuda, yeni bir veritabanında çalışıyor. Google’ın bildiği her sayfa ve paylaşılmış her bağlantı geçişten sonra da çalışmalıydı.',
+          '2.0 yeni bir sunucuda, yeni bir veri tabanında çalışıyor. Google’ın bildiği her sayfa ve paylaşılmış her bağlantı geçişten sonra da çalışmalıydı.',
         items: [
           '1.x’in her adresi ya açılıyor ya da kalıcı olarak (301) yeni karşılığına gidiyor. Bunu her sayfayı tek tek açan bir komutla doğruladım.',
           'Veriler MySQL’den PostgreSQL’e, iki taraftaki satırları sayıp karşılaştıran bir komutla taşındı.',
@@ -482,7 +482,7 @@ const tr: Messages = {
       },
       /** The forum's index at the top of the page, light and dark on the two sides of a handle. */
       split: {
-        alt: 'Alpine ile forum ana sayfası: tutamacın solu açık, sağı koyu modda',
+        alt: 'Alpine ile forum ana sayfası: Tutamacın solu açık, sağı koyu modda',
         label: 'Açık ve koyu modu karşılaştır',
         value: (light: number) => `Yüzde ${light} açık, yüzde ${100 - light} koyu`,
       },
@@ -532,9 +532,9 @@ const tr: Messages = {
         description:
           'MyBB sayfalarını yüzlerce şablondan kuruyor, eklentiler de kendi şablonlarını getiriyor. Alpine’in hepsini aynı görünüme bağlaması gerekiyordu.',
         items: [
-          'Her renk bir CSS değişkeni: forum sahibi temayı yeniden derlemeden, tek bir stil dosyasından baştan renklendirebiliyor.',
+          'Her renk bir CSS değişkeni: Forum sahibi temayı yeniden derlemeden tek bir stil dosyasından baştan renklendirebiliyor.',
           'MyBB’nin kendi işaretlemesini karşılayan bir uyumluluk katmanı, eklentilerin sayfalarını da açık ve koyu modda temaya uyduruyor.',
-          'Erişilebilirlik baştan düşünüldü: her sayfada tek ana başlık, etiketli alanlar, her zaman görünen klavye odağı ve “hareketi azalt” ayarına uyum.',
+          'Erişilebilirlik baştan düşünüldü: her sayfada tek ana başlık, etiketli alanlar, her zaman görünen klavye odağı ve **Hareketi azalt** ayarına uyum.',
           'Lisans anahtarları forumun kendi sunucusunda doğrulanıyor; hiçbir yere veri gönderilmiyor.',
           'Flarum sürümü MyBB kodunun bir aktarımı değil: Flarum\u00a02 için baştan yazılmış bir eklenti, aynı tasarım dilini ve özellikleri Flarum’a taşıyor.',
         ],
@@ -542,7 +542,7 @@ const tr: Messages = {
       },
       customize: {
         title: 'Rengini tek dosyadan değiştir.',
-        text: 'MyBB’de yönetim panelindeki alpine-custom.css, temanın stillerinden sonra yüklenir; bunun gibi birkaç satır yeter, yeniden derleme gerekmez. Flarum’da aynı işi Yönetim → Görünüm → Özel Stiller görür.',
+        text: 'MyBB’de yönetim panelindeki `alpine-custom.css`, temanın stillerinden sonra yüklenir; bunun gibi birkaç satır yeter, yeniden derleme gerekmez. Flarum’da aynı işi **Yönetim → Görünüm → Özel Stiller** görür.',
       },
       flarum: {
         eyebrow: 'Flarum 2',
@@ -582,7 +582,7 @@ const tr: Messages = {
       label: 'Seçimi alıntıla',
       copyLink: 'Bağlantıyı kopyala',
       copied: 'Kopyalandı',
-      onX: "X'te alıntıla",
+      onX: 'X’te alıntıla',
     },
     tab: {
       left: (minutes: number) => `${minutes} dk kaldı`,
@@ -677,16 +677,16 @@ const tr: Messages = {
       submit: 'Yorumu gönder',
       submitReply: 'Yanıtı gönder',
       sending: 'Gönderiliyor…',
-      characters: (count: number, max: number) => `${count} / ${max}`,
+      characters: (count: number, max: number) => `${count.toLocaleString('tr-TR')} / ${max.toLocaleString('tr-TR')}`,
       notice:
-        'Yorumları okuyup onayladıktan sonra yayımlıyorum. Yorum göndererek {terms}’nı kabul etmiş olursun; verilerinin nasıl işlendiği {privacy}’nda anlatılır.',
+        'Yorumları okuyup onayladıktan sonra yayımlıyorum. Yorum göndererek {terms}nı kabul etmiş olursun; verilerinin nasıl işlendiği {privacy}nda anlatılır.',
     },
     errors: {
       name: 'Adını yaz (en fazla 80 karakter).',
       email: 'Geçerli bir e-posta adresi yaz.',
-      body: (max: number) => `2 ile ${max} karakter arasında bir yorum yaz.`,
+      body: (max: number) => `2 ile ${max.toLocaleString('tr-TR')} karakter arasında bir yorum yaz.`,
       parent: 'Bu yoruma artık yanıt verilemiyor.',
-      throttled: 'Biraz hızlı gittin. Birkaç dakika sonra tekrar dener misin?',
+      throttled: 'Biraz hızlı gittin. Bir süre sonra tekrar dener misin?',
     },
     sent: {
       title: 'Teşekkürler, yorumun bana ulaştı.',
@@ -741,8 +741,8 @@ const tr: Messages = {
       emailHint: 'Yanıtım bu adrese gelir.',
       message: 'Mesajın',
       messagePlaceholder: 'Ne yapmak istiyorsun, ne zamana yetişmeli, varsa örnekler…',
-      characters: (count: number, max: number) => `${count}/${max}`,
-      notice: 'Mesajın bana yalnızca e-posta olarak ulaşır, sitede saklanmaz. Ayrıntılar {privacy}’nda.',
+      characters: (count: number, max: number) => `${count.toLocaleString('tr-TR')}/${max.toLocaleString('tr-TR')}`,
+      notice: 'Mesajın bana yalnızca e-posta olarak ulaşır, sitede saklanmaz. Ayrıntılar {privacy}nda.',
       submit: 'Gönder',
       sending: 'Gönderiliyor…',
       sentTitle: 'Mesajın ulaştı.',
@@ -758,14 +758,15 @@ const tr: Messages = {
         { label: 'Örnekler', line: 'Beğendiğim örnekler: ' },
       ],
       whatsappLabel: 'Daha kısası',
-      whatsappText: 'Kısa bir sorun varsa WhatsApp’tan da yazabilirsin.',
+      whatsappText: 'Kısa bir soru için WhatsApp’tan da yazabilirsin.',
       whatsapp: 'WhatsApp’tan yaz',
       errors: {
         name: 'Adını yaz.',
         email: 'Geçerli bir e-posta adresi yaz.',
         topic: 'Bir konu seç.',
-        message: (min: number, max: number) => `Mesajın ${min} ile ${max} karakter arasında olmalı.`,
-        throttled: 'Biraz hızlı gittin. Birkaç dakika sonra tekrar dener misin?',
+        message: (min: number, max: number) =>
+          `Mesajın ${min} ile ${max.toLocaleString('tr-TR')} karakter arasında olmalı.`,
+        throttled: 'Biraz hızlı gittin. Bir süre sonra tekrar dener misin?',
         failed: (email: string) => `Mesajın şu an gönderilemedi. ${email} adresine doğrudan yazar mısın?`,
         /** No answer from the server, then one that wasn't expected. */
         unreachable: 'Siteye ulaşılamadı. Yazdıkların duruyor; bağlantını kontrol edip tekrar dene.',
@@ -810,7 +811,7 @@ const tr: Messages = {
       elsewhere: 'Diğer hesaplarım',
     },
     step: (count) => `Adım ${count}`,
-    nowFocus: 'Şu an odak',
+    nowFocus: 'Şu anki odağım',
     stackText:
       'Şu an odağım Rust ve Go: hızlı açılan servisler, komut satırı araçları ve yük altında da sakin kalan sistemler. Web tarafında TypeScript, React ve Laravel ile çalışmaya devam ediyorum.',
     elsewhereText: 'Beni bu platformlarda bulabilir ya da doğrudan bana yazabilirsin.',
@@ -850,7 +851,7 @@ const tr: Messages = {
     help: [
       ['help', 'bu listeyi gösterir'],
       ['gs', 'kısa Git durumu'],
-      ['gl [sayı]', 'son commit’ler'],
+      ['gl [sayı]', 'son commitler'],
       ['p <proje>', 'projeye geçer (p aven, p tedem)'],
       ['aven', 'bu temayı anlatır, nasıl kurulduğunu gösterir'],
       ['ls', 'sayfaları listeler'],
@@ -882,14 +883,14 @@ const tr: Messages = {
     copied: 'E-posta adresi panoya kopyalandı.',
     copyFailed: 'Kopyalanamadı; adres şu:',
     themeSet: (theme: string) => `Tema: ${theme}`,
-    themeUsage: 'kullanım: theme light | dark | system',
-    langUsage: 'kullanım: lang tr | en',
+    themeUsage: 'Kullanım: theme light | dark | system',
+    langUsage: 'Kullanım: lang tr | en',
     mail: 'E-posta taslağı açılıyor…',
     logo: 'Fırlatıldı. Yakalayabilirsen yakala.',
     whoami: 'Bir ziyaretçi. Ama terminali bulduğuna göre meraklı olanından.',
     ping: {
-      atDesk: 'tedem yanıt veriyor: masada, büyük ihtimalle bir şey yazıyor.',
-      away: 'tedem yanıt veriyor, ama gecikmeli: masadan uzakta.',
+      atDesk: 'tedem yanıt veriyor: Masada, büyük ihtimalle bir şey yazıyor.',
+      away: 'tedem yanıt veriyor, ama gecikmeli: Masadan uzakta.',
       weekend: 'tedem: hafta sonu modu. Paket pazartesi teslim edilecek.',
       asleep: 'zzz… yanıt yok. tedem uyuyor; mesajın sabah ilk iş okunur.',
     },

@@ -268,7 +268,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
       </header>
 
       {/* The text is there from the start, for assistive tech and the layout; the dots
-          cover it until it is "written". */}
+          cover it until it's "written". */}
       <div className="relative mt-4">
         <p
           className={cn(

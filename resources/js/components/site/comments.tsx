@@ -4,7 +4,7 @@ import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
 import { Textarea } from '@/ui/textarea';
 import { formatPostDate, useLocale, useMessages, useRoutes } from '@/i18n';
-import { useLegalTitles } from '@/i18n/legal/titles';
+import { useLegalNames } from '@/i18n/legal/titles';
 import { cn } from '@/lib/utils';
 import type { PostComment } from '@/types';
 import { Link, useForm } from '@inertiajs/react';
@@ -94,7 +94,7 @@ function Linkified({ text }: { text: string }) {
 function useNotice() {
   const t = useMessages();
   const routes = useRoutes();
-  const legal = useLegalTitles();
+  const legal = useLegalNames();
   const link = 'text-foreground decoration-border hover:decoration-foreground underline underline-offset-4';
 
   const tokens: Record<string, ReactNode> = {

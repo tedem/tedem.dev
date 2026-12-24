@@ -8,7 +8,7 @@ export default function CreatePost() {
     <>
       <Head title="New post" />
 
-      <AdminPage title="New post" description="Write in Markdown; publish now, later or keep as a draft.">
+      <AdminPage title="New post" description="Write in Markdown; publish now or later, or keep it as a draft.">
         <PostForm />
       </AdminPage>
     </>

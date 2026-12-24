@@ -90,7 +90,7 @@ function ReplyForm({ comment, onDone }: { comment: AdminComment; onDone: () => v
               rows={3}
               required
               autoFocus
-              placeholder={`Reply to ${comment.name}…`}
+              placeholder={`Reply to ${comment.name}...`}
               className="min-h-20 resize-y"
             />
             <InputError message={errors.body} />
@@ -256,7 +256,7 @@ function CommentCard({ comment }: { comment: AdminComment }) {
               <>
                 <p className="text-foreground line-clamp-3">“{comment.body}”</p>
                 <p>
-                  {isReply ? 'The reply is' : 'The comment and any replies to it are'} deleted for good. This cannot be
+                  {isReply ? 'The reply is' : 'The comment and any replies to it are'} deleted for good. This can't be
                   undone.
                 </p>
               </>

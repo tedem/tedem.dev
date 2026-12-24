@@ -169,7 +169,7 @@ export function ConfirmDelete({
       }}
       trigger={trigger}
       busy={busy}
-      error={failed ? 'That did not work. Check your connection and try again.' : null}
+      error={failed ? "That didn't work. Check your connection and try again." : null}
       onConfirm={remove}
       fallbackFocus={() => nearestNeighbor(neighbors.current)}
     />

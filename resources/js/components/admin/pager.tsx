@@ -16,7 +16,7 @@ export default function Pager({ pagination, label }: { pagination: AdminPaginati
   return (
     <nav aria-label={label} className="mt-6 flex flex-wrap items-center justify-between gap-4">
       <p className="text-muted-foreground text-sm tabular-nums">
-        {from}–{to} of {total}
+        {from}-{to} of {total}
       </p>
       <div className="flex gap-2">
         {previous ? (

@@ -277,7 +277,7 @@ function Pagination({
     >
       <p className="text-muted-foreground text-sm/5 tabular-nums">
         <span className="text-foreground font-medium">
-          {from}–{to}
+          {from}-{to}
         </span>{' '}
         {t.posts.pagination.of} {total}
       </p>

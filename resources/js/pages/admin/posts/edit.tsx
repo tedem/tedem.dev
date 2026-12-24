@@ -22,7 +22,7 @@ export default function EditPost({ post }: { post: EditablePost }) {
           <ConfirmDelete
             action={PostController.destroy(post.id)}
             title={`Delete “${post.title}”?`}
-            description="The post, its comments and its read counts are deleted for good, and its address stops working. This cannot be undone."
+            description="The post, its comments, and its read counts are deleted for good, and its address stops working. This can't be undone."
             confirmLabel="Delete post"
             trigger={
               <Button type="button" variant="destructive">

@@ -197,7 +197,9 @@ export function StoryCraft({
             >
               {index + 1}
             </span>
-            <p className="min-w-0 self-center text-base/7 text-pretty">{item}</p>
+            <p className="min-w-0 self-center text-base/7 text-pretty">
+              <CodeText>{item}</CodeText>
+            </p>
           </li>
         ))}
       </Cells>

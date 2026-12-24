@@ -57,7 +57,7 @@ function CurrentWorkForm({
         <div className="flex flex-col gap-2">
           <h2 className="text-sm font-medium">Now</h2>
           <p className="text-muted-foreground text-xs">
-            What you are working on, on the welcome pages until you change it.
+            What you're working on, on the welcome pages until you change it.
             {currentWork?.updatedAt && (
               <>
                 {' '}
@@ -74,7 +74,7 @@ function CurrentWorkForm({
           <ConfirmDelete
             action={clearCurrentWork()}
             title={`Clear “${currentWork.title}”?`}
-            description="The card leaves the welcome pages at once and its texts are deleted for good. This cannot be undone."
+            description="The card leaves the welcome pages at once, and its texts are deleted for good. This can't be undone."
             confirmLabel="Clear Now"
             trigger={
               <Button type="button" variant="ghost" size="sm">
@@ -139,7 +139,7 @@ function CurrentWorkForm({
               <InputError message={errors.url} />
             </div>
             <div className="flex items-center justify-between gap-4">
-              <p className="text-muted-foreground text-xs">One description fills in for the other when it is empty.</p>
+              <p className="text-muted-foreground text-xs">One description fills in for the other when it's empty.</p>
               <Button type="submit" disabled={processing}>
                 <Save data-icon="inline-start" aria-hidden="true" />
                 Save
@@ -183,8 +183,8 @@ function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHou
           <div className="flex items-center justify-between gap-4">
             <p className="text-muted-foreground text-xs">
               Shown on the home page for {lifetimeHours} hours.{' '}
-              <span className={cn('tabular-nums', left < 20 && 'text-foreground font-medium')}>{left}</span> characters
-              left.
+              <span className={cn('tabular-nums', left < 20 && 'text-foreground font-medium')}>{left}</span>{' '}
+              {left === 1 ? 'character' : 'characters'} left.
             </p>
             <Button type="submit" disabled={processing || body.trim().length < 2}>
               <Send data-icon="inline-start" aria-hidden="true" />
@@ -251,7 +251,7 @@ export default function StatusesIndex({
                           {status.isActive
                             ? 'It leaves the home page at once and is deleted for good.'
                             : 'It has already left the home page; this removes it from the record too.'}{' '}
-                          This cannot be undone.
+                          This can't be undone.
                         </p>
                       </>
                     }

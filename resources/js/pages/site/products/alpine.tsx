@@ -5,6 +5,7 @@ import indexLight from '@/../images/projects/alpine/index.jpg';
 import phoneDark from '@/../images/projects/alpine/mobile-dark.jpg';
 import { GitHub } from '@/components/shared/icons/brands';
 import { cell, Cells } from '@/components/site/cells';
+import { CodeText } from '@/components/site/code-text';
 import { HomeSection } from '@/components/site/home/section';
 import Metadata from '@/components/site/metadata';
 import {
@@ -285,7 +286,9 @@ export default function AlpinePage() {
         <div className={cn(cell, 'flex flex-col gap-6')}>
           <div>
             <h3 className="text-base font-medium tracking-[-0.015em]">{copy.customize.title}</h3>
-            <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">{copy.customize.text}</p>
+            <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">
+              <CodeText>{copy.customize.text}</CodeText>
+            </p>
           </div>
           <pre className="border-border bg-muted/40 overflow-x-auto rounded-lg border p-4 font-mono text-xs/5">
             <code>{CUSTOM_CSS}</code>

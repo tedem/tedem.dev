@@ -49,7 +49,7 @@ export default function ManageTwoFactor(props: Props) {
       {twoFactorEnabled ? (
         <div className="flex flex-col items-start justify-start gap-6">
           <p className="text-muted-foreground text-sm">
-            You will be prompted for a secure, random pin during login, which you can retrieve from the TOTP-supported
+            You'll be prompted for a secure, random PIN during login, which you can retrieve from the TOTP-supported
             application on your phone.
           </p>
 
@@ -72,8 +72,8 @@ export default function ManageTwoFactor(props: Props) {
       ) : (
         <div className="flex flex-col items-start justify-start gap-6">
           <p className="text-muted-foreground text-sm">
-            When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin can
-            be retrieved from a TOTP-supported application on your phone.
+            When you enable two-factor authentication, you'll be prompted for a secure PIN during login. This PIN can be
+            retrieved from a TOTP-supported application on your phone.
           </p>
 
           <div>
