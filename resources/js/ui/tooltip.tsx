@@ -17,7 +17,7 @@ export function TooltipTrigger(props: ComponentProps<typeof TooltipPrimitive.Tri
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
 }
 
-/** The hint, with an arrow towards its trigger. */
+/** The hint, with an arrow toward its trigger. */
 export function TooltipContent({
   className,
   sideOffset = 0,

@@ -1,6 +1,7 @@
 /**
- * A message with its `backticked` terms set as code, as in Markdown: file names and the like
- * in a product's summary. Where only plain text fits, use `plainText`.
+ * A message with its `backticked` terms set as code and its **starred** ones in bold, as in
+ * Markdown: file names, and names of menus and settings. Where only plain text fits, use
+ * `plainText`.
  */
 export function CodeText({ children }: { children: string }) {
   // The capturing group keeps the terms: every odd part was between backticks.
@@ -18,7 +19,7 @@ export function CodeText({ children }: { children: string }) {
   );
 }
 
-/** The same message without the backticks, for the JSON-LD. */
+/** The same message without the marks, for the JSON-LD. */
 export function plainText(message: string): string {
   return message.replaceAll('`', '');
 }

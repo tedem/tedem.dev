@@ -14,7 +14,7 @@ function feed(string $route): SimpleXMLElement
     return $xml;
 }
 
-/** A time in the app's timezone, as Atom writes it. */
+/** A time in the app's time zone, as Atom writes it. */
 function atom(string $time): string
 {
     return Date::parse($time)->toAtomString();

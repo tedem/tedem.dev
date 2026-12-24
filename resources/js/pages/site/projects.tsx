@@ -22,7 +22,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 /*
  * /projects: the products the owner runs (content/projects.ts), each across the full width,
  * then every public GitHub repository: two as large cards with their social images, the rest
- * as rows of one card, so the code does not outweigh the products. The repositories come from
+ * as rows of one card, so the code doesn't outweigh the products. The repositories come from
  * the server (App\Support\GitHubRepositories), cached.
  */
 
@@ -64,7 +64,7 @@ const capsule =
 
 /**
  * The quick way through a long page: every product and the open source part, one row of plain
- * links to their places. What they lead to can hold the focus, so the browser moves it along
+ * links to their places. What they lead to can hold the focus, so the browser moves it along,
  * and the next Tab goes on from there. Too long for a phone, the row scrolls from edge to edge.
  */
 function JumpRow() {
@@ -126,7 +126,7 @@ function JumpRow() {
 
 /**
  * An app's download button. Until the download is ready it stays on the page, pressable by
- * no one, so it is clear the app is coming; set `ready` in content/projects.ts to open it.
+ * no one, so it's clear the app is coming; set `ready` in content/projects.ts to open it.
  */
 function DownloadButton({ download }: { download: NonNullable<FeaturedProject['download']> }) {
   const t = useMessages();
@@ -152,7 +152,7 @@ function DownloadButton({ download }: { download: NonNullable<FeaturedProject['d
 }
 
 /**
- * The same product for other software ("Flarum 2 version"), on its own page; until it is out
+ * The same product for other software ("Flarum 2 version"), on its own page; until it's out
  * the button says so, but still opens the page, as the code is there to read.
  */
 function SiblingButton({ sibling }: { sibling: NonNullable<FeaturedProject['siblings']>[number] }) {
@@ -215,7 +215,7 @@ function Product({ project }: { project: FeaturedProject }) {
           </p>
         </div>
 
-        {/* Where there is a live scene, it is the panel: it fills it to the edges, and what there is
+        {/* Where there's a live scene, it's the panel: It fills it to the edges, and what there is
           to go on stands on a shelf at its foot (`shelf` in app.css). Netwend's cable is dark in
           both themes, so its shelf is too. The others have a line drawing over it instead
           (ProductDrawing). */}
@@ -336,7 +336,7 @@ const coverHue = (name: string) =>
 
 /**
  * What stands for a repository without a social image: its name on a color picked from the
- * name. Also shown when an image does not load.
+ * name. Also shown when an image doesn't load.
  */
 function RepositoryCover({ repository }: { repository: GitHubRepository }) {
   const hue = coverHue(repository.name);
@@ -362,7 +362,7 @@ function RepositoryCover({ repository }: { repository: GitHubRepository }) {
 
 /**
  * One repository as a card: its social image (2:1, as GitHub asks for them) or a cover, then
- * name and description, with language, stars and last push along the bottom.
+ * name and description, with language, stars, and last push along the bottom.
  */
 function RepositoryCard({ repository }: { repository: GitHubRepository }) {
   const t = useMessages();
@@ -460,7 +460,7 @@ function splitRepositories(repositories: GitHubRepository[]) {
 }
 
 /**
- * One repository as a row: name, one sentence, language and last push. On a phone the
+ * One repository as a row: name, one sentence, language, and last push. On a phone the
  * sentence goes under the name, and the date is left out; large text wraps the language too.
  */
 function RepositoryRow({ repository }: { repository: GitHubRepository }) {

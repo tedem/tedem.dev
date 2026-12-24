@@ -33,7 +33,7 @@ trait RunsDeploySteps
     }
 
     /**
-     * Dependencies, assets (client and SSR bundles), database and caches: everything a
+     * Dependencies, assets (client and SSR bundles), database, and caches: everything a
      * new version of the code needs before it can serve requests.
      */
     private function build(): void
@@ -42,7 +42,7 @@ trait RunsDeploySteps
         $this->step('Installing Node dependencies', ['npm', 'ci', '--no-audit', '--no-fund']);
         // Migrations read the new code's config, not the previous version's cached one.
         $this->step('Clearing cached config', ['php', 'artisan', 'config:clear']);
-        // Before optimize:clear: with CACHE_STORE=database, clearing the cache needs the
+        // Before optimize:clear: With CACHE_STORE=database, clearing the cache needs the
         // cache table, which a fresh database only has after migrating.
         $this->step('Running migrations', ['php', 'artisan', 'migrate', '--force']);
         // Before the build: Wayfinder reads the routes during it and must not see a stale route cache.

@@ -14,10 +14,10 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The public side of the blog. Drafts and scheduled posts are not found here;
+ * The public side of the blog. Drafts and scheduled posts aren't found here;
  * they are written and previewed in the admin area. Each post is written in one language and
  * listed only on that language's pages. Its URL is /posts/{slug}/{publicId} (/en/posts/... for
- * English): the public id finds it, so renaming the slug never breaks a link.
+ * English): The public ID finds it, so renaming the slug never breaks a link.
  */
 final class PostController extends Controller
 {
@@ -38,13 +38,13 @@ final class PostController extends Controller
     {
         $post = Post::query()->published()->where('public_id', $publicId)->firstOrFail();
 
-        // An old or mistyped slug, or the other language's prefix: send it on, permanently,
+        // An old or mistyped slug, or the other language's prefix: Send it on, permanently,
         // to the post's current address.
         if ($slug !== $post->slug || $post->locale !== Locale::current()) {
             return redirect()->to($post->url(), 301);
         }
 
-        // Neighbours in the same language, so "older post" never switches language.
+        // Neighbors in the same language, so "older post" never switches language.
         $newer = Post::query()->published()->inLocale($post->locale)
             ->where('published_at', '>', $post->published_at)
             ->oldest('published_at')

@@ -16,12 +16,12 @@ use Throwable;
  * They come from GitHub's REST API (config/services.php: github.username, and an optional
  * token for a higher rate limit) and are cached: fresh for an hour, then served while a new
  * copy is fetched after the response, so visitors never wait on GitHub once the cache is
- * warm. If GitHub cannot be reached, the last list that could be fetched is shown instead.
+ * warm. If GitHub can't be reached, the last list that could be fetched is shown instead.
  *
  * Each comes with the address of its social preview image, when one was uploaded
  * (GitHubSocialImages).
  *
- * Forks, archived repositories and the profile repository (the one named after the account,
+ * Forks, archived repositories, and the profile repository (the one named after the account,
  * which only holds the profile README) are left out. Newest push first.
  *
  * @phpstan-type Repository array{name: string, description: string|null, url: string, homepage: string|null, language: string|null, stars: int, pushedAt: string|null, image: string|null}
@@ -33,7 +33,7 @@ final readonly class GitHubRepositories
     /** The last list GitHub returned, kept with no expiry for when GitHub is down. */
     public const string LAST_KNOWN_KEY = 'github.repositories.last';
 
-    /** Seconds a list counts as fresh, and after which it is no longer served at all. */
+    /** Seconds a list counts as fresh, and after which it's no longer served at all. */
     private const array LIFETIME = [3600, 86400];
 
     public function __construct(private GitHubSocialImages $images) {}
@@ -146,7 +146,7 @@ final readonly class GitHubRepositories
         ], $repositories);
     }
 
-    /** A trimmed string, or null when it is empty or not a string. */
+    /** A trimmed string, or null when it's empty or not a string. */
     private function text(mixed $value): ?string
     {
         return is_string($value) && mb_trim($value) !== '' ? mb_trim($value) : null;

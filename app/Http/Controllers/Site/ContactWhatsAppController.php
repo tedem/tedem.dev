@@ -11,8 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The WhatsApp button on /contact. The number is never in a page, where scrapers would
- * collect it: the button posts here (with the CSRF token a bot that only reads pages does
- * not have, under a rate limit), and only this answer carries the wa.me link, which the
+ * collect it: The button posts here (with the CSRF token a bot that only reads pages doesn't
+ * have, under a rate limit), and only this answer carries the wa.me link, which the
  * browser follows.
  */
 final class ContactWhatsAppController extends Controller

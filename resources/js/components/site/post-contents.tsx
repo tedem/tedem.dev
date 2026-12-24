@@ -31,7 +31,7 @@ function goTo(id: string) {
 }
 
 /**
- * A post's contents at hand while it is read, below lg: in the header's capsule, the name of
+ * A post's contents at hand while it's read, below lg: in the header's capsule, the name of
  * the section being read (the post's title before the first one). It opens the contents in a
  * sheet from the bottom; choosing a section closes it and goes there. Out of reach and
  * out of sight until `reading`.

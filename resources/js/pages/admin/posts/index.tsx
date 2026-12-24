@@ -13,8 +13,8 @@ import { Plus } from 'lucide-react';
 /*
  * Every post, newest change first. Tabs narrow the list to one status and links on the
  * right to one language; both live in the URL (?status=&locale=), so a filtered list can be
- * reloaded and reached with Back. The list measures its own room, not the screen's: the
- * sidebar takes some of it. Where the table does not fit, each post is one stacked row, and
+ * reloaded and reached with "Back". The list measures its own room, not the screen's: The
+ * sidebar takes some of it. Where the table doesn't fit, each post is one stacked row, and
  * in between the table leaves out "Updated", so nothing is cut or scrolled sideways.
  */
 

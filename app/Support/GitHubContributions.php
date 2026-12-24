@@ -17,12 +17,12 @@ use Throwable;
  *
  * It comes from GitHub's GraphQL API, which answers only with a token (config/services.php:
  * github.token; a fine-grained token with no permissions is enough for public data). Without
- * one there is no calendar and the page leaves it out. Cached like the repositories
+ * one there is no calendar, and the page leaves it out. Cached like the repositories
  * (GitHubRepositories): fresh for an hour, and the last calendar fetched is kept for when
- * GitHub cannot be reached.
+ * GitHub can't be reached.
  *
  * The days are consecutive, so only the first date is sent, with a count and a level (0 for
- * none, then GitHub's quartiles 1 to 4) for each day: about two kilobytes in the page.
+ * none, then GitHub's quartiles 1 to 4) for each day: about 2 KB in the page.
  *
  * @phpstan-type Calendar array{total: int, start: string, counts: list<int>, levels: list<int>}
  */
@@ -33,7 +33,7 @@ final class GitHubContributions
     /** The last calendar GitHub returned, kept with no expiry for when GitHub is down. */
     public const string LAST_KNOWN_KEY = 'github.contributions.last';
 
-    /** Seconds a calendar counts as fresh, and after which it is no longer served at all. */
+    /** Seconds a calendar counts as fresh, and after which it's no longer served at all. */
     private const array LIFETIME = [3600, 86400];
 
     /** GitHub's names for the levels, in order. */
@@ -80,7 +80,7 @@ final class GitHubContributions
                 ])
                 ->throw();
 
-            // GraphQL reports its errors with a 200, so a calendar that is not there is one too.
+            // GraphQL reports its errors with a 200, so a calendar that isn't there is one too.
             $calendar = $this->normalize($response->json('data.user.contributionsCollection.contributionCalendar'));
 
             if ($calendar === null) {

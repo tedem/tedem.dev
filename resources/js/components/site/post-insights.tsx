@@ -3,8 +3,8 @@ import { useMessages } from '@/i18n';
 import { type RefObject, useEffect, useState } from 'react';
 
 /*
- * The post page's sidebar, under the table of contents: how far the reader has got (a
- * percentage, the time left and a line, live as they scroll). Monochrome, so it sits
+ * The post page's sidebar, under the table of contents: how far the reader has gotten (a
+ * percentage, the time left, and a line, live as they scroll). Monochrome, so it sits
  * beside the text without pulling the eye away from it.
  */
 
@@ -13,7 +13,7 @@ const READING_TOP = 96;
 
 /**
  * How much of a post's text has been read, from 0 (its top reaches the header) to 1 (its end
- * enters the window). Null when the text fits the window, or all but fits: then there is no
+ * enters the window). Null when the text fits the window, or all but fits: Then there is no
  * progress to speak of, and every part that shows it stays away.
  */
 export function readingProgress(text: HTMLElement) {
@@ -26,8 +26,8 @@ export function readingProgress(text: HTMLElement) {
 
 /**
  * The same as a whole percentage. Updates at most once a frame, and only re-renders when the
- * percentage changes. Until it is measured, a post of a minute counts as one that fits, so
- * the meter does not flash on short posts.
+ * percentage changes. Until it's measured, a post of a minute counts as one that fits, so
+ * the meter doesn't flash on short posts.
  */
 export function useReadingPercent(target: RefObject<HTMLElement | null>, minutes: number) {
   const [percent, setPercent] = useState<number | null>(minutes > 1 ? 0 : null);
@@ -66,7 +66,7 @@ export function useReadingPercent(target: RefObject<HTMLElement | null>, minutes
 }
 
 /**
- * How far the reader has got, in the rail's style: the heading a mono label like the
+ * How far the reader has gotten, in the rail's style: the heading a small label like the
  * other details, the percentage set large, the time left beside it, and a hairline that fills.
  */
 export function ReadingMeter({ percent, minutes }: { percent: number; minutes: number }) {

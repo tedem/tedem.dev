@@ -15,8 +15,8 @@ use RuntimeException;
  * Brings the server up to date with the main branch on GitHub. Run it on the server after
  * pushing (see deploy/README.md).
  *
- * The site shows a static maintenance page while the update runs: the asset build replaces
- * public/build, so pages cannot be served halfway through. If a step fails after that, the
+ * The site shows a static maintenance page while the update runs: The asset build replaces
+ * public/build, so pages can't be served halfway through. If a step fails after that, the
  * site stays in maintenance mode rather than serving half-updated code; fix the cause and
  * run the command again (or `php artisan up` to bring the site back as it is).
  */
@@ -42,7 +42,7 @@ final class DeployUpdateCommand extends Command
         $branch = (string) $this->option('branch');
 
         try {
-            // Network first, while the site is still up: a failed fetch changes nothing.
+            // Network first, while the site is still up: A failed fetch changes nothing.
             $this->step('Fetching '.$branch, ['git', 'fetch', '--prune', 'origin', $branch]);
             // Prerendered: served from storage without the app, so it works while assets rebuild.
             // Browsers reload it every 15 seconds; clients are told to retry after a minute.
@@ -55,7 +55,7 @@ final class DeployUpdateCommand extends Command
 
         try {
             // A reset rather than a merge, so a rewritten history on GitHub still deploys.
-            // Only tracked files change; .env and storage/ are not in the repository.
+            // Only tracked files change; .env and storage/ aren't in the repository.
             $this->step('Checking out origin/'.$branch, ['git', 'reset', '--hard', 'origin/'.$branch]);
             $this->build();
             $this->restartSsr();

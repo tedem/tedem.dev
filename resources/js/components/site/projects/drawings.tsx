@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 
 /*
  * Line drawings of the products: one idea each, in one color, with room around it. Decorative:
- * the text next to them says it in words. On /projects they stand over what there is to go on,
+ * The text next to them says it in words. On /projects they stand over what there is to go on,
  * for the products without a live scene of their own, and each moves a little, slowly
  * (`drawing-*` in app.css); those who prefer less motion see it still. On the home page's cards
  * (components/site/home/product-picture.tsx) all of them draw themselves once and then rest.
@@ -15,7 +15,7 @@ import type { CSSProperties, ReactNode } from 'react';
 /** A line that draws itself on the home page (`drawing-once` in app.css), `at` ms after the first. */
 const line = (at = 0) => ({ 'data-line': '', pathLength: 1, style: { '--at': `${at}ms` } as CSSProperties });
 
-/** What fades in there instead: fills, dots and dashed lines. */
+/** What fades in there instead: fills, dots, and dashed lines. */
 const fade = (at = 0) => ({ 'data-fade': '', style: { '--at': `${at}ms` } as CSSProperties });
 
 const hair = 'color-mix(in oklab, var(--foreground) 16%, transparent)';
@@ -46,7 +46,7 @@ function Aim() {
   );
 }
 
-/** Defter: the books as one line, up to today, and where it is heading. */
+/** Defter: the books as one line, up to today, and where it's heading. */
 function Ledger() {
   return (
     <>
@@ -119,7 +119,7 @@ function Peaks() {
   );
 }
 
-/** Verim: fields from above, with the one looked at lit, its rows and its place on the map. */
+/** Verim: fields from above, with the one looked at lit, its rows, and its place on the map. */
 function Fields() {
   return (
     <>
@@ -163,7 +163,7 @@ function Fields() {
 }
 
 const COLUMNS = 9;
-/** The files that do not belong in the archive. */
+/** The files that don't belong in the archive. */
 const CLUTTER = new Set([3, 7, 10, 14, 20, 24]);
 
 /** Zipure: the files in an archive; a line passes over them, and the clutter is gone. */
@@ -183,7 +183,7 @@ function Archive() {
             strokeWidth="1.5"
             strokeDasharray="3 3"
             className="origin-center [transform-box:fill-box] motion-safe:animate-[drawing-clear_8s_ease-out_var(--sweep)_infinite_both]"
-            // The moment the line gets to it: half of the 8 seconds for its 340 units.
+            // The moment the line gets to it: half of the eight seconds for its 340 units.
             style={
               {
                 '--at': `${column * 70}ms`,

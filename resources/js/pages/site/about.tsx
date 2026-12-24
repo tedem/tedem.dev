@@ -83,7 +83,7 @@ function AtAGlance() {
               </time>
             )}
           </span>
-          {/* min-h reserves the line so the layout does not jump when the clock mounts. */}
+          {/* min-h reserves the line so the layout doesn't jump when the clock mounts. */}
           <span className="text-muted-foreground block min-h-5 text-xs">{differenceLabel}</span>
         </>
       ),

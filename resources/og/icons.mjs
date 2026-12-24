@@ -1,17 +1,17 @@
 /*
  * Draws the site's icons from its logo: the "//." square of the header (BrandMark in
  * resources/js/components/shared/brand-mark.tsx), set in Google Sans Flex like the page.
- * Run `npm run images` after changing the mark or its colours (it also draws the share
+ * Run `npm run images` after changing the mark or its colors (it also draws the share
  * images of site-image.mjs); this script writes into public/:
  *
  *   favicon.svg           the tab icon, following the system's light or dark theme
- *   favicon.ico           16, 32 and 48 px, for browsers and tools that ask for /favicon.ico
+ *   favicon.ico           16, 32, and 48 px, for browsers and tools that ask for /favicon.ico
  *   apple-touch-icon.png  180 px, for the home screen on iOS
  *   icon-192.png, icon-512.png  for site.webmanifest
  *
  * The glyphs are turned into paths with opentype.js, so the icons need no font to show. The
  * header sets the mark at 14px in a 32px square; an icon is seen far smaller than that, so
- * the mark is drawn a step larger and bolder here, centred on its ink rather than its line.
+ * the mark is drawn a step larger and bolder here, centered on its ink rather than its line.
  * The square's corners are round as on the page, except on iOS, which rounds them itself.
  */
 import opentype from '@shuding/opentype.js';
@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 const require = createRequire(import.meta.url);
 const root = join(dirname(new URL(import.meta.url).pathname), '../..');
 
-// The mark's colours in resources/css/app.css: --accent-foreground behind --accent, per theme.
+// The mark's colors in resources/css/app.css: --accent-foreground behind --accent, per theme.
 export const MARK = {
   light: { background: '#171717', foreground: '#f5f5f5' }, // oklch(0.205 0 0), oklch(0.97 0 0)
   dark: { background: '#eeeeee', foreground: '#262626' }, // oklch(0.95 0 0), oklch(0.269 0 0)
@@ -39,7 +39,7 @@ const INK_HEIGHT = 0.42;
 
 /**
  * The box around a path's points. Curve handles count too, which is exact for these glyphs:
- * the slashes are straight and the dot's handles sit on its box.
+ * The slashes are straight, and the dot's handles sit on its box.
  */
 function bounds(commands) {
   const xs = [];
@@ -58,13 +58,13 @@ function bounds(commands) {
   return { x1: Math.min(...xs), y1: Math.min(...ys), x2: Math.max(...xs), y2: Math.max(...ys) };
 }
 
-/** The "//." of the logo as one SVG path, centred in a SIZE square. */
+/** The "//." of the logo as one SVG path, centered in a SIZE square. */
 export function markPath() {
   const dir = join(dirname(require.resolve('@fontsource/google-sans-flex/package.json')), 'files');
   const woff = readFileSync(join(dir, 'google-sans-flex-latin-500-normal.woff'));
   const font = opentype.parse(woff.buffer.slice(woff.byteOffset, woff.byteOffset + woff.byteLength));
 
-  // Lay it out at 1000 units, measure the ink, then scale and move it to the middle.
+  // Lay it out at 1,000 units, measure the ink, then scale and move it to the middle.
   const probe = bounds(font.getPath('//.', 0, 0, 1000).commands);
   const scale = (SIZE * INK_HEIGHT) / (probe.y2 - probe.y1);
   const fontSize = 1000 * scale;
@@ -77,7 +77,7 @@ export function markPath() {
 }
 
 /**
- * The icon as SVG; with `themed`, it switches to the dark colours with the system, and
+ * The icon as SVG; with `themed`, it switches to the dark colors with the system, and
  * without `rounded` it fills its square to the corners.
  */
 export function markSvg({ themed = false, rounded = true, extra = '' } = {}) {

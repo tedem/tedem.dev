@@ -17,7 +17,7 @@ type Flight = { animation: Animation; moments: Moment[] };
 
 type Place = { item: Element; flight?: Flight };
 
-/** A spring that does not swing past its end: where it is at `t` (0 to 1) and how fast, both up to 1. */
+/** A spring that doesn't swing past its end: where it is at `t` (0 to 1) and how fast, both up to 1. */
 function spring(t: number) {
   const pull = 7.5;
   const at = (time: number) => 1 - (1 + pull * time) * Math.exp(-pull * time);
@@ -82,7 +82,7 @@ function glide(pill: HTMLElement, from: Moment, to: Moment): Flight {
 /**
  * Lets the pill behind a bar's chosen item glide to the next one like a drop of glass. The
  * pill is drawn inside the chosen item (GlidingPill), so at rest it always has that item's
- * place and size: in the server's HTML, after fonts load, on resize and in either language. Only
+ * place and size: in the server's HTML, after fonts load, on resize, and in either language. Only
  * when `current` changes does it start from where it was. `null` is a bar with nothing chosen.
  * Items must keep their elements between renders (key them by position).
  */

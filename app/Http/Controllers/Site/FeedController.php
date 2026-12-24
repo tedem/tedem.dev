@@ -73,7 +73,7 @@ final class FeedController extends Controller
     {
         $xml->startElement('entry');
 
-        // A tag URI from the public id, which never changes: renaming a post's slug changes its
+        // A tag URI from the public ID, which never changes: Renaming a post's slug changes its
         // URL, but must not make readers show it again as a new post.
         $host = (string) parse_url((string) config('app.url'), PHP_URL_HOST);
         $xml->writeElement('id', "tag:{$host},{$post->published_at?->toDateString()}:posts/{$post->public_id}");

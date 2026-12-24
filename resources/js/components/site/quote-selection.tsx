@@ -28,7 +28,7 @@ const GAP = 8;
 /** On touch screens the bar goes under the words, clear of the selection's drag handles. */
 const TOUCH_GAP = 24;
 
-/** The box around a range. Empty boxes are left out: a triple click ends at the next paragraph's start. */
+/** The box around a range. Empty boxes are left out: A triple click ends at the next paragraph's start. */
 function boxOf(range: Range) {
   const rects = [...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0);
   if (rects.length === 0) return null;
@@ -42,12 +42,12 @@ function boxOf(range: Range) {
 }
 
 /**
- * Select a sentence in a post and a small bar rises above it: copy a link that opens the
+ * Select a sentence in a post, and a small bar rises above it: Copy a link that opens the
  * post at that very sentence, or quote it on X. It follows the selection while the page
- * scrolls and goes away when the selection does. The buttons keep the selection (they do
- * not take focus on press).
+ * scrolls and goes away when the selection does. The buttons keep the selection (they don't
+ * take focus on press).
  *
- * The bar stays inside a frame: the window less a margin, the header and the phone tab bar.
+ * The bar stays inside a frame: the window less a margin, the header, and the phone tab bar.
  * It moves under the words when there is no room above, and starts there on touch screens,
  * where the system shows its own menu above them.
  */

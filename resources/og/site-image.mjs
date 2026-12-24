@@ -1,12 +1,12 @@
 /*
  * Draws the share image of every page that has none of its own (home, about, projects, the
- * post list, contact…), once per language, into resources/images/og/site-<locale>.png.
+ * post list, contact...), once per language, into resources/images/og/site-<locale>.png.
  * Metadata (resources/js/components/site/metadata.tsx) imports them, so Vite gives each a
- * hashed address under /build and a new drawing reaches link previews under a new URL.
+ * hashed address under /build, and a new drawing reaches link previews under a new URL.
  *
  * Run `npm run images` after changing the copy below, the card (card.mjs) or a product's
  * icon. The picture is the top of the home page: the hero's heading and intro, the products
- * on their shelf, and the role, home and focus of the profile. The text comes from the
+ * on their shelf, and the role, home, and focus of the profile. The text comes from the
  * site's own messages (Node strips their types on import).
  */
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ import { card, h, lights, SUBTLE, surface, writeCard } from './card.mjs';
 
 const root = join(dirname(new URL(import.meta.url).pathname), '../..');
 
-/** NAME in content/profile.ts; that file pulls in React components, so it is read as text. */
+/** NAME in content/profile.ts; that file pulls in React components, so it's read as text. */
 function ownerName() {
   const source = readFileSync(join(root, 'resources/js/content/profile.ts'), 'utf8');
   const name = /export const NAME = '([^']+)';/.exec(source)?.[1];
@@ -85,7 +85,7 @@ for (const locale of ['tr', 'en']) {
   await writeCard(
     card({
       site: SITE,
-      // The hero's heading: the greeting on its own line in full colour, the rest lighter.
+      // The hero's heading: the greeting on its own line in full color, the rest lighter.
       title: [
         h('div', { display: 'block' }, `${t.hero.greeting} ${name}.`),
         h('div', { display: 'block', color: SUBTLE }, t.hero.eyebrow),

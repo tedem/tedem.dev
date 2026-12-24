@@ -5,8 +5,8 @@ import { variants, type VariantProps } from '@/ui/variants';
 
 /**
  * The classes of a button, for a link or anything else that should look like one. Always a
- * capsule, set here and not by the page around it: a dialog is drawn outside of its page.
- * Heights, sides and the room around an icon are those of docs/layout.md.
+ * capsule, set here and not by the page around it: A dialog is drawn outside of its page.
+ * Heights, sides, and the room around an icon are those of docs/layout.md.
  */
 export const buttonVariants = variants(
   "group/button touch-hit inline-flex shrink-0 items-center justify-center rounded-full border border-transparent text-sm font-medium tracking-[-0.01em] whitespace-nowrap transition-all outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:not-aria-[haspopup]:translate-y-px [&_svg]:transition-transform [&_svg]:duration-200 hover:[&_.lucide-arrow-right]:translate-x-0.5 hover:[&_.lucide-chevron-right]:translate-x-0.5 hover:[&_.lucide-chevron-left]:-translate-x-0.5 hover:[&_.lucide-arrow-left]:-translate-x-0.5 hover:[&_.lucide-arrow-down]:translate-y-0.5 hover:[&_.lucide-arrow-up-right]:translate-x-0.5 hover:[&_.lucide-arrow-up-right]:-translate-y-0.5 [&_.lucide-check]:animate-in [&_.lucide-check]:zoom-in-50 [&_.lucide-check]:fade-in-0 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",

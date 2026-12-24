@@ -50,7 +50,7 @@ const COMMANDS = [
   'aven',
 ];
 
-/** Commands that work but are not offered by Tab. */
+/** Commands that work but aren't offered by Tab. */
 const HIDDEN_COMMANDS = ['time', 'quit', 'merhaba', 'hi', 'rm', 'git'];
 
 const isCommand = (word: string) => [...COMMANDS, ...HIDDEN_COMMANDS].includes(word.toLowerCase());
@@ -60,7 +60,7 @@ type PromptState = { folder: TerminalFolderName; code: number };
 
 type Line = { id: number; kind: 'input' | 'output' | 'error'; content: ReactNode; text?: string; prompt?: PromptState };
 
-/** The user and host on the tab it is minimised to; the welcome line has the user too. */
+/** The user and host on the tab it's minimized to; the welcome line has the user too. */
 const USER = 'tedem';
 const HOST = 'tedem.dev';
 
@@ -80,7 +80,7 @@ function ExitCode({ code }: { code: number }) {
   return <span className="ml-auto shrink-0 pl-4 text-(color:--term-red)">✗ {code}</span>;
 }
 
-/** A typed command, its first word green when it is a command and red when it is not. */
+/** A typed command, its first word green when it's a command and red when it isn't. */
 function Command({ children }: { children: string }) {
   const [, space, word, rest] = /^(\s*)(\S*)([\s\S]*)$/.exec(children) ?? ['', '', '', children];
 
@@ -137,18 +137,18 @@ function GitLog({ folder, count, t }: { folder: TerminalFolder; count: number; t
 }
 
 /**
- * A small terminal over the page, opened with ⌘K / Ctrl+K, the footer's button or "Try Aven"
- * on /projects. It is set up with Aven, the owner's terminal theme: its colors (light or dark
+ * A small terminal over the page, opened with ⌘K / Ctrl+K, the footer's button, or "Try Aven"
+ * on /projects. It's set up with Aven, the owner's terminal theme: its colors (light or dark
  * with the page), welcome line, prompt, `gs` / `gl` / `p` shortcuts, commands colored as they
- * are typed, and the rest of an earlier command offered in grey (→ takes it). It moves
+ * are typed, and the rest of an earlier command offered in gray (→ takes it). It moves
  * around the site and does a few chores with shell-like commands: `cd yazilar`, `theme dark`,
  * `copy email`, `ping medet` (answers by the owner's time of day), `logo` (throws the header
  * logo), and a few that are only there to be found. Tab completes a command, ↑ and ↓ walk
  * the earlier commands that start with what is typed, Esc or `exit` closes it.
  *
- * It behaves like a Mac window: drag it by the title bar, double-click the bar to zoom.
+ * It behaves like a Mac window: Drag it by the title bar, double-click the bar to zoom.
  * The red light closes it and ends the session (the screen is cleared), the yellow one
- * minimises it to a small tab in the corner (the session waits there), the green one
+ * minimizes it to a small tab in the corner (the session waits there), the green one
  * zooms it to fill the window and back. Hovering the lights shows their symbols.
  */
 export function Terminal() {
@@ -223,7 +223,7 @@ export function Terminal() {
 
   const toggleScheme = () => {
     const next = scheme === 'dark' ? 'light' : 'dark';
-    // Back at the page's theme there is nothing to remember: it follows the page again.
+    // Back at the page's theme there is nothing to remember: It follows the page again.
     const own = next === resolvedAppearance ? null : next;
     setOwnScheme(own);
     playSound('click');
@@ -231,7 +231,7 @@ export function Terminal() {
     input.current?.focus();
   };
 
-  /** Red: the window goes and the session with it, as when a Mac terminal window is closed. */
+  /** Red: The window goes and the session with it, as when a Mac terminal window is closed. */
   const close = () => {
     setOpen(false);
     setMinimized(false);
@@ -258,7 +258,7 @@ export function Terminal() {
     playSound('click');
   };
 
-  /** Green, or a double click on the title bar: fill the window, or go back. */
+  /** Green, or a double click on the title bar: Fill the window, or go back. */
   const toggleZoom = () => {
     setZoomed((value) => !value);
     playSound('click');
@@ -493,7 +493,7 @@ export function Terminal() {
     }
   };
 
-  // "Try Aven": its command runs once the screen is there, in the folder set with it.
+  // "Try Aven": Its command runs once the screen is there, in the folder set with it.
   useEffect(() => {
     if (!open || queued === null) return;
     setQueued(null);
@@ -602,7 +602,7 @@ export function Terminal() {
           style={{
             ...AVEN_COLORS,
             colorScheme: scheme,
-            // The dialog is centred with Tailwind's translate (the same CSS property), so the
+            // The dialog is centered with Tailwind's translate (the same CSS property), so the
             // drag offset is added to its -50%.
             translate: zoomed ? undefined : `calc(-50% + ${offset.x}px) ${offset.y}px`,
           }}
@@ -629,7 +629,7 @@ export function Terminal() {
               !zoomed && 'cursor-grab active:cursor-grabbing',
             )}
           >
-            {/* Mac's lights: their symbols show while the pointer is over any of them. */}
+            {/* Mac's lights: Their symbols show while the pointer is over any of them. */}
             <div className="group/lights relative z-10 flex items-center gap-[9px]">
               {[
                 { label: t.terminal.close, onClick: close, color: 'bg-[#ff5f57]', icon: X },
@@ -778,7 +778,7 @@ export function Terminal() {
         </DialogContent>
       </Dialog>
 
-      {/* Minimised: a tab in the corner, above the phone tab bar, that brings it back. */}
+      {/* Minimized: a tab in the corner, above the phone tab bar, that brings it back. */}
       {minimized && !open && (
         <button
           type="button"
@@ -792,7 +792,7 @@ export function Terminal() {
         </button>
       )}
 
-      {/* rm -rf /: the screen goes dark for a moment. */}
+      {/* rm -rf /: The screen goes dark for a moment. */}
       {blackout && <div aria-hidden="true" className="fixed inset-0 z-[100] bg-black" />}
     </>
   );

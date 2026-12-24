@@ -15,7 +15,7 @@ use Inertia\Inertia;
 /**
  * The admin's reply to a comment: published at once and marked as the author's.
  * Replies always attach to the top-level comment, so a thread stays one level deep.
- * Replying approves the comment too: answering it means it is fine to show.
+ * Replying approves the comment too: Answering it means it's fine to show.
  */
 final class CommentReplyController extends Controller
 {

@@ -19,9 +19,10 @@ import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 
 /*
  * /contact is built around one action: writing to the owner. Under the intro, the form takes
- * the wide column and beside it sits what else a first message needs: the address with
- * buttons to write or copy it, the owner's status right now and WhatsApp when the server has
- * a number. The other accounts follow in one row, and how a project goes closes the page. All copy comes from i18n/messages.
+ * the wide column, and beside it sits what else a first message needs: the address with
+ * buttons to write or copy it, the owner's status right now, and WhatsApp when the server has
+ * a number. The other accounts follow in one row, and how a project goes closes the page. All
+ * copy comes from i18n/messages.
  */
 
 /** A card of the narrow column beside the form, with the room of a small card. */
@@ -112,7 +113,7 @@ function Email() {
           {copied ? t.contact.copied : t.contact.copyAddress}
         </Button>
 
-        {/* Announces success or failure; the button label alone is not announced. */}
+        {/* Announces success or failure; the button label alone isn't announced. */}
         <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
           {copyMessages[status]}
         </span>
@@ -148,7 +149,7 @@ function DayBar({ hour, minutes, resting }: { hour: number | null; minutes: numb
 
 /**
  * The owner right now. The sky over their city takes the room that the form beside it
- * leaves, with the time in it; under it, what they are doing, their day and the reply time.
+ * leaves, with the time in it; under it, what they're doing, their day, and the reply time.
  */
 function Status() {
   const t = useMessages();

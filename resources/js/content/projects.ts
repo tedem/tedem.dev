@@ -22,13 +22,13 @@ export type FeaturedProject = {
   /**
    * "website" (the default): a site that is up. "app": an app to download, its page on GitHub.
    * "theme": a theme for someone else's software, its page in that software's directory, or
-   * on GitHub when it is made for more than one.
+   * on GitHub when it's made for more than one.
    * "package": a package other projects install, its page on GitHub.
    */
   kind?: 'website' | 'app' | 'theme' | 'package';
   /**
-   * "live" (the default), or "soon" for one that is not out yet. A site that is "soon" is
-   * not linked: there is nothing at its address yet.
+   * "live" (the default), or "soon" for one that isn't out yet. A site that is "soon" isn't
+   * linked: There's nothing at its address yet.
    */
   status?: 'live' | 'soon';
   /** The site, for an app or a package its repository, for a theme its page in the directory. */
@@ -38,14 +38,14 @@ export type FeaturedProject = {
   /**
    * The project's own icon, shown beside its name: an app's from its asset catalog (AppIcon,
    * 256 px), a site's from its favicon.svg, its viewBox widened to the same macOS grid (the
-   * tile 80% of the square, centred) so both sit alike. Kept in resources/images/projects;
+   * tile 80% of the square, centered) so both sit alike. Kept in resources/images/projects;
    * imported, so Vite fingerprints it.
    */
   icon?: string;
   /** What an app runs on, as the platform names it ("macOS 15+"). */
   platform?: string;
   /**
-   * Where an app is downloaded from. Until `ready`, the button is shown but cannot be
+   * Where an app is downloaded from. Until `ready`, the button is shown but can't be
    * pressed. A GitHub release fits: ".../releases/latest/download/<file>" always points
    * at the newest release's file of that name, so the link never has to change.
    */
@@ -68,7 +68,7 @@ export type FeaturedProject = {
   version?: string;
   /**
    * The same product made for other software, each with its own page: a theme kept for a
-   * second forum, say. Shown beside the main one, "soon" until it is out.
+   * second forum, say. Shown beside the main one, "soon" until it's out.
    */
   siblings?: readonly { platform: string; url: string; status?: 'live' | 'soon' }[];
   /** A path on the site worth a second button ("Browse players"). */

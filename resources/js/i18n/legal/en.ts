@@ -3,7 +3,7 @@ import type { LegalDocuments } from '@/i18n/legal/types';
 
 /*
  * English legal documents. Keep them in step with tr.ts, and update `updated` whenever
- * the meaning changes. They describe what the site actually does: change them together
+ * the meaning changes. They describe what the site actually does: Change them together
  * with the code (new cookies, analytics, a mail service, another host).
  */
 

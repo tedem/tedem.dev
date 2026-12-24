@@ -7,7 +7,7 @@ const focusRing =
 
 /**
  * How far the reader is through the section, as a ring that fills around its percentage.
- * Nothing while the section is still ahead: the first one is marked from the top of the page.
+ * Nothing while the section is still ahead: The first one is marked from the top of the page.
  */
 function SectionProgress({ id, nextId }: { id: string; nextId?: string }) {
   const percent = useSectionPercent(id, nextId);
@@ -85,7 +85,7 @@ export default function SideNav({
                 focusRing,
               )}
             >
-              {/* A long name fades out towards the ring instead of running into it. */}
+              {/* A long name fades out toward the ring instead of running into it. */}
               <span className="block group-has-data-ring/link:mask-[linear-gradient(to_right,#000_calc(100%-2.25rem),rgb(0_0_0/0.12)_calc(100%-0.125rem))]">
                 {text}
               </span>

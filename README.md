@@ -1,6 +1,6 @@
 # tedem.dev
 
-![tedem.dev: the code behind my website. Turkish and English pages, a Markdown blog, my products and an admin area, built with Laravel 13, Inertia 3, React 19 and Tailwind CSS 4](.github/assets/social-preview.png)
+![tedem.dev: the code behind my website. Turkish and English pages, a Markdown blog, my products, and an admin area, built with Laravel 13, Inertia 3, React 19, and Tailwind CSS 4](.github/assets/social-preview.png)
 
 The personal website of [tedem](https://tedem.dev/), built with [Laravel](https://laravel.com/).
 
@@ -14,11 +14,11 @@ The personal website of [tedem](https://tedem.dev/), built with [Laravel](https:
 
 ## Features
 
-- **Two languages:** Turkish at `/` and English under `/en`, with translated pages, `hreflang` links, a bilingual sitemap and error pages in the visitor's language. The copy lives in `resources/js/i18n/messages`.
-- **Blog:** posts are written in Markdown in the admin area (`/admin`), each in one language, with code highlighting ([Phiki](https://github.com/phikiphp/phiki)) and short, permanent URLs (`/posts/{slug}/{id}`).
-- **Projects:** the products I run and my public GitHub repositories at `/projects`, fetched and cached on the server (setup and the optional token: [deploy/README.md](deploy/README.md#github-repositories)).
-- **SEO:** canonical URLs, Open Graph and Twitter cards, JSON-LD structured data, `sitemap.xml`, `robots.txt` and `noindex` on everything that is not a public page.
-- **Server-side rendering** with Inertia, so pages arrive as full HTML.
+- **Two languages:** Turkish at `/` and English under `/en`, with translated pages, `hreflang` links, a bilingual sitemap, and error pages in the visitor's language. The copy lives in `resources/js/i18n/messages`.
+- **Blog:** Posts are written in Markdown in the admin area (`/admin`), each in one language, with code highlighting ([Phiki](https://github.com/phikiphp/phiki)) and short, permanent URLs (`/posts/{slug}/{id}`).
+- **Projects:** the products I run and my public GitHub repositories at `/projects`, fetched and cached on the server (setup and the optional token: [deploy/README.md](deploy/README.md#github-repositories))
+- **SEO:** canonical URLs, Open Graph and Twitter cards, JSON-LD structured data, `sitemap.xml`, `robots.txt`, and `noindex` on everything that isn't a public page
+- **Server-side rendering** with Inertia, so pages arrive as full HTML
 
 ## Requirements
 
@@ -29,8 +29,8 @@ The personal website of [tedem](https://tedem.dev/), built with [Laravel](https:
 ## Getting started
 
 ```bash
-composer setup   # install dependencies, create .env, migrate, install git hooks, build assets
-composer dev     # run the app, queue, logs and Vite together
+composer setup   # install dependencies, create .env, migrate, install Git hooks, build assets
+composer dev     # run the app, queue, logs, and Vite together
 ```
 
 The site is at the URL in `APP_URL`. Sign-up is closed by default; to write posts, create an admin account from the command line, then sign in at `/admin/login`:
@@ -43,13 +43,13 @@ Set `REGISTRATION_ENABLED=true` in `.env` to open sign-up at `/admin/register`; 
 
 ## Checks
 
-| Command                 | What it does                          |
-| ----------------------- | ------------------------------------- |
-| `composer test`         | Pint, PHPStan and the Pest test suite |
-| `composer types:check`  | PHPStan (level 8)                     |
-| `composer rector:check` | Rector, without changing files        |
-| `npm run check`         | Vite+ lint and formatting             |
-| `npm run types:check`   | TypeScript                            |
+| Command                 | What it does                           |
+| ----------------------- | -------------------------------------- |
+| `composer test`         | Pint, PHPStan, and the Pest test suite |
+| `composer types:check`  | PHPStan (level 8)                      |
+| `composer rector:check` | Rector, without changing files         |
+| `npm run check`         | Vite+ lint and formatting              |
+| `npm run types:check`   | TypeScript                             |
 
 Git hooks, run by [Solo](https://github.com/tedem/solo) and set in `solo.config.js`, run them for you: formatting and Rector on commit, commit message rules, then static analysis and tests before every push.
 
@@ -59,7 +59,7 @@ Commit messages follow the rules in [CONTRIBUTING.md](CONTRIBUTING.md), checked 
 
 ## Deployment
 
-The site runs on a Debian server with nginx, PHP-FPM and PostgreSQL. [deploy/README.md](deploy/README.md) covers the server setup; after pushing to `main`, run this on the server:
+The site runs on a Debian server with nginx, PHP-FPM, and PostgreSQL. [deploy/README.md](deploy/README.md) covers the server setup; after pushing to `main`, run this on the server:
 
 ```bash
 php artisan deploy:update
@@ -67,12 +67,12 @@ php artisan deploy:update
 
 ## UI components
 
-The buttons, dialogs, menus, tabs and the rest live in `resources/js/ui`, one file per component. They are the site's own, built on [Radix UI](https://www.radix-ui.com/) primitives for keyboard and screen reader behavior and styled with Tailwind. A component's looks come from `variants()` in `resources/js/ui/variants.ts`, and `cn()` in `resources/js/lib/utils.ts` merges a caller's classes over its own.
+The buttons, dialogs, menus, tabs, and the rest live in `resources/js/ui`, one file per component. They are the site's own, built on [Radix UI](https://www.radix-ui.com/) primitives for keyboard and screen reader behavior and styled with Tailwind. A component's looks come from `variants()` in `resources/js/ui/variants.ts`, and `cn()` in `resources/js/lib/utils.ts` merges a caller's classes over its own.
 
 ## License
 
-The code is open source under the [MIT License](LICENSE). It does not cover:
+The code is open source under the [MIT License](LICENSE). It doesn't cover:
 
-- the site's texts and posts, the _tedem_ name and logo, and the names, icons and pictures of my products, which stay mine
+- the site's texts and posts, the _tedem_ name and logo, and the names, icons, and pictures of my products, which stay mine
 - the demos of my products in `public/showcase`, which come under each product's own license; the fonts in them keep theirs, in the file beside them
 - the names and logos of others, which belong to their owners

@@ -12,7 +12,7 @@ use League\Config\ConfigurationInterface;
 /**
  * CommonMark's slug normalizer, made safe for Turkish headings. It lowercases with
  * mb_strtolower(), which turns "İ" into "i" plus a combining dot (U+0307), so "İzleyici yok"
- * became "i̇zleyici-yok" and every shared link to it carried "%CC%87". Mapping the dotted
+ * became "i̇zleyici-yok", and every shared link to it carried "%CC%87". Mapping the dotted
  * capital to a plain "i" first gives "izleyici-yok".
  */
 final readonly class HeadingSlugNormalizer implements ConfigurationAwareInterface, TextNormalizerInterface

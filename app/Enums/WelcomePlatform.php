@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * The platforms whose bio links to a welcome page of its own: tedem.dev/x, /en/x and so on
+ * The platforms whose bio links to a welcome page of its own: tedem.dev/x, /en/x, and so on
  * (Site\WelcomeController). A message sent from such a page says where its sender came from
  * (Site\ContactController). To add a platform, add a case here and its copy under `welcome`
  * in resources/js/i18n/messages.

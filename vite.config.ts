@@ -21,8 +21,8 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       checks: {
-        // Every build says Wayfinder's buildStart is slow: it runs `php artisan
-        // wayfinder:generate` (the generated routes are not in git), which takes a second or
+        // Every build says Wayfinder's buildStart is slow: It runs `php artisan
+        // wayfinder:generate` (the generated routes aren't in Git), which takes a second or
         // two. Expected and unavoidable, so the report is only noise in deploy logs.
         bundlerTimings: false,
       },
@@ -74,7 +74,7 @@ export default defineConfig({
         },
       },
       {
-        // PHP tooling files use 4 spaces, like the PHP code (see .editorconfig).
+        // PHP tooling files use four spaces, like the PHP code (see .editorconfig).
         files: ['**/pint.json'],
         options: {
           tabWidth: 4,

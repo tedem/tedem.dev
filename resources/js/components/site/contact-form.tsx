@@ -26,9 +26,9 @@ import { ArrowRight, AtSign, CircleAlert, Plus, RotateCw, Send, UserRound } from
 import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 /*
- * The contact form on /contact: a topic, a name, an address to answer and the message. It is
+ * The contact form on /contact: a topic, a name, an address to answer, and the message. It's
  * mailed to the owner and not stored (App\Http\Controllers\Site\ContactController), so a sent
- * form turns into a note. It is set as a letter (contact-letter.tsx): the topic gives it its
+ * form turns into a note. It's set as a letter (contact-letter.tsx): The topic gives it its
  * color and stamp, every part filled in lights it up, and once sent it folds into a paper
  * plane. Beside it, when a number is set on the server, a WhatsApp button.
  * /contact lays out `Form` and `WhatsApp` itself; the default export is the section the
@@ -63,7 +63,7 @@ const FOLD = 900;
 /** Keep in step with ContactController::HONEYPOT; meaningless on purpose, see comments.tsx. */
 const HONEYPOT = 'hp_field';
 
-/** What the card around the form needs for its light. Clip, not hidden: a hidden overflow can still
+/** What the card around the form needs for its light. Clip, not hidden: A hidden overflow can still
  * be scrolled, and moving the focus to a field would push the letter out of its card. */
 export const letterCard = 'relative isolate overflow-clip';
 
@@ -106,7 +106,7 @@ function Notice() {
   ));
 }
 
-/** What is left when the letter has gone: as tall as the form was, so the page does not jump. */
+/** What is left when the letter has gone: as tall as the form was, so the page doesn't jump. */
 function Sent({ name, height, onAgain }: { name: string; height: number; onAgain: () => void }) {
   const copy = useMessages().contact.form;
   const ref = useRef<HTMLDivElement>(null);
@@ -142,7 +142,7 @@ function Sent({ name, height, onAgain }: { name: string; height: number; onAgain
 }
 
 /** `source`: the platform a welcome page's visitor came from (pages/site/welcome.tsx), sent along. The
- * card it stands in must be positioned, isolated and clip, as its light fills it (`letterCard`);
+ * card it stands in must be positioned, isolated, and clip, as its light fills it (`letterCard`);
  * `children` are what the letter opens with, beside the stamp. */
 export function Form({ source, children }: { source?: string; children?: ReactNode }) {
   const t = useMessages();
@@ -153,9 +153,9 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
   const [sent, setSent] = useState<{ name: string; topic: Topic | '' }>({ name: '', topic: '' });
   const [height, setHeight] = useState(0);
   const [refusals, setRefusals] = useState(0);
-  // Fields left with something in them that is not right yet; said so until it is.
+  // Fields left with something in them that isn't right yet; said so until it is.
   const [unfinished, setUnfinished] = useState({ email: false, message: false });
-  // The message did not arrive, and not for something in it: no answer, or not one we know.
+  // The message didn't arrive, and not for something in it: no answer, or not one we know.
   const [trouble, setTrouble] = useState<'unreachable' | 'unexpected' | null>(null);
   const letter = useRef<HTMLFormElement>(null);
   const light = useRef<HTMLDivElement>(null);
@@ -178,7 +178,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
     [HONEYPOT]: '',
   });
 
-  // The server's messages are not localized; every error is worded here instead.
+  // The server's messages aren't localized; every error is worded here instead.
   const formError = (form.errors as Record<string, string | undefined>).form;
   const errors = {
     topic: form.errors.topic && copy.errors.topic,
@@ -274,7 +274,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
     send();
   };
 
-  /** Changes a field and takes back what was said about it, once it is right or empty. */
+  /** Changes a field and takes back what was said about it, once it's right or empty. */
   const write = (field: 'topic' | 'name' | 'email' | 'message', value: string) => {
     form.setData(field, value);
     form.clearErrors(field);
@@ -283,12 +283,12 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
     }
   };
 
-  /** Looks at a field as the visitor leaves it, never while it is being typed. */
+  /** Looks at a field as the visitor leaves it, never while it's being typed. */
   const leave = (field: 'email' | 'message', value: string) => {
     if (isUnfinished(field, value)) setUnfinished((fields) => ({ ...fields, [field]: true }));
   };
 
-  /** Starts a line of the message, for those who do not know where to begin. */
+  /** Starts a line of the message, for those who don't know where to begin. */
   const begin = (line: string) => {
     write('message', text.trim() === '' ? line : `${text.trimEnd()}\n\n${line}`);
     playSound('tick');
@@ -337,7 +337,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
           </div>
         )}
 
-        {/* Honeypot: off-screen, out of the tab order and opted out of autofill, so only bots fill it in. */}
+        {/* Honeypot: off-screen, out of the tab order, and opted out of autofill, so only bots fill it in. */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
           <label htmlFor={`${id}-${HONEYPOT}`}>Leave this field empty</label>
           <input
@@ -355,7 +355,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
           />
         </div>
 
-        {/* Native radios, drawn as chips: arrow keys move between them as usual. */}
+        {/* Native radios, drawn as chips: Arrow keys move between them as usual. */}
         <fieldset aria-describedby={errors.topic ? `${id}-topic-error` : undefined}>
           <legend className="text-sm font-medium">{copy.topic}</legend>
           {/* One row only where the card itself is wide enough for every name; the page's width does
@@ -576,7 +576,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
 
 /**
  * The button posts to the server, which answers with the wa.me link (an Inertia location
- * visit): the number never appears in the page for a scraper to collect.
+ * visit): The number never appears in the page for a scraper to collect.
  */
 export function WhatsApp({ className }: { className?: string }) {
   const copy = useMessages().contact.form;
@@ -616,7 +616,7 @@ export function WhatsApp({ className }: { className?: string }) {
         type="button"
         size="lg"
         disabled={opening}
-        // WhatsApp's own green, with dark text: white on it is too faint to read.
+        // WhatsApp's own green, with dark text: White on it is too faint to read.
         className="mt-auto self-start bg-[#25D366] text-[#0b141a] hover:bg-[#25D366]/85 disabled:cursor-wait"
         onClick={open}
       >

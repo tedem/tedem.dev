@@ -10,7 +10,7 @@ export default function AdminLayout({
   breadcrumbs?: BreadcrumbItem[];
   children: React.ReactNode;
 }) {
-  // Shows the toasts controllers send with Inertia::flash('toast', ...), e.g. "Profile updated."
+  // Shows the toasts controllers send with Inertia::flash('toast', ...), for example "Profile updated."
   // Only admin pages have them, so the Toaster lives here and stays out of the site's bundle.
   // The layout persists across admin pages, so the listener is registered once.
   useFlashToast();

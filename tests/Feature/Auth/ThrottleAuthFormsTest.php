@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
  * Registration and password reset links are rate limited per IP (ThrottleAuthForms and the
- * limiters in FortifyServiceProvider). The requests carry invalid input: validation fails
+ * limiters in FortifyServiceProvider). The requests carry invalid input: Validation fails
  * after the throttle has counted them, so no users or mails are created.
  */
 

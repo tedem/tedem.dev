@@ -19,13 +19,13 @@ const CS2_YAW = 0.022;
 const DPI_RANGE = [1, 100_000] as const;
 const SENSITIVITY_RANGE = [0.01, 100] as const;
 
-/** "1,25" or "1.25" -> 1.25; anything that is not a number in the range -> null. */
+/** "1,25" or "1.25" -> 1.25; anything that isn't a number in the range -> null. */
 function parseNumber(value: string, [min, max]: readonly [number, number]) {
   const number = Number(value.trim().replace(',', '.'));
   return number >= min && number <= max ? number : null;
 }
 
-/** "1.600" and "1,600" are 1600 here: no mouse has a DPI with three decimals. */
+/** "1.600" and "1,600" are 1600 here: No mouse has a DPI with three decimals. */
 const parseDpi = (value: string) => parseNumber(value.trim().replace(/[.,](?=\d{3}$)/, ''), DPI_RANGE);
 
 /** Centimeters the mouse travels for a full turn in CS2: inches of travel, then centimeters. */
@@ -45,7 +45,7 @@ const TARGETS = [
 ] as const;
 /** A target's radius, in the same unit as its distance. */
 const SIZE = 0.24;
-/** Seconds the aim rests on a target before it is hit, and until a hit one is back. */
+/** Seconds the aim rests on a target before it's hit, and until a hit one is back. */
 const REST = 0.28;
 const RETURN = 2.4;
 
@@ -53,7 +53,7 @@ const TONES = ['--settiny-cs', '--settiny-valorant', '--settiny-fortnite'] as co
 
 const ease = (k: number) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-/** An angle as the short way round, -180 to 180. */
+/** An angle as the short way around, -180 to 180. */
 const around = (degrees: number) => ((((degrees + 180) % 360) + 360) % 360) - 180;
 
 /** One stretch of the hand: a swipe, or lifting the mouse to set it back. */
@@ -62,7 +62,7 @@ type Move = { from: number; to: number; lifted: boolean; at: number; seconds: nu
 function Aim({ cm360, className }: { cm360: number; className: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<HTMLDivElement>(null);
-  // Read by the running scene, so that a new value does not start it over.
+  // Read by the running scene, so that a new value doesn't start it over.
   const turn = useRef(cm360);
   const redraw = useRef<() => void>(undefined);
   const hand = useRef<{ start: number; pad: number; x: number } | null>(null);
@@ -170,7 +170,7 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
           const grown = since < RETURN ? 0 : ease(clamp((since - RETURN) / 0.5, 0, 1));
           if (grown === 0) return;
           const r = full * grown;
-          // Its shadow on the floor, its glow, the ball and the light on it.
+          // Its shadow on the floor, its glow, the ball, and the light on it.
           context.globalAlpha = 0.16;
           context.beginPath();
           context.ellipse(x, level + below / distance, r * 0.9, r * 0.22, 0, 0, Math.PI * 2);
@@ -209,7 +209,7 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
       context.stroke();
     };
 
-    /** The hand's next stretch towards the next target; lifts the mouse when out of pad. */
+    /** The hand's next stretch toward the next target; lifts the mouse when out of pad. */
     const plan = (): Move | null => {
       const here = pad.current;
       const need = ((((TARGETS[next].bearing - yaw) % 360) + 360) % 360) * (turn.current / 360);
@@ -220,7 +220,7 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
       return { from: here, to: here + swipe, lifted: false, at: 0, seconds: 0.55 + swipe * 0.012 };
     };
 
-    /** Moves the mouse on the pad; unless it is in the air, the view turns with it. */
+    /** Moves the mouse on the pad; unless it's in the air, the view turns with it. */
     const slide = (to: number, lifted: boolean) => {
       if (!lifted) yaw += ((to - pad.current) / turn.current) * 360;
       pad.current = to;
@@ -241,7 +241,7 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
         move = plan();
       }
 
-      // On a target long enough, it is hit, and the hand goes on to the next one round.
+      // On a target long enough, it's hit, and the hand goes on to the next one around.
       const on = TARGETS.findIndex(
         ({ bearing, distance }, index) =>
           hits[index] > RETURN + 0.5 &&
@@ -254,7 +254,7 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
         rest = 0;
         next = (on + 1) % TARGETS.length;
       }
-      // Whoever let go of it may have left it anywhere: the next one is the nearest to the right.
+      // Whoever let go of it may have left it anywhere: The next one is the nearest to the right.
       if (!hand.current && !move && on < 0) {
         const ahead = TARGETS.map(({ bearing }) => (((bearing - yaw) % 360) + 360) % 360);
         next = ahead.reduce((best, value, index) => (value > 1 && value < ahead[best] ? index : best), next);
@@ -286,14 +286,14 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
       draw();
     });
     size.observe(element);
-    // Its own size too: the shelf under it grows with the text while the canvas stays as it is.
+    // Its own size too: The shelf under it grows with the text while the canvas stays as it is.
     size.observe(free);
     const sight = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
       start();
     });
     sight.observe(element);
-    // The colors are the theme's, which the canvas cannot follow by itself.
+    // The colors are the theme's, which the canvas can't follow by itself.
     const theme = new MutationObserver(() => {
       dress();
       draw();
@@ -336,7 +336,7 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
 const mixed = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /**
- * A value to slide or type: the field takes nearly any number, the slider the usual ones.
+ * A value to slide or type: The field takes nearly any number, the slider the usual ones.
  * `number` is what the typed `value` means, null when it means nothing.
  */
 function Dial({

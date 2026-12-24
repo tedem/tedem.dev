@@ -39,7 +39,7 @@ function EmailCard() {
         'relative isolate flex flex-col gap-6 overflow-hidden md:flex-row md:items-end md:justify-between',
       )}
     >
-      {/* A green light behind the address, the color of the status dot: the door is open. */}
+      {/* A green light behind the address, the color of the status dot: The door is open. */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 -left-24 -z-10 size-72 rounded-full bg-emerald-500 opacity-[0.1] blur-3xl dark:opacity-[0.16]"
@@ -75,7 +75,7 @@ function EmailCard() {
           {copied ? t.contact.copied : t.contact.copyEmail}
         </Button>
 
-        {/* Announces success or failure; the button label alone is not announced. */}
+        {/* Announces success or failure; the button label alone isn't announced. */}
         <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
           {copyMessages[status]}
         </span>

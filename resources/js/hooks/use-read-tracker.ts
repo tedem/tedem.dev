@@ -3,9 +3,9 @@ import { store } from '@/routes/posts/reads';
 import { type RefObject, useEffect } from 'react';
 
 /*
- * Reports a real read of a post: the tab has been visible on the post for a while and
+ * Reports a real read of a post: The tab has been visible on the post for a while, and
  * the reader has scrolled into it. Opening a post and leaving, or a crawler fetching
- * it, is not a read. The server counts each reader once a day (App\Support\PostReads).
+ * it, isn't a read. The server counts each reader once a day (App\Support\PostReads).
  * No cookie or storage is used here.
  */
 
@@ -45,7 +45,7 @@ export function useReadTracker(target: RefObject<HTMLElement | null>, publicId: 
       if (!sent && visibleSeconds >= needed && furthest >= MIN_PROGRESS) send();
     };
 
-    // Counts only seconds the tab is in front: a post left open in the background is not being read.
+    // Counts only seconds the tab is in front: A post left open in the background isn't being read.
     const timer = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
       visibleSeconds += 1;

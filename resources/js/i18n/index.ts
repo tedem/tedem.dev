@@ -16,7 +16,7 @@ import { usePage } from '@inertiajs/react';
  * The public site comes in Turkish (default, unprefixed URLs) and English (/en/...).
  * The server decides the language from the route and shares it as the `locale` prop;
  * everything here reads that prop, so a page never has to pass the language around.
- * Admin and auth pages stay English and do not use this module.
+ * Admin and auth pages stay English and don't use this module.
  */
 
 export type Locale = 'tr' | 'en';
@@ -140,7 +140,7 @@ const DATE_FORMATS = Object.fromEntries(
   ]),
 ) as Record<Locale, Intl.DateTimeFormat>;
 
-/** "2026-11-26" -> "26 Nov 2026" / "26 Kas 2026". */
+/** "2026-11-26" -> "November 26, 2026" / "26 Kas 2026". */
 export function formatPostDate(day: string, locale: Locale) {
   return DATE_FORMATS[locale].format(new Date(`${day}T00:00:00Z`));
 }

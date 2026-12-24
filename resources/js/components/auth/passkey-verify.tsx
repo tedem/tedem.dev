@@ -21,7 +21,7 @@ type Props = {
 
 export default function PasskeyVerify({ routes, label, loadingLabel, separator }: Props = {}) {
   const { verify, isLoading, error, isSupported } = usePasskeyVerify({
-    // Always explicit: the library's defaults are fixed paths (/passkeys/login), which miss
+    // Always explicit: The library's defaults are fixed paths (/passkeys/login), which miss
     // the /admin prefix Fortify's routes have. Without `routes`, this is the login ceremony.
     routes: {
       options: (routes?.options ?? loginOptions()).url,

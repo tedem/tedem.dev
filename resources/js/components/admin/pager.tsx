@@ -4,8 +4,8 @@ import { Link } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 /**
- * Under a paginated admin list: where the list stands ("51–100 of 340"), then previous and
- * next. Shown only when there is more than one page, so a short list never looks cut off
+ * Under a paginated admin list: where the list stands ("51-100 of 340"), then previous and
+ * next. Shown only when there is more than one page, so a short list never looks cut off,
  * and a long one always says so.
  */
 export default function Pager({ pagination, label }: { pagination: AdminPagination; label: string }) {

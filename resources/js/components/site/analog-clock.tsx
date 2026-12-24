@@ -7,7 +7,7 @@ const TICKS = Array.from({ length: 60 }, (_, index) => index);
  * The owner's time on a clock face. `offset` is their UTC offset in minutes (the shared
  * `time.offset` prop). The hands only appear once the browser knows the time, so the
  * prerendered page and the first client render match. The second hand moves once a
- * second, or not at all for people who prefer reduced motion. Decorative: the time is
+ * second, or not at all for people who prefer reduced motion. Decorative: The time is
  * written out in text next to it.
  */
 export function AnalogClock({
@@ -17,8 +17,8 @@ export function AnalogClock({
   className,
 }: {
   offset: number;
-  /** The other way round from the page's theme: a dark face on a light page and the other
-   *  way round. The hero uses it for the visitor's own time, so it reads as a different clock. */
+  /** The other way around from the page's theme: a dark face on a light page and the other
+   *  way around. The hero uses it for the visitor's own time, so it reads as a different clock. */
   inverted?: boolean;
   /** Animate the hour and minute hands to a new time (when the offset changes). */
   spin?: boolean;
@@ -51,7 +51,7 @@ export function AnalogClock({
   const m = (time?.getUTCMinutes() ?? 0) + s / 60;
   const h = ((time?.getUTCHours() ?? 0) % 12) + m / 60;
 
-  // Hands turn around the face's centre; while `spin` is on they sweep to the new time.
+  // Hands turn around the face's center; while `spin` is on they sweep to the new time.
   const hand = (degrees: number): CSSProperties => ({
     transform: `rotate(${degrees}deg)`,
     transformBox: 'view-box',

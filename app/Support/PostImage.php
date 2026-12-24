@@ -12,7 +12,7 @@ use IntlDateFormatter;
 use RuntimeException;
 
 /**
- * A post's share image: 1200x630 PNG with its title and description, for link previews
+ * A post's share image: a 1200x630 PNG with its title and description, for link previews
  * (og:image, twitter:image). Drawn by resources/og/post-image.mjs on first request and
  * kept in storage/app/og, one file per version of the post and of the design.
  */
@@ -27,14 +27,14 @@ final class PostImage
     /** The card the script draws on, shared with the site's own share image. */
     private const string CARD = 'resources/og/card.mjs';
 
-    /** Seconds the renderer may take; it is about half a second. */
+    /** Seconds the renderer may take; it's about half a second. */
     private const int TIMEOUT = 30;
 
     /** The renderer's own version: a hash of the script and its card, so a new design means new images. */
     private ?string $design = null;
 
     /**
-     * The image file for the post as it is now, drawn if it does not exist yet.
+     * The image file for the post as it is now, drawn if it doesn't exist yet.
      *
      * @throws RuntimeException when the renderer fails
      */
@@ -88,7 +88,7 @@ final class PostImage
 
     /**
      * What the image says, in the post's language, as the post page's header says it: the
-     * list it belongs to and its code, then its published date, reading time and author.
+     * list it belongs to and its code, then its published date, reading time, and author.
      *
      * @return array{title: string, description: string, section: string, code: string, details: list<array{label: string, value: string}>, site: string}
      */
@@ -96,7 +96,7 @@ final class PostImage
     {
         $turkish = $post->locale === Locale::Turkish;
         $minutes = $post->readingMinutes();
-        // "29 Kas 2026" / "29 Nov 2026", as formatPostDate() writes it on the page.
+        // "29 Kas 2026" / "November 29, 2026", as formatPostDate() writes it on the page.
         $published = $post->published_at === null ? null : (string) new IntlDateFormatter(
             $turkish ? 'tr_TR' : 'en_GB',
             timezone: 'UTC',

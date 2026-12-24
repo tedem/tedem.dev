@@ -78,7 +78,7 @@ export function LanguageMenu() {
 }
 
 /**
- * The languages as a two-part switch (the footer's): the current one is filled. Plain
+ * The languages as a two-part switch (the footer's): The current one is filled. Plain
  * links to the same page in the other language, so it works without JavaScript. A page that
  * exists in both keeps the switch where it was on the screen, so the change is seen from there.
  */
@@ -101,7 +101,7 @@ export function LanguageLinks({ className }: { className?: string }) {
     [],
   );
 
-  // The two languages rarely fill the same height; take up the difference before it is painted.
+  // The two languages rarely fill the same height; take up the difference before it's painted.
   useLayoutEffect(() => {
     const from = heldAt.current;
     heldAt.current = null;

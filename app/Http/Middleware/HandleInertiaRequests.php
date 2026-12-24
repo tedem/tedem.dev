@@ -63,11 +63,11 @@ final class HandleInertiaRequests extends Middleware
                 ? []
                 : Status::query()->active()->get()->map(fn (Status $status): array => $status->toPublic())->all(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            // Lazy: the site routes set the language in SetLocale, which runs after this middleware.
+            // Lazy: The site routes set the language in SetLocale, which runs after this middleware.
             'locale' => fn (): string => Locale::current()->value,
             // The current page in each language, for the language switcher; null outside the site.
             'alternates' => fn (): ?array => $this->alternates($request),
-            // The site owner's clock (see use-owner-time.ts): IANA timezone and its current
+            // The site owner's clock (see use-owner-time.ts): IANA time zone and its current
             // offset from UTC in minutes. The client keeps time itself from there.
             'time' => fn (): array => [
                 'timezone' => config('app.timezone'),

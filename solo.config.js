@@ -1,4 +1,4 @@
-// Git hooks, commit message rules and staged file checks, all run by Solo:
+// Git hooks, commit message rules, and staged file checks, all run by Solo:
 // https://github.com/tedem/solo#configure. The message rules are those CONTRIBUTING.md links to.
 import { defineConfig } from '@tedem/solo';
 
@@ -36,9 +36,9 @@ export default defineConfig({
     },
   },
 
-  // Before each commit: no keys, passwords or `.env` files, no conflict markers, no `dd()` or
+  // Before each commit: no keys, passwords, or `.env` files, no conflict markers, no `dd()` or
   // `console.log` left behind, clean line ends, no names that differ only in capitals (the
-  // server tells them apart, macOS does not), no large files, the lock file together with
+  // server tells them apart, macOS doesn't), no large files, the lock file together with
   // `package.json` or `composer.json`, and a real author's address.
   secrets: true,
   conflicts: true,
@@ -59,8 +59,8 @@ export default defineConfig({
   // static analysis (PHP and TypeScript) and the test suite.
   prePush: ['composer types:check', 'npm run types:check', 'php artisan test --compact'],
 
-  // Pushes go straight to `main`, which the server pulls from: its history is never rewritten,
-  // and has no merges, unfinished commits, unsigned commits or refused messages.
+  // Pushes go straight to `main`, which the server pulls from: Its history is never rewritten,
+  // and has no merges, unfinished commits, unsigned commits, or refused messages.
   protect: { direct: true },
   history: true,
 

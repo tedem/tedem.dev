@@ -39,7 +39,7 @@ export function letterColors(topic: Topic | ''): CSSProperties {
 
 /**
  * The light: two slow clouds, one under the pointer (`--x`, `--y`), and a line of light that
- * runs around the edge. Fills the card, which must be positioned, isolated and clip; its
+ * runs around the edge. Fills the card, which must be positioned, isolated, and clip; its
  * corners are the card's (app.css) less the border it lies within.
  */
 export function LetterLight({ progress, ref }: { progress: number; ref?: Ref<HTMLDivElement> }) {

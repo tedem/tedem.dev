@@ -1,5 +1,5 @@
 /*
- * Markdown formatting for a plain textarea, as pure functions: each takes the text and the
+ * Markdown formatting for a plain textarea, as pure functions: Each takes the text and the
  * selection and returns one edit (replace `from`..`to` with `insert`, then select
  * `select`). The editor applies it as a single native insertion, so Cmd/Ctrl+Z undoes a
  * button press in one step, like typing.
@@ -11,7 +11,7 @@ export type Edit = { from: number; to: number; insert: string; select: [number, 
 
 /**
  * Wraps the selection in `before` and `after` (**bold**, _italic_, `code`), or unwraps it
- * when it is wrapped already. With nothing selected, inserts a placeholder and selects it,
+ * when it's wrapped already. With nothing selected, inserts a placeholder and selects it,
  * so typing replaces it.
  */
 export function wrap({ value, start, end }: Selection, before: string, after: string, placeholder: string): Edit {
@@ -34,7 +34,7 @@ export function wrap({ value, start, end }: Selection, before: string, after: st
     return { from: start, to: end, insert: inner, select: [start, start + inner.length] };
   }
 
-  // Leading and trailing spaces stay outside the markers: "**word** " renders, "**word **" does not.
+  // Leading and trailing spaces stay outside the markers: "**word** " renders, "**word **" doesn't.
   const text = selected || placeholder;
   const lead = text.length - text.trimStart().length;
   const trail = text.length - text.trimEnd().length;
@@ -48,14 +48,14 @@ export function wrap({ value, start, end }: Selection, before: string, after: st
 /** Start of the line holding `index`, and end of the line holding `end`. */
 function lineBounds(value: string, start: number, end: number) {
   const from = value.lastIndexOf('\n', start - 1) + 1;
-  // A selection ending right after a newline does not take in the next line.
+  // A selection ending right after a newline doesn't take in the next line.
   const last = end > start && value[end - 1] === '\n' ? end - 1 : end;
   const newline = value.indexOf('\n', last);
 
   return { from, to: newline === -1 ? value.length : newline };
 }
 
-/** Matches any list, task or quote marker at the start of a line, with its indent. */
+/** Matches any list, task, or quote marker at the start of a line, with its indent. */
 const LINE_MARKER = /^(\s*)(?:[-*+] \[[ xX]\] |[-*+] |\d+[.)] |> ?)/;
 
 export type LineStyle = 'bullet' | 'number' | 'task' | 'quote' | 'h2' | 'h3';
@@ -78,9 +78,9 @@ const MATCHES: Record<LineStyle, RegExp> = {
 };
 
 /**
- * Turns every selected line into a list item, task, quote or heading, or back into plain
+ * Turns every selected line into a list item, task, quote, or heading, or back into plain
  * text when they all are one already. Another marker on a line is swapped, not stacked:
- * a bullet becomes a numbered item, an h2 becomes an h3.
+ * A bullet becomes a numbered item, an h2 becomes an h3.
  */
 export function toggleLines({ value, start, end }: Selection, style: LineStyle): Edit {
   const { from, to } = lineBounds(value, start, end);
@@ -104,7 +104,7 @@ export function toggleLines({ value, start, end }: Selection, style: LineStyle):
 
   const insert = next.join('\n');
 
-  // One line and nothing selected: keep the caret where it was in the text.
+  // One line and nothing selected: Keep the caret where it was in the text.
   if (start === end && lines.length === 1) {
     const caret = Math.max(from, start + insert.length - (to - from));
 
@@ -143,8 +143,8 @@ export function codeBlock(selection: Selection): Edit {
 const URL_LIKE = /^(https?:\/\/|mailto:|\/|#)\S*$/;
 
 /**
- * A link. Selected text becomes the label and "url" is selected to be typed over; a selected
- * address becomes the target and the caret goes into the empty label.
+ * A link. Selected text becomes the label, and "url" is selected to be typed over; a selected
+ * address becomes the target, and the caret goes into the empty label.
  */
 export function link({ value, start, end }: Selection): Edit {
   const selected = value.slice(start, end).trim();
@@ -172,7 +172,7 @@ export function divider(selection: Selection): Edit {
 }
 
 /**
- * Enter inside a list, task list or quote starts the next item ("2. " after "1. ", an
+ * Enter inside a list, task list, or quote starts the next item ("2. " after "1. ", an
  * unchecked box after a task). Enter on an empty item ends the list instead. Returns null
  * when Enter should do what it always does.
  */
@@ -188,7 +188,7 @@ export function continueList({ value, start, end }: Selection): Edit | null {
   const lineEnd = value.indexOf('\n', start);
   const rest = value.slice(start, lineEnd === -1 ? undefined : lineEnd);
 
-  // An empty item: take the marker away and leave an empty line.
+  // An empty item: Take the marker away and leave an empty line.
   if (line.slice(match[0].length).trim() === '' && rest.trim() === '') {
     return { from, to: start, insert: '', select: [from, from] };
   }

@@ -69,12 +69,12 @@ function readSeen(): number[] {
   }
 }
 
-/** Only the newest few: statuses are gone after a day anyway. Kept between visits with consent. */
+/** Only the newest few: Statuses are gone after a day anyway. Kept between visits with consent. */
 function writeSeen(ids: number[]) {
   writePreference('seen-statuses', JSON.stringify(ids.slice(-50)));
 }
 
-/** "3 hours ago" in the page's language. */
+/** "three hours ago" in the page's language. */
 function ago(iso: string | null, locale: Locale, now: number) {
   if (!iso) return '';
   const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' });
@@ -89,9 +89,9 @@ const control =
 export type StoryTrigger = { start: () => void; hasNew: boolean; label: string };
 
 /**
- * The owner's statuses, played like a story: the caller draws the trigger (the header's
+ * The owner's statuses, played like a story: The caller draws the trigger (the header's
  * logo in a ring), this draws a full-height card that moves on by itself. Tap the right
- * side for the next one and the left for the previous, hold to pause, arrow keys and Esc
+ * side for the next one and the left for the previous, and hold to pause; arrow keys and Esc
  * work too. The time follows the length of the text, and stands still while a control inside has
  * the keyboard focus or the tab is hidden; with reduced motion only the visitor moves it. Which
  * ones were seen is remembered as a preference (lib/preference-storage.ts). Nothing renders
@@ -186,7 +186,7 @@ export function StatusStory({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
-          // The card itself, not its first button: focus on a control means someone is using it.
+          // The card itself, not its first button: Focus on a control means someone is using it.
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             (event.currentTarget as HTMLElement).focus();
@@ -239,7 +239,7 @@ export function StatusStory({
             ))}
           </div>
 
-          {/* The controls and margins keep their size in px or by the screen: enlarged text gets the room. */}
+          {/* The controls and margins keep their size in px or by the screen: Enlarged text gets the room. */}
           <div className="flex shrink-0 items-center gap-3 px-[min(1rem,5vw)] pt-3">
             <BrandMark className="size-[32px] shrink-0 text-[12px]" />
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
@@ -285,7 +285,7 @@ export function StatusStory({
               </p>
             )}
 
-            {/* Tap zones over the card: the left third goes back, the rest goes on. A long
+            {/* Tap zones over the card: The left third goes back, the rest goes on. A long
                 press pauses: no context menu (Android) and no touch gestures (touch-none), so
                 the browser never takes the press over and cancels it halfway. */}
             <button

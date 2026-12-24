@@ -33,7 +33,7 @@ import {
 import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from 'react';
 
 /*
- * Formatting buttons for the Markdown body: they write the Markdown for you, around the
+ * Formatting buttons for the Markdown body: They write the Markdown for you, around the
  * selection or at the caret. The same actions have keyboard shortcuts in the textarea, and
  * Enter carries a list on. Every change is one native insertion, so undo works as usual.
  */
@@ -207,7 +207,7 @@ export function MarkdownToolbar({
   const scroller = useRef<HTMLDivElement>(null);
   const [fade, setFade] = useState({ start: false, end: false });
 
-  // On narrow screens the row scrolls sideways: an edge fades while there is more past it.
+  // On narrow screens the row scrolls sideways: An edge fades while there is more past it.
   function measure() {
     const element = scroller.current;
     if (!element) return;
@@ -280,7 +280,7 @@ export function MarkdownToolbar({
                     tabIndex={position === active ? 0 : -1}
                     aria-label={action.label}
                     aria-keyshortcuts={action.keys ? ariaKeys(action.keys) : undefined}
-                    // Keep the textarea's selection: a mouse press would otherwise move focus first.
+                    // Keep the textarea's selection: A mouse press would otherwise move focus first.
                     onMouseDown={(event) => event.preventDefault()}
                     onFocus={() => setActive(position)}
                     onClick={() => run(action)}

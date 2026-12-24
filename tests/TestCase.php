@@ -17,14 +17,14 @@ abstract class TestCase extends BaseTestCase
         // Render pages without a Vite manifest or dev server, so tests never depend on built assets.
         $this->withoutVite();
 
-        // Sign-in and password resets wait 200ms against timing attacks; tests need no such guard.
+        // Sign-in and password resets wait 200 ms against timing attacks; tests need no such guard.
         config(['auth.timebox_duration' => 0]);
 
-        // Pages are not server-rendered in tests: the result would depend on whether an SSR or
+        // Pages aren't server-rendered in tests: The result would depend on whether an SSR or
         // Vite dev server happens to be running.
         config(['inertia.ssr.enabled' => false]);
 
-        // Nothing leaves the machine: a test that reaches out without Http::fake() fails.
+        // Nothing leaves the machine: A test that reaches out without Http::fake() fails.
         Http::preventStrayRequests();
     }
 

@@ -1,10 +1,10 @@
 /*
- * Shape of the legal documents (Terms of Service, Privacy Policy). Both languages must
+ * Shape of the legal documents (terms of service, privacy policy). Both languages must
  * have the same documents; sections may differ in wording but keep the same ids, so a
  * link to #cookies works in either language.
  *
  * Text may contain tokens that the page turns into links (see pages/site/legal.tsx):
- * {email}, {owner}, {terms}, {privacy} and {cookieSettings}.
+ * {email}, {owner}, {terms}, {privacy}, and {cookieSettings}.
  */
 
 export type LegalTable = {
@@ -12,7 +12,7 @@ export type LegalTable = {
   rows: readonly (readonly string[])[];
 };
 
-/** A paragraph, a bullet list or a table. */
+/** A paragraph, a bullet list, or a table. */
 export type LegalBlock = string | { list: readonly string[] } | { table: LegalTable };
 
 export type LegalSection = {

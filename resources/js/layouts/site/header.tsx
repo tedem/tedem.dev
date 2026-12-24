@@ -47,7 +47,7 @@ function isActive(href: string, path: string, isHome: boolean) {
   return path === target || path.startsWith(`${target}/`);
 }
 
-/** The position of the current page in the bars' list, null when it is not one of them (404, legal pages). */
+/** The position of the current page in the bars' list, null when it isn't one of them (404, legal pages). */
 function useCurrentPage() {
   const pages = useSitePages();
   const { url } = usePage();
@@ -75,7 +75,7 @@ function useOutlinedPost() {
 /* -------------------------------------------------------------------------- */
 
 /**
- * The name beside the mark. While a post is read it makes room for the section's name: it fades
+ * The name beside the mark. While a post is read it makes room for the section's name: It fades
  * out of the row, so what is left of the logo is the mark, and comes back in its old place.
  */
 const wordmark = (reading: boolean) =>
@@ -85,9 +85,9 @@ const wordmark = (reading: boolean) =>
   );
 
 /**
- * The logo, when the owner has a status up: the mark sits in a ring (bright and turning
- * while there is something new, grey once seen) and opens the story; the name beside it
- * still goes home. The mark can still be dragged and thrown; a drag is not a click.
+ * The logo, when the owner has a status up: The mark sits in a ring (bright and turning
+ * while there's something new, gray once seen) and opens the story; the name beside it
+ * still goes home. The mark can still be dragged and thrown; a drag isn't a click.
  */
 function LogoWithStatus({ reading }: { reading: boolean }) {
   const routes = useRoutes();
@@ -119,7 +119,7 @@ function LogoWithStatus({ reading }: { reading: boolean }) {
           </button>
         )}
       </StatusStory>
-      {/* A link of its own here, so out of sight it is out of the tab order too. */}
+      {/* A link of its own here, so out of sight it's out of the tab order too. */}
       <Link href={routes.home().url} className={cn('touch-hit', wordmark(reading), reading && 'invisible', focusRing)}>
         {WORDMARK}
       </Link>
@@ -134,7 +134,7 @@ function Logo({ reading }: { reading: boolean }) {
   if (statuses.length > 0) return <LogoWithStatus reading={reading} />;
 
   return (
-    // Not draggable as a link: the browser would otherwise drag the URL instead of the mark.
+    // Not draggable as a link: The browser would otherwise drag the URL instead of the mark.
     <Link
       href={routes.home().url}
       draggable={false}
@@ -268,7 +268,7 @@ const pillRim = 'shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] dark:shadow-[inset
 
 /**
  * What the header shows of a post being read. On a tablet the section's name needs more room
- * than the wordmark, so the links move over: they are measured just before the change and
+ * than the wordmark, so the links move over: They're measured just before the change and
  * slide from there after it.
  */
 function useReading(outline: readonly PostHeading[]) {
@@ -354,9 +354,9 @@ const TAB_ICONS: readonly LucideIcon[] = [House, UserRound, FolderGit2, Newspape
 /**
  * The pages as a phone app's tab bar, below md: a capsule of frosted glass floating over the
  * content above the home indicator (safe-area inset), as in iOS 26, an icon over each label,
- * the current tab dark in a pill of its own. Sized in px, not rem: like a native tab bar it
- * keeps its size when the reader enlarges text (app.css), where the labels would not fit.
- * It is 64px high and 12px from the edges of the screen; what floats over it counts with both.
+ * the current tab dark in a pill of its own. Sized in px, not rem: Like a native tab bar, it
+ * keeps its size when the reader enlarges text (app.css), where the labels wouldn't fit.
+ * It's 64px high and 12px from the edges of the screen; what floats over it counts with both.
  */
 export function TabBar() {
   const t = useMessages();

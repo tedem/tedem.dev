@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /*
- * Readers' comments on the public post page: anyone may send one with a name and an email
+ * Readers' comments on the public post page: Anyone may send one with a name and an email
  * address; it waits for approval, and only approved comments (without email addresses)
  * reach the page.
  */

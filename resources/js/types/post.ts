@@ -97,7 +97,7 @@ export type AdminPostRow = {
   slug: string;
   publicId: string;
   locale: Locale;
-  /** Address on the site, e.g. "/en/posts/{slug}/{publicId}". */
+  /** Address on the site, for example "/en/posts/{slug}/{publicId}". */
   path: string;
   status: PostStatus;
   publishedAt: string | null;

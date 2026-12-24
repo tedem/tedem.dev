@@ -1,6 +1,6 @@
 # Layout standard
 
-Every distance, text size and corner on the site and in its admin comes from this page. A new part of a page takes its measures from here; `tests/Unit/LayoutStandardTest.php` refuses any other.
+Every distance, text size, and corner on the site and in its admin comes from this page. A new part of a page takes its measures from here; `tests/Unit/LayoutStandardTest.php` refuses any other.
 
 ## The scale
 
@@ -10,7 +10,7 @@ Everything stands on a 4px grid. These are the only steps, with 2px and 6px for 
 | -------- | ----- | --- | ----- | --- | --- | --- | --- | --- | ---- | ---- | ---- | ---- | ---- | ---- |
 | Pixels   | 2     | 4   | 6     | 8   | 12  | 16  | 24  | 32  | 40   | 48   | 64   | 80   | 96   | 128  |
 
-`gutter` is 24px that gives way on a narrow phone with enlarged text. Children are spaced with `gap`, never with `space-x` or `space-y`: those add a margin around what is not shown, too.
+`gutter` is 24px that gives way on a narrow phone with enlarged text. Children are spaced with `gap`, never with `space-x` or `space-y`: Those add a margin around what isn't shown, too.
 
 ## Icon and text
 
@@ -24,7 +24,7 @@ The size of the text decides both the icon and the space between them, whichever
 
 - **A list of points** (a check before each line) has 12px between, whatever the text size, so that lines of text stand clear of the marks.
 - **An arrow at the end of a link in running text** follows the text size too, 4px after it (`ml-1`), as it belongs to the last word.
-- **A product or account picture** is not an icon: 12px (`gap-3`) from its name, 8px in a control or a small card.
+- **A product or account picture** isn't an icon: 12px (`gap-3`) from its name, 8px in a control or a small card.
 - **A tile** (an icon or a number in a circle at the head of a card or row) is 40px, always round, with a 20px icon.
 
 ## Controls
@@ -81,12 +81,12 @@ Between controls:
 | Label or icon of a card        | title, or text without one | 32px                 |
 | Card title of 24px             | text                       | 12px                 |
 | Card title of 20px and smaller | text                       | 8px                  |
-| Name in a row, field or list   | the line under it          | 2px or 4px           |
+| Name in a row, field, or list  | the line under it          | 2px or 4px           |
 | Text                           | actions, extras            | 24px                 |
 
 The header stands 80px over the first thing on a page, 128px from `md` (`PAGE_TOP`). Sections stand 96px apart, 128px from `lg` (`SECTION_TOP`), and the last one ends the same distance over the footer (`PAGE_BOTTOM`). The first section stands 64px under the head of its page, which has room of its own. A side column stops 112px from the top of the window (`top-28`).
 
-The admin is a workplace, so it is closer: its page title is 32px with 16px to the text, its blocks stand 40px apart, and a list 16px under its filters.
+The admin is a workplace, so it's closer: Its page title is 32px with 16px to the text, its blocks stand 40px apart, and a list 16px under its filters.
 
 In a post, a heading of 24px stands 16px over its text and a smaller one 12px; the space over headings and between paragraphs follows the text size.
 
@@ -110,17 +110,17 @@ A large size may give way on a narrow phone: `text-[min(2.5rem,11.5vw)]`.
 
 ## Corners
 
-| Class          | Radius | For                                                   |
-| -------------- | ------ | ----------------------------------------------------- |
-| `rounded-2xl`  | 28px   | a card (`card` has it)                                |
-| `rounded-xl`   | 20px   | a panel 8px inside a card, menus and dialogs' insides |
-| `rounded-lg`   | 16px   | a box in a panel, a text field of several lines       |
-| `rounded-md`   | 12px   | a field, an item of a menu                            |
-| `rounded-sm`   | 8px    | what is smaller: a key, a mark                        |
-| `rounded-full` |        | every control and chip                                |
+| Class          | Radius | For                                                    |
+| -------------- | ------ | ------------------------------------------------------ |
+| `rounded-2xl`  | 28px   | a card (`card` has it)                                 |
+| `rounded-xl`   | 20px   | a panel 8px inside a card, menus, and dialogs' insides |
+| `rounded-lg`   | 16px   | a box in a panel, a text field of several lines        |
+| `rounded-md`   | 12px   | a field, an item of a menu                             |
+| `rounded-sm`   | 8px    | what is smaller: a key, a mark                         |
+| `rounded-full` |        | every control and chip                                 |
 
 A corner inside another is the outer one less the distance between them, so the two curves run side by side.
 
 ## What stands outside
 
-Drawings and playthings are pictures, measured by what they show: the product drawings and live scenes, the screens in the hero, the terminal (it counts in characters), the logo game, the clock and the contact form's stamp. The test names their files. What stands around them follows this page.
+Drawings and playthings are pictures, measured by what they show: the product drawings and live scenes, the screens in the hero, the terminal (it counts in characters), the logo game, the clock, and the contact form's stamp. The test names their files. What stands around them follows this page.

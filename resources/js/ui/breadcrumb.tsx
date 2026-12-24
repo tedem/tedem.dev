@@ -8,7 +8,7 @@ export function Breadcrumb({ className, ...props }: ComponentProps<'nav'>) {
   return <nav aria-label="breadcrumb" data-slot="breadcrumb" className={cn('min-w-0', className)} {...props} />;
 }
 
-/** The list of steps in the trail, always one line: a long last step is cut, the ones before it are not. */
+/** The list of steps in the trail, always one line: A long last step is cut, but the ones before it aren't. */
 export function BreadcrumbList({ className, ...props }: ComponentProps<'ol'>) {
   return (
     <ol

@@ -1,6 +1,6 @@
 /*
  * What the footer says about how this site is made (layouts/site/footer.tsx): its public
- * repository, what it is built with, and a few parts of Laravel it leans on, each with the
+ * repository, what it's built with, and a few parts of Laravel it leans on, each with the
  * file that shows it. What each does here is in i18n/messages (footer.source.about), by the
  * same key. tests/Feature/Site/SourceTest.php checks the files and the versions.
  */

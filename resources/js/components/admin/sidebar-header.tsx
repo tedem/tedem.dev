@@ -7,8 +7,8 @@ import { ArrowUpRight } from 'lucide-react';
 
 /**
  * The bar above every admin page, a glass capsule floating over the content: the sidebar
- * toggle and where you are on the left, and a way to the public site on the right, where it is easy to reach. The site opens in a new
- * tab, so the admin stays open.
+ * toggle and where you are on the left, and a way to the public site on the right, where it's
+ * easy to reach. The site opens in a new tab, so the admin stays open.
  */
 export function AdminSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: BreadcrumbItemType[] }) {
   return (

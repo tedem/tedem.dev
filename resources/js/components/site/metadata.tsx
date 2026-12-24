@@ -19,7 +19,7 @@ type MetadataProps = {
   /** Publication dates of a post: adds article:* tags and fills the BlogPosting node. */
   article?: ArticleDates;
   /**
-   * A 1200x630 share image: link previews show it large ("summary_large_image"). Pages
+   * A 1200x630 share image: Link previews show it large ("summary_large_image"). Pages
    * without one of their own share the site's (SITE_IMAGES).
    */
   image?: { url: string; alt: string };
@@ -30,7 +30,7 @@ type MetadataProps = {
 /**
  * The share image of every page without its own, per language: the home page's heading on
  * the site's card. Drawn by resources/og/site-image.mjs (`npm run images`); imported, so
- * Vite gives each a hashed address and a new drawing gets a new URL.
+ * Vite gives each a hashed address, and a new drawing gets a new URL.
  */
 const SITE_IMAGES: Record<Locale, string> = { tr: siteImageTr, en: siteImageEn };
 
@@ -39,7 +39,7 @@ const X_HANDLE = SOCIALS.find((social) => social.label === 'X')?.handle;
 
 /**
  * A public page's metadata, rendered into <head> through Inertia's <Head>: title,
- * description, canonical URL, language alternates (hreflang), Open Graph, Twitter card
+ * description, canonical URL, language alternates (hreflang), Open Graph, Twitter card,
  * and JSON-LD structured data.
  * Every tag has a `head-key`, so a page's tags replace the previous page's on client
  * navigation instead of piling up. Rendered on the server too when SSR is running.
@@ -63,8 +63,8 @@ export default function Metadata({
   };
 
   // The fixed pages exist in every language, so they list their translations. A post is
-  // written in one language: its `alternates` are the post lists (for the language
-  // switch), which are not translations of it, so it gets no hreflang set.
+  // written in one language: Its `alternates` are the post lists (for the language
+  // switch), which aren't translations of it, so it gets no hreflang set.
   const translations = pageType === 'BlogPosting' ? null : alternates;
   const otherLocales = (Object.keys(LOCALES) as Locale[]).filter((other) => other !== locale);
 
@@ -87,7 +87,7 @@ export default function Metadata({
       key: product.key,
       name: product.name,
       kind: product.kind ?? 'website',
-      // A site that is not open yet has no address to give.
+      // A site that isn't open yet has no address to give.
       url: product.kind !== 'app' && product.status === 'soon' ? null : projectUrl(product, locale),
       description: plainText(t.projects.items[product.key].summary),
       image: product.icon && new URL(product.icon, appUrl).toString(),
@@ -161,7 +161,7 @@ export default function Metadata({
       <meta head-key="twitter:image:alt" name="twitter:image:alt" content={image.alt} />
       {X_HANDLE && <meta head-key="twitter:creator" name="twitter:creator" content={`@${X_HANDLE}`} />}
 
-      {/* Must stay a direct child of <Head>: Inertia serialises only direct children on the server. */}
+      {/* Must stay a direct child of <Head>: Inertia serializes only direct children on the server. */}
       <script
         head-key="schema"
         type="application/ld+json"

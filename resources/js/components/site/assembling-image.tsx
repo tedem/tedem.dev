@@ -1,14 +1,14 @@
 import { cn } from '@/lib/utils';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 
-/** How large a cropped picture is drawn: its 16px text comes out at about 11px. */
+/** How large a cropped picture is drawn: Its 16px text comes out at about 11px. */
 const CROP_SCALE = 0.7;
 
 const COLUMNS = 8;
 const ROWS = 4;
 
 /**
- * The pieces the picture is cut into: where each lies, how far out it starts and when it
+ * The pieces the picture is cut into: where each lies, how far out it starts, and when it
  * leaves. Scattered by a fixed formula rather than at random, so every visit and the server
  * draw the same; they set off roughly from left to right.
  */
@@ -32,12 +32,12 @@ const PIECES = Array.from({ length: COLUMNS * ROWS }, (_, index) => {
 });
 
 /**
- * A picture that comes together once it is seen: until then it is a blur, then its pieces
+ * A picture that comes together once it's seen: Until then it's a blur, then its pieces
  * drift in from around their places, each sharpening as it lands, while the blur behind them
  * clears (`image-piece` and `image-sharpen` in app.css). It plays once, after the file has
- * loaded. Without JavaScript, or for those who prefer less motion, it is a plain picture.
+ * loaded. Without JavaScript, or for those who prefer less motion, it's a plain picture.
  *
- * `crop`: below md a wide picture would shrink past reading, so a 4:3 frame shows the part
+ * `crop`: Below md a wide picture would shrink past reading, so a 4:3 frame shows the part
  * that starts at this point instead, at a fixed scale. A wider phone shows more of it.
  */
 export function AssemblingImage({
@@ -70,7 +70,7 @@ export function AssemblingImage({
         if (!entry.isIntersecting) return;
         observer.disconnect();
         const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        // A picture that cannot be decoded has nothing to play: show what the browser shows.
+        // A picture that can't be decoded has nothing to play: Show what the browser shows.
         element
           .decode()
           .then(() => !gone && setState(still ? 'done' : 'assembling'))

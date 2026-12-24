@@ -32,7 +32,7 @@ export const TINTS = [
   'text-pink-600 bg-pink-500/12 dark:text-pink-300 [--glow:var(--color-pink-500)]',
 ];
 
-/** The last area is no software: it has a row of its own, under the four that are. */
+/** The last area is no software: It has a row of its own, under the four that are. */
 export const isApart = (index: number) => index === ICONS.length - 1;
 
 /**

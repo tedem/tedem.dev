@@ -46,7 +46,7 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
 /* -------------------------------------------------------------------------- */
 
 /**
- * Turns the tokens in the legal copy into links: {email}, {owner}, {terms}, {privacy}
+ * Turns the tokens in the legal copy into links: {email}, {owner}, {terms}, {privacy},
  * and {cookieSettings}. Anything else is left as written.
  */
 function useRichText() {
@@ -342,7 +342,7 @@ export default function Legal({ document: documentKey }: LegalPageProps) {
   const t = useMessages();
   const doc = useLegalDocument(documentKey);
 
-  // Opening /privacy-policy#cookies (e.g. from the cookie settings) lands on that section,
+  // Opening /privacy-policy#cookies (for example from the cookie settings) lands on that section,
   // also when the page arrives through a client-side visit.
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));

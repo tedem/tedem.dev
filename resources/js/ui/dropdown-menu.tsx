@@ -61,7 +61,7 @@ export function DropdownMenuItem({
   );
 }
 
-/** A heading inside the menu that cannot be chosen. */
+/** A heading inside the menu that can't be chosen. */
 export function DropdownMenuLabel({
   className,
   inset,

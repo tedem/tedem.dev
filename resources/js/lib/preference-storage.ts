@@ -2,10 +2,10 @@ import { hasConsent, onConsentChange } from '@/lib/cookie-consent';
 
 /*
  * Small choices the site remembers in localStorage: sounds on or off, the terminal's light
- * or dark look, which statuses were seen. Like the theme (hooks/use-appearance.tsx), they are
+ * or dark look, which statuses were seen. Like the theme (hooks/use-appearance.tsx), they're
  * kept between visits only with the visitor's consent to preferences; without it they hold
- * for the current visit (in memory) and nothing is written. Withdrawing consent deletes them.
- * They are listed in the Privacy Policy (i18n/legal); a new key belongs there too.
+ * for the current visit (in memory), and nothing is written. Withdrawing consent deletes them.
+ * They're listed in the privacy policy (i18n/legal); a new key belongs there too.
  */
 
 export const PREFERENCE_KEYS = ['sounds', 'terminal-theme', 'seen-statuses'] as const;
@@ -34,11 +34,11 @@ export function writePreference(key: PreferenceKey, value: string | null) {
     if (value === null) localStorage.removeItem(key);
     else localStorage.setItem(key, value);
   } catch {
-    // Private mode or full storage: it still holds for this visit.
+    // Private mode or full storage: It still holds for this visit.
   }
 }
 
-// Consent given: keep what was chosen during this visit. Withdrawn: delete it all.
+// Consent given: Keep what was chosen during this visit. Withdrawn: Delete it all.
 onConsentChange(({ preferences }) => {
   try {
     for (const key of PREFERENCE_KEYS) {

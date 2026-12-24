@@ -11,8 +11,8 @@ use Illuminate\Console\Command;
 use RuntimeException;
 
 /**
- * First-time setup on the server, after cloning the repository, writing .env and running
- * `composer install` once (Artisan needs vendor/ to start). Safe to run again: it only
+ * First-time setup on the server, after cloning the repository, writing .env, and running
+ * `composer install` once (Artisan needs vendor/ to start). Safe to run again: It only
  * generates an app key when there is none. See deploy/README.md.
  */
 #[Description('Set the application up on the server for the first time')]

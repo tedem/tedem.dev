@@ -104,7 +104,7 @@ return [
     |
     */
 
-    // ThrottleAuthForms rate limits registration and password reset links, which Fortify does not.
+    // ThrottleAuthForms rate limits registration and password reset links, which Fortify doesn't.
     'middleware' => ['web', ThrottleAuthForms::class],
 
     /*
@@ -166,7 +166,7 @@ return [
 
     'features' => [
         // Sign-up is closed unless REGISTRATION_ENABLED=true; while it is, accounts come
-        // from `php artisan admin:create`. Closed, its routes are not registered at all.
+        // from `php artisan admin:create`. Closed, its routes aren't registered at all.
         ...(env('REGISTRATION_ENABLED', false) ? [Features::registration()] : []),
         Features::resetPasswords(),
         Features::emailVerification(),

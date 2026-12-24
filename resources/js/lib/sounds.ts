@@ -4,7 +4,8 @@ import { useSyncExternalStore } from 'react';
 /**
  * Small mechanical sounds for the site's controls, made on the fly with Web Audio (no
  * files). Off until the visitor turns them on in the footer; the choice is remembered as a
- * preference (lib/preference-storage.ts: between visits only with consent). Every call is a no-op while they are off, so callers need not check.
+ * preference (lib/preference-storage.ts: between visits only with consent). Every call is a
+ * no-op while they're off, so callers need not check.
  */
 
 const CHANGE_EVENT = 'tedem:sounds';
@@ -73,7 +74,7 @@ function tone(context: AudioContext, at: number, from: number, to: number, lengt
 }
 
 /**
- * Plays one of the sounds, if they are on: `click` for switches and tabs, `tick` for a
+ * Plays one of the sounds, if they're on: `click` for switches and tabs, `tick` for a
  * key press, `pop` when something is copied, `thud` when the logo hits an edge.
  */
 export function playSound(sound: Sound, force = false) {
@@ -101,6 +102,6 @@ export function playSound(sound: Sound, force = false) {
         break;
     }
   } catch {
-    // No Web Audio: stay quiet.
+    // No Web Audio: Stay quiet.
   }
 }

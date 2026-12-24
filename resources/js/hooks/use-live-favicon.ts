@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 /** The green square lit in the icon's top-right corner, clear of the "//." mark. */
 const AT_DESK_SQUARE = '<rect x="368" y="32" width="112" height="112" fill="#10b981"/>';
 
-/** public/favicon.svg with the square added, fetched once (it is cached) and then kept. */
+/** public/favicon.svg with the square added, fetched once (it's cached) and then kept. */
 let atDeskHref: Promise<string> | null = null;
 
 function atDeskIcon(original: string) {

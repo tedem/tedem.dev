@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Markdown\MarkdownRenderer;
 
 /*
- * Heading ids (and so the links to them) stay plain for Turkish headings: a dotted
+ * Heading IDs (and so the links to them) stay plain for Turkish headings: A dotted
  * capital "İ" must not leave a combining dot (U+0307) behind.
  */
 

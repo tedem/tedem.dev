@@ -5,16 +5,16 @@ import { router } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
 
 /*
- * The 404 page's way out: drag the logo into the hole and fall through to the home page. The
+ * The 404 page's way out: Drag the logo into the hole and fall through to the home page. The
  * floor and the hole are drawn on a canvas, the logo is a link on top of it. Near the hole
- * the logo leans in and the floor sinks further; let go elsewhere, it springs back. A click,
- * a tap or Enter makes it jump in by itself, so nobody has to drag, and without scripts it
- * is a plain link. Draws only while something moves.
+ * the logo leans in, and the floor sinks further; let go elsewhere, it springs back. A click,
+ * a tap, or Enter makes it jump in by itself, so nobody has to drag, and without scripts it's
+ * a plain link. Draws only while something moves.
  */
 
 /** Pixels the pointer has to travel before a press counts as a drag rather than a click. */
 const DRAG_THRESHOLD = 4;
-/** How far the floor is tipped toward the reader: a circle on it is this high for its width. */
+/** How far the floor is tipped toward the reader: A circle on it is this high for its width. */
 const TILT = 0.46;
 /** Where the hole is, as shares of the stage. */
 const HOLE = { x: 0.65, y: 0.56 };
@@ -48,7 +48,7 @@ function play(card: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement, 
 
   let width = 0;
   let height = 0;
-  /** The stage's height: the hint stands below it. */
+  /** The stage's height: The hint stands below it. */
   let floor = 0;
   let size = 0;
   let home: Point = { x: 0, y: 0 };
@@ -94,7 +94,7 @@ function play(card: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement, 
     points.forEach(({ x, y }, i) => (i ? context.lineTo(x, y) : context.moveTo(x, y)));
   };
 
-  /** 0 far from the hole, 1 over it. */
+  /** From 0, far from the hole, to 1, over it. */
   const nearness = ({ x, y }: Point) => {
     const distance = Math.hypot(x - hole.x, (y - hole.y) / 0.8);
     return smooth(clamp(1 - (distance - hole.r * 0.5) / (hole.r * 1.9), 0, 1));
@@ -275,7 +275,7 @@ function play(card: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement, 
     wave = Infinity;
   };
 
-  /** Back at its place after the page did not change, fading in. */
+  /** Back at its place after the page didn't change, fading in. */
   const comeBack = () => {
     fall = null;
     rest();
@@ -554,7 +554,7 @@ function play(card: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement, 
   );
   view.observe(card);
 
-  // The canvas cannot follow the theme by itself.
+  // The canvas can't follow the theme by itself.
   const theme = new MutationObserver(dress);
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   dark = document.documentElement.classList.contains('dark');
@@ -596,7 +596,7 @@ export function HoleGame({
   className,
 }: {
   href: string;
-  /** What the logo does, for those who do not see the scene. */
+  /** What the logo does, for those who don't see the scene. */
   label: string;
   hint: string;
   className?: string;

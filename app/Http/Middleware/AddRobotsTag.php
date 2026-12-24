@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Keeps everything except the public pages out of search results: login, registration,
- * password reset, two-factor, dashboard, settings and any route added later.
+ * password reset, two-factor, dashboard, settings, and any route added later.
  * A header (rather than a meta tag) also covers non-HTML responses.
  *
  * Two responses never get the header, and neither needs it: unknown URLs (their 404

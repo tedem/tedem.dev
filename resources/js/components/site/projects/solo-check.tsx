@@ -10,7 +10,7 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
  * the ones Solo prints (src/output.js and src/message-report.js in tedem/solo), so change
  * them with it. The screen starts on the refusal, which is also all that readers without
  * scripts or with less motion see; it plays only while on screen. It has no window around it:
- * its color fills the positioned box it is put in.
+ * Its color fills the positioned box it is put in.
  */
 
 const VERSION = '0.1.0';
@@ -27,7 +27,7 @@ const PROBLEMS = [
 /** Solo's purple, that of its picture; darker and lighter than it prints it, to be read on Aven's two grounds. */
 const PURPLE = 'light-dark(#6a3bb0, #b17aff)';
 
-/** Solo's own spinner, a frame each 80ms. */
+/** Solo's own spinner, a frame every 80 ms. */
 const FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 
 /** How far a commit has come: typed up to a letter, checking the files, the message, or done;
@@ -60,7 +60,7 @@ const SCRIPT: Moment[] = [...FIRST, ...SECOND, { ...SECOND[SECOND.length - 1], s
 /** The refusal, where the screen starts. */
 const START = FIRST.length - 1;
 
-/** A line of output: it rises into place and fades in, each a moment after the one above. */
+/** A line of output: It rises into place and fades in, each a moment after the one above. */
 const rise = (order = 0) => ({
   className: 'animate-in fade-in slide-in-from-bottom-1.5 fill-mode-both duration-500 motion-reduce:animate-none',
   style: { animationDelay: `${order * 70}ms` } as CSSProperties,
@@ -133,7 +133,7 @@ function Commit({ second, stage: at, typed }: Omit<Moment, 'ms'>) {
       <div className="break-all whitespace-pre-wrap">
         {second && <span className="float-right pl-[2ch] text-(color:--term-red)">✗ 1</span>}
         <AvenPrompt name="shop" changes={FILES} code={second ? 1 : 0} />
-        {/* A letter each, so that every one of them fades in as it is typed. */}
+        {/* A letter each, so that every one of them fades in as it's typed. */}
         {Array.from(command, (letter, index) => (
           <span
             key={index}
@@ -176,7 +176,7 @@ function Commit({ second, stage: at, typed }: Omit<Moment, 'ms'>) {
           {PROBLEMS.map(([text, rule], index) => (
             <p key={rule} className={cn('flex gap-[1ch]', rise().className)} style={rise(index + 2).style}>
               {bad}
-              {/* A rule's name goes to a line of its own when it does not fit, as Solo does. */}
+              {/* A rule's name goes to a line of its own when it doesn't fit, as Solo does. */}
               <span className="flex min-w-0 flex-wrap gap-x-[1ch]">
                 {text} <span className="text-(color:--term-dim)">{rule}</span>
               </span>
@@ -248,7 +248,7 @@ export function SoloCheck({ className }: { className?: string }) {
   useEffect(() => {
     if (!screen.current || !lines.current) return;
     const { offsetTop, offsetHeight, style } = lines.current;
-    // Starting over, they are back at the top at once: the screen has just faded out.
+    // Starting over, they are back at the top at once: The screen has just faded out.
     style.transition = at === 0 ? 'none' : 'transform 700ms cubic-bezier(0.22, 1, 0.36, 1)';
     style.transform = `translateY(${Math.min(0, screen.current.clientHeight - offsetTop - offsetHeight)}px)`;
   }, [at]);
@@ -272,7 +272,7 @@ export function SoloCheck({ className }: { className?: string }) {
         )}
       >
         <div ref={lines}>
-          {/* The first commit is one and the same while the second runs, so it does not come in again. */}
+          {/* The first commit is one and the same while the second runs, so it doesn't come in again. */}
           <Commit
             key="first"
             second={false}

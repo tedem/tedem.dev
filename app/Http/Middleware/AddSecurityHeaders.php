@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Baseline security headers on every response, error pages included.
  *
  * Not set here: a full Content-Security-Policy. app.blade.php has an inline theme
- * script and Vite serves from another origin in development, so a script policy needs
+ * script, and Vite serves from another origin in development, so a script policy needs
  * nonces first; `frame-ancestors` is the one CSP directive that is safe to send now.
  * When a script policy comes, it has to allow https://static.cloudflareinsights.com:
  * Cloudflare adds its Web Analytics beacon from there to every page (automatic setup).

@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * A published post's share image (og:image). The URL carries the post's version
- * (?v=…, see PostController::show), so the image can be cached for good: an edit
+ * (?v=..., see PostController::show), so the image can be cached for good: An edit
  * changes the URL.
  */
 final class PostImageController

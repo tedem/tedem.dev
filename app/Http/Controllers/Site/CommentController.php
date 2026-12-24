@@ -20,13 +20,13 @@ use Illuminate\Validation\ValidationException;
  *
  * Each IP may send a few comments a minute and a daily handful more. Going over is a
  * validation error on the `form` key rather than a 429 response, so the visitor stays on
- * the post and the form says why (in the page's language: the client words every error).
+ * the post, and the form says why (in the page's language: The client words every error).
  */
 final class CommentController extends Controller
 {
     /**
      * Name of the honeypot field: hidden from people, so only bots fill it in. Meaningless
-     * on purpose: autofill fills fields named like "website" or "url" even when hidden.
+     * on purpose: Autofill fills fields named like "website" or "url" even when hidden.
      */
     public const string HONEYPOT = 'hp_field';
 
@@ -40,8 +40,8 @@ final class CommentController extends Controller
     {
         $post = Post::query()->published()->where('public_id', $publicId)->firstOrFail();
 
-        // A bot filled in the hidden field: answer as if it worked, so it learns nothing.
-        // Logged, so a real reader caught by it (e.g. by an autofill tool) can be noticed.
+        // A bot filled in the hidden field: Answer as if it worked, so it learns nothing.
+        // Logged, so a real reader caught by it (for example by an autofill tool) can be noticed.
         if ($request->filled(self::HONEYPOT)) {
             Log::warning('Comment dropped by the honeypot.', ['post' => $post->id, 'ip' => $request->ip()]);
 

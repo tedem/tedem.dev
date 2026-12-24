@@ -22,7 +22,7 @@ final class CookieConsent
     public const array CATEGORIES = ['preferences'];
 
     /**
-     * The choice per optional category, or null when the visitor has not chosen yet or the
+     * The choice per optional category, or null when the visitor hasn't chosen yet or the
      * cookie is from another version of the categories.
      *
      * @return array<string, bool>|null

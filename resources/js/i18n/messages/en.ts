@@ -1,6 +1,6 @@
 /*
  * English copy of the public site. The Turkish file (tr.ts) must have exactly the same
- * shape: a missing or extra key fails the type check. Values that depend on a number or
+ * shape: A missing or extra key fails the type check. Values that depend on a number or
  * a name are functions.
  */
 
@@ -106,7 +106,7 @@ const en = {
     },
   },
 
-  // TODO: replace the placeholder bio with your own, here and in tr.ts.
+  // TODO: Replace the placeholder bio with your own, here and in tr.ts.
   profile: {
     lead: 'I build software for the web, mobile, games and the desktop, from the database and API to the screen people use every day.',
     body: 'I care about accessibility, performance and maintainable code, and I like owning a feature from the first idea to production.',

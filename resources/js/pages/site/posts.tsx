@@ -15,8 +15,8 @@ import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState 
 
 /*
  * /posts, laid out like laravel.com/blog without its cards: a large title, a row with the
- * sort tabs and the search, then every post as a one-line row, ten to a page. Everything
- * is filtered in the browser (press "/" to search): the list is small and already here.
+ * sort tabs and the search, then every post as a one-line row, 10 to a page. Everything
+ * is filtered in the browser (press "/" to search): The list is small and already here.
  */
 
 type Order = 'newest' | 'oldest';
@@ -76,7 +76,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 
 /**
  * The row under the title: sort tabs on the left (the category tabs of laravel.com/blog),
- * the search and the RSS link on the right. 44px tall; the active tab is filled.
+ * the search and the RSS link on the right. It's 44px tall; the active tab is filled.
  */
 function Toolbar({
   query,
@@ -202,7 +202,7 @@ function Toolbar({
 /* -------------------------------------------------------------------------- */
 
 /**
- * One post as a row, as on laravel.com/blog: date, title, reads, reading time and a
+ * One post as a row, as on laravel.com/blog: date, title, reads, reading time, and a
  * chevron, on one line from md (stacked below it). Rows are ruled inside the gutter.
  */
 function PostRow({ post, query }: { post: PostListItem; query: string }) {
@@ -393,8 +393,8 @@ function listUrl(path: string, { query, order, page }: ListState) {
 export default function PostsPage({ posts }: { posts: PostListItem[] }) {
   const t = useMessages();
   const locale = LOCALES[useLocale()].intl;
-  // The search, the order and the page live in the address too (?q=&sort=oldest&page=2), so
-  // coming back from a post, reloading or sharing the link lands on the same list.
+  // The search, the order, and the page live in the address too (?q=&sort=oldest&page=2), so
+  // coming back from a post, reloading, or sharing the link lands on the same list.
   const { url } = usePage();
   const [initial] = useState(() => readListState(url));
   const [query, setQueryState] = useState(initial.query);
@@ -410,7 +410,7 @@ export default function PostsPage({ posts }: { posts: PostListItem[] }) {
     return sorted.filter((post) => normalize(`${post.title} ${post.description}`, locale).includes(needle));
   }, [posts, order, searching, deferredQuery, locale]);
 
-  // Ten to a page, as on laravel.com/blog; a new search or order starts again at page one.
+  // Ten to a page, as on laravel.com/blog; a new search or order starts again at page 1.
   const [page, setPage] = useState(initial.page);
   const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const current = Math.min(page, pages);
@@ -426,7 +426,7 @@ export default function PostsPage({ posts }: { posts: PostListItem[] }) {
     setPage(1);
   };
 
-  // Replaces the history entry rather than adding one, so Back still leaves the page.
+  // Replaces the history entry rather than adding one, so "Back" still leaves the page.
   useEffect(() => {
     const next = listUrl(window.location.pathname, { query: deferredQuery, order, page: current });
     if (next !== window.location.pathname + window.location.search) {

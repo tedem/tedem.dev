@@ -14,11 +14,11 @@ use Illuminate\Queue\SerializesModels;
 
 /**
  * A message from the contact form, sent to the owner as plain text. Replying answers the
- * sender: their address is the Reply-To, never the From, so the mail still passes the
+ * sender: Their address is the Reply-To, never the From, so the mail still passes the
  * site's own SPF and DKIM.
  *
  * Queued like every mailable here; the queue runs `sync` on the server, so it still goes out
- * during the request and a failure reaches ContactController, which tells the visitor.
+ * during the request, and a failure reaches ContactController, which tells the visitor.
  */
 final class ContactMessage extends Mailable implements ShouldQueue
 {
