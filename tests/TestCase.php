@@ -26,6 +26,9 @@ abstract class TestCase extends BaseTestCase
         // Vite dev server happens to be running.
         config(['inertia.ssr.enabled' => false]);
 
+        // What tests provoke doesn't belong in the log of the site on this computer.
+        config(['logging.default' => 'null']);
+
         // Nothing leaves the machine: A test that reaches out without Http::fake() fails.
         Http::preventStrayRequests();
     }
