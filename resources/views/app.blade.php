@@ -19,14 +19,17 @@
       })();
     </script>
 
-    {{-- Inline style to set the HTML background color based on our theme in app.css --}}
+    {{-- The page's own background as soon as app.css is there, which also shows past the page's
+         ends when it's pulled further; until then, a color close to it. --}}
     <style>
       html {
-        background-color: oklch(1 0 0);
+        background-color: var(--background, oklch(0.972 0.002 286));
+        color-scheme: light;
       }
 
       html.dark {
-        background-color: oklch(0.145 0 0);
+        background-color: var(--background, oklch(0.125 0 0));
+        color-scheme: dark;
       }
     </style>
 
