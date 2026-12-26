@@ -11,11 +11,15 @@ use Illuminate\Http\Response;
 
 /**
  * sitemap.xml: every fixed page in every language, each listing its translations
- * (xhtml:link, the sitemap form of hreflang), then every published post under the
- * address of its own language. Posts have no translations, so they list none.
+ * (xhtml:link, the sitemap form of hreflang), then the products' showcase pages, and
+ * then every published post under the address of its own language. Posts have no
+ * translations, so they list none.
  */
 final class SitemapController extends Controller
 {
+    /** Folders in public/ with a page in English (index.html) and one in Turkish (tr.html). */
+    private const array SHOWCASES = ['showcase/alpine/mybb', 'showcase/alpine/flarum'];
+
     public function __invoke(): Response
     {
         $pages = [];
@@ -23,6 +27,14 @@ final class SitemapController extends Controller
         foreach (Locale::cases() as $locale) {
             foreach (Locale::PAGES as $page) {
                 $pages[] = $this->entry(route($locale->route($page)), alternates: $this->translations($page));
+            }
+        }
+
+        foreach (self::SHOWCASES as $folder) {
+            $languages = ['en' => url($folder).'/', 'tr' => url($folder).'/tr.html'];
+
+            foreach ($languages as $address) {
+                $pages[] = $this->entry($address, alternates: $languages);
             }
         }
 

@@ -18,6 +18,7 @@ test('the sitemap lists the public pages', function (): void {
     expect($locations)->toBe([
         route('home'), route('about'), route('projects'), route('projects.settiny'), route('projects.alpine'), route('posts'), route('workshop'), route('ask'), route('contact'), route('terms'), route('privacy'),
         route('en.home'), route('en.about'), route('en.projects'), route('en.projects.settiny'), route('en.projects.alpine'), route('en.posts'), route('en.workshop'), route('en.ask'), route('en.contact'), route('en.terms'), route('en.privacy'),
+        url('showcase/alpine/mybb').'/', url('showcase/alpine/mybb/tr.html'), url('showcase/alpine/flarum').'/', url('showcase/alpine/flarum/tr.html'),
     ]);
 });
 
@@ -41,6 +42,28 @@ test('each page lists its translations, with Turkish as x-default', function ():
         }
 
         expect($alternates)->toBe(['tr' => route('about'), 'en' => route('en.about'), 'x-default' => route('about')]);
+    }
+});
+
+test('each showcase page is there and calls the address in the sitemap its own', function (): void {
+    $xml = simplexml_load_string((string) $this->get(route('sitemap'))->getContent());
+    $showcases = [];
+
+    foreach ($xml->url as $url) {
+        if (str_contains((string) $url->loc, '/showcase/')) {
+            $showcases[] = mb_substr((string) $url->loc, mb_strlen(url('/')) + 1);
+        }
+    }
+
+    expect($showcases)->toHaveCount(4);
+
+    foreach ($showcases as $address) {
+        $path = public_path($address);
+        $html = (string) file_get_contents(is_dir($path) ? "{$path}index.html" : $path);
+        preg_match('~property="og:image" content="https://tedem\.dev/([^"]+)"~', $html, $image);
+
+        expect($html)->toContain('<link rel="canonical" href="https://tedem.dev/'.$address.'">')
+            ->and(public_path($image[1]))->toBeFile();
     }
 });
 
