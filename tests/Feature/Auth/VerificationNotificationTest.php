@@ -34,3 +34,23 @@ test('does not send verification notification if email is verified', function ()
 
     Notification::assertNothingSent();
 });
+
+test("it says when the email can't be sent", function (): void {
+    config([
+        'mail.default' => 'smtp',
+        'mail.mailers.smtp.host' => '127.0.0.1',
+        'mail.mailers.smtp.port' => 1,
+        'mail.mailers.smtp.timeout' => 1,
+    ]);
+
+    $this->actingAs(User::factory()->unverified()->create())
+        ->from(route('verification.notice'))
+        ->post(route('verification.send'))
+        ->assertRedirect(route('verification.notice'))
+        ->assertSessionHasErrors('verification')
+        ->assertSessionMissing('status');
+
+    // The two other emails go out after the answer.
+    auth()->logout();
+    $this->post(route('password.email'), ['email' => User::factory()->create()->email])->assertSessionHas('status');
+});

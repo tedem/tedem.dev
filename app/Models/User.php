@@ -12,11 +12,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Override;
 use SensitiveParameter;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
  * @property int $id
@@ -62,6 +65,30 @@ final class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function sendPasswordResetNotification(#[SensitiveParameter] $token): void
     {
         defer(fn () => parent::sendPasswordResetNotification($token));
+    }
+
+    /**
+     * A new account's goes out after the answer: The account is there, whether it gets through or
+     * not. Asked for by whoever is signed in, it says when it couldn't be sent.
+     *
+     * @throws ValidationException
+     */
+    #[Override]
+    public function sendEmailVerificationNotification(): void
+    {
+        if (! Auth::check()) {
+            defer(fn () => parent::sendEmailVerificationNotification());
+
+            return;
+        }
+
+        try {
+            parent::sendEmailVerificationNotification();
+        } catch (TransportExceptionInterface $transportException) {
+            report($transportException);
+
+            throw ValidationException::withMessages(['verification' => "The verification email couldn't be sent. Try again later."]);
+        }
     }
 
     /**
