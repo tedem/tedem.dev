@@ -244,7 +244,9 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const timer = setTimeout(
       () => {
-        form.reset();
+        // Not reset(): Once sent, Inertia takes what was sent for the form's defaults.
+        form.setData({ topic: '', source: source ?? '', name: '', email: '', message: '', [HONEYPOT]: '' });
+        setRefusals(0);
         setStage('sent');
         playSound('pop');
         launchConfetti();

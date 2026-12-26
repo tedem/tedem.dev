@@ -178,7 +178,8 @@ export function AskForm({
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const timer = setTimeout(
       () => {
-        form.reset();
+        // Not reset(): Once sent, Inertia takes what was sent for the form's defaults.
+        form.setData({ body: '', name: '', email: '', is_private: false, [HONEYPOT]: '' });
         setStage('sent');
         onSent(color);
         launchConfetti();
