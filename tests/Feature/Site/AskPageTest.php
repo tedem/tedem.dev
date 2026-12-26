@@ -67,6 +67,18 @@ test('an incomplete question is refused', function (array $overrides, string $fi
     'private without an email' => [['is_private' => true], 'email'],
 ]);
 
+test('a refused question that was private stays private', function (): void {
+    $this->from(route('ask'))->postJson(
+        route('ask.store'),
+        ['body' => 'Why?', 'color' => 'blue', 'is_private' => true, 'email' => 'ada@example.com'],
+        ['X-Inertia' => 'true', 'Accept' => 'text/html'],
+    );
+
+    $this->flushHeaders()->get(route('ask'))->assertInertia(fn (Assert $page): Assert => $page
+        ->has('errors.body')
+        ->where('typed.is_private', '1'));
+});
+
 test('a private question is taken with an email address', function (): void {
     $this->post(route('ask.store'), validQuestion(['is_private' => true, 'email' => 'ada@example.com']))
         ->assertSessionHasNoErrors();

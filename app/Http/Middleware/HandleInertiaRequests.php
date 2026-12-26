@@ -9,6 +9,7 @@ use App\Models\Comment;
 use App\Models\Question;
 use App\Models\Status;
 use App\Support\CookieConsent;
+use App\Support\FormInput;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Middleware;
@@ -68,7 +69,7 @@ final class HandleInertiaRequests extends Middleware
                 ? []
                 : Status::query()->active()->get()->map(fn (Status $status): array => $status->toPublic())->all(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            // What was typed into a form that the browser sent itself and the server refused, so it
+            // What was typed into a form that the server refused, for a page that opens anew, so it
             // isn't lost (use-early-form.ts); null otherwise, and outside the site.
             'typed' => fn (): ?array => $this->typed($request),
             // Lazy: The site routes set the language in SetLocale, which runs after this middleware.
@@ -93,7 +94,7 @@ final class HandleInertiaRequests extends Middleware
             return null;
         }
 
-        return array_filter((array) $request->session()->getOldInput(), is_string(...)) ?: null;
+        return FormInput::texts((array) $request->session()->getOldInput()) ?: null;
     }
 
     /**

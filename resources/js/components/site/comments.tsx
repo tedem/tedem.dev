@@ -4,11 +4,11 @@ import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
 import { Textarea } from '@/ui/textarea';
-import { useEarlyForm } from '@/hooks/use-early-form';
+import { useEarlyForm, useHydrated } from '@/hooks/use-early-form';
 import { formatPostDate, type Locale, useLocale, useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { PostComment } from '@/types';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, BadgeCheck, CornerDownRight, MessageSquare, Send } from 'lucide-react';
 import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
@@ -264,12 +264,15 @@ function Sent({ action, onAction }: { action: string; onAction: () => void }) {
 function CommentForm({
   post,
   parent,
+  restores = true,
   onCancel,
   onSent,
 }: {
   post: PostRef;
   /** The comment being replied to; none for a new top-level comment. */
   parent?: PostComment;
+  /** False when what the page brought back (use-early-form.ts) belongs to a reply. */
+  restores?: boolean;
   onCancel?: () => void;
   onSent?: () => void;
 }) {
@@ -288,15 +291,23 @@ function CommentForm({
     [HONEYPOT]: '',
   });
 
-  const early = useEarlyForm('comment', routes.comment(post).url, (typed, errors) => {
-    form.setData((data) => ({
-      ...data,
-      author_name: typed.author_name ?? '',
-      author_email: typed.author_email ?? '',
-      body: typed.body ?? '',
-    }));
-    form.setError(errors as Partial<typeof form.errors>);
-  });
+  // The server doesn't see the part after "#"; with it, each form on the page has its own action.
+  const action = routes.comment(post).url + (parent ? `#comment-${parent.id}` : '');
+
+  const early = useEarlyForm(
+    'comment',
+    action,
+    (typed, errors) => {
+      form.setData((data) => ({
+        ...data,
+        author_name: typed.author_name ?? '',
+        author_email: typed.author_email ?? '',
+        body: typed.body ?? '',
+      }));
+      form.setError(errors as Partial<typeof form.errors>);
+    },
+    restores,
+  );
   const [sent, setSent] = useState(early.sent !== null);
 
   // The server's messages aren't localized; every error is worded here instead.
@@ -346,7 +357,7 @@ function CommentForm({
     <form
       onSubmit={submit}
       method="post"
-      action={routes.comment(post).url}
+      action={action}
       aria-labelledby={`${id}-title`}
       noValidate={early.hydrated}
       className="flex flex-col gap-6"
@@ -354,6 +365,8 @@ function CommentForm({
       <h3 id={`${id}-title`} className={parent ? 'sr-only' : 'text-lg font-medium tracking-tight'}>
         {title}
       </h3>
+
+      {parent && <input type="hidden" name="parent_id" value={parent.id} />}
 
       {/* Honeypot: off-screen, out of the tab order, and opted out of autofill, so only bots fill it in. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -478,7 +491,13 @@ function CommentForm({
 
 export default function Comments({ comments, post }: { comments: PostComment[]; post: PostRef }) {
   const t = useMessages();
-  const [replyingTo, setReplyingTo] = useState<number | null>(null);
+  const hydrated = useHydrated();
+  const { typed } = usePage().props;
+  // A refused reply that the page brought back (use-early-form.ts) opens where it was written.
+  const [restored] = useState(() =>
+    hydrated ? null : (comments.find(({ id }) => String(id) === typed?.parent_id)?.id ?? null),
+  );
+  const [replyingTo, setReplyingTo] = useState(restored);
   const total = countAll(comments);
 
   return (
@@ -511,7 +530,7 @@ export default function Comments({ comments, post }: { comments: PostComment[]; 
       )}
 
       <div className="border-border bg-muted/40 p-gutter relative mt-12 rounded-xl border md:p-8 dark:bg-white/[0.02]">
-        <CommentForm post={post} />
+        <CommentForm post={post} restores={restored === null} />
       </div>
     </section>
   );

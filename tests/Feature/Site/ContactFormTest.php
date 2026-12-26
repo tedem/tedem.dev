@@ -7,6 +7,7 @@ use App\Mail\ContactMessage;
 use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /*
@@ -94,6 +95,28 @@ test('a form sent before its script was there and refused keeps what was typed',
             ->where('typed.message', 'Short')
             ->where('typed.name', 'Ada Lovelace')
             ->missingFlash('sent'));
+});
+
+test('a new version that went live since the page was opened loses neither the thanks nor what was typed', function (): void {
+    Mail::fake();
+    $answer = function (array $message): TestResponse {
+        $script = ['X-Inertia' => 'true', 'X-Inertia-Version' => 'the version before'];
+        $this->from(route('contact'))->postJson(route('contact.store'), $message, [...$script, 'Accept' => 'text/html'])
+            ->assertRedirect(route('contact'));
+        // The script follows, hears of the new version, and opens the page anew.
+        $this->get(route('contact'), $script)->assertStatus(409)->assertHeader('X-Inertia-Location', route('contact'));
+        $this->flushHeaders();
+
+        return $this->get(route('contact'));
+    };
+
+    $answer(validMessage())->assertInertia(fn (Assert $page): Assert => $page
+        ->hasFlash('sent', ['name' => 'Ada Lovelace', 'topic' => 'mobile', 'form' => 'contact']));
+
+    $answer(validMessage(['message' => 'Short']))->assertInertia(fn (Assert $page): Assert => $page
+        ->has('errors.message')
+        ->where('typed.message', 'Short')
+        ->missingFlash('sent'));
 });
 
 test('line breaks count once, however the browser sends them', function (): void {

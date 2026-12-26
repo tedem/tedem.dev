@@ -40,6 +40,19 @@ test('a new comment waits for approval', function (): void {
         ->and($comment->isFromOwner())->toBeFalse();
 });
 
+test('a refused reply comes back with the comment it was for', function (): void {
+    $comment = Comment::factory()->create();
+
+    $this->postJson(
+        commentUrl($comment->post),
+        validComment(['body' => 'x', 'parent_id' => $comment->id]),
+        ['X-Inertia' => 'true', 'Accept' => 'text/html'],
+    );
+    $this->flushHeaders()->get($comment->post->url())->assertInertia(fn (Assert $page): Assert => $page
+        ->has('errors.body')
+        ->where('typed.parent_id', (string) $comment->id));
+});
+
 test('the post page shows approved comments and replies, never email addresses', function (): void {
     $post = Post::factory()->create();
     $approved = Comment::factory()->for($post)->create(['author_name' => 'Shown', 'created_at' => now()->subHour()]);

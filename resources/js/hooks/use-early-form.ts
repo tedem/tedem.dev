@@ -36,15 +36,24 @@ function readForm(action: string): Values | null {
 
 /**
  * A form is on the page before its script is, and people don't wait for that. Two things can
- * happen in that moment:
+ * happen in that moment, and a third later:
  *
  * - They type. React would empty the fields as it takes them over, so `onTyped` gets the text.
  * - They send it. The browser posts the form itself and the page opens anew: `sent` then has
  *   what the thanks mention, or `onTyped` gets the text back along with the server's errors.
+ * - Their page is older than the site: A new version went live before they sent the form. The page
+ *   opens anew in the same way, though the script sent it.
+ *
+ * `owns` is false for a form whose neighbor with the same name was the one refused.
  *
  * Until `hydrated`, the browser checks the fields (leave out `noValidate`), as nothing else does.
  */
-export function useEarlyForm(name: FormName, action: string, onTyped: (typed: Values, errors: Values) => void) {
+export function useEarlyForm(
+  name: FormName,
+  action: string,
+  onTyped: (typed: Values, errors: Values) => void,
+  owns = true,
+) {
   const hydrated = useHydrated();
   const { props, flash } = usePage();
   // Only the page the server drew can have this, not one that a link led to.
@@ -54,11 +63,12 @@ export function useEarlyForm(name: FormName, action: string, onTyped: (typed: Va
   const result = flash.sent as Values | undefined;
 
   useEffect(() => {
-    if (!early || !(typed || props.typed)) return;
+    const refused = owns ? props.typed : null;
+    if (!early || !(typed || refused)) return;
 
-    onTyped({ ...props.typed, ...typed }, props.typed ? (props.errors as Values) : {});
+    onTyped({ ...refused, ...typed }, refused ? (props.errors as Values) : {});
 
-    if (props.typed) {
+    if (refused) {
       // The page opened at its top. Once the errors are on it: the first field that needs another
       // look, or the button when it wasn't for a field.
       requestAnimationFrame(() =>
