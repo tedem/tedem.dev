@@ -1,7 +1,7 @@
-import { Form } from '@inertiajs/react';
 import { Eye, EyeOff, LockKeyhole, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AlertError from '@/components/admin/alert-error';
+import { ConfirmRequest } from '@/components/admin/confirm-dialog';
 import { Button } from '@/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/card';
 import { regenerateRecoveryCodes } from '@/routes/two-factor';
@@ -63,13 +63,18 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
           </Button>
 
           {canRegenerateCodes && (
-            <Form {...regenerateRecoveryCodes.form()} options={{ preserveScroll: true }} onSuccess={fetchRecoveryCodes}>
-              {({ processing }) => (
-                <Button variant="secondary" type="submit" disabled={processing} aria-describedby="regenerate-warning">
+            <ConfirmRequest
+              action={regenerateRecoveryCodes()}
+              title="Regenerate recovery codes?"
+              description="The codes you have now stop working at once. Save the new ones in your password manager."
+              confirmLabel="Regenerate codes"
+              onDone={() => void fetchRecoveryCodes()}
+              trigger={
+                <Button type="button" variant="secondary" aria-describedby="regenerate-warning">
                   <RefreshCw data-icon="inline-start" /> Regenerate codes
                 </Button>
-              )}
-            </Form>
+              }
+            />
           )}
         </div>
         <div

@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { type ReactNode, useRef, useState } from 'react';
+import { type ComponentProps, type ReactNode, useRef, useState } from 'react';
 import { Button } from '@/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from '@/ui/dialog';
 import { Spinner } from '@/ui/spinner';
@@ -119,23 +119,31 @@ function nearestNeighbor(rows: Element[]) {
   return row?.querySelector<HTMLElement>('[data-confirm-trigger]') ?? document.querySelector<HTMLElement>('main h1');
 }
 
-/** A button that asks first, then sends the delete request and stays busy until it's done. */
+/** ConfirmRequest for what's deleted. */
 export function ConfirmDelete({
+  onDeleted,
+  ...props
+}: Omit<ComponentProps<typeof ConfirmRequest>, 'onDone'> & { action: { method: 'delete' }; onDeleted?: () => void }) {
+  return <ConfirmRequest {...props} onDone={onDeleted} />;
+}
+
+/** A button that asks first, then sends the request and stays busy until it's done. */
+export function ConfirmRequest({
   action,
   trigger,
-  onDeleted,
+  onDone,
   ...text
 }: Pick<ConfirmDialogProps, 'title' | 'description' | 'confirmLabel'> & {
-  action: { url: string; method: 'delete' };
+  action: { url: string; method: 'delete' | 'post' };
   trigger: ReactNode;
-  onDeleted?: () => void;
+  onDone?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const neighbors = useRef<Element[]>([]);
 
-  function remove() {
+  function send() {
     // Read before the request, while the row is still in the list.
     const row = document.querySelector('[data-confirm-trigger][data-state=open]')?.closest('li');
     const rows = row ? [...(row.parentElement?.children ?? [])] : [];
@@ -144,7 +152,10 @@ export function ConfirmDelete({
 
     let done = false;
 
-    router.delete(action.url, {
+    router.visit(action.url, {
+      method: action.method,
+      // What else is open or half-written on the page stays.
+      preserveState: true,
       preserveScroll: true,
       onStart: () => {
         setBusy(true);
@@ -153,7 +164,7 @@ export function ConfirmDelete({
       onSuccess: () => {
         done = true;
         setOpen(false);
-        onDeleted?.();
+        onDone?.();
       },
       // The dialog says so itself, in place of the router's own error window.
       onHttpException: () => false,
@@ -176,7 +187,7 @@ export function ConfirmDelete({
       trigger={trigger}
       busy={busy}
       error={failed ? "That didn't work. Check your connection and try again." : null}
-      onConfirm={remove}
+      onConfirm={send}
       fallbackFocus={() => nearestNeighbor(neighbors.current)}
     />
   );
