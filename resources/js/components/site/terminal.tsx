@@ -1,5 +1,6 @@
 import { AvenPrompt } from '@/components/site/aven-prompt';
 import { THROW_LOGO_EVENT } from '@/components/site/draggable-mark';
+import { isTerminalKey, OPEN_TERMINAL_EVENT } from '@/components/site/terminal-opener';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/dialog';
 import { TERMINAL_FOLDERS, type TerminalFolder, type TerminalFolderName } from '@/content/aven';
 import { EMAIL, mailtoWithSubject } from '@/content/profile';
@@ -9,17 +10,10 @@ import { useOwnerTime } from '@/hooks/use-owner-time';
 import { type Locale, type Messages, useLocale, useMessages, useRoutes } from '@/i18n';
 import { readPreference, writePreference } from '@/lib/preference-storage';
 import { playSound } from '@/lib/sounds';
-import { isApple } from '@/lib/platform';
 import { cn } from '@/lib/utils';
 import { Folder, Maximize2, Minimize2, Minus, Moon, SquareTerminal, Sun, X } from 'lucide-react';
 import { router, usePage } from '@inertiajs/react';
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
-
-/** Dispatch this on `window` to open the terminal (the footer's button does). */
-export const OPEN_TERMINAL_EVENT = 'tedem:open-terminal';
-
-/** Opens the terminal on a fresh screen in Aven's own folder, with `gs` run ("Try Aven" on /projects). */
-export const tryAven = () => window.dispatchEvent(new CustomEvent(OPEN_TERMINAL_EVENT, { detail: { tryAven: true } }));
 
 const COMMANDS = [
   'help',
@@ -60,10 +54,6 @@ const USER = 'tedem';
 const HOST = 'tedem.dev';
 
 type Scheme = 'dark' | 'light';
-
-/** What takes text, unlike a radio or a slider. */
-const TEXT_FIELDS =
-  'textarea, [contenteditable="true"], input:not([type="radio"], [type="checkbox"], [type="range"], [type="button"], [type="submit"])';
 
 /** How far the window may be from its place, so that its title bar can always be reached. */
 function keepInView({ x, y }: { x: number; y: number }, element: HTMLElement) {
@@ -148,7 +138,7 @@ function GitLog({ folder, count, t }: { folder: TerminalFolder; count: number; t
 }
 
 /**
- * A small terminal over the page, opened with ⌘K / Ctrl+K, the footer's button, or "Try Aven"
+ * A small terminal over the page, fetched at the first request (terminal-opener.tsx) and opened with ⌘K / Ctrl+K, the footer's button, or "Try Aven"
  * on /projects. It's set up with Aven, the owner's terminal theme: its colors (light or dark
  * with the page), welcome line, prompt, `gs` / `gl` / `p` shortcuts, commands colored as they
  * are typed, and the rest of an earlier command offered in gray (→ takes it). It moves
@@ -203,15 +193,10 @@ export function Terminal() {
   // ⌘K / Ctrl+K anywhere but in another text field, and the footer's button.
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      // On a Mac, Ctrl+K cuts to the end of the line.
-      if (event.key.toLowerCase() === 'k' && (isApple() ? event.metaKey : event.ctrlKey)) {
-        const { target } = event;
-        const typing = target instanceof Element && target.matches(TEXT_FIELDS);
-        if (typing && target !== input.current) return;
-        event.preventDefault();
-        setMinimized(false);
-        setOpen((value) => !value);
-      }
+      if (!isTerminalKey(event, input.current)) return;
+      event.preventDefault();
+      setMinimized(false);
+      setOpen((value) => !value);
     };
     const onOpen = (event: Event) => {
       setMinimized(false);

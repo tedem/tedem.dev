@@ -3,7 +3,7 @@ import { GUTTER, PAGE_BOTTOM, SECTION_TOP } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
 import { ProductStatus } from '@/components/site/project-cells';
-import { tryAven } from '@/components/site/terminal';
+import { tryAven } from '@/components/site/terminal-opener';
 import { ProductDrawing } from '@/components/site/projects/drawings';
 import { FiberCable } from '@/components/site/projects/fiber-cable';
 import { SoloCheck } from '@/components/site/projects/solo-check';

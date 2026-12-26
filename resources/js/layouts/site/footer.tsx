@@ -3,7 +3,7 @@ import BrandMark from '@/components/shared/brand-mark';
 import { GUTTER } from '@/components/site/container';
 import { GlidingPill } from '@/components/site/gliding-pill';
 import { LanguageLinks } from '@/components/site/language-picker';
-import { OPEN_TERMINAL_EVENT } from '@/components/site/terminal';
+import { OPEN_TERMINAL_EVENT } from '@/components/site/terminal-opener';
 import { Kbd } from '@/ui/kbd';
 import { Button } from '@/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';

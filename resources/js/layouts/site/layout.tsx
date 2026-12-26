@@ -4,7 +4,7 @@ import CookieConsent from '@/components/site/cookie-consent';
 import { sectionTitle } from '@/components/site/section-header';
 import { PageAnnouncer } from '@/components/site/page-announcer';
 import { Notice } from '@/components/site/notice';
-import { Terminal } from '@/components/site/terminal';
+import { TerminalOpener } from '@/components/site/terminal-opener';
 import Header, { TabBar } from '@/layouts/site/header';
 import Footer from '@/layouts/site/footer';
 import { useLocale, useMessages } from '@/i18n';
@@ -84,7 +84,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <div aria-hidden="true" className="scroll-edge scroll-edge-bottom low:hidden md:hidden" />
 
       <TabBar />
-      <Terminal />
+      <TerminalOpener />
       <CookieConsent />
       <Notice />
       <PageAnnouncer />
