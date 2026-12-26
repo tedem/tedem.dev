@@ -184,11 +184,17 @@ export function insertBlock({ value, start, end }: Selection, block: string, car
   };
 }
 
-/** A fenced code block around the selection; the caret waits after ``` for the language. */
+/**
+ * A fenced code block around the selection; the caret waits after ``` for the language. The
+ * fence is longer than any in the code, which would end the block.
+ */
 export function codeBlock(selection: Selection): Edit {
   const code = selection.value.slice(selection.start, selection.end).replace(/\n$/, '');
 
-  return insertBlock(selection, '```\n' + code + '\n```', [3, 3]);
+  const longest = Math.max(2, ...(code.match(/`{3,}/g) ?? []).map((run) => run.length));
+  const fence = '`'.repeat(longest + 1);
+
+  return insertBlock(selection, `${fence}\n${code}\n${fence}`, [fence.length, fence.length]);
 }
 
 const URL_LIKE = /^(https?:\/\/|mailto:|\/|#)\S*$/;
