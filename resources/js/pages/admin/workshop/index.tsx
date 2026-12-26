@@ -1,4 +1,4 @@
-import { ConfirmDelete } from '@/components/admin/confirm-dialog';
+import { ConfirmDelete, ConfirmDialog } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
 import InputError from '@/components/shared/form/input-error';
 import { Badge } from '@/ui/badge';
@@ -11,6 +11,7 @@ import { destroy as unsubscribe } from '@/routes/admin/workshop/subscribers';
 import type { AdminWorkshopNote, AdminWorkshopProject, Stage } from '@/types';
 import { Form, Head, router } from '@inertiajs/react';
 import { Plus, Send, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 
 /*
  * What /workshop shows: the stop each project stands at, moved as soon as another is chosen, and
@@ -24,6 +25,8 @@ type WorkshopPageProps = {
   notes: AdminWorkshopNote[];
   today: string;
   maxLength: number;
+  /** How many emails go out at once. */
+  perPress: number;
 };
 
 const STAGES: Record<Stage, string> = {
@@ -44,10 +47,81 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
 /** For a moment, not a plain date: the day it was here. */
 const FAILED_FORMAT = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
 
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+
+/** A count in a sentence: "three", but "12". */
+const inWords = (count: number) => ONES[count] ?? String(count);
+
 const select =
   'border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-2 pointer-coarse:text-base';
 
-function ProjectRow({ project }: { project: AdminWorkshopProject }) {
+/** Writes to those who wait for a project, after asking: An email can't be taken back. */
+function Announce({ project, perPress }: { project: AdminWorkshopProject; perPress: number }) {
+  const { key, name, subscribers } = project;
+  const waiting = subscribers.length;
+  const now = Math.min(waiting, perPress);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  function send() {
+    let done = false;
+
+    router.post(announce(key).url, undefined, {
+      preserveScroll: true,
+      onStart: () => {
+        setBusy(true);
+        setFailed(false);
+      },
+      onSuccess: () => {
+        done = true;
+        setOpen(false);
+      },
+      // The dialog says so itself, in place of the router's own error window.
+      onHttpException: () => false,
+      onNetworkError: () => false,
+      onFinish: () => {
+        setBusy(false);
+        setFailed(!done);
+      },
+    });
+  }
+
+  return (
+    <ConfirmDialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setFailed(false);
+      }}
+      title={`Tell ${waiting === 1 ? 'one person' : `${inWords(waiting)} people`} that ${name} is out?`}
+      description={
+        <p>
+          {waiting > now
+            ? `The first ${now} get their email now; send again for the rest.`
+            : 'Each gets one email, and their address is deleted.'}{' '}
+          A sent email can't be taken back.
+        </p>
+      }
+      confirmLabel={now === 1 ? 'Send email' : `Send ${inWords(now)} emails`}
+      confirmVariant="default"
+      busy={busy}
+      error={
+        failed ? 'No answer came back. Some emails may have gone out: Reload the page to see who still waits.' : null
+      }
+      onConfirm={send}
+      fallbackFocus={() => document.getElementById(`stage-${key}`)}
+      trigger={
+        <Button type="button">
+          <Send data-icon="inline-start" aria-hidden="true" />
+          Tell them it's out
+        </Button>
+      }
+    />
+  );
+}
+
+function ProjectRow({ project, perPress }: { project: AdminWorkshopProject; perPress: number }) {
   const { key, name, stage, subscribers } = project;
   const waiting = subscribers.length;
 
@@ -60,17 +134,9 @@ function ProjectRow({ project }: { project: AdminWorkshopProject }) {
         </p>
 
         <div className="flex flex-wrap items-center gap-2">
-          {stage === 'live' && waiting > 0 && (
-            <Form {...announce.form(key)} options={{ preserveScroll: true }}>
-              {({ processing }) => (
-                <Button type="submit" disabled={processing}>
-                  <Send data-icon="inline-start" aria-hidden="true" />
-                  {processing ? 'Sending...' : "Tell them it's out"}
-                </Button>
-              )}
-            </Form>
-          )}
+          {stage === 'live' && waiting > 0 && <Announce project={project} perPress={perPress} />}
           <select
+            id={`stage-${key}`}
             aria-label={`Stage of ${name}`}
             value={stage}
             onChange={(event) => router.put(update(key).url, { stage: event.target.value }, { preserveScroll: true })}
@@ -120,7 +186,7 @@ function ProjectRow({ project }: { project: AdminWorkshopProject }) {
   );
 }
 
-function NoteForm({ projects, today, maxLength }: Omit<WorkshopPageProps, 'notes'>) {
+function NoteForm({ projects, today, maxLength }: Omit<WorkshopPageProps, 'notes' | 'perPress'>) {
   return (
     <Form
       {...store.form()}
@@ -169,7 +235,7 @@ function NoteForm({ projects, today, maxLength }: Omit<WorkshopPageProps, 'notes
   );
 }
 
-export default function WorkshopIndex({ projects, notes, today, maxLength }: WorkshopPageProps) {
+export default function WorkshopIndex({ projects, notes, today, maxLength, perPress }: WorkshopPageProps) {
   return (
     <>
       <Head title="Workshop" />
@@ -184,7 +250,7 @@ export default function WorkshopIndex({ projects, notes, today, maxLength }: Wor
           </h2>
           <ul className="card max-w-2xl divide-y overflow-hidden">
             {projects.map((project) => (
-              <ProjectRow key={project.key} project={project} />
+              <ProjectRow key={project.key} project={project} perPress={perPress} />
             ))}
           </ul>
         </section>

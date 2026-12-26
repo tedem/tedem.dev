@@ -15,6 +15,8 @@ type ConfirmDialogProps = {
   description: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
+  /** How the confirming button looks: red, unless nothing is lost by it. */
+  confirmVariant?: 'destructive' | 'default';
   /** The confirmed work is running: The dialog stays until it ends. */
   busy?: boolean;
   /** Why the work failed; the dialog stays open to try again. */
@@ -25,8 +27,8 @@ type ConfirmDialogProps = {
 };
 
 /**
- * Asks before something is lost, in the site's own dialog instead of the browser's prompt.
- * Focus starts on "Cancel", so Return alone never destroys anything.
+ * Asks before something is lost or can't be taken back, in the site's own dialog instead of the browser's prompt.
+ * Focus starts on "Cancel", so Return alone never does it.
  */
 export function ConfirmDialog({
   open,
@@ -36,6 +38,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   cancelLabel = 'Cancel',
+  confirmVariant = 'destructive',
   busy = false,
   error,
   onConfirm,
@@ -95,7 +98,7 @@ export function ConfirmDialog({
           {/* aria-disabled and not disabled while busy, so the focus stays in the dialog. */}
           <Button
             type="button"
-            variant="destructive"
+            variant={confirmVariant}
             aria-disabled={busy}
             className="aria-disabled:cursor-wait aria-disabled:opacity-60"
             onClick={() => !busy && onConfirm()}

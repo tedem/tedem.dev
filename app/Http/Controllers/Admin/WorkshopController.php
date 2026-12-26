@@ -53,6 +53,7 @@ final class WorkshopController extends Controller
                 ]),
             'today' => now()->toDateString(),
             'maxLength' => WorkshopNote::MAX_LENGTH,
+            'perPress' => AnnounceReleaseController::PER_PRESS,
         ]);
     }
 
