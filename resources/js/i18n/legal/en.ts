@@ -121,7 +121,7 @@ const en = {
       },
       {
         id: 'not-collected',
-        title: 'What is not collected',
+        title: "What isn't collected",
         blocks: [
           {
             list: [
@@ -176,7 +176,7 @@ const en = {
           "The site also writes these preferences to your browser's local storage (localStorage). They are never sent to the server and are stored only if you consented to preferences; without consent a choice lasts for the current visit only. Withdrawing consent deletes them all, and once your consent has run out (about six months), your next visit does:",
           {
             table: {
-              head: ['Name', 'Type', 'Purpose', 'Duration'],
+              head: ['Name', 'Type', 'Purpose', 'Lifetime'],
               rows: [
                 ['appearance', 'Preference', 'Remembers your theme', 'Until you clear it, or your consent ends'],
                 ['sounds', 'Preference', 'Remembers that sounds are on', 'Until you clear it, or your consent ends'],
@@ -300,7 +300,7 @@ const en = {
         id: 'acceptable-use',
         title: 'Acceptable use',
         blocks: [
-          'When using the site, do not:',
+          "When using the site, don't:",
           {
             list: [
               'try to break into it, disrupt it, or test its security without permission (security reports are welcome at {email})',
