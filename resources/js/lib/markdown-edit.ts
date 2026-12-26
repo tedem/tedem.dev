@@ -222,10 +222,30 @@ export function divider(selection: Selection): Edit {
   return insertBlock(selection, '---', [3, 3]);
 }
 
+/** Whether a line, given where it starts, is inside a fenced code block. */
+function inCodeBlock(value: string, lineStart: number) {
+  let open: string | null = null;
+
+  for (const line of value.slice(0, lineStart).split('\n').slice(0, -1)) {
+    // A fence can be in a quote or a list item too.
+    const [, fence, rest] = /^[\s>]*(?:(?:[-*+]|\d+[.)]) +)?(`{3,}|~{3,})(.*)$/.exec(line) ?? [];
+    if (!fence) continue;
+
+    if (open === null) {
+      // "```code```" on one line is inline code.
+      if (fence[0] === '~' || !rest.includes('`')) open = fence;
+    } else if (fence[0] === open[0] && fence.length >= open.length && rest.trim() === '') {
+      open = null;
+    }
+  }
+
+  return open !== null;
+}
+
 /**
  * Enter inside a list, task list, or quote starts the next item ("2. " after "1. ", an
  * unchecked box after a task). Enter on an empty item ends the list instead. Returns null
- * when Enter should do what it always does.
+ * when Enter should do what it always does, as in a code block.
  */
 export function continueList({ value, start, end }: Selection): Edit | null {
   if (start !== end) return null;
@@ -234,7 +254,7 @@ export function continueList({ value, start, end }: Selection): Edit | null {
   const line = value.slice(from, start);
   const match = /^(\s*)(?:([-*+]) \[[ xX]\] |([-*+]) |(\d+)([.)]) |(>) ?)/.exec(line);
 
-  if (!match) return null;
+  if (!match || inCodeBlock(value, from)) return null;
 
   const lineEnd = value.indexOf('\n', start);
   const rest = value.slice(start, lineEnd === -1 ? undefined : lineEnd);
