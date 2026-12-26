@@ -1,5 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/shared/form/input-error';
+import { fieldError } from '@/lib/field-error';
 import PasswordInput from '@/components/shared/form/password-input';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
@@ -29,6 +30,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
+                {...fieldError('email', errors.email)}
                 type="email"
                 name="email"
                 autoComplete="email"
@@ -36,13 +38,14 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                 className="block w-full"
                 readOnly
               />
-              <InputError message={errors.email} />
+              <InputError field="email" message={errors.email} />
             </div>
 
             <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>
               <PasswordInput
                 id="password"
+                {...fieldError('password', errors.password)}
                 name="password"
                 autoComplete="new-password"
                 className="block w-full"
@@ -50,20 +53,21 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                 placeholder="Password"
                 passwordrules={passwordRules}
               />
-              <InputError message={errors.password} />
+              <InputError field="password" message={errors.password} />
             </div>
 
             <div className="grid gap-2">
               <Label htmlFor="password_confirmation">Confirm password</Label>
               <PasswordInput
                 id="password_confirmation"
+                {...fieldError('password_confirmation', errors.password_confirmation)}
                 name="password_confirmation"
                 autoComplete="new-password"
                 className="block w-full"
                 placeholder="Confirm password"
                 passwordrules={passwordRules}
               />
-              <InputError message={errors.password_confirmation} />
+              <InputError field="password_confirmation" message={errors.password_confirmation} />
             </div>
 
             <Button type="submit" className="w-full" disabled={processing} data-test="reset-password-button">

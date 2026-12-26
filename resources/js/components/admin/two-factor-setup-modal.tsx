@@ -3,6 +3,7 @@ import { Check, Copy, ScanLine } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AlertError from '@/components/admin/alert-error';
 import InputError from '@/components/shared/form/input-error';
+import { fieldError } from '@/lib/field-error';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { OtpField } from '@/ui/otp-field';
@@ -147,6 +148,7 @@ function TwoFactorVerificationStep({ onClose, onBack }: { onClose: () => void; o
               <OtpField
                 ref={codeInput}
                 id="otp"
+                {...fieldError('otp', errors?.confirmTwoFactorAuthentication?.code)}
                 name="code"
                 length={OTP_MAX_LENGTH}
                 value={code}
@@ -155,7 +157,7 @@ function TwoFactorVerificationStep({ onClose, onBack }: { onClose: () => void; o
                 readOnly={processing}
                 autoFocus
               />
-              <InputError message={errors?.confirmTwoFactorAuthentication?.code} />
+              <InputError field="otp" message={errors?.confirmTwoFactorAuthentication?.code} />
             </div>
 
             <div className="flex w-full gap-2">

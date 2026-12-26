@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Admin/Settings/ProfileController';
 import SettingsSection from '@/components/admin/settings-section';
 import InputError from '@/components/shared/form/input-error';
+import { fieldError } from '@/lib/field-error';
 import PasswordInput from '@/components/shared/form/password-input';
 import { Button } from '@/ui/button';
 import {
@@ -67,13 +68,14 @@ export default function DeleteUser({ isOnlyAdmin }: { isOnlyAdmin: boolean }) {
 
                     <PasswordInput
                       id="password"
+                      {...fieldError('password', errors.password)}
                       name="password"
                       ref={passwordInput}
                       placeholder="Password"
                       autoComplete="current-password"
                     />
 
-                    <InputError message={errors.password} />
+                    <InputError field="password" message={errors.password} />
                   </div>
 
                   <DialogFooter>

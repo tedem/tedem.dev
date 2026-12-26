@@ -5,6 +5,7 @@ import { UnsavedChangesGuard } from '@/components/admin/unsaved-changes';
 import { useIsApple } from '@/hooks/use-is-apple';
 import PostStatusBadge from '@/components/admin/post-status-badge';
 import InputError from '@/components/shared/form/input-error';
+import { fieldError } from '@/lib/field-error';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Kbd } from '@/ui/kbd';
@@ -175,7 +176,7 @@ function LanguagePicker({
   error?: string;
 }) {
   return (
-    <fieldset className="grid gap-2">
+    <fieldset aria-describedby={cn('locale-hint', error && 'locale-error')} className="grid gap-2">
       <legend className="mb-2 text-sm leading-none font-medium">Language</legend>
       <input type="hidden" name="locale" value={value} />
       <ToggleGroup
@@ -195,8 +196,10 @@ function LanguagePicker({
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <p className="text-muted-foreground text-xs">Listed on this language's pages only.</p>
-      <InputError message={error} />
+      <p id="locale-hint" className="text-muted-foreground text-xs">
+        Listed on this language's pages only.
+      </p>
+      <InputError field="locale" message={error} />
     </fieldset>
   );
 }
@@ -506,7 +509,7 @@ function BodyEditor({
           required
           spellCheck
           lang={lang}
-          aria-invalid={error ? true : undefined}
+          {...fieldError('body', error)}
           placeholder={'## A heading\n\nWrite in Markdown, or use the buttons above.'}
           className={cn(
             'placeholder:text-muted-foreground px-gutter block [field-sizing:content] min-h-112 w-full resize-none overflow-hidden bg-transparent py-4 font-mono text-sm leading-6 outline-none pointer-coarse:text-base pointer-coarse:leading-6',
@@ -543,7 +546,7 @@ function BodyEditor({
         </div>
       </div>
 
-      <InputError message={error} />
+      <InputError field="body" message={error} />
     </div>
   );
 }
@@ -802,6 +805,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                 <Label htmlFor="title">Title</Label>
                 <Input
                   id="title"
+                  {...fieldError('title', errors.title)}
                   name="title"
                   value={title}
                   onChange={(event) => set({ title: event.target.value })}
@@ -810,7 +814,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                   lang={locale}
                   className="text-base"
                 />
-                <InputError message={errors.title} />
+                <InputError field="title" message={errors.title} />
               </div>
 
               <BodyEditor body={body} lang={locale} onChange={(value) => set({ body: value })} error={errors.body} />
@@ -839,9 +843,9 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                   <Label htmlFor="published_at">Publish date</Label>
                   <Input
                     id="published_at"
+                    {...fieldError('published_at', errors.published_at, 'save-effect')}
                     name="published_at"
                     type="datetime-local"
-                    aria-describedby="save-effect"
                     value={publishedAt}
                     onChange={(event) => set({ publishedAt: event.target.value })}
                   />
@@ -872,7 +876,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                   <p id="save-effect" role="status" className="text-muted-foreground text-xs leading-5 text-pretty">
                     {saving.effect}
                   </p>
-                  <InputError message={errors.published_at} />
+                  <InputError field="published_at" message={errors.published_at} />
                 </div>
 
                 <Button
@@ -917,6 +921,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                 <Label htmlFor="slug">Slug</Label>
                 <Input
                   id="slug"
+                  {...fieldError('slug', errors.slug)}
                   name="slug"
                   value={slug}
                   onChange={(event) => set({ slug: event.target.value })}
@@ -926,13 +931,14 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                   className="font-mono text-sm"
                 />
                 <p className="text-muted-foreground text-xs">Leave empty to use the title.</p>
-                <InputError message={errors.slug} />
+                <InputError field="slug" message={errors.slug} />
               </div>
 
               <div className="grid gap-2">
                 <Label htmlFor="description">Description</Label>
                 <Textarea
                   id="description"
+                  {...fieldError('description', errors.description)}
                   name="description"
                   value={description}
                   onChange={(event) => set({ description: event.target.value })}
@@ -943,7 +949,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                   className="min-h-24 resize-y"
                 />
                 <p className="text-muted-foreground text-xs">Shown in post lists, search results, and link previews.</p>
-                <InputError message={errors.description} />
+                <InputError field="description" message={errors.description} />
               </div>
             </aside>
 

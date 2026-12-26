@@ -1,4 +1,5 @@
 import InputError from '@/components/shared/form/input-error';
+import { fieldError } from '@/lib/field-error';
 import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
@@ -89,6 +90,7 @@ function ReplyForm({ comment, maxLength, onDone }: { comment: AdminComment; maxL
           <div className="grid gap-2">
             <LimitedTextarea
               id={`reply-${comment.id}`}
+              {...fieldError(`reply-${comment.id}`, errors.body)}
               name="body"
               rows={3}
               required
@@ -97,7 +99,7 @@ function ReplyForm({ comment, maxLength, onDone }: { comment: AdminComment; maxL
               placeholder={`Reply to ${comment.name}...`}
               className="min-h-20 resize-y"
             />
-            <InputError message={errors.body} />
+            <InputError field={`reply-${comment.id}`} message={errors.body} />
           </div>
           <div className="flex items-center justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={onDone}>
@@ -130,19 +132,34 @@ function EditForm({ comment, maxLength, onDone }: { comment: AdminComment; maxLe
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor={id('name')}>Name</Label>
-              <Input id={id('name')} name="author_name" defaultValue={comment.name} required maxLength={80} />
-              <InputError message={errors.author_name} />
+              <Input
+                id={id('name')}
+                {...fieldError(id('name'), errors.author_name)}
+                name="author_name"
+                defaultValue={comment.name}
+                required
+                maxLength={80}
+              />
+              <InputError field={id('name')} message={errors.author_name} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor={id('email')}>Email</Label>
-              <Input id={id('email')} name="author_email" type="email" defaultValue={comment.email} required />
-              <InputError message={errors.author_email} />
+              <Input
+                id={id('email')}
+                {...fieldError(id('email'), errors.author_email)}
+                name="author_email"
+                type="email"
+                defaultValue={comment.email}
+                required
+              />
+              <InputError field={id('email')} message={errors.author_email} />
             </div>
           </div>
           <div className="grid gap-2">
             <Label htmlFor={id('body')}>Comment</Label>
             <LimitedTextarea
               id={id('body')}
+              {...fieldError(id('body'), errors.body)}
               name="body"
               rows={4}
               required
@@ -150,7 +167,7 @@ function EditForm({ comment, maxLength, onDone }: { comment: AdminComment; maxLe
               defaultValue={comment.body}
               className="min-h-20 resize-y"
             />
-            <InputError message={errors.body} />
+            <InputError field={id('body')} message={errors.body} />
           </div>
           <div className="flex items-center justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={onDone}>

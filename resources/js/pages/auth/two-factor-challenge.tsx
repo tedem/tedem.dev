@@ -1,6 +1,7 @@
 import { Form, Head, setLayoutProps } from '@inertiajs/react';
 import { useMemo, useRef, useState } from 'react';
 import InputError from '@/components/shared/form/input-error';
+import { fieldError } from '@/lib/field-error';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { OtpField } from '@/ui/otp-field';
@@ -62,12 +63,13 @@ export default function TwoFactorChallenge() {
                 <div className="grid gap-2">
                   <Input
                     name="recovery_code"
+                    {...fieldError('recovery_code', errors.recovery_code)}
                     type="text"
                     placeholder="Enter recovery code"
                     autoFocus={showRecoveryInput}
                     required
                   />
-                  <InputError message={errors.recovery_code} />
+                  <InputError field="recovery_code" message={errors.recovery_code} />
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center gap-2 text-center">
@@ -75,6 +77,7 @@ export default function TwoFactorChallenge() {
                     <OtpField
                       ref={codeInput}
                       name="code"
+                      {...fieldError('code', errors.code)}
                       length={OTP_MAX_LENGTH}
                       value={code}
                       onChange={(value) => setCode(value)}
@@ -83,7 +86,7 @@ export default function TwoFactorChallenge() {
                       autoFocus
                     />
                   </div>
-                  <InputError message={errors.code} />
+                  <InputError field="code" message={errors.code} />
                 </div>
               )}
 

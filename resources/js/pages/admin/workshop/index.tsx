@@ -1,6 +1,7 @@
 import { ConfirmDelete, ConfirmDialog } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
 import InputError from '@/components/shared/form/input-error';
+import { fieldError } from '@/lib/field-error';
 import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
@@ -207,7 +208,13 @@ function NoteForm({ projects, today, maxLength, note, onDone }: NoteFormProps) {
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor={id('project')}>About</Label>
-              <select id={id('project')} name="project" defaultValue={note?.project ?? ''} className={selectClass}>
+              <select
+                id={id('project')}
+                {...fieldError(id('project'), errors.project)}
+                name="project"
+                defaultValue={note?.project ?? ''}
+                className={selectClass}
+              >
                 <option value="">This site</option>
                 {projects.map(({ key, name }) => (
                   <option key={key} value={key}>
@@ -215,25 +222,27 @@ function NoteForm({ projects, today, maxLength, note, onDone }: NoteFormProps) {
                   </option>
                 ))}
               </select>
-              <InputError message={errors.project} />
+              <InputError field={id('project')} message={errors.project} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor={id('date')}>Date</Label>
               <Input
                 id={id('date')}
+                {...fieldError(id('date'), errors.noted_on)}
                 name="noted_on"
                 type="date"
                 required
                 max={today}
                 defaultValue={note?.date ?? today}
               />
-              <InputError message={errors.noted_on} />
+              <InputError field={id('date')} message={errors.noted_on} />
             </div>
           </div>
           <div className="grid gap-2">
             <Label htmlFor={id('tr')}>Note (Turkish)</Label>
             <Input
               id={id('tr')}
+              {...fieldError(id('tr'), errors.body_tr)}
               name="body_tr"
               lang="tr"
               required
@@ -241,12 +250,13 @@ function NoteForm({ projects, today, maxLength, note, onDone }: NoteFormProps) {
               defaultValue={note?.bodyTr}
               autoComplete="off"
             />
-            <InputError message={errors.body_tr} />
+            <InputError field={id('tr')} message={errors.body_tr} />
           </div>
           <div className="grid gap-2">
             <Label htmlFor={id('en')}>Note (English)</Label>
             <Input
               id={id('en')}
+              {...fieldError(id('en'), errors.body_en)}
               name="body_en"
               lang="en"
               required
@@ -254,7 +264,7 @@ function NoteForm({ projects, today, maxLength, note, onDone }: NoteFormProps) {
               defaultValue={note?.bodyEn}
               autoComplete="off"
             />
-            <InputError message={errors.body_en} />
+            <InputError field={id('en')} message={errors.body_en} />
           </div>
           <div className="flex items-center justify-end gap-2">
             {note && (

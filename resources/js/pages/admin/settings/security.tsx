@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import SecurityController from '@/actions/App/Http/Controllers/Admin/Settings/SecurityController';
 import SettingsSection from '@/components/admin/settings-section';
 import InputError from '@/components/shared/form/input-error';
+import { fieldError } from '@/lib/field-error';
 import PasswordInput from '@/components/shared/form/password-input';
 import { Button } from '@/ui/button';
 import { Label } from '@/ui/label';
@@ -59,6 +60,7 @@ export default function Security(props: Props) {
 
                 <PasswordInput
                   id="current_password"
+                  {...fieldError('current_password', errors.current_password)}
                   ref={currentPasswordInput}
                   name="current_password"
                   className="block w-full"
@@ -66,7 +68,7 @@ export default function Security(props: Props) {
                   placeholder="Current password"
                 />
 
-                <InputError message={errors.current_password} />
+                <InputError field="current_password" message={errors.current_password} />
               </div>
 
               <div className="grid gap-2">
@@ -74,6 +76,7 @@ export default function Security(props: Props) {
 
                 <PasswordInput
                   id="password"
+                  {...fieldError('password', errors.password)}
                   ref={passwordInput}
                   name="password"
                   className="block w-full"
@@ -82,7 +85,7 @@ export default function Security(props: Props) {
                   passwordrules={props.passwordRules}
                 />
 
-                <InputError message={errors.password} />
+                <InputError field="password" message={errors.password} />
               </div>
 
               <div className="grid gap-2">
@@ -90,6 +93,7 @@ export default function Security(props: Props) {
 
                 <PasswordInput
                   id="password_confirmation"
+                  {...fieldError('password_confirmation', errors.password_confirmation)}
                   name="password_confirmation"
                   className="block w-full"
                   autoComplete="new-password"
@@ -97,7 +101,7 @@ export default function Security(props: Props) {
                   passwordrules={props.passwordRules}
                 />
 
-                <InputError message={errors.password_confirmation} />
+                <InputError field="password_confirmation" message={errors.password_confirmation} />
               </div>
 
               <div className="flex items-center gap-4">

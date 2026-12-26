@@ -5,6 +5,7 @@ import { HalfWritten } from '@/components/admin/unsaved-changes';
 import LinkedText from '@/components/shared/linked-text';
 import { useDates } from '@/hooks/use-dates';
 import InputError from '@/components/shared/form/input-error';
+import { fieldError } from '@/lib/field-error';
 import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
@@ -143,44 +144,54 @@ function CurrentWorkFields({
             <Label htmlFor="now-title">Project</Label>
             <Input
               id="now-title"
+              {...fieldError('now-title', errors.title)}
               name="title"
               required
               maxLength={limits.title}
               defaultValue={currentWork?.title ?? ''}
               placeholder="talep.app"
             />
-            <InputError message={errors.title} />
+            <InputError field="now-title" message={errors.title} />
           </div>
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor="now-description-tr">Description (Turkish)</Label>
               <Textarea
                 id="now-description-tr"
+                {...fieldError('now-description-tr', errors.description_tr)}
                 name="description_tr"
                 rows={2}
                 maxLength={limits.description}
                 defaultValue={currentWork?.descriptionTr ?? ''}
                 className="resize-none"
               />
-              <InputError message={errors.description_tr} />
+              <InputError field="now-description-tr" message={errors.description_tr} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="now-description-en">Description (English)</Label>
               <Textarea
                 id="now-description-en"
+                {...fieldError('now-description-en', errors.description_en)}
                 name="description_en"
                 rows={2}
                 maxLength={limits.description}
                 defaultValue={currentWork?.descriptionEn ?? ''}
                 className="resize-none"
               />
-              <InputError message={errors.description_en} />
+              <InputError field="now-description-en" message={errors.description_en} />
             </div>
           </div>
           <div className="grid gap-2">
             <Label htmlFor="now-url">Link (optional)</Label>
-            <Input id="now-url" name="url" type="url" defaultValue={currentWork?.url ?? ''} placeholder="https://" />
-            <InputError message={errors.url} />
+            <Input
+              id="now-url"
+              {...fieldError('now-url', errors.url)}
+              name="url"
+              type="url"
+              defaultValue={currentWork?.url ?? ''}
+              placeholder="https://"
+            />
+            <InputError field="now-url" message={errors.url} />
           </div>
           <div className="flex items-center justify-between gap-4">
             <p className="text-muted-foreground text-xs">One description fills in for the other when it's empty.</p>
@@ -220,6 +231,7 @@ function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHou
             <Label htmlFor="status-body">New status</Label>
             <Textarea
               id="status-body"
+              {...fieldError('status-body', errors.body)}
               name="body"
               lang="tr"
               rows={3}
@@ -229,12 +241,13 @@ function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHou
               placeholder="What are you working on?"
               className="resize-none text-base"
             />
-            <InputError message={errors.body} />
+            <InputError field="status-body" message={errors.body} />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="status-body-en">In English (optional)</Label>
             <Textarea
               id="status-body-en"
+              {...fieldError('status-body-en', errors.body_en)}
               name="body_en"
               lang="en"
               rows={3}
@@ -244,7 +257,7 @@ function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHou
               placeholder="Without one, the English pages show the text above."
               className="resize-none text-base"
             />
-            <InputError message={errors.body_en} />
+            <InputError field="status-body-en" message={errors.body_en} />
           </div>
           <div className="flex items-center justify-between gap-4">
             <p className="text-muted-foreground text-xs">

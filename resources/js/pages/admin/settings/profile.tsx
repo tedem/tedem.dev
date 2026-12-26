@@ -4,6 +4,7 @@ import ProfileController from '@/actions/App/Http/Controllers/Admin/Settings/Pro
 import DeleteUser from '@/components/admin/delete-user';
 import SettingsSection from '@/components/admin/settings-section';
 import InputError from '@/components/shared/form/input-error';
+import { fieldError } from '@/lib/field-error';
 import PasswordInput from '@/components/shared/form/password-input';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
@@ -55,6 +56,7 @@ export default function Profile({
 
                 <Input
                   id="name"
+                  {...fieldError('name', errors.name)}
                   className="block w-full"
                   defaultValue={auth.user.name}
                   name="name"
@@ -63,7 +65,7 @@ export default function Profile({
                   placeholder="Full name"
                 />
 
-                <InputError message={errors.name} />
+                <InputError field="name" message={errors.name} />
               </div>
 
               <div className="grid gap-2">
@@ -71,6 +73,7 @@ export default function Profile({
 
                 <Input
                   id="email"
+                  {...fieldError('email', errors.email)}
                   type="email"
                   className="block w-full"
                   value={email}
@@ -81,7 +84,7 @@ export default function Profile({
                   placeholder="Email address"
                 />
 
-                <InputError message={errors.email} />
+                <InputError field="email" message={errors.email} />
               </div>
 
               {changesEmail && (
@@ -90,19 +93,19 @@ export default function Profile({
 
                   <PasswordInput
                     id="current_password"
+                    {...fieldError('current_password', errors.current_password, 'current-password-hint')}
                     name="current_password"
                     className="block w-full"
                     required
                     autoComplete="current-password"
                     placeholder="Current password"
-                    aria-describedby="current-password-hint"
                   />
 
                   <p id="current-password-hint" className="text-muted-foreground text-xs">
                     Another email address takes your password. The old address gets an email about it, and the new one a
                     link to verify it. Until you open that, the rest of the admin stays closed.
                   </p>
-                  <InputError message={errors.current_password} />
+                  <InputError field="current_password" message={errors.current_password} />
                 </div>
               )}
 

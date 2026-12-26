@@ -2,6 +2,7 @@
 import { Form, Head } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 import InputError from '@/components/shared/form/input-error';
+import { fieldError } from '@/lib/field-error';
 import TextLink from '@/components/auth/text-link';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
@@ -24,6 +25,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 <Label htmlFor="email">Email address</Label>
                 <Input
                   id="email"
+                  {...fieldError('email', errors.email)}
                   type="email"
                   name="email"
                   autoComplete="off"
@@ -31,7 +33,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                   placeholder="email@example.com"
                 />
 
-                <InputError message={errors.email} />
+                <InputError field="email" message={errors.email} />
               </div>
 
               <div className="flex items-center justify-start">

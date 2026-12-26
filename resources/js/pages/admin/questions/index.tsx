@@ -1,4 +1,5 @@
 import InputError from '@/components/shared/form/input-error';
+import { fieldError } from '@/lib/field-error';
 import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
@@ -89,6 +90,7 @@ function AnswerForm({
             <Label htmlFor={id}>Answer</Label>
             <LimitedTextarea
               id={id}
+              {...fieldError(id, errors.answer ?? errors.version, `${id}-outcome`)}
               name="answer"
               rows={5}
               required
@@ -96,10 +98,9 @@ function AnswerForm({
               maxLength={maxLength}
               lang={question.locale}
               defaultValue={question.answer ?? ''}
-              aria-describedby={`${id}-outcome`}
               className="min-h-20 resize-y"
             />
-            <InputError message={errors.answer ?? errors.version} />
+            <InputError field={id} message={errors.answer ?? errors.version} />
             <p id={`${id}-outcome`} className="text-muted-foreground text-xs">
               {errors.version && question.email
                 ? "The newer answer has probably gone to the asker by email. This one is emailed only if that couldn't be sent."
@@ -145,25 +146,38 @@ function EditForm({ question, maxLength, onDone }: { question: AdminQuestion; ma
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor={id('name')}>Name (optional)</Label>
-              <Input id={id('name')} name="name" defaultValue={question.name ?? ''} maxLength={80} />
-              <InputError message={errors.name} />
+              <Input
+                id={id('name')}
+                {...fieldError(id('name'), errors.name)}
+                name="name"
+                defaultValue={question.name ?? ''}
+                maxLength={80}
+              />
+              <InputError field={id('name')} message={errors.name} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor={id('locale')}>Language</Label>
-              <select id={id('locale')} name="locale" defaultValue={question.locale} className={selectClass}>
+              <select
+                id={id('locale')}
+                {...fieldError(id('locale'), errors.locale)}
+                name="locale"
+                defaultValue={question.locale}
+                className={selectClass}
+              >
                 {Object.entries(LANGUAGES).map(([value, label]) => (
                   <option key={value} value={value}>
                     {label}
                   </option>
                 ))}
               </select>
-              <InputError message={errors.locale} />
+              <InputError field={id('locale')} message={errors.locale} />
             </div>
           </div>
           <div className="grid gap-2">
             <Label htmlFor={id('body')}>Question</Label>
             <LimitedTextarea
               id={id('body')}
+              {...fieldError(id('body'), errors.body)}
               name="body"
               rows={3}
               required
@@ -171,7 +185,7 @@ function EditForm({ question, maxLength, onDone }: { question: AdminQuestion; ma
               defaultValue={question.body}
               className="min-h-20 resize-y"
             />
-            <InputError message={errors.body} />
+            <InputError field={id('body')} message={errors.body} />
           </div>
           <div className="flex items-center justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={onDone}>

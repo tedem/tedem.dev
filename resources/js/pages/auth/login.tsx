@@ -1,6 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
 import { useState } from 'react';
 import InputError from '@/components/shared/form/input-error';
+import { fieldError } from '@/lib/field-error';
 import PasswordInput from '@/components/shared/form/password-input';
 import TextLink from '@/components/auth/text-link';
 import { Button } from '@/ui/button';
@@ -37,6 +38,7 @@ export default function Login({ status, canResetPassword, registerUrl }: Props) 
                 <Label htmlFor="email">Email address</Label>
                 <Input
                   id="email"
+                  {...fieldError('email', errors.email)}
                   type="email"
                   name="email"
                   required
@@ -45,7 +47,7 @@ export default function Login({ status, canResetPassword, registerUrl }: Props) 
                   autoComplete="email"
                   placeholder="email@example.com"
                 />
-                <InputError message={errors.email} />
+                <InputError field="email" message={errors.email} />
               </div>
 
               <div className="grid gap-2">
@@ -59,13 +61,14 @@ export default function Login({ status, canResetPassword, registerUrl }: Props) 
                 </div>
                 <PasswordInput
                   id="password"
+                  {...fieldError('password', errors.password)}
                   name="password"
                   required
                   tabIndex={2}
                   autoComplete="current-password"
                   placeholder="Password"
                 />
-                <InputError message={errors.password} />
+                <InputError field="password" message={errors.password} />
               </div>
 
               <div className="flex items-center gap-2">

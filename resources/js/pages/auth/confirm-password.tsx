@@ -1,5 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/shared/form/input-error';
+import { fieldError } from '@/lib/field-error';
 import PasswordInput from '@/components/shared/form/password-input';
 import { Button } from '@/ui/button';
 import { Label } from '@/ui/label';
@@ -35,13 +36,14 @@ export default function ConfirmPassword({ hasPasskeys }: { hasPasskeys: boolean 
               <Label htmlFor="password">Password</Label>
               <PasswordInput
                 id="password"
+                {...fieldError('password', errors.password)}
                 name="password"
                 placeholder="Password"
                 autoComplete="current-password"
                 autoFocus
               />
 
-              <InputError message={errors.password} />
+              <InputError field="password" message={errors.password} />
             </div>
 
             <div className="flex items-center">
