@@ -66,15 +66,15 @@ const rise = (order = 0) => ({
   style: { animationDelay: `${order * 70}ms` } as CSSProperties,
 });
 
-function Spinner() {
+function Spinner({ playing }: { playing: boolean }) {
   const stopped = useMotionStopped();
   const [frame, setFrame] = useState(0);
 
   useEffect(() => {
-    if (stopped) return;
+    if (stopped || !playing) return;
     const timer = setInterval(() => setFrame((value) => (value + 1) % FRAMES.length), 80);
     return () => clearInterval(timer);
-  }, [stopped]);
+  }, [stopped, playing]);
 
   return <span className="text-(color:--term-yellow)">{FRAMES[frame]}</span>;
 }
@@ -125,7 +125,7 @@ const Cursor = ({ waiting = false }: { waiting?: boolean }) => (
 );
 
 /** A commit on the screen: the command as typed so far, then what Solo says. */
-function Commit({ second, stage: at, typed }: Omit<Moment, 'ms'>) {
+function Commit({ second, stage: at, typed, playing }: Omit<Moment, 'ms'> & { playing: boolean }) {
   const command = commandFor(second ? PASSED : REFUSED).slice(0, typed);
   const stage = at === 'clearing' ? 'done' : at;
 
@@ -159,7 +159,7 @@ function Commit({ second, stage: at, typed }: Omit<Moment, 'ms'>) {
             <span className="text-(color:--term-dim)">{VERSION}</span>
           </p>
           {stage === 'staged' ? (
-            <Row mark={<Spinner />} title="Staged files" order={1} />
+            <Row mark={<Spinner playing={playing} />} title="Staged files" order={1} />
           ) : (
             <Row mark={good} title="Staged files" order={1}>
               2 commands, {second ? '1.2s' : '1.3s'}
@@ -281,8 +281,9 @@ export function SoloCheck({ className }: { className?: string }) {
             second={false}
             stage={moment.second ? 'done' : moment.stage}
             typed={moment.second ? Infinity : moment.typed}
+            playing={playing}
           />
-          {moment.second && <Commit key="second" second stage={moment.stage} typed={moment.typed} />}
+          {moment.second && <Commit key="second" second stage={moment.stage} typed={moment.typed} playing={playing} />}
         </div>
       </div>
     </div>
