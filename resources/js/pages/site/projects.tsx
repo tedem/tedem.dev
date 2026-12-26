@@ -433,7 +433,10 @@ function RepositoryCard({ repository }: { repository: GitHubRepository }) {
               aria-hidden="true"
             />
           </span>
-          <span className="text-muted-foreground text-sm/6 text-pretty">
+          <span
+            lang={repository.description ? 'en' : undefined}
+            className="text-muted-foreground text-sm/6 text-pretty"
+          >
             {repository.description ?? t.projects.noDescription}
           </span>
           <span className="text-muted-foreground mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-4 text-xs font-medium tabular-nums">
@@ -503,7 +506,10 @@ function RepositoryRow({ repository }: { repository: GitHubRepository }) {
         <span className="min-w-0 grow basis-28 text-base/6 font-medium tracking-[-0.015em] wrap-anywhere">
           {repository.name}
         </span>
-        <span className="text-muted-foreground line-clamp-2 text-sm/6 text-pretty max-md:order-last max-md:basis-full">
+        <span
+          lang={repository.description ? 'en' : undefined}
+          className="text-muted-foreground line-clamp-2 text-sm/6 text-pretty max-md:order-last max-md:basis-full"
+        >
           {repository.description ?? t.projects.noDescription}
         </span>
         <span className="text-muted-foreground flex flex-col items-end text-xs/5 font-medium tabular-nums">

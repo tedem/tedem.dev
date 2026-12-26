@@ -110,7 +110,10 @@ export function RepositoryCell({ repository }: { repository: GitHubRepository })
           <RepositoryIcon />
           <span className="min-w-0 break-words">{repository.name}</span>
         </span>
-        <span className="text-muted-foreground mt-2 line-clamp-3 text-sm/6 text-pretty">
+        <span
+          lang={repository.description ? 'en' : undefined}
+          className="text-muted-foreground mt-2 line-clamp-3 text-sm/6 text-pretty"
+        >
           {repository.description ?? t.projects.noDescription}
         </span>
         <span className="sr-only">{t.common.opensInNewTab}</span>
