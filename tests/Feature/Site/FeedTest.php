@@ -34,6 +34,11 @@ test('the feed is an Atom document', function (): void {
         ->and((string) $xml->author->name)->toBe(config('app.owner'));
 });
 
+test('each language has a feed of its own name', function (): void {
+    expect((string) feed('feed')->title)->toBe('Yazılar - '.config('app.name'))
+        ->and((string) feed('en.feed')->title)->toBe('Posts - '.config('app.name'));
+});
+
 test('each language lists only its own published posts, newest first', function (): void {
     $older = Post::factory()->create(['published_at' => now()->subDays(3)]);
     $newer = Post::factory()->create(['published_at' => now()->subDay()]);

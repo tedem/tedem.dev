@@ -19,6 +19,9 @@ final class FeedController extends Controller
 {
     private const int LIMIT = 20;
 
+    /** What the posts page is called: Someone who follows both languages has to tell them apart. */
+    private const array TITLES = ['tr' => 'Yazılar', 'en' => 'Posts'];
+
     /** Keep in step with posts.description in resources/js/i18n/messages. */
     private const array SUBTITLES = [
         'tr' => 'Bir şeyler üretirken fark ettiklerim ve daha net bir yol arayışım üzerine kısa notlar.',
@@ -47,7 +50,7 @@ final class FeedController extends Controller
         $xml->writeAttribute('xml:lang', $locale->value);
 
         $xml->writeElement('id', route($locale->route('posts')));
-        $xml->writeElement('title', (string) config('app.name'));
+        $xml->writeElement('title', self::TITLES[$locale->value].' - '.config('app.name'));
         $xml->writeElement('subtitle', self::SUBTITLES[$locale->value]);
         $this->link($xml, route($locale->route('feed')), 'self', 'application/atom+xml');
         $this->link($xml, route($locale->route('posts')), 'alternate', 'text/html');

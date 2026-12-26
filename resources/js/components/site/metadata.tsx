@@ -114,7 +114,7 @@ export default function Metadata({
         head-key="feed"
         rel="alternate"
         type="application/atom+xml"
-        title={name}
+        title={`${t.nav.posts} - ${name}`}
         href={new URL(routes.feed().url, appUrl).toString()}
       />
       {translations && (
