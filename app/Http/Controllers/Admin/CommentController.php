@@ -6,11 +6,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Comment;
+use App\Rules\ReachableEmail;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -86,7 +88,14 @@ final class CommentController extends Controller
     {
         $comment->update($request->validate([
             'author_name' => ['required', 'string', 'max:80'],
-            'author_email' => ['required', 'string', 'email', 'max:255'],
+            'author_email' => [
+                'required',
+                'string',
+                'email',
+                // An older comment may have an address that isn't taken anymore; the rest of it can still be corrected.
+                Rule::when($request->input('author_email') !== $comment->author_email, [new ReachableEmail]),
+                'max:255',
+            ],
             'body' => ['required', 'string', 'min:2', 'max:'.Comment::MAX_LENGTH],
         ]));
 

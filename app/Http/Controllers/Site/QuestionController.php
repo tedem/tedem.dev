@@ -8,6 +8,7 @@ use App\Concerns\ThanksSenders;
 use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Models\Question;
+use App\Rules\ReachableEmail;
 use App\Support\ClientNetwork;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -67,8 +68,8 @@ final class QuestionController extends Controller
             'color' => ['required', 'string', Rule::in(Question::COLORS)],
             'name' => ['nullable', 'string', 'max:80'],
             'is_private' => ['required', 'boolean'],
-            // A private answer has nowhere else to go. The dot is asked for as on the contact form.
-            'email' => ['nullable', 'required_if_accepted:is_private', 'string', 'email', 'regex:/\.[^\s@.]{2,}$/', 'max:255'],
+            // A private answer has nowhere else to go.
+            'email' => ['nullable', 'required_if_accepted:is_private', 'string', 'email', new ReachableEmail, 'max:255'],
         ]);
 
         $this->throttle($request);

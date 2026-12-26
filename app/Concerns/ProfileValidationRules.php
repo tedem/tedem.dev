@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Concerns;
 
 use App\Models\User;
+use App\Rules\ReachableEmail;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Unique;
@@ -45,6 +46,7 @@ trait ProfileValidationRules
             'required',
             'string',
             'email',
+            new ReachableEmail,
             'max:255',
             $userId === null
                 ? Rule::unique(User::class)

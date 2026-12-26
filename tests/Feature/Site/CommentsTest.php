@@ -97,6 +97,8 @@ test('a comment needs a name, a valid email address, and a body', function (arra
     'no name' => [['author_name' => ''], 'author_name'],
     'long name' => [['author_name' => str_repeat('a', 81)], 'author_name'],
     'bad email' => [['author_email' => 'not-an-email'], 'author_email'],
+    'email without a full domain' => [['author_email' => 'ada@example'], 'author_email'],
+    'email with a Turkish letter before the @' => [['author_email' => 'ayşe@example.com'], 'author_email'],
     'empty body' => [['body' => ''], 'body'],
     'long body' => [['body' => str_repeat('a', Comment::MAX_LENGTH + 1)], 'body'],
 ]);

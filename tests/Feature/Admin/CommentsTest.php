@@ -128,6 +128,17 @@ test('a corrected comment still needs a name, an email, and some text', function
         ->assertSessionHasErrors(['author_name', 'author_email', 'body']);
 });
 
+test('an unreachable address stays with an older comment but is not taken anew', function (): void {
+    $comment = Comment::factory()->create(['author_email' => 'ada@example']);
+    $correct = fn (string $email) => $this->actingAs(User::factory()->admin()->create())
+        ->patch(route('admin.comments.update', $comment), ['author_name' => 'Ada', 'author_email' => $email, 'body' => 'Corrected.']);
+
+    $correct('ada@example')->assertSessionHasNoErrors();
+    expect($comment->refresh()->body)->toBe('Corrected.');
+
+    $correct('ayşe@example.com')->assertSessionHasErrors('author_email');
+});
+
 test('the list is paged, 50 to a page, and says where it stands', function (): void {
     Comment::factory()->count(51)->create();
 

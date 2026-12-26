@@ -12,6 +12,7 @@ use App\Mail\ConfirmReleaseRequest;
 use App\Models\ProjectStage;
 use App\Models\ReleaseSubscriber;
 use App\Models\WorkshopNote;
+use App\Rules\ReachableEmail;
 use App\Support\ClientNetwork;
 use App\Support\ReleaseRequest;
 use Illuminate\Http\RedirectResponse;
@@ -77,8 +78,7 @@ final class WorkshopController extends Controller
 
         $validated = $request->validate([
             'project' => ['required', 'string', Rule::in(ProjectStage::upcoming())],
-            // The dot is asked for as on the contact form.
-            'email' => ['required', 'string', 'email', 'regex:/\.[^\s@.]{2,}$/', 'max:255'],
+            'email' => ['required', 'string', 'email', new ReachableEmail, 'max:255'],
         ]);
 
         $this->throttle($request);

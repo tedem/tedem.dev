@@ -9,6 +9,7 @@ use App\Enums\Locale;
 use App\Enums\WelcomePlatform;
 use App\Http\Controllers\Controller;
 use App\Mail\ContactMessage;
+use App\Rules\ReachableEmail;
 use App\Support\ClientNetwork;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,8 +65,7 @@ final class ContactController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
-            // `email` alone takes "name@gmail", which no reply can reach; the form asks for a dot too.
-            'email' => ['required', 'string', 'email', 'regex:/\.[^\s@.]{2,}$/', 'max:255'],
+            'email' => ['required', 'string', 'email', new ReachableEmail, 'max:255'],
             'topic' => ['required', 'string', Rule::in(self::TOPICS)],
             'message' => ['required', 'string', 'min:10', 'max:'.self::MAX_LENGTH],
             // Sent from a welcome page (WelcomeController): the platform its sender came from.

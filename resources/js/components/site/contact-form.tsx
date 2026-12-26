@@ -19,6 +19,7 @@ import { EMAIL } from '@/content/profile';
 import { useEarlyForm } from '@/hooks/use-early-form';
 import { useMessages, useRoutes } from '@/i18n';
 import { launchConfetti } from '@/lib/confetti';
+import { EMAIL_SHAPE } from '@/lib/email';
 import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import { router, useForm } from '@inertiajs/react';
@@ -43,8 +44,6 @@ const TOPICS = ['web', 'mobile', 'game', 'desktop', 'cad', 'other'] as const sat
 const MIN_LENGTH = 10;
 const MAX_LENGTH = 5000;
 
-/** Close to what the server accepts; it has the last word. */
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** Something was written, but not yet what the server takes. Empty fields wait for sending. */
 function isUnfinished(field: 'email' | 'message', value: string, starters: readonly Starter[]) {
   const text = value.trim();

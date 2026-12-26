@@ -8,6 +8,7 @@ import { Checkbox } from '@/ui/checkbox';
 import { useEarlyForm } from '@/hooks/use-early-form';
 import { useMessages, useRoutes } from '@/i18n';
 import { launchConfetti } from '@/lib/confetti';
+import { EMAIL_SHAPE } from '@/lib/email';
 import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import type { NoteColor } from '@/types';
@@ -25,9 +26,6 @@ import { Fragment, type Ref, useEffect, useId, useImperativeHandle, useRef, useS
 /** Keep these in step with App\Models\Question. */
 const MIN_LENGTH = 5;
 const MAX_LENGTH = 500;
-
-/** Close to what the server accepts; it has the last word. */
-const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** Keep in step with QuestionController::HONEYPOT; meaningless on purpose, see comments.tsx. */
 const HONEYPOT = 'hp_field';

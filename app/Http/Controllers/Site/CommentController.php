@@ -8,6 +8,7 @@ use App\Concerns\ThanksSenders;
 use App\Http\Controllers\Controller;
 use App\Models\Comment;
 use App\Models\Post;
+use App\Rules\ReachableEmail;
 use App\Support\ClientNetwork;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,7 +56,7 @@ final class CommentController extends Controller
         try {
             $validated = $request->validate([
                 'author_name' => ['required', 'string', 'max:80'],
-                'author_email' => ['required', 'string', 'email', 'max:255'],
+                'author_email' => ['required', 'string', 'email', new ReachableEmail, 'max:255'],
                 'body' => ['required', 'string', 'min:2', 'max:'.Comment::MAX_LENGTH],
                 // Replies go one level deep, to an approved comment on the same post.
                 'parent_id' => [
