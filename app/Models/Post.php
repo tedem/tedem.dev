@@ -34,6 +34,7 @@ use Override;
  * @property string $description
  * @property string $body
  * @property CarbonImmutable|null $published_at
+ * @property CarbonImmutable|null $revised_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Comment> $comments
@@ -178,15 +179,17 @@ final class Post extends Model
     }
 
     /**
-     * The day the post last changed after it went out, or null if it hasn't. A post written
-     * as a draft and published later has an earlier updated_at; that isn't an update.
+     * The day the post's text last changed while it was on the site, or null if it hasn't since
+     * the day it's dated. updated_at can't tell: It moves with a new slug or date too, and a post
+     * entered with a date in the past has a later one from the start. What changes while the post
+     * is taken down doesn't count: It goes out again with the date it's given then.
      */
     public function revisedOn(): ?string
     {
-        $updated = $this->updated_at?->toDateString();
+        $revised = $this->revised_at?->toDateString();
         $published = $this->published_at?->toDateString();
 
-        return $updated !== null && $published !== null && $updated > $published ? $updated : null;
+        return $revised !== null && $published !== null && $revised > $published ? $revised : null;
     }
 
     /**
@@ -212,6 +215,14 @@ final class Post extends Model
     {
         self::creating(function (self $post): void {
             $post->public_id ??= self::newPublicId();
+        });
+
+        self::updating(function (self $post): void {
+            $published = $post->getOriginal('published_at');
+
+            if ($published instanceof CarbonImmutable && $published->isPast() && $post->isDirty(['title', 'description', 'body'])) {
+                $post->revised_at = CarbonImmutable::now();
+            }
         });
 
         // Its share image carries the title and the description, so it goes with the post.
@@ -255,6 +266,7 @@ final class Post extends Model
         return [
             'locale' => Locale::class,
             'published_at' => 'immutable_datetime',
+            'revised_at' => 'immutable_datetime',
             'reads' => 'integer',
         ];
     }

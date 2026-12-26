@@ -69,7 +69,7 @@ final class PostController extends Controller
             'post' => [
                 ...$post->toSummary(),
                 'publishedTime' => $post->published_at?->toAtomString(),
-                'updatedTime' => $post->revisedOn() === null ? null : $post->updated_at?->toAtomString(),
+                'updatedTime' => $post->revisedOn() === null ? null : $post->revised_at?->toAtomString(),
                 'html' => $post->html(),
                 'outline' => $post->outline(),
                 'stats' => $post->stats(),

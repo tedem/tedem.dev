@@ -113,15 +113,15 @@ final class FeedController extends Controller
     }
 
     /**
-     * When the post last changed. A draft saved before it went out has an earlier
-     * updated_at; the post itself only exists from its publication.
+     * When the post's text last changed on the site. One with a new date since then
+     * counts from that date.
      */
     private function updated(Post $post): CarbonImmutable
     {
         /** @var CarbonImmutable $published */
         $published = $post->published_at;
 
-        return $post->updated_at !== null && $post->updated_at->greaterThan($published) ? $post->updated_at : $published;
+        return $post->revised_at !== null && $post->revised_at->greaterThan($published) ? $post->revised_at : $published;
     }
 
     private function link(XMLWriter $xml, string $href, string $rel, string $type): void

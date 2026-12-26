@@ -121,12 +121,12 @@ test('the home page shows the three latest posts', function (): void {
         ->assertInertia(fn (Assert $page): Assert => $page->has('latestPosts', 3));
 });
 
-test('the sitemap lists published posts with their last change', function (): void {
+test('the sitemap lists published posts with their date', function (): void {
     $post = Post::factory()->create(['slug' => 'in-sitemap']);
     Post::factory()->draft()->create(['slug' => 'not-in-sitemap']);
 
     $this->get(route('sitemap'))
-        ->assertSee('<loc>'.$post->url().'</loc><lastmod>'.$post->updated_at?->toDateString().'</lastmod>', false)
+        ->assertSee('<loc>'.$post->url().'</loc><lastmod>'.$post->published_at?->toDateString().'</lastmod>', false)
         ->assertDontSee('not-in-sitemap');
 });
 
@@ -167,12 +167,31 @@ test('a post page counts words, characters, and parts of the post', function ():
 
 test('a post shows an update only when it changed after it went out', function (string $updated, ?string $shown): void {
     $post = Post::factory()->create(['published_at' => '2026-11-20 09:00:00']);
-    Post::query()->whereKey($post->id)->toBase()->update(['updated_at' => $updated]);
+    Post::query()->whereKey($post->id)->toBase()->update(['revised_at' => $updated]);
 
     $this->get($post->url())->assertInertia(fn (Assert $page): Assert => $page->where('post.updatedAt', $shown));
     $this->get(route('sitemap'))->assertSee('<lastmod>'.($shown ?? '2026-11-20').'</lastmod>', false);
 })->with([
-    'written as a draft the day before' => ['2026-11-19 18:00:00', null],
+    'dated anew since' => ['2026-11-19 18:00:00', null],
     'edited the same day' => ['2026-11-20 15:00:00', null],
     'edited a day later' => ['2026-11-21 10:00:00', '2026-11-21'],
 ]);
+
+test('only a new text on the site counts as an update', function (): void {
+    $this->travelTo('2026-11-20 09:00:00');
+    $draft = Post::factory()->draft()->create();
+    $backdated = Post::factory()->create(['published_at' => '2026-10-01 09:00:00']);
+
+    $this->travelTo('2026-11-22 09:00:00');
+    $draft->update(['body' => 'Rewritten before it went out.', 'published_at' => '2026-10-01 09:00:00']);
+    $backdated->update(['slug' => 'another', 'published_at' => '2026-10-02 09:00:00']);
+
+    expect($draft->revisedOn())->toBeNull()
+        ->and($backdated->revisedOn())->toBeNull();
+
+    $draft->update(['body' => 'Rewritten on the site.']);
+    expect($draft->fresh()?->revisedOn())->toBe('2026-11-22');
+
+    $draft->update(['published_at' => '2026-11-22 09:00:00']);
+    expect($draft->fresh()?->revisedOn())->toBeNull();
+});

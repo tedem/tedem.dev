@@ -106,14 +106,14 @@ test('a reader that has the feed already gets no second copy until it changes', 
 
 test('an entry is updated only by changes after it went out', function (string $updated, string $shown): void {
     $post = Post::factory()->create(['published_at' => '2026-11-20 09:00:00']);
-    Post::query()->whereKey($post->id)->toBase()->update(['updated_at' => $updated]);
+    Post::query()->whereKey($post->id)->toBase()->update(['revised_at' => $updated]);
 
     $xml = feed('feed');
 
     expect((string) $xml->xpath('a:entry')[0]->updated)->toBe(atom($shown))
         ->and((string) $xml->updated)->toBe(atom($shown));
 })->with([
-    'written as a draft the day before' => ['2026-11-19 18:00:00', '2026-11-20 09:00:00'],
+    'dated anew since' => ['2026-11-19 18:00:00', '2026-11-20 09:00:00'],
     'edited later' => ['2026-11-21 10:00:00', '2026-11-21 10:00:00'],
 ]);
 
