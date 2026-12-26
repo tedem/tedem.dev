@@ -8,12 +8,13 @@ import { Terminal } from '@/components/site/terminal';
 import Header, { TabBar } from '@/layouts/site/header';
 import Footer from '@/layouts/site/footer';
 import { useLocale, useMessages } from '@/i18n';
+import { useDocumentLanguage } from '@/hooks/use-document-language';
 import { useLiveFavicon } from '@/hooks/use-live-favicon';
 import { useOwnerTime } from '@/hooks/use-owner-time';
 import { whenSettled } from '@/lib/settled';
 import { cn } from '@/lib/utils';
 import { usePage } from '@inertiajs/react';
-import { useEffect, useLayoutEffect } from 'react';
+import { useLayoutEffect } from 'react';
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   const locale = useLocale();
@@ -24,10 +25,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
   // A green square on the tab's icon while the owner is at the desk.
   useLiveFavicon(phase);
 
-  // The server sets <html lang> on the first load; client visits between languages update it here.
-  useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
+  useDocumentLanguage(locale);
 
   // A new page starts at its top at once. The smooth scrolling is for links within a page: Here
   // it would glide through the new text from as far down as the last page was.

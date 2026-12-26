@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import BrandMark from '@/components/shared/brand-mark';
 import { WORDMARK } from '@/content/profile';
 import { useConnectionErrors } from '@/hooks/use-connection-errors';
+import { useDocumentLanguage } from '@/hooks/use-document-language';
 import { useFocusRefusedField } from '@/hooks/use-focus-refused-field';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
@@ -11,6 +12,7 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
   const [offline, setOffline] = useState(false);
   useConnectionErrors(() => setOffline(true));
   useFocusRefusedField();
+  useDocumentLanguage('en');
   useEffect(
     () =>
       router.on('start', ({ detail }) => {

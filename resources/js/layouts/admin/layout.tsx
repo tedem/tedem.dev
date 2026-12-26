@@ -1,6 +1,7 @@
 import { HalfWrittenGuard } from '@/components/admin/unsaved-changes';
 import { toast, Toaster } from '@/ui/toast';
 import { useConnectionErrors } from '@/hooks/use-connection-errors';
+import { useDocumentLanguage } from '@/hooks/use-document-language';
 import { useFocusRefusedField } from '@/hooks/use-focus-refused-field';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import { useFreshPages } from '@/hooks/use-fresh-pages';
@@ -21,6 +22,7 @@ export default function AdminLayout({
   useConnectionErrors(toast.error);
   useFreshPages();
   useFocusRefusedField();
+  useDocumentLanguage('en');
 
   return (
     <>
