@@ -1,6 +1,6 @@
 // Before Inertia, so it hears of Back and Forward first.
 import '@/lib/back-guard';
-import { createInertiaApp, router } from '@inertiajs/react';
+import { createInertiaApp } from '@inertiajs/react';
 import { TooltipProvider } from '@/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import { forgetWithoutConsent } from '@/lib/preference-storage';
@@ -89,26 +89,7 @@ void createInertiaApp({
 // This will set light / dark mode on load...
 initializeTheme();
 
-// Inertia looks up the #fragment as the URL spells it, so a heading with Turkish letters
-// (#kullan%C4%B1m) isn't found, and the page jumps to the top: when a page opens with it, and
-// when a "#" link on the page is followed (Inertia resets the scroll on that popstate). Look it
-// up decoded once Inertia has had its turn; the page's smooth scrolling carries it there.
-// Plain ASCII fragments are left to Inertia.
-function scrollToEncodedFragment() {
-  const hash = window.location.hash.slice(1);
-  let id: string;
-  try {
-    id = decodeURIComponent(hash);
-  } catch {
-    return;
-  }
-  if (id === hash) return;
-  setTimeout(() => document.getElementById(id)?.scrollIntoView());
-}
-
 if (typeof window !== 'undefined') {
   forgetWithoutConsent();
   shareSignOut();
-  router.on('navigate', scrollToEncodedFragment);
-  window.addEventListener('hashchange', scrollToEncodedFragment);
 }
