@@ -11,7 +11,7 @@ The [shared contributing rules](https://github.com/tedem/.github/blob/main/CONTR
 
 - **pre-commit:** looks for secrets, conflict markers, debug leftovers, whitespace, clashing file names, large files, a missing lock file, and a made-up author's address, and checks the writing style of Markdown and text files. Then it formats the staged files and runs Rector and Pint on the PHP ones.
 - **commit-msg:** checks the message
-- **pre-push:** stops a push that rewrites `main`, looks for merges, unfinished or unsigned commits, and refused messages, then runs PHPStan, TypeScript, and the tests
+- **pre-push:** stops a push that rewrites `main`, looks for merges, unfinished or unsigned commits, and refused messages, then runs PHPStan, TypeScript, the tests, and a build
 
 ## Commit messages
 

@@ -51,7 +51,7 @@ Set `REGISTRATION_ENABLED=true` in `.env` to open sign-up at `/admin/register`; 
 | `npm run check`         | Vite+ lint and formatting              |
 | `npm run types:check`   | TypeScript                             |
 
-Git hooks, run by [Solo](https://github.com/tedem/solo) and set in `solo.config.js`, run them for you: formatting and Rector on commit, commit message rules, then static analysis and tests before every push.
+Git hooks, run by [Solo](https://github.com/tedem/solo) and set in `solo.config.js`, run them for you: formatting and Rector on commit, commit message rules, then static analysis, tests, and a build before every push.
 
 ## Contributing
 

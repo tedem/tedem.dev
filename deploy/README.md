@@ -104,7 +104,8 @@ Each file starts with a comment on what it does and where it goes.
 
 New versions go out from GitHub: Push to `main`, then run `php artisan deploy:update` on the
 server ([Updating](#updating)). Tests aren't run on the server: The pre-push hook runs them
-on your machine before `main` reaches GitHub.
+on your machine before `main` reaches GitHub, and builds the assets once, so a build that fails
+does so there and not while the site is down.
 
 ## Before you start
 

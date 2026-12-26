@@ -56,8 +56,9 @@ export default defineConfig({
   },
 
   // Checks that are too slow for every commit but must pass before code leaves this machine:
-  // static analysis (PHP and TypeScript) and the test suite.
-  prePush: ['composer types:check', 'npm run types:check', 'php artisan test --compact'],
+  // static analysis (PHP and TypeScript), the test suite, and the build, which would otherwise fail
+  // for the first time on the server, with the site in maintenance mode.
+  prePush: ['composer types:check', 'npm run types:check', 'php artisan test --compact', 'npm run build:ssr'],
 
   // Pushes go straight to `main`, which the server pulls from: Its history is never rewritten,
   // and has no merges, unfinished commits, unsigned commits, or refused messages.
