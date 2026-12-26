@@ -24,7 +24,7 @@ final class AddSecurityHeaders
      * Browser features the site never uses. Passkeys (WebAuthn) and the clipboard are
      * used, so `publickey-credentials-*` and `clipboard-write` are left alone.
      */
-    private const string PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()';
+    private const string PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(), payment=(), usb=()';
 
     /**
      * @param  Closure(Request): (Response)  $next

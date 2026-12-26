@@ -26,6 +26,8 @@ test('the permissions policy leaves passkeys and the clipboard allowed', functio
     expect($policy)
         ->toContain('camera=()')
         ->not->toContain('publickey-credentials')
+        // Browsers that don't know a feature warn about it on every page.
+        ->not->toContain('browsing-topics')
         ->not->toContain('clipboard');
 });
 
