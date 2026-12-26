@@ -50,3 +50,13 @@ test('it refuses an email that already has an account', function (): void {
 
     expect(User::query()->count())->toBe(1);
 });
+
+test('an address in capitals can sign in', function (): void {
+    $this->artisan('admin:create', ['--name' => 'Owner', '--email' => 'Owner@Example.com'])
+        ->expectsQuestion('Password', 'a-long-password')
+        ->expectsQuestion('Password again', 'a-long-password')
+        ->assertSuccessful();
+
+    $this->post(route('login.store'), ['email' => 'Owner@Example.com', 'password' => 'a-long-password']);
+    $this->assertAuthenticated();
+});
