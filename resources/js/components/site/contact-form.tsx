@@ -296,7 +296,9 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
     setRefusals((count) => count + 1);
     // Once the errors are on the page: the first field that needs another look.
     requestAnimationFrame(() =>
-      letter.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus({ preventScroll: false }),
+      letter.current
+        ?.querySelector<HTMLElement>('fieldset[aria-invalid=true] input, [aria-invalid=true]:not(fieldset)')
+        ?.focus({ preventScroll: false }),
     );
   };
 
@@ -424,7 +426,12 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
         </div>
 
         {/* Native radios, drawn as chips: Arrow keys move between them as usual. */}
-        <fieldset aria-describedby={errors.topic ? `${id}-topic-error` : undefined}>
+        <fieldset
+          role="radiogroup"
+          aria-invalid={errors.topic ? true : undefined}
+          aria-describedby={errors.topic ? `${id}-topic-error` : undefined}
+          className="group/topics"
+        >
           <legend className="text-sm font-medium">{copy.topic}</legend>
           {/* One row only where the card itself is wide enough for every name; the page's width doesn't
               tell, as the card shares it with the column beside it from lg. */}
@@ -445,7 +452,6 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
                         write('topic', option);
                         playSound('click');
                       }}
-                      aria-invalid={errors.topic ? true : undefined}
                       className="peer sr-only"
                     />
                     <span
@@ -454,7 +460,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
                         'before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-(--tint-deep) before:to-[color-mix(in_oklab,var(--tint-deep)_72%,var(--tint))] before:opacity-0 before:transition-opacity before:duration-300',
                         'group-hover/topic:border-(--tint) group-hover/topic:shadow-[0_14px_30px_-14px_var(--tint)] motion-safe:group-hover/topic:-translate-y-1',
                         'peer-checked:border-transparent peer-checked:text-white peer-checked:shadow-[0_16px_36px_-14px_var(--tint)] peer-checked:before:opacity-100',
-                        'peer-aria-invalid:border-destructive',
+                        'group-aria-invalid/topics:border-destructive',
                         'peer-focus-visible:ring-ring peer-focus-visible:ring-offset-background peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2',
                       )}
                     >
