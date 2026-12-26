@@ -588,6 +588,35 @@ function useEdgeFades(box: React.RefObject<HTMLElement | null>) {
 }
 
 /**
+ * Keeps the current section's link in view in a box that scrolls on its own, clear of its
+ * fades. Moves the box alone, never the page, and only when the section changes.
+ */
+function useActiveInView(box: React.RefObject<HTMLElement | null>, active: string | undefined) {
+  useEffect(
+    // Once settled: Until then, the current section is the one where the last page was scrolled to.
+    () =>
+      whenSettled(() => {
+        const element = box.current;
+        const link = element?.querySelector('[aria-current="location"]');
+        if (!element || !link) return;
+
+        const frame = element.getBoundingClientRect();
+        const { top, bottom } = link.getBoundingClientRect();
+        const above = top - (frame.top + FADE);
+        const below = bottom - (frame.bottom - FADE);
+        const distance = above < 0 ? above : below > 0 ? below : 0;
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // Also when the link is in view: That stops a glide still on its way to another one.
+        element.scrollTo({
+          top: element.scrollTop + distance,
+          behavior: still || distance === 0 ? 'instant' : 'smooth',
+        });
+      }),
+    [box, active],
+  );
+}
+
+/**
  * Beside the text on wide screens: contents with the progress under them, the author with
  * sharing, and the feed. Pinned under the site header; when it's taller than the window it
  * scrolls on its own and fades out where there's more. A control focused with the keyboard
@@ -602,6 +631,7 @@ function Sidebar({ post, text, url }: { post: Post; text: React.RefObject<HTMLEl
   const hasOutline = post.outline.length >= MIN_OUTLINE;
 
   useEdgeFades(box);
+  useActiveInView(box, active);
 
   return (
     <aside aria-label={t.posts.aboutPost} className="hidden lg:block lg:pr-8 print:hidden">
