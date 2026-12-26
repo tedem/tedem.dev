@@ -2117,7 +2117,7 @@ html.dark:has(.admin-root) {
 /*
  * The contact form (components/site/contact-letter.tsx). Its color is a registered property,
  * so the whole letter glides from one topic's to the next; `--lit` (0 to 1) is how much of it
- * is filled in.
+ * is filled in, and `--play` holds its light still while nobody sees it.
  */
 @property --tint {
   syntax: '<color>';
@@ -2150,6 +2150,7 @@ html.dark:has(.admin-root) {
 
   @media (prefers-reduced-motion: no-preference) {
     animation: letter-drift 18s ease-in-out infinite alternate;
+    animation-play-state: var(--play);
   }
 }
 
@@ -2178,6 +2179,7 @@ html.dark:has(.admin-root) {
 
   @media (prefers-reduced-motion: no-preference) {
     animation: letter-rim 7s linear infinite;
+    animation-play-state: var(--play);
   }
 }
 

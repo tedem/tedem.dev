@@ -1,3 +1,4 @@
+import { useOnScreen } from '@/hooks/use-on-screen';
 import { cn } from '@/lib/utils';
 import {
   AppWindow,
@@ -9,7 +10,7 @@ import {
   Smartphone,
   Sparkles,
 } from 'lucide-react';
-import type { ComponentProps, CSSProperties, ReactNode, Ref } from 'react';
+import { type ComponentProps, type CSSProperties, type ReactNode, type Ref, useRef } from 'react';
 
 /*
  * What makes the contact form (contact-form.tsx) a letter: the light behind it and on its
@@ -40,20 +41,23 @@ export function letterColors(topic: Topic | ''): CSSProperties {
 /**
  * The light: two slow clouds, one under the pointer (`--x`, `--y`), and a line of light that
  * runs around the edge. Fills the card, which must be positioned, isolated, and clip; its
- * corners are the card's (app.css) less the border it lies within.
+ * corners are the card's (app.css) less the border it lies within. It moves only while on screen.
  */
 export function LetterLight({ progress, ref }: { progress: number; ref?: Ref<HTMLDivElement> }) {
+  const edge = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(edge);
+
   return (
     <div
       ref={ref}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 -z-10 rounded-[calc(1.75rem-1px)]"
-      style={{ '--lit': progress } as CSSProperties}
+      style={{ '--lit': progress, '--play': onScreen ? 'running' : 'paused' } as CSSProperties}
     >
       <div className="letter-cloud absolute -top-40 -right-24 size-120 rounded-full" />
       <div className="letter-cloud absolute -bottom-52 -left-32 size-120 rounded-full [animation-delay:-9s]" />
       <div className="letter-pointer absolute inset-0" />
-      <div className="letter-rim absolute inset-0 rounded-[inherit]" />
+      <div ref={edge} className="letter-rim absolute inset-0 rounded-[inherit]" />
     </div>
   );
 }
