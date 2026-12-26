@@ -95,7 +95,7 @@ export default function Login({ status, canResetPassword, registerUrl }: Props) 
         )}
       </Form>
 
-      {status && <div className="text-center text-sm font-medium text-green-600">{status}</div>}
+      {status && <div className="text-center text-sm font-medium text-green-700 dark:text-green-400">{status}</div>}
     </>
   );
 }

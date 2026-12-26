@@ -15,7 +15,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
     <>
       <Head title="Forgot password" />
 
-      {status && <div className="text-center text-sm font-medium text-green-600">{status}</div>}
+      {status && <div className="text-center text-sm font-medium text-green-700 dark:text-green-400">{status}</div>}
 
       <div className="flex flex-col gap-6">
         <Form {...email.form()} className="flex flex-col gap-6">

@@ -9,7 +9,7 @@ export default function InputError({
   ...props
 }: HTMLAttributes<HTMLParagraphElement> & { message?: string; field?: string }) {
   return message ? (
-    <p id={field && `${field}-error`} {...props} className={cn('text-sm text-red-600 dark:text-red-400', className)}>
+    <p id={field && `${field}-error`} {...props} className={cn('text-destructive text-sm', className)}>
       {message}
     </p>
   ) : null;

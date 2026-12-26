@@ -13,7 +13,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
       <Head title="Email verification" />
 
       {status === 'verification-link-sent' && (
-        <div className="text-center text-sm font-medium text-green-600">
+        <div className="text-center text-sm font-medium text-green-700 dark:text-green-400">
           A new verification link has been sent to your email address.
         </div>
       )}
