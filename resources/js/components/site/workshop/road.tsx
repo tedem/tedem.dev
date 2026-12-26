@@ -20,7 +20,8 @@ const STOPS: Record<Stage, { color: string; y: number }> = {
   design: { color: '#ec4899', y: 180 },
   build: { color: '#8b5cf6', y: 280 },
   polish: { color: '#0ea5e9', y: 180 },
-  live: { color: '#10b981', y: 180 },
+  // Higher than the others: Nothing travels above it, and what is out needs up to three rows below.
+  live: { color: '#10b981', y: 120 },
 };
 
 export const STAGES = Object.keys(STOPS) as Stage[];
