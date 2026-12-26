@@ -56,8 +56,8 @@ function TwoFactorSetupStep({
         <AlertError errors={errors} />
       ) : (
         <>
-          <div className="mx-auto flex max-w-md overflow-hidden">
-            <div className="border-border mx-auto aspect-square w-64 rounded-lg border">
+          <div className="flex max-w-full overflow-hidden">
+            <div className="border-border mx-auto aspect-square w-64 max-w-full rounded-lg border">
               <div className="z-10 flex h-full w-full items-center justify-center p-4">
                 {qrCodeSvg ? (
                   <div
@@ -270,7 +270,7 @@ export default function TwoFactorSetupModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader className="flex items-center justify-center">
           <GridScanIcon />
           <DialogTitle>{modalConfig.title}</DialogTitle>
