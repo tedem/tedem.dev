@@ -30,7 +30,7 @@ import {
   VolumeOff,
   type LucideIcon,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 /* -------------------------------------------------------------------------- */
 /* Content                                                                    */
@@ -186,9 +186,14 @@ function SoundSwitch() {
   );
 }
 
-/** The terminal (components/site/terminal.tsx); ⌘K / Ctrl+K opens it too. */
+const isApple = () => /mac|iphone|ipad/i.test(navigator.platform);
+const never = () => () => {};
+
+/** The terminal (components/site/terminal.tsx); ⌘K, or Ctrl+K where there's no ⌘ key, opens it too. */
 function TerminalButton() {
   const t = useMessages();
+  // The server can't tell, so its page says ⌘K until the scripts run.
+  const apple = useSyncExternalStore(never, isApple, () => true);
 
   return (
     <button
@@ -199,7 +204,7 @@ function TerminalButton() {
       className={cn(control, 'gap-2 px-3')}
     >
       <SquareTerminal className="size-4" aria-hidden="true" />
-      <Kbd className="max-md:hidden">⌘K</Kbd>
+      <Kbd className="max-md:hidden">{apple ? '⌘K' : 'Ctrl K'}</Kbd>
     </button>
   );
 }
