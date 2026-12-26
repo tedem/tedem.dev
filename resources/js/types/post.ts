@@ -71,7 +71,8 @@ export type AdminComment = {
   isOwner: boolean;
   createdAt: string;
   approvedAt: string | null;
-  post: { title: string; url: string };
+  /** `url`: its page, or its editor while it isn't on the site. */
+  post: { title: string; url: string; isPublished: boolean };
   parent: { name: string; excerpt: string } | null;
 };
 

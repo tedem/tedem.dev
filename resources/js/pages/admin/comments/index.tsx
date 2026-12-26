@@ -200,6 +200,7 @@ function CommentCard({ comment, maxLength }: { comment: AdminComment; maxLength:
             className="hover:text-foreground mt-1 flex items-center justify-end gap-1.5"
           >
             {comment.post.title}
+            {!comment.post.isPublished && ' (not on the site)'}
             <ExternalLink className="size-3" aria-hidden="true" />
             <span className="sr-only">(opens in a new tab)</span>
           </a>

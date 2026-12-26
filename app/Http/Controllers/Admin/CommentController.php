@@ -60,7 +60,11 @@ final class CommentController extends Controller
                 'approvedAt' => $comment->approved_at?->toIso8601String(),
                 'post' => [
                     'title' => $comment->post->title,
-                    'url' => $comment->post->url().'#comment-'.$comment->id,
+                    // Off the site, a post has no page to show: It's taken down, or waits for its date.
+                    'url' => $comment->post->isPublished()
+                        ? $comment->post->url().'#comment-'.$comment->id
+                        : route('admin.posts.edit', $comment->post),
+                    'isPublished' => $comment->post->isPublished(),
                 ],
                 'parent' => $comment->parent === null ? null : [
                     'name' => $comment->parent->author_name,

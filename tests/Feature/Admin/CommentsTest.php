@@ -169,3 +169,14 @@ test('a page past the end goes to the last page that has comments', function ():
         ->get(route('admin.comments.index', ['status' => 'approved', 'page' => 4]))
         ->assertRedirect(route('admin.comments.index', ['status' => 'approved']));
 });
+
+test('a comment links to its post, or to the editor while the post is off the site', function (): void {
+    $comment = Comment::factory()->create();
+    $this->actingAs(User::factory()->admin()->create());
+    $seen = fn () => $this->get(route('admin.comments.index', ['status' => 'all']))->inertiaProps('comments.0.post');
+
+    expect($seen())->url->toBe($comment->post->url().'#comment-'.$comment->id)->isPublished->toBeTrue();
+
+    $comment->post->update(['published_at' => null]);
+    expect($seen())->url->toBe(route('admin.posts.edit', $comment->post))->isPublished->toBeFalse();
+});
