@@ -154,7 +154,7 @@ test('a message needs a name, an email address, a known topic, and a few words',
 
     $this->post(route('contact.store'), validMessage($overrides))->assertSessionHasErrors($field);
 
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
 })->with([
     'no name' => [['name' => ''], 'name'],
     'bad email' => [['email' => 'not-an-email'], 'email'],
@@ -172,7 +172,7 @@ test('a filled honeypot looks sent but mails nothing', function (): void {
         ->assertRedirect()
         ->assertSessionHasNoErrors();
 
-    Mail::assertNothingSent();
+    Mail::assertNothingOutgoing();
     Log::shouldHaveReceived('warning')->once();
 });
 
