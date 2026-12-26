@@ -25,6 +25,7 @@ const tr: Messages = {
   language: { label: 'Dil' },
 
   common: {
+    number: (count) => count.toLocaleString('tr-TR'),
     opensInNewTab: '(yeni sekmede açılır)',
     /** A link was followed, and nothing answered. */
     offline: 'Siteye ulaşılamadı. Bağlantını kontrol edip tekrar dene.',

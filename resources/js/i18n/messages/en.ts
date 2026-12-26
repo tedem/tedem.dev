@@ -7,7 +7,7 @@
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
 /** 3 -> "three", 14 -> "14": Zero through nine are spelled out in running text. */
-export const inWords = (count: number) => WORDS[count] ?? count.toLocaleString('en-US');
+const inWords = (count: number) => WORDS[count] ?? count.toLocaleString('en-US');
 
 /** The same at the start of a text: "Three". */
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -35,6 +35,8 @@ const en = {
   language: { label: 'Language' },
 
   common: {
+    /** A number in running text, as the language writes it there. */
+    number: inWords,
     opensInNewTab: '(opens in a new tab)',
     /** A link was followed, and nothing answered. */
     offline: "Couldn't reach the site. Check your connection and try again.",

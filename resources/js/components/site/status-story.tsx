@@ -2,8 +2,7 @@ import BrandMark from '@/components/shared/brand-mark';
 import LinkedText from '@/components/shared/linked-text';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/dialog';
 import { mailtoWithSubject, WORDMARK } from '@/content/profile';
-import { type Locale, useLocale, useMessages } from '@/i18n';
-import { inWords } from '@/i18n/messages/en';
+import { type Locale, type Messages, useLocale, useMessages } from '@/i18n';
 import { readPreference, writePreference } from '@/lib/preference-storage';
 import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
@@ -77,7 +76,7 @@ function writeSeen(ids: number[]) {
 }
 
 /** "three hours ago" in the page's language. */
-function ago(iso: string | null, locale: Locale, now: number) {
+function ago(iso: string | null, locale: Locale, now: number, t: Messages) {
   if (!iso) return '';
   const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'long' });
   const minutes = Math.round((new Date(iso).getTime() - now) / 60_000);
@@ -86,9 +85,7 @@ function ago(iso: string | null, locale: Locale, now: number) {
       ? format.formatToParts(minutes, 'minute')
       : format.formatToParts(Math.round(minutes / 60), 'hour');
 
-  return parts
-    .map(({ type, value }) => (type === 'integer' && locale === 'en' ? inWords(Number(value)) : value))
-    .join('');
+  return parts.map(({ type, value }) => (type === 'integer' ? t.common.number(Number(value)) : value)).join('');
 }
 
 const control =
@@ -196,7 +193,7 @@ export function StatusStory({
       {children({
         start,
         hasNew,
-        label: `${hasNew ? t.status.openNew : t.status.open} · ${now === null ? t.status.count(statuses.length) : ago(latest.createdAt, locale, now)}`,
+        label: `${hasNew ? t.status.openNew : t.status.open} · ${now === null ? t.status.count(statuses.length) : ago(latest.createdAt, locale, now, t)}`,
       })}
 
       <Dialog backCloses open={open} onOpenChange={setOpen}>
@@ -262,7 +259,7 @@ export function StatusStory({
               <p className="text-sm font-medium">{WORDMARK}</p>
               {current && now !== null && (
                 <time dateTime={current.createdAt ?? undefined} className="text-xs text-white/60">
-                  {ago(current.createdAt, locale, now)}
+                  {ago(current.createdAt, locale, now, t)}
                 </time>
               )}
             </div>

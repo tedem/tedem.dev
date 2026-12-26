@@ -1,5 +1,4 @@
-import en, { type Messages } from '@/i18n/messages/en';
-import tr from '@/i18n/messages/tr';
+import type { Messages } from '@/i18n/messages/en';
 import * as routesTr from '@/routes';
 import * as routesEn from '@/routes/en';
 import { show as showEn } from '@/routes/en/posts';
@@ -36,7 +35,18 @@ export const LOCALES: Record<Locale, { label: string; intl: string; og: string }
   en: { label: 'English', intl: 'en-US', og: 'en_US' },
 };
 
-const MESSAGES: Record<Locale, Messages> = { tr, en };
+/** Each language in a file of its own, so that a page brings only the one it's in. */
+const MESSAGE_FILES: Record<Locale, () => Promise<{ default: Messages }>> = {
+  tr: () => import('@/i18n/messages/tr'),
+  en: () => import('@/i18n/messages/en'),
+};
+
+const loadedMessages: Partial<Record<Locale, Messages>> = {};
+
+/** Fetches a language's copy. app.tsx waits for it before it shows a page, so useMessages() can count on it. */
+export async function loadMessages(locale: Locale) {
+  loadedMessages[locale] ??= (await MESSAGE_FILES[locale]()).default;
+}
 
 type SiteRoutes = {
   home: () => { url: string };
@@ -109,7 +119,7 @@ export function useLocale(): Locale {
 
 /** The copy of the current page's language. */
 export function useMessages(): Messages {
-  return MESSAGES[useLocale()];
+  return loadedMessages[useLocale()]!;
 }
 
 /** Route helpers for the public pages, in the current page's language. */

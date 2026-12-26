@@ -3,6 +3,7 @@ import '@/lib/back-guard';
 import { createInertiaApp } from '@inertiajs/react';
 import { TooltipProvider } from '@/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
+import { DEFAULT_LOCALE, loadMessages } from '@/i18n';
 import { trackFollowedVisits } from '@/lib/followed-visit';
 import { forgetWithoutConsent } from '@/lib/preference-storage';
 import { shareSignOut } from '@/lib/shared-sign-out';
@@ -57,17 +58,19 @@ void createInertiaApp({
   title: (title) => (title ? `${title} - ${appName}` : appName),
   // Pages are grouped by area (pages/site, pages/admin, pages/auth); the folder picks the layout.
   // Admin and auth layouts load with their pages, so visitors to the site never download them.
-  resolve: async (name) => {
-    const [page] = await Promise.all([
+  // So does the copy of the page's language, the only one it brings.
+  resolve: async (name, page) => {
+    const [module] = await Promise.all([
       pages[`./pages/${name}.tsx`]?.(),
+      loadMessages(page?.props.locale ?? DEFAULT_LOCALE),
       ...layoutsFor(name).map(async (key) => {
         loadedLayouts[key] ??= (await layoutModules[key]()).default;
       }),
     ]);
 
-    if (!page) throw new Error(`Page not found: ${name}`);
+    if (!module) throw new Error(`Page not found: ${name}`);
 
-    return page.default;
+    return module.default;
   },
   layout: (name) => {
     const layouts = layoutsFor(name).map((key) => loadedLayouts[key]!);
