@@ -521,6 +521,28 @@ Leave these off:
   and the share images; pages stay `DYNAMIC`.
 - **HSTS**: The app sends the header (`AddSecurityHeaders`); both would send it twice.
 
+Two more, once, against someone who takes the domain's name without touching the server:
+
+- **DNSSEC**, so nobody can answer for the domain with other addresses: **DNS → Settings →
+  Enable DNSSEC**. With a domain registered elsewhere, copy the DS record that Cloudflare shows
+  to the registrar; with Cloudflare as the registrar, it does that itself. Before you ever
+  move the nameservers away, turn it off and wait a day: With an old DS record, the domain
+  stops resolving.
+- **CAA**, so only the certificate authorities in use may issue for the domain. Under
+  **DNS → Records**, add a CAA record for `tedem.dev` with the tag **Only allow specific
+  hostnames** and the value `letsencrypt.org` (the server's own certificate). Cloudflare adds
+  the ones its edge certificates need by itself; the check below shows them.
+
+Check both an hour later; neither answer is empty, and `letsencrypt.org` is in the second:
+
+```bash
+dig +short DS tedem.dev
+```
+
+```bash
+dig +short CAA tedem.dev
+```
+
 The privacy policy (`resources/js/i18n/legal/`, Turkish and English) names Cloudflare and
 what it does for the site. If Cloudflare starts doing more (a setting above, a new feature),
 update both languages and their `updated` date.
