@@ -115,3 +115,9 @@ test('without a database, a page that needs none says so, and the log gets one e
 
     Exceptions::assertReportedCount(1);
 })->with(['/', '/posts', '/en/missing-page']);
+
+test('the uptime check fails without a database', function (): void {
+    $this->get('/up')->assertOk();
+
+    withoutDatabase(fn () => $this->get('/up')->assertInternalServerError());
+});
