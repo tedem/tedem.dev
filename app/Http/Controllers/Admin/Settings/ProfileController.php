@@ -29,6 +29,8 @@ final class ProfileController extends Controller
         return Inertia::render('admin/settings/profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            // Without another one, nobody can manage the site: Deleting the account says so first.
+            'isOnlyAdmin' => $request->user()?->is_admin === true && User::query()->where('is_admin', true)->count() === 1,
         ]);
     }
 

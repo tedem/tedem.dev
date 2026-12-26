@@ -17,7 +17,15 @@ type PageProps = {
   auth: Auth;
 };
 
-export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) {
+export default function Profile({
+  mustVerifyEmail,
+  isOnlyAdmin,
+  status,
+}: {
+  mustVerifyEmail: boolean;
+  isOnlyAdmin: boolean;
+  status?: string;
+}) {
   // The form has its own errors; these are those of the link that sends the verification again.
   const { auth, errors: pageErrors } = usePage<PageProps>().props;
   const [email, setEmail] = useState(auth.user.email);
@@ -130,7 +138,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
         </Form>
       </SettingsSection>
 
-      <DeleteUser />
+      <DeleteUser isOnlyAdmin={isOnlyAdmin} />
     </>
   );
 }

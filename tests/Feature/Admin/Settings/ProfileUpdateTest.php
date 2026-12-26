@@ -198,6 +198,17 @@ test('the new address gets a link to verify it', function (): void {
     Notification::assertSentTo($user, VerifyEmail::class);
 });
 
+test('the last admin is told before deleting the account', function (): void {
+    $admin = User::factory()->admin()->create();
+    $only = fn (User $user) => $this->actingAs($user)->get(route('admin.profile.edit'))->inertiaProps('isOnlyAdmin');
+
+    expect($only($admin))->toBeTrue()
+        ->and($only(User::factory()->create()))->toBeFalse();
+
+    User::factory()->admin()->create();
+    expect($only($admin))->toBeFalse();
+});
+
 test("replies stay the owner's when the account is deleted", function (): void {
     $admin = User::factory()->admin()->create();
     $comment = Comment::factory()->create();

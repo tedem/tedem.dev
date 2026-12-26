@@ -16,7 +16,7 @@ import {
 } from '@/ui/dialog';
 import { Label } from '@/ui/label';
 
-export default function DeleteUser() {
+export default function DeleteUser({ isOnlyAdmin }: { isOnlyAdmin: boolean }) {
   const passwordInput = useRef<HTMLInputElement>(null);
 
   return (
@@ -40,6 +40,12 @@ export default function DeleteUser() {
             <DialogDescription asChild>
               <div className="-mt-4 grid gap-4 leading-6 text-pretty">
                 <p>The account and its passkeys are deleted for good. Enter your password to confirm.</p>
+                {isOnlyAdmin && (
+                  <p className="text-destructive font-medium">
+                    This is the only admin account. Without it, nobody can manage the site until you create another one
+                    on the server.
+                  </p>
+                )}
               </div>
             </DialogDescription>
 
