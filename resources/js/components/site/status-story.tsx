@@ -283,15 +283,17 @@ export function StatusStory({
 
           {/* The text is sized to the screen too, so the longest status fits a phone held sideways. */}
           <div className="relative flex min-h-0 flex-1 items-center px-[min(2rem,8vw)]">
-            {current && (
-              <p
-                key={current.id}
-                aria-live="polite"
-                className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 relative w-full text-[min(1.5rem,5.2dvh,6.4vw)]/[1.3] font-medium tracking-[-0.03em] text-balance break-words whitespace-pre-line duration-500"
-              >
-                {current.body}
-              </p>
-            )}
+            {/* The box stays while the text in it changes, which is what gets read out. */}
+            <div aria-live="polite" className="relative w-full">
+              {current && (
+                <p
+                  key={current.id}
+                  className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 text-[min(1.5rem,5.2dvh,6.4vw)]/[1.3] font-medium tracking-[-0.03em] text-balance break-words whitespace-pre-line duration-500"
+                >
+                  {current.body}
+                </p>
+              )}
+            </div>
 
             {/* Tap zones over the card: The left third goes back, the rest goes on. A long
                 press pauses: no context menu (Android) and no touch gestures (touch-none), so
