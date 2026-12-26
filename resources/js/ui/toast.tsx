@@ -1,4 +1,4 @@
-import { CircleCheckIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon } from 'lucide-react';
+import { CircleCheckIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon, XIcon } from 'lucide-react';
 import { Toast as ToastPrimitive } from 'radix-ui';
 import { useSyncExternalStore } from 'react';
 import type { FlashToast } from '@/types/ui';
@@ -12,7 +12,8 @@ let next = 1;
 const listeners = new Set<() => void>();
 
 function push(message: string, tone: Tone): void {
-  notes = [...notes, { id: next++, message, tone }];
+  // One that is still there and says the same makes room for the new one.
+  notes = [...notes.filter((note) => note.message !== message || note.tone !== tone), { id: next++, message, tone }];
   listeners.forEach((listener) => listener());
 }
 
@@ -27,7 +28,7 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** A short note in the corner that leaves by itself: "Profile updated.", "Could not save." */
+/** A short note in the corner that leaves by itself, unless it's an error: "Profile updated.", "Could not save." */
 export const toast = {
   success: (message: string) => push(message, 'success'),
   info: (message: string) => push(message, 'info'),
@@ -44,7 +45,8 @@ const ICONS = {
 
 /**
  * Where the notes appear, bottom right: Render it once in a layout. Each note stays four
- * seconds, longer while the pointer is on it, and can be swiped away to the right.
+ * seconds, longer while the pointer is on it, and can be swiped away to the right. An error stays
+ * until it's closed: It says what went wrong, and what to do about it.
  */
 export function Toaster() {
   const list = useSyncExternalStore(
@@ -63,6 +65,7 @@ export function Toaster() {
             key={note.id}
             data-slot="toast"
             data-type={note.tone}
+            duration={note.tone === 'error' ? Infinity : undefined}
             onOpenChange={(open) => !open && dismiss(note.id)}
             className="border-border bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-full data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-full data-[swipe=end]:animate-out data-[swipe=end]:fade-out-0 flex w-full items-center gap-2 rounded-lg border p-4 [font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,'Helvetica_Neue',Arial,'Noto_Sans',sans-serif,'Apple_Color_Emoji','Segoe_UI_Emoji','Segoe_UI_Symbol','Noto_Color_Emoji'] text-sm wrap-anywhere shadow-[0px_4px_12px_rgba(0,0,0,0.1)] outline-none focus-visible:shadow-[0px_4px_12px_rgba(0,0,0,0.1),0_0_0_2px_rgba(0,0,0,0.2)] data-[state=closed]:duration-400 data-[state=open]:duration-400 data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)"
           >
@@ -70,6 +73,14 @@ export function Toaster() {
               <Icon className="size-4" />
             </span>
             <ToastPrimitive.Title className="leading-normal font-medium">{note.message}</ToastPrimitive.Title>
+            {note.tone === 'error' && (
+              <ToastPrimitive.Close
+                aria-label="Close"
+                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring touch-hit ml-auto shrink-0 rounded-sm outline-none focus-visible:ring-2"
+              >
+                <XIcon className="size-4" aria-hidden="true" />
+              </ToastPrimitive.Close>
+            )}
           </ToastPrimitive.Root>
         );
       })}
