@@ -87,6 +87,8 @@ export default function Metadata({
     pageType,
     aboutOwner: pageType === 'ContactPage' || path === routes.home().url,
     article,
+    parents:
+      pageType === 'BlogPosting' ? [{ name: t.nav.posts, url: new URL(routes.posts().url, appUrl).toString() }] : [],
     products: products.map((product) => ({
       key: product.key,
       name: product.name,

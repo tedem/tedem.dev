@@ -48,6 +48,8 @@ type SchemaInput = {
   aboutOwner?: boolean;
   /** Required for a BlogPosting. */
   article?: ArticleDates;
+  /** The pages above this one, from the top down. */
+  parents?: readonly { name: string; url: string }[];
   /** The products a page lists (/projects): Each becomes a node, the page an ItemList of them. */
   products?: readonly ProductSchema[];
 };
@@ -64,6 +66,7 @@ export function buildSchema({
   pageType,
   aboutOwner = false,
   article,
+  parents = [],
   products = [],
 }: SchemaInput) {
   const root = new URL('/', appUrl).toString();
@@ -146,7 +149,21 @@ export function buildSchema({
         }
       : page;
 
-  return { '@context': 'https://schema.org', '@graph': [website, person, listedPage, ...productNodes] };
+  const breadcrumb = {
+    '@type': 'BreadcrumbList',
+    '@id': `${canonical}#breadcrumb`,
+    itemListElement: [...parents, { name: title, url: canonical }].map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [website, person, listedPage, ...(parents.length > 0 ? [breadcrumb] : []), ...productNodes],
+  };
 }
 
 /**
