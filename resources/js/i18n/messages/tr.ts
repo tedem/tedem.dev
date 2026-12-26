@@ -335,8 +335,8 @@ const tr: Messages = {
       defter: {
         short: "KOBİ'ler için CRM, ön muhasebe ve stoku tek panelde toplar.",
         summary:
-          "KOBİ'ler için CRM, ön muhasebe ve stok tek panelde: müşteriler, teklifler, faturalar ve depodaki ürünler; e-Fatura, e-Arşiv ve e-İrsaliye dâhil.",
-        tags: ['CRM', 'Ön muhasebe', 'e-Fatura'],
+          "KOBİ'ler için CRM, ön muhasebe ve stok tek panelde: müşteriler, teklifler, faturalar ve depodaki ürünler. Beta süresince ücretsiz; e-Fatura, e-Arşiv ve e-İrsaliye gönderimi lansmanla açılacak.",
+        tags: ['CRM', 'Ön muhasebe', 'Stok'],
       },
       alpine: {
         short: 'MyBB ve Flarum forumlarına modern ve ücretsiz bir tema sunar.',

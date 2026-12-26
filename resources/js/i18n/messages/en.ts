@@ -344,8 +344,8 @@ const en = {
       defter: {
         short: 'Brings CRM, bookkeeping, and stock together in one panel for small businesses.',
         summary:
-          "CRM, bookkeeping, and stock for small businesses in one panel: customers, quotes, invoices, and what's in the warehouse, with e-Invoice, e-Archive, and e-Despatch built in.",
-        tags: ['CRM', 'Bookkeeping', 'e-Invoicing'],
+          "CRM, bookkeeping, and stock for small businesses in one panel: customers, quotes, invoices, and what's in the warehouse. Free during the beta; sending e-Invoice, e-Archive, and e-Despatch documents starts with the launch.",
+        tags: ['CRM', 'Bookkeeping', 'Stock'],
       },
       alpine: {
         short: 'Gives MyBB and Flarum forums a modern theme, free of charge.',
