@@ -81,6 +81,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::post('workshop/projects/{project}/announcement', AnnounceReleaseController::class)->name('workshop.announce');
             Route::delete('workshop/subscribers/{subscriber}', [ReleaseSubscriberController::class, 'destroy'])->name('workshop.subscribers.destroy');
             Route::post('workshop/notes', [WorkshopNoteController::class, 'store'])->name('workshop.notes.store');
+            Route::put('workshop/notes/{note}', [WorkshopNoteController::class, 'update'])->name('workshop.notes.update');
             Route::delete('workshop/notes/{note}', [WorkshopNoteController::class, 'destroy'])->name('workshop.notes.destroy');
         });
     });

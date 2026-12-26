@@ -195,3 +195,21 @@ test('an incomplete note is refused', function (array $overrides, string $field)
     'unknown project' => [['project' => 'nothing'], 'project'],
     'a day to come' => [['noted_on' => '2999-01-01'], 'noted_on'],
 ]);
+
+test('a note can be corrected', function (): void {
+    $note = WorkshopNote::factory()->create();
+    $correct = fn (array $data) => $this->put(route('admin.workshop.notes.update', $note), [
+        'project' => 'solo', 'body_tr' => 'Düzeltildi.', 'body_en' => 'Corrected.', 'noted_on' => '2026-12-01', ...$data,
+    ]);
+
+    $correct([])->assertRedirect(route('login'));
+    $this->actingAs(User::factory()->create());
+    $correct([])->assertForbidden();
+
+    $this->actingAs(User::factory()->admin()->create());
+    $correct([])->assertSessionHasNoErrors();
+    expect($note->fresh())->project->toBe(Project::Solo)->body_tr->toBe('Düzeltildi.')->noted_on->toDateString()->toBe('2026-12-01');
+
+    // Named as on the page, not as in the database.
+    $correct(['body_tr' => ''])->assertSessionHasErrors(['body_tr' => 'The Turkish text field is required.']);
+});

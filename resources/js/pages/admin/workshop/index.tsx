@@ -5,13 +5,15 @@ import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
+import { selectClass } from '@/ui/select-class';
 import { useDates } from '@/hooks/use-dates';
 import { announce, index, update } from '@/routes/admin/workshop';
-import { destroy, store } from '@/routes/admin/workshop/notes';
+import { destroy, store, update as correct } from '@/routes/admin/workshop/notes';
 import { destroy as unsubscribe } from '@/routes/admin/workshop/subscribers';
 import type { AdminWorkshopNote, AdminWorkshopProject, Stage } from '@/types';
+import { cn } from '@/lib/utils';
 import { Form, Head, router } from '@inertiajs/react';
-import { Plus, Send, Trash2 } from 'lucide-react';
+import { Check, Pencil, Plus, Send, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 /*
@@ -49,9 +51,6 @@ const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'ei
 
 /** A count in a sentence: "three", but "12". */
 const inWords = (count: number) => ONES[count] ?? String(count);
-
-const select =
-  'border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-2 pointer-coarse:text-base';
 
 /** Writes to those who wait for a project, after asking: An email can't be taken back. */
 function Announce({ project, perPress }: { project: AdminWorkshopProject; perPress: number }) {
@@ -139,7 +138,7 @@ function ProjectRow({ project, perPress }: { project: AdminWorkshopProject; perP
             aria-label={`Stage of ${name}`}
             value={stage}
             onChange={(event) => router.put(update(key).url, { stage: event.target.value }, { preserveScroll: true })}
-            className={select}
+            className={selectClass}
           >
             {Object.entries(STAGES).map(([value, label]) => (
               <option key={value} value={value}>
@@ -184,20 +183,29 @@ function ProjectRow({ project, perPress }: { project: AdminWorkshopProject; perP
   );
 }
 
-function NoteForm({ projects, today, maxLength }: Omit<WorkshopPageProps, 'notes' | 'perPress'>) {
+type NoteFormProps = Pick<WorkshopPageProps, 'projects' | 'today' | 'maxLength'> & {
+  /** The note being corrected; without one, the form adds a new one. */
+  note?: AdminWorkshopNote;
+  onDone?: () => void;
+};
+
+function NoteForm({ projects, today, maxLength, note, onDone }: NoteFormProps) {
+  const id = (field: string) => (note ? `note-${note.id}-${field}` : `note-${field}`);
+
   return (
     <Form
-      {...store.form()}
-      resetOnSuccess
+      {...(note ? correct.form(note.id) : store.form())}
+      resetOnSuccess={!note}
+      onSuccess={onDone}
       options={{ preserveScroll: true }}
-      className="card p-gutter flex max-w-2xl flex-col gap-6"
+      className={cn('flex flex-col gap-6', !note && 'card p-gutter max-w-2xl')}
     >
       {({ processing, errors }) => (
         <>
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="grid gap-2">
-              <Label htmlFor="note-project">About</Label>
-              <select id="note-project" name="project" defaultValue="" className={select}>
+              <Label htmlFor={id('project')}>About</Label>
+              <select id={id('project')} name="project" defaultValue={note?.project ?? ''} className={selectClass}>
                 <option value="">This site</option>
                 {projects.map(({ key, name }) => (
                   <option key={key} value={key}>
@@ -208,28 +216,120 @@ function NoteForm({ projects, today, maxLength }: Omit<WorkshopPageProps, 'notes
               <InputError message={errors.project} />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="note-date">Date</Label>
-              <Input id="note-date" name="noted_on" type="date" required max={today} defaultValue={today} />
+              <Label htmlFor={id('date')}>Date</Label>
+              <Input
+                id={id('date')}
+                name="noted_on"
+                type="date"
+                required
+                max={today}
+                defaultValue={note?.date ?? today}
+              />
               <InputError message={errors.noted_on} />
             </div>
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="note-tr">Note (Turkish)</Label>
-            <Input id="note-tr" name="body_tr" lang="tr" required maxLength={maxLength} autoComplete="off" />
+            <Label htmlFor={id('tr')}>Note (Turkish)</Label>
+            <Input
+              id={id('tr')}
+              name="body_tr"
+              lang="tr"
+              required
+              maxLength={maxLength}
+              defaultValue={note?.bodyTr}
+              autoComplete="off"
+            />
             <InputError message={errors.body_tr} />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="note-en">Note (English)</Label>
-            <Input id="note-en" name="body_en" lang="en" required maxLength={maxLength} autoComplete="off" />
+            <Label htmlFor={id('en')}>Note (English)</Label>
+            <Input
+              id={id('en')}
+              name="body_en"
+              lang="en"
+              required
+              maxLength={maxLength}
+              defaultValue={note?.bodyEn}
+              autoComplete="off"
+            />
             <InputError message={errors.body_en} />
           </div>
-          <Button type="submit" disabled={processing} className="self-end">
-            <Plus data-icon="inline-start" aria-hidden="true" />
-            Add note
-          </Button>
+          <div className="flex items-center justify-end gap-2">
+            {note && (
+              <Button type="button" variant="ghost" onClick={onDone}>
+                Cancel
+              </Button>
+            )}
+            <Button type="submit" disabled={processing}>
+              {note ? (
+                <Check data-icon="inline-start" aria-hidden="true" />
+              ) : (
+                <Plus data-icon="inline-start" aria-hidden="true" />
+              )}
+              {note ? 'Save changes' : 'Add note'}
+            </Button>
+          </div>
         </>
       )}
     </Form>
+  );
+}
+
+function NoteRow({
+  note,
+  ...form
+}: Pick<WorkshopPageProps, 'projects' | 'today' | 'maxLength'> & { note: AdminWorkshopNote }) {
+  const [editing, setEditing] = useState(false);
+  const about = form.projects.find(({ key }) => key === note.project)?.name ?? 'This site';
+
+  if (editing) {
+    return (
+      <li className="p-gutter">
+        <NoteForm {...form} note={note} onDone={() => setEditing(false)} />
+      </li>
+    );
+  }
+
+  return (
+    <li className="p-gutter flex items-start gap-4">
+      <div className="min-w-0 flex-1">
+        <p lang="tr" className="text-base/6 font-medium break-words">
+          {note.bodyTr}
+        </p>
+        <p lang="en" className="text-muted-foreground mt-1 text-sm break-words">
+          {note.bodyEn}
+        </p>
+        <p className="text-muted-foreground mt-2 text-xs">
+          {about} · <time dateTime={note.date}>{DATE_FORMAT.format(new Date(`${note.date}T00:00:00Z`))}</time>
+        </p>
+      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label="Edit note"
+        title="Edit"
+        onClick={() => setEditing(true)}
+      >
+        <Pencil aria-hidden="true" />
+      </Button>
+      <ConfirmDelete
+        action={destroy(note.id)}
+        title="Delete this note?"
+        description={
+          <>
+            <p className="text-foreground line-clamp-3">"{note.bodyEn}"</p>
+            <p>It leaves the site at once and is deleted for good. This can't be undone.</p>
+          </>
+        }
+        confirmLabel="Delete note"
+        trigger={
+          <Button type="button" variant="ghost" size="icon-sm" aria-label="Delete note" title="Delete">
+            <Trash2 aria-hidden="true" />
+          </Button>
+        }
+      />
+    </li>
   );
 }
 
@@ -266,36 +366,7 @@ export default function WorkshopIndex({ projects, notes, today, maxLength, perPr
           ) : (
             <ul className="card max-w-2xl divide-y overflow-hidden">
               {notes.map((note) => (
-                <li key={note.id} className="p-gutter flex items-start gap-4">
-                  <div className="min-w-0 flex-1">
-                    <p lang="tr" className="text-base/6 font-medium break-words">
-                      {note.bodyTr}
-                    </p>
-                    <p lang="en" className="text-muted-foreground mt-1 text-sm break-words">
-                      {note.bodyEn}
-                    </p>
-                    <p className="text-muted-foreground mt-2 text-xs">
-                      {note.project ?? 'This site'} ·{' '}
-                      <time dateTime={note.date}>{DATE_FORMAT.format(new Date(`${note.date}T00:00:00Z`))}</time>
-                    </p>
-                  </div>
-                  <ConfirmDelete
-                    action={destroy(note.id)}
-                    title="Delete this note?"
-                    description={
-                      <>
-                        <p className="text-foreground line-clamp-3">"{note.bodyEn}"</p>
-                        <p>It leaves the site at once and is deleted for good. This can't be undone.</p>
-                      </>
-                    }
-                    confirmLabel="Delete note"
-                    trigger={
-                      <Button type="button" variant="ghost" size="icon-sm" aria-label="Delete note" title="Delete">
-                        <Trash2 aria-hidden="true" />
-                      </Button>
-                    }
-                  />
-                </li>
+                <NoteRow key={note.id} note={note} projects={projects} today={today} maxLength={maxLength} />
               ))}
             </ul>
           )}

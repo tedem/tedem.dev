@@ -25,8 +25,8 @@ export type AdminWorkshopProject = {
 /** A journal line in the admin, in both languages. */
 export type AdminWorkshopNote = {
   id: number;
-  /** The project's name; null when it's about this site. */
-  project: string | null;
+  /** Null when it's about this site. */
+  project: FeaturedProjectKey | null;
   bodyTr: string;
   bodyEn: string;
   date: string;

@@ -46,7 +46,7 @@ final class WorkshopController extends Controller
                 ->get()
                 ->map(fn (WorkshopNote $note): array => [
                     'id' => $note->id,
-                    'project' => $note->project?->name,
+                    'project' => $note->project?->value,
                     'bodyTr' => $note->body_tr,
                     'bodyEn' => $note->body_en,
                     'date' => $note->noted_on->toDateString(),
