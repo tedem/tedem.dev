@@ -632,7 +632,7 @@ with the file check. The check comes in through Cloudflare, over HTTP or HTTPS, 
 - Run the checks below.
 
 ```bash
-curl -sI https://tedem.dev/ | grep -iE '^server|cf-ray|content-encoding'
+curl -sI -H 'Accept-Encoding: br' https://tedem.dev/ | grep -iE '^server|cf-ray|content-encoding'
 curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://www.tedem.dev/
 curl -s https://tedem.dev/ | grep -cE 'email-protection|rocket-loader'
 curl -sI https://tedem.dev/admin/login | head -1
@@ -740,7 +740,7 @@ a new migration, or, as a last resort, by restoring a backup ([Backups](#backups
 | ----------- | ------------------------------------------------------------- | --------------------------------------------------------------- |
 | App         | `curl -s -o /dev/null -w '%{http_code}' https://tedem.dev/up` | `/var/www/tedem.dev/storage/logs/laravel-*.log` (14 days)       |
 | SSR         | `systemctl status tedem-ssr`                                  | `journalctl -u tedem-ssr`                                       |
-| PHP-FPM     | `systemctl status php8.6-fpm`                                 | `journalctl -u php8.6-fpm`                                      |
+| PHP-FPM     | `systemctl status php8.6-fpm`                                 | `/var/log/php8.6-fpm.log` (shared by every site)                |
 | nginx       | `systemctl status nginx`                                      | `/var/log/nginx/error.log`, `access.log` (shared by every site) |
 | PostgreSQL  | `systemctl status postgresql`                                 | `/var/log/postgresql/`                                          |
 | Certificate | `sudo certbot certificates`                                   | `/var/log/letsencrypt/`                                         |
