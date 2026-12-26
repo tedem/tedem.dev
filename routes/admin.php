@@ -53,7 +53,10 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
         Route::inertia('settings/appearance', 'admin/settings/appearance')->name('appearance.edit');
 
-        Route::middleware('can:manage-posts')->group(function (): void {
+        // IDs that fit the database's: Anything else is a 404, not a server error.
+        $id = '[0-9]{1,18}';
+
+        Route::middleware('can:manage-posts')->where(array_fill_keys(['post', 'status', 'comment', 'question', 'subscriber', 'note'], $id))->group(function (): void {
             Route::post('posts/preview', PostPreviewController::class)->name('posts.preview');
             Route::resource('posts', PostController::class)->except('show');
             Route::resource('statuses', StatusController::class)->only(['index', 'store', 'destroy']);

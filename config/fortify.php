@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\RequireTextFields;
 use App\Http\Middleware\ThrottleAuthForms;
 use Laravel\Fortify\Features;
 
@@ -104,8 +105,9 @@ return [
     |
     */
 
-    // ThrottleAuthForms rate limits registration and password reset links, which Fortify doesn't.
-    'middleware' => ['web', ThrottleAuthForms::class],
+    // ThrottleAuthForms rate limits the forms that Fortify doesn't; RequireTextFields refuses
+    // input that Fortify stumbles over.
+    'middleware' => ['web', RequireTextFields::class, ThrottleAuthForms::class],
 
     /*
     |--------------------------------------------------------------------------

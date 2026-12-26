@@ -30,7 +30,7 @@ final class PostController extends Controller
     public function index(Request $request): Response
     {
         $status = in_array($request->query('status'), self::STATUSES, true) ? (string) $request->query('status') : 'all';
-        $locale = Locale::tryFrom((string) $request->query('locale'));
+        $locale = is_string($request->query('locale')) ? Locale::tryFrom($request->query('locale')) : null;
 
         $inLocale = fn (): Builder => Post::query()->when($locale, fn (Builder $query, Locale $locale) => $query->inLocale($locale));
 

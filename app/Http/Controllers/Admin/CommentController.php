@@ -9,6 +9,7 @@ use App\Models\Comment;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -34,7 +35,7 @@ final class CommentController extends Controller
             ->when($filter === 'pending', fn ($query) => $query->pending())
             ->when($filter === 'approved', fn ($query) => $query->approved())
             ->latest()
-            ->paginate(self::PER_PAGE)
+            ->paginate(self::PER_PAGE, page: min(Paginator::resolveCurrentPage(), 1_000_000))
             ->withQueryString();
 
         // Past the last page (the last comments there were approved or deleted): Go to the

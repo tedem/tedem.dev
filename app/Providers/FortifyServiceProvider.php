@@ -7,15 +7,18 @@ namespace App\Providers;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Support\ClientNetwork;
+use App\Support\LoginAttempts;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\LoginRateLimiter;
 
 final class FortifyServiceProvider extends ServiceProvider
 {
@@ -25,6 +28,10 @@ final class FortifyServiceProvider extends ServiceProvider
     public function register(): void
     {
         //
+        $this->app->bind(LoginRateLimiter::class, LoginAttempts::class);
+
+        // As in routes/admin.php, for the one route with an ID that a package registers.
+        Route::pattern('passkey', '[0-9]{1,18}');
     }
 
     /**
@@ -60,7 +67,7 @@ final class FortifyServiceProvider extends ServiceProvider
         ]));
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
-            'email' => $request->email,
+            'email' => is_string($request->query('email')) ? $request->query('email') : null,
             'token' => $request->route('token'),
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ]));
@@ -92,7 +99,9 @@ final class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by($request->session()->get('login.id')));
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.ClientNetwork::of($request));
+            // Anything but a text is refused later, by the form's validation.
+            $username = is_string($request->input(Fortify::username())) ? $request->input(Fortify::username()) : '';
+            $throttleKey = Str::transliterate(Str::lower($username).'|'.ClientNetwork::of($request));
 
             return Limit::perMinute(5)->by($throttleKey);
         });
@@ -108,8 +117,12 @@ final class FortifyServiceProvider extends ServiceProvider
         // many addresses one IP can try.
         RateLimiter::for('password-reset', fn (Request $request): Limit => Limit::perMinute(5)->by(ClientNetwork::of($request)));
 
-        RateLimiter::for('passkeys', fn (Request $request) => Limit::perMinute(10)->by(
-            ($request->input('credential.id') ?: $request->session()->getId()).'|'.ClientNetwork::of($request),
-        ));
+        RateLimiter::for('passkeys', function (Request $request) {
+            $credential = $request->input('credential.id');
+
+            return Limit::perMinute(10)->by(
+                (is_string($credential) && $credential !== '' ? $credential : $request->session()->getId()).'|'.ClientNetwork::of($request),
+            );
+        });
     }
 }

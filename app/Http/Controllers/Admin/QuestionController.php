@@ -9,6 +9,7 @@ use App\Models\Question;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -32,7 +33,7 @@ final class QuestionController extends Controller
             ->when($filter === 'answered', fn ($query) => $query->answered())
             ->latest()
             ->latest('id')
-            ->paginate(self::PER_PAGE)
+            ->paginate(self::PER_PAGE, page: min(Paginator::resolveCurrentPage(), 1_000_000))
             ->withQueryString();
 
         // Past the last page (the last questions there were answered or deleted): Go to the
