@@ -596,6 +596,17 @@ function BodyEditor({
           value={body}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={onKeyDown}
+          onInvalid={(event) => {
+            // Hidden behind the preview, it can't show the browser's message about being empty,
+            // and the save would end without a word.
+            if (
+              tab === 'write' ||
+              event.currentTarget.form?.querySelector(':is(input, textarea):invalid') !== event.currentTarget
+            )
+              return;
+            showWrite();
+            requestAnimationFrame(() => textarea.current?.reportValidity());
+          }}
           required
           spellCheck
           lang={lang}
