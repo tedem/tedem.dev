@@ -1,5 +1,5 @@
 import { Form, Head, setLayoutProps } from '@inertiajs/react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import InputError from '@/components/shared/form/input-error';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
@@ -10,6 +10,7 @@ import { store } from '@/routes/two-factor/login';
 export default function TwoFactorChallenge() {
   const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);
   const [code, setCode] = useState<string>('');
+  const codeInput = useRef<HTMLInputElement>(null);
 
   const authConfigContent = useMemo<{
     title: string;
@@ -47,7 +48,14 @@ export default function TwoFactorChallenge() {
       <Head title="Two-factor authentication" />
 
       <div>
-        <Form {...store.form()} className="flex flex-col gap-6" resetOnError resetOnSuccess={!showRecoveryInput}>
+        <Form
+          {...store.form()}
+          className="flex flex-col gap-6"
+          onError={() => {
+            setCode('');
+            codeInput.current?.focus();
+          }}
+        >
           {({ errors, processing, clearErrors }) => (
             <>
               {showRecoveryInput ? (
@@ -65,11 +73,13 @@ export default function TwoFactorChallenge() {
                 <div className="flex flex-col items-center justify-center gap-2 text-center">
                   <div className="flex w-full items-center justify-center">
                     <OtpField
+                      ref={codeInput}
                       name="code"
                       length={OTP_MAX_LENGTH}
                       value={code}
                       onChange={(value) => setCode(value)}
-                      disabled={processing}
+                      // Not disabled, which would take the focus away.
+                      readOnly={processing}
                       autoFocus
                     />
                   </div>

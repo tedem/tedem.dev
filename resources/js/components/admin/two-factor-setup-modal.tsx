@@ -121,16 +121,23 @@ function TwoFactorSetupStep({
 
 function TwoFactorVerificationStep({ onClose, onBack }: { onClose: () => void; onBack: () => void }) {
   const [code, setCode] = useState<string>('');
-  const pinInputContainerRef = useRef<HTMLDivElement>(null);
+  const codeInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setTimeout(() => {
-      pinInputContainerRef.current?.querySelector('input')?.focus();
+      codeInput.current?.focus();
     }, 0);
   }, []);
 
   return (
-    <Form {...confirm.form()} onSuccess={() => onClose()} resetOnError resetOnSuccess>
+    <Form
+      {...confirm.form()}
+      onSuccess={() => onClose()}
+      onError={() => {
+        setCode('');
+        codeInput.current?.focus();
+      }}
+    >
       {({
         processing,
         errors,
@@ -139,14 +146,17 @@ function TwoFactorVerificationStep({ onClose, onBack }: { onClose: () => void; o
         errors?: { confirmTwoFactorAuthentication?: { code?: string } };
       }) => (
         <>
-          <div ref={pinInputContainerRef} className="relative flex w-full flex-col gap-6">
+          <div className="relative flex w-full flex-col gap-6">
             <div className="flex w-full flex-col items-center gap-2">
               <OtpField
+                ref={codeInput}
                 id="otp"
                 name="code"
                 length={OTP_MAX_LENGTH}
+                value={code}
                 onChange={setCode}
-                disabled={processing}
+                // Not disabled, which would take the focus away.
+                readOnly={processing}
                 autoFocus
               />
               <InputError message={errors?.confirmTwoFactorAuthentication?.code} />
