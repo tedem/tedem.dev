@@ -35,7 +35,7 @@ const PIECES = Array.from({ length: COLUMNS * ROWS }, (_, index) => {
  * A picture that comes together once it's seen: Until then it's a blur, then its pieces
  * drift in from around their places, each sharpening as it lands, while the blur behind them
  * clears (`image-piece` and `image-sharpen` in app.css). It plays once, after the file has
- * loaded. Without JavaScript, or for those who prefer less motion, it's a plain picture.
+ * loaded. Without JavaScript, on paper, or for those who prefer less motion, it's a plain picture.
  *
  * `crop`: Below md a wide picture would shrink past reading, so a 4:3 frame shows the part
  * that starts at this point instead, at a fixed scale. A wider phone shows more of it.
@@ -122,12 +122,12 @@ export function AssemblingImage({
             // Grow and settle around the part in view, not the middle of the whole picture.
             crop && 'max-md:origin-(--origin)',
             state === 'waiting' &&
-              'motion-safe:[@media(scripting:enabled)]:scale-110 motion-safe:[@media(scripting:enabled)]:opacity-60 motion-safe:[@media(scripting:enabled)]:blur-xl',
-            state === 'assembling' && 'animate-[image-sharpen_1.9s_ease-in-out_both]',
+              'not-print:motion-safe:[@media(scripting:enabled)]:scale-110 not-print:motion-safe:[@media(scripting:enabled)]:opacity-60 not-print:motion-safe:[@media(scripting:enabled)]:blur-xl',
+            state === 'assembling' && 'not-print:animate-[image-sharpen_1.9s_ease-in-out_both]',
           )}
         />
         {state === 'assembling' && (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 print:hidden">
             {PIECES.map((piece, index) => (
               <span
                 key={index}
