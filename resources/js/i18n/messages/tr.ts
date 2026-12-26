@@ -690,6 +690,8 @@ const tr: Messages = {
       body: (max: number) => `2 ile ${max.toLocaleString('tr-TR')} karakter arasında bir yorum yaz.`,
       parent: 'Bu yoruma artık yanıt verilemiyor.',
       throttled: 'Biraz hızlı gittin. Bir süre sonra tekrar dener misin?',
+      unreachable: 'Siteye ulaşılamadı. Yazdıkların duruyor; bağlantını kontrol edip tekrar dene.',
+      unexpected: 'Yorumun gönderilemedi. Yazdıkların duruyor; biraz sonra tekrar dene.',
     },
     sent: {
       title: 'Teşekkürler, yorumun bana ulaştı.',
