@@ -12,7 +12,7 @@ type State = { failed: boolean; resetKey?: string };
 
 /** Keeps an error in one part of a page from taking the rest along. React logs the error itself. */
 export default class ErrorBoundary extends Component<Props, State> {
-  state: State = { failed: false, resetKey: this.props.resetKey };
+  override state: State = { failed: false, resetKey: this.props.resetKey };
 
   static getDerivedStateFromError(): Partial<State> {
     return { failed: true };
@@ -22,7 +22,7 @@ export default class ErrorBoundary extends Component<Props, State> {
     return resetKey === state.resetKey ? null : { failed: false, resetKey };
   }
 
-  render() {
+  override render() {
     return this.state.failed ? this.props.fallback : this.props.children;
   }
 }
