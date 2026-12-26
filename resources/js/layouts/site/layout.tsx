@@ -2,6 +2,7 @@ import ErrorBoundary from '@/components/shared/error-boundary';
 import { GUTTER, PAGE_BOTTOM, PAGE_TOP } from '@/components/site/container';
 import CookieConsent from '@/components/site/cookie-consent';
 import { sectionTitle } from '@/components/site/section-header';
+import { Notice } from '@/components/site/notice';
 import { Terminal } from '@/components/site/terminal';
 import Header, { TabBar } from '@/layouts/site/header';
 import Footer from '@/layouts/site/footer';
@@ -86,6 +87,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <TabBar />
       <Terminal />
       <CookieConsent />
+      <Notice />
     </div>
   );
 }

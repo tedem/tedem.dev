@@ -36,6 +36,8 @@ const en = {
 
   common: {
     opensInNewTab: '(opens in a new tab)',
+    /** A link was followed, and nothing answered. */
+    offline: "Couldn't reach the site. Check your connection and try again.",
     close: 'Close',
     elsewhere: 'Elsewhere',
     backHome: 'Back home',
@@ -643,6 +645,7 @@ const en = {
     },
     copyLink: 'Copy link',
     linkCopied: 'Link copied',
+    copyFailed: "Couldn't copy. Your browser may not allow it.",
     copyCode: 'Copy code',
     codeRegion: (language: string) => `Code: ${language}`,
     tableRegion: 'Table',

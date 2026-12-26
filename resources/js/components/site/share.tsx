@@ -84,7 +84,7 @@ function CopyButton({ url, variant }: { url: string; variant: 'plain' | 'icon' }
   return (
     <button
       type="button"
-      onClick={() => copy(url)}
+      onClick={() => copy(url, t.posts.copyFailed)}
       aria-label={label}
       title={label}
       className={cn(

@@ -26,6 +26,8 @@ const tr: Messages = {
 
   common: {
     opensInNewTab: '(yeni sekmede açılır)',
+    /** A link was followed, and nothing answered. */
+    offline: 'Siteye ulaşılamadı. Bağlantını kontrol edip tekrar dene.',
     close: 'Kapat',
     elsewhere: 'Diğer hesaplarım',
     backHome: 'Ana sayfaya dön',
@@ -636,6 +638,7 @@ const tr: Messages = {
     },
     copyLink: 'Bağlantıyı kopyala',
     linkCopied: 'Bağlantı kopyalandı',
+    copyFailed: 'Kopyalanamadı. Tarayıcın panoya izin vermiyor olabilir.',
     copyCode: 'Kodu kopyala',
     codeRegion: (language: string) => `Kod: ${language}`,
     tableRegion: 'Tablo',

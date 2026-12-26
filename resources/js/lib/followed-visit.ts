@@ -10,6 +10,13 @@ type Visit = { id: string; url: URL; method: string };
 
 let followed: Visit | null = null;
 
+/** Hands it over once: Whoever tells the visitor that it failed is the last to ask. */
+export function takeFollowedVisit() {
+  const visit = followed;
+  followed = null;
+  return visit;
+}
+
 /**
  * Keeps track of it, and loads a page in full when the server's answer isn't one of the site's
  * own pages: The maintenance page of a deploy, for one, reloads by itself only then. Inertia would

@@ -27,11 +27,6 @@ function EmailCard() {
   const { status, copy } = useCopyToClipboard();
   const copied = status === 'copied';
   const t = useMessages();
-  const copyMessages = {
-    idle: '',
-    copied: t.contact.copiedMessage,
-    error: t.contact.copyError,
-  };
 
   return (
     <div
@@ -67,7 +62,7 @@ function EmailCard() {
             {t.contact.getInTouch}
           </a>
         </Button>
-        <Button size="lg" variant="outline" type="button" onClick={() => copy(EMAIL)}>
+        <Button size="lg" variant="outline" type="button" onClick={() => copy(EMAIL, t.contact.copyError)}>
           {copied ? (
             <Check data-icon="inline-start" aria-hidden="true" />
           ) : (
@@ -76,9 +71,9 @@ function EmailCard() {
           {copied ? t.contact.copied : t.contact.copyEmail}
         </Button>
 
-        {/* Announces success or failure; the button label alone isn't announced. */}
+        {/* Announces success, as the button label alone isn't announced. A failure has a note of its own. */}
         <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-          {copyMessages[status]}
+          {copied ? t.contact.copiedMessage : ''}
         </span>
       </div>
     </div>

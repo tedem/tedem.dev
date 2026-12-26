@@ -13,6 +13,7 @@ import { useActiveSection } from '@/hooks/use-active-section';
 import { useReadTracker } from '@/hooks/use-read-tracker';
 import { formatPostDate, useLocale, useMessages, useRoutes } from '@/i18n';
 import { sectionTitle } from '@/components/site/section-header';
+import { notify } from '@/lib/notice';
 import { whenSettled } from '@/lib/settled';
 import { cn } from '@/lib/utils';
 import type { Post, PostComment, PostHeading, PostSummary } from '@/types';
@@ -456,7 +457,7 @@ function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: strin
             }, 2000),
           );
         } catch {
-          // Clipboard unavailable: Leave the button as it is.
+          notify(t.posts.copyFailed);
         }
       });
 

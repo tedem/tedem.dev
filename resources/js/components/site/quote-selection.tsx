@@ -185,7 +185,7 @@ export function QuoteSelection({ container, url }: { container: RefObject<HTMLEl
         <button
           type="button"
           onMouseDown={(event) => event.preventDefault()}
-          onClick={() => copy(link)}
+          onClick={() => copy(link, t.posts.copyFailed)}
           className={button}
         >
           {copied ? <Check className="size-4" aria-hidden="true" /> : <Link2 className="size-4" aria-hidden="true" />}
