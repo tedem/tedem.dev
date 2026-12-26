@@ -122,7 +122,7 @@ final class PostImage
             'code' => '#'.$post->public_id,
             'details' => array_values(array_filter([
                 $published === null ? null : ['label' => $turkish ? 'Yayın' : 'Published', 'value' => $published],
-                ['label' => $turkish ? 'Okuma süresi' : 'Reading time', 'value' => $turkish ? "{$minutes} dk" : "{$minutes} min"],
+                ['label' => $turkish ? 'Okuma süresi' : 'Reading time', 'value' => $turkish ? "{$minutes} dk." : "{$minutes} min"],
                 ['label' => $turkish ? 'Yazar' : 'Author', 'value' => (string) config('app.owner')],
             ])),
             'site' => (string) parse_url((string) config('app.url'), PHP_URL_HOST),

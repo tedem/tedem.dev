@@ -34,8 +34,8 @@ const tr: Messages = {
     backHome: 'Ana sayfaya dön',
     allPosts: 'Tüm yazılar',
     readAboutMe: 'Hakkımda',
-    minutes: (count) => `${count} dk`,
-    minutesRead: (count) => `${count} dk okuma`,
+    minutes: (count) => `${count} dk.`,
+    minutesRead: (count) => `${count} dk. okuma`,
     read: 'okuma',
   },
 
@@ -156,7 +156,7 @@ const tr: Messages = {
     showOwner: (city: string) => `${city} saatini göster`,
     sameTime: 'Seninle aynı saatteyiz',
     difference: (hours, minutes, ahead) =>
-      `Senden ${[hours && `${hours} sa`, minutes && `${minutes} dk`].filter(Boolean).join(' ')} ${ahead ? 'ileride' : 'geride'}`,
+      `Senden ${[hours && `${hours} sa.`, minutes && `${minutes} dk.`].filter(Boolean).join(' ')} ${ahead ? 'ileride' : 'geride'}`,
     timeIn: (city) => `${city} saati`,
     localTimeIn: (city) => `${city} yerel saati`,
     atDesk: 'Büyük ihtimalle masamdayım',
@@ -398,7 +398,7 @@ const tr: Messages = {
     post: {
       pinned: 'Sabitlenmiş',
       time: 'şimdi',
-      minutes: (count: number) => `${count} dk`,
+      minutes: (count: number) => `${count} dk.`,
       follow: 'Takip et',
       text: 'Biyografimdeki bağlantıya tıkladın, hoş geldin! Burada ne yaptığımı, son yazdıklarımı ve bana nasıl ulaşacağını bulacaksın. Aklında bir fikir varsa aşağıdan yaz; her mesajı kendim okuyorum.',
       like: 'Beğen',
@@ -601,7 +601,7 @@ const tr: Messages = {
       onX: "X'te alıntıla",
     },
     tab: {
-      left: (minutes: number) => `${minutes} dk kaldı`,
+      left: (minutes: number) => `${minutes} dk. kaldı`,
       paused: 'Yarım kaldı...',
       welcome: 'Tekrar hoş geldin',
       finished: 'Bitirdin. Okuduğun için teşekkürler.',
@@ -666,7 +666,7 @@ const tr: Messages = {
       emailBody: (title: string, url: string) => `${title}\n\n${url}`,
     },
     rail: {
-      remaining: (minutes: number) => `~${minutes} dk kaldı`,
+      remaining: (minutes: number) => `~${minutes} dk. kaldı`,
       done: 'Bitti, sağ ol!',
       notStarted: 'Henüz başlamadın',
     },
@@ -1057,7 +1057,7 @@ const tr: Messages = {
       clean: 'değişiklik yok',
       usage: 'Kullanım: gl [sayı]',
       only: 'Burada yalnızca git status ve git log çalışıyor. Kısaları: gs ve gl.',
-      ago: { now: 'şimdi', steps: [' yıl', ' ay', ' hafta', ' gün', ' saat', ' dk'] },
+      ago: { now: 'şimdi', steps: [' yıl', ' ay', ' hafta', ' gün', ' saat', ' dk.'] },
     },
     noSuchFile: (file: string) => `cat: ${file}: böyle bir dosya yok`,
     noSuchPage: (page: string) => `cd: böyle bir sayfa yok: ${page}`,

@@ -49,7 +49,7 @@ const MIN_OUTLINE = 2;
 
 /**
  * A hairline on the header's bottom rule that fills as the article is read. Along with
- * it, the browser tab's title counts down the minutes left ("3 dk kaldı · Title"), says the
+ * it, the browser tab's title counts down the minutes left ("3 dk. kaldı · Title"), says the
  * post was left half-read while the tab is in the background, and welcomes the reader back.
  * Reaching the end makes the line pulse once and shows a short thank-you. Decorative: the
  * scroll position already tells assistive tech where the reader is; the thank-you is a
