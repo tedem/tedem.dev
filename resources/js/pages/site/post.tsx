@@ -487,7 +487,8 @@ function useScrollableRegions(body: React.RefObject<HTMLDivElement | null>, html
       for (const region of regions) {
         if (region.scrollWidth > region.clientWidth) {
           region.tabIndex = 0;
-          region.setAttribute('role', 'region');
+          // Not a region: Each would be a landmark, and a post can have a dozen.
+          region.setAttribute('role', 'group');
           region.setAttribute(
             'aria-label',
             region.matches('pre') ? t.posts.codeRegion(languageLabel(region.dataset.language)) : t.posts.tableRegion,
