@@ -47,7 +47,6 @@ final class DeployInstallCommand extends Command
                 }
             }
 
-            $this->step('Linking public storage', ['php', 'artisan', 'storage:link']);
             $this->build();
             $this->restartSsr();
         } catch (RuntimeException $runtimeException) {

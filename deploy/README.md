@@ -396,9 +396,9 @@ php artisan deploy:install
 php artisan admin:create       # asks for a name, an email address, and a password
 ```
 
-`deploy:install` generates the app key, links `public/storage`, installs the dependencies,
-runs the migrations, builds the client and SSR bundles, and caches the config. It's safe to
-run again.
+`deploy:install` generates the app key, installs the dependencies, runs the migrations, builds
+the client and SSR bundles, and caches the config. It's safe to run
+again.
 
 Copy `APP_KEY` from `.env` to your password manager now. It encrypts the sessions and the
 admins' two-factor secrets in the database: A backup restored under another key loses them.

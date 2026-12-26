@@ -132,7 +132,7 @@ test('another branch can be deployed', function (): void {
         ->toContain('git reset --hard origin/release');
 });
 
-test('install links storage and builds without generating a key that exists', function (): void {
+test('install builds without generating a key that exists', function (): void {
     fakeProcesses();
     // What an earlier try cached doesn't count.
     config(['app.key' => '']);
@@ -141,7 +141,6 @@ test('install links storage and builds without generating a key that exists', fu
     $this->artisan('deploy:install')->assertSuccessful();
 
     expect(ranCommands())->not->toContain('php artisan key:generate --force')
-        ->toContain('php artisan storage:link')
         ->toContain('npm run build:ssr')
         ->toContain('php artisan migrate --force');
 });
