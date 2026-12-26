@@ -75,7 +75,7 @@ export function Toaster() {
       })}
       <ToastPrimitive.Viewport
         data-slot="toast-viewport"
-        className="fixed right-6 bottom-6 z-[999999999] flex w-[356px] flex-col gap-3 outline-none max-[600px]:right-4 max-[600px]:bottom-4 max-[600px]:left-4 max-[600px]:w-auto"
+        className="fixed right-6 bottom-6 z-[999999999] flex w-[356px] flex-col gap-3 outline-none max-[600px]:right-4 max-[600px]:bottom-4 max-[600px]:left-4 max-[600px]:w-auto print:hidden"
       />
     </ToastPrimitive.Provider>
   );

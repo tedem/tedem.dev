@@ -262,6 +262,11 @@
   @media (prefers-reduced-transparency: reduce) {
     display: none;
   }
+
+  /* On paper, what is fixed comes again on every page, over the text. */
+  @media print {
+    display: none;
+  }
 }
 
 /* Behind the header: its height and a little more. */

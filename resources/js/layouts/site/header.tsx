@@ -312,7 +312,7 @@ export default function Header() {
   // holds stands 8px from its ends, 12px from md. The gaps are half a gutter, 12px, so they
   // give way with enlarged text.
   return (
-    <header className="pointer-events-none sticky top-0 z-50 pt-2 md:pt-3">
+    <header className="pointer-events-none sticky top-0 z-50 pt-2 md:pt-3 print:static">
       <Container>
         <div
           ref={bar}
@@ -367,7 +367,7 @@ export function TabBar() {
   return (
     <nav
       aria-label={t.nav.main}
-      className="glass glass-thick fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-50 rounded-full p-1 md:hidden"
+      className="glass glass-thick fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-50 rounded-full p-1 md:hidden print:hidden"
     >
       <ul className="isolate grid grid-cols-5">
         {pages.map(({ label, href }, index) => {

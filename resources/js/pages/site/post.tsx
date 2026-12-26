@@ -161,7 +161,7 @@ function ReadingProgress({
           under a sheet or dialog. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-[calc(3.75rem-2px)] z-50 md:top-[calc(4.25rem-2px)] lg:px-10"
+        className="pointer-events-none fixed inset-x-0 top-[calc(3.75rem-2px)] z-50 md:top-[calc(4.25rem-2px)] lg:px-10 print:hidden"
       >
         <div className={cn('mx-auto max-w-7xl', GUTTER)}>
           <div className="mx-8 h-0.5">
@@ -180,7 +180,7 @@ function ReadingProgress({
 
       <div
         role="status"
-        className="pointer-events-none fixed inset-x-0 top-[calc(3.5rem+0.75rem)] z-[60] flex justify-center px-4 md:top-[calc(4rem+0.75rem)]"
+        className="pointer-events-none fixed inset-x-0 top-[calc(3.5rem+0.75rem)] z-[60] flex justify-center px-4 md:top-[calc(4rem+0.75rem)] print:hidden"
       >
         {finished && (
           <p className="glass glass-thick chip motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 min-h-8">
@@ -603,7 +603,7 @@ function Sidebar({ post, text, url }: { post: Post; text: React.RefObject<HTMLEl
   useEdgeFades(box);
 
   return (
-    <aside aria-label={t.posts.aboutPost} className="hidden lg:block lg:pr-8">
+    <aside aria-label={t.posts.aboutPost} className="hidden lg:block lg:pr-8 print:hidden">
       {/* The side padding leaves room for the cards' shadows, which the box would cut off. */}
       <div
         ref={box}
