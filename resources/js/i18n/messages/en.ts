@@ -620,7 +620,7 @@ const en = {
       page: (number: number) => `Page ${number}`,
     },
     title: 'Things I keep thinking about.',
-    description: 'A few short notes on making, noticing, and finding a clearer way through.',
+    description: 'Detailed guides and posts on what I learn while making things.',
     emptyTitle: 'No posts found.',
     emptyDetail: 'They may be hiding, procrastinating, or stuck in draft purgatory.',
     listTitle: 'All posts',

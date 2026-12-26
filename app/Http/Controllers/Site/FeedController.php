@@ -24,8 +24,8 @@ final class FeedController extends Controller
 
     /** Keep in step with posts.description in resources/js/i18n/messages. */
     private const array SUBTITLES = [
-        'tr' => 'Bir şeyler üretirken fark ettiklerim ve daha net bir yol arayışım üzerine kısa notlar.',
-        'en' => 'A few short notes on making, noticing, and finding a clearer way through.',
+        'tr' => 'Bir şeyler üretirken öğrendiklerim üzerine ayrıntılı rehberler ve yazılar.',
+        'en' => 'Detailed guides and posts on what I learn while making things.',
     ];
 
     public function __invoke(): Response

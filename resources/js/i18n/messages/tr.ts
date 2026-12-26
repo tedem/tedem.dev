@@ -614,7 +614,7 @@ const tr: Messages = {
       page: (number: number) => `Sayfa ${number}`,
     },
     title: 'Kafamı kurcalayanlar.',
-    description: 'Bir şeyler üretirken fark ettiklerim ve daha net bir yol arayışım üzerine kısa notlar.',
+    description: 'Bir şeyler üretirken öğrendiklerim üzerine ayrıntılı rehberler ve yazılar.',
     emptyTitle: 'Burada henüz yazı yok.',
     emptyDetail: 'Belki hâlâ taslakta bekliyorlar, belki de daha yazılmadılar.',
     listTitle: 'Tüm yazılar',
