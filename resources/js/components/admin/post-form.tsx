@@ -166,12 +166,10 @@ function useNowIn(timeZone: string) {
  */
 function LanguagePicker({
   value,
-  disabled,
   onChange,
   error,
 }: {
   value: Locale;
-  disabled: boolean;
   onChange: (value: Locale) => void;
   error?: string;
 }) {
@@ -183,7 +181,6 @@ function LanguagePicker({
         type="single"
         spacing={0}
         value={value}
-        disabled={disabled}
         onValueChange={(next) => next && onChange(next as Locale)}
         className="glass grid w-full grid-cols-2 gap-0.5 rounded-full p-1"
       >
@@ -290,14 +287,25 @@ function useKeptDraft(id: number | undefined, fields: PostFields, version: strin
  * going back or forward opens the dialog, and going on repeats that step. Closing or reloading
  * the tab can only show the browser's own prompt. Saving and deleting aren't leaving.
  */
-function UnsavedChangesGuard({ dirty, onDiscard }: { dirty: boolean; onDiscard: () => void }) {
+function UnsavedChangesGuard({
+  dirty,
+  version,
+  onDiscard,
+}: {
+  dirty: boolean;
+  /** The saved post's: Each save gives the page another history entry to go back to. */
+  version: string | null;
+  onDiscard: () => void;
+}) {
   const [step, setStep] = useState<GlobalEvent<'before'>['detail']['visit'] | 'history' | null>(null);
   const [open, setOpen] = useState(false);
   const leaving = useRef(false);
 
   // Right after a release, Inertia loads the next page from scratch instead of calling onSuccess.
+  // It only does so on a way that was asked about or for a save, so nothing is left to ask.
   const leftByLoad = useEffectEvent(() => {
     if (leaving.current) onDiscard();
+    leaving.current = true;
   });
   useEffect(() => router.on('location', () => leftByLoad()), []);
 
@@ -339,7 +347,7 @@ function UnsavedChangesGuard({ dirty, onDiscard }: { dirty: boolean; onDiscard: 
       removeBackGuard();
       removeRouterGuard();
     };
-  }, [dirty]);
+  }, [dirty, version]);
 
   function leave() {
     if (!step) return;
@@ -413,20 +421,68 @@ function FailureText({ failure }: { failure: Failure }) {
   }
 }
 
+/*
+ * The first save of a new post leads from its page to the editor of the saved one, which starts
+ * anew. What was typed while it was on its way comes along, and so does the caret.
+ */
+type Handover = {
+  sent: PostFields;
+  fields: PostFields;
+  focus: Focus | null;
+};
+
+type Focus = { id: string; caret: [number, number] | null };
+
+let handover: Handover | null = null;
+
+// Outside of the component: React's compiler reads a module's variable where its value is used,
+// which would be after it's cleared.
+function leaveHandover(next: Handover) {
+  handover = next;
+}
+
+function takeHandover() {
+  const given = handover;
+  handover = null;
+
+  return given;
+}
+
+function focusIn(form: HTMLFormElement | null): Focus | null {
+  const active = document.activeElement;
+  if (!active?.id || !form?.contains(active)) return null;
+
+  const text = active instanceof HTMLTextAreaElement || (active instanceof HTMLInputElement && active.type === 'text');
+
+  return { id: active.id, caret: text ? [active.selectionStart ?? 0, active.selectionEnd ?? 0] : null };
+}
+
+function restoreFocus({ id, caret }: Focus) {
+  const field = document.getElementById(id);
+
+  field?.focus({ preventScroll: true });
+  if (caret && (field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement)) {
+    field.setSelectionRange(...caret);
+  }
+}
+
+/** What was sent is saved, with the slug the server gave it. What was typed since then stays. */
+function afterSave(fields: PostFields, sent: PostFields, slug: string): PostFields {
+  return fields.slug === sent.slug ? { ...fields, slug } : fields;
+}
+
 /** Same pace as App\Models\Post::readingMinutes() on the server. */
 const WORDS_PER_MINUTE = 200;
 
 function BodyEditor({
   body,
   lang,
-  readOnly,
   onChange,
   error,
 }: {
   body: string;
   /** The post's language, so the browser spell-checks the right one. */
   lang: Locale;
-  readOnly: boolean;
   onChange: (value: string) => void;
   error?: string;
 }) {
@@ -526,8 +582,7 @@ function BodyEditor({
           name="body"
           value={body}
           onChange={(event) => onChange(event.target.value)}
-          onKeyDown={readOnly ? undefined : onKeyDown}
-          readOnly={readOnly}
+          onKeyDown={onKeyDown}
           required
           spellCheck
           lang={lang}
@@ -633,13 +688,20 @@ export default function PostForm({ post }: { post?: EditablePost }) {
   const [draft, setDraft] = useState<PostDraft | null>(null);
   const [conflict, setConflict] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
+  /** What is on its way to the server; null while nothing is. */
+  const [sending, setSending] = useState<PostFields | null>(null);
   const sent = useRef(fields);
+  /** Sent, and not refused: This page may end with the saved post's, which comes after onFinish. */
+  const accepted = useRef(false);
+  /** Whose draft unsaved text is: this page's post's, or that of the one it was just saved as. */
+  const [draftId, setDraftId] = useState(post?.id);
+  const form = useRef<HTMLDivElement>(null);
   const overwrite = useRef(false);
 
   const { title, slug, description, body, publishedAt, locale } = fields;
   const set = (change: Partial<PostFields>) => setFields((current) => ({ ...current, ...change }));
   const dirty = !sameFields(fields, saved);
-  const discard = useKeptDraft(post?.id, fields, version, dirty);
+  const discard = useKeptDraft(draftId, fields, version, dirty);
 
   // After the first render, which the server draws too and knows no draft.
   useEffect(() => {
@@ -649,6 +711,33 @@ export default function PostForm({ post }: { post?: EditablePost }) {
     if (isSaved(kept, fieldsOf(post))) dropDraft(post?.id);
     else setDraft(kept);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the post it opened with
+  }, []);
+
+  // As the first save's answer replaces this page. In layout effects, since the old page's end
+  // runs right before the new page's start, with the caret still where it was.
+  const handOver = useEffectEvent(() => {
+    if (post || !accepted.current) return;
+
+    leaveHandover({
+      sent: sent.current,
+      fields,
+      focus: focusIn(form.current?.closest('form') ?? null),
+    });
+  });
+  const takeOver = useEffectEvent(() => {
+    const given = takeHandover();
+    if (!post || !given) return;
+    // Not if the way led to another post.
+    if (!isSaved({ fields: given.sent }, fieldsOf(post))) return;
+
+    setFields(sameFields(given.fields, given.sent) ? fieldsOf(post) : afterSave(given.fields, given.sent, post.slug));
+    // Once the text is in the field: A new value moves the caret to its end.
+    const { focus } = given;
+    if (focus) queueMicrotask(() => restoreFocus(focus));
+  });
+  useLayoutEffect(() => {
+    takeOver();
+    return () => handOver();
   }, []);
 
   const action = post ? PostController.update.form(post.id) : PostController.store.form();
@@ -674,7 +763,12 @@ export default function PostForm({ post }: { post?: EditablePost }) {
   // Right after a release, Inertia loads the new post's page from scratch instead of calling
   // onSaved: That is a save too.
   const saveEndedElsewhere = useEffectEvent((path: string) => {
-    if (!post && /\/posts\/\d+\/edit$/.test(path)) discard();
+    const id = /\/posts\/(\d+)\/edit$/.exec(path)?.[1];
+    if (post || !id) return;
+
+    discard();
+    // Until the page is gone, what is typed is the saved post's draft.
+    setDraftId(Number(id));
   });
   useEffect(() => router.on('location', ({ detail }) => saveEndedElsewhere(detail.url.pathname)), []);
 
@@ -685,7 +779,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
 
     const { slug: given, version: current } = page.props.post as EditablePost;
     // An empty slug came back filled in.
-    setFields((now) => (now.slug === sent.current.slug ? { ...now, slug: given } : now));
+    setFields((now) => afterSave(now, sent.current, given));
     setSaved({ ...sent.current, slug: given });
     setVersion(current);
   };
@@ -699,25 +793,34 @@ export default function PostForm({ post }: { post?: EditablePost }) {
       options={{ preserveScroll: true }}
       onStart={() => {
         sent.current = fields;
+        accepted.current = true;
+        setSending(fields);
         setFailure(null);
       }}
       onSuccess={onSaved}
-      onError={(errors) => setConflict('version' in errors)}
+      onError={(errors) => {
+        accepted.current = false;
+        setConflict('version' in errors);
+      }}
+      onCancel={() => (accepted.current = false)}
       // False keeps Inertia from showing the answer in place of the editor.
       onHttpException={({ status }) => {
+        accepted.current = false;
         setFailure(failureFor(status));
         return false;
       }}
       onNetworkError={() => {
+        accepted.current = false;
         setFailure('unreachable');
         return false;
       }}
-      onFinish={() => (overwrite.current = false)}
+      onFinish={() => {
+        overwrite.current = false;
+        setSending(null);
+      }}
       className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8"
     >
       {({ processing, errors, submit }) => {
-        // The first save leads to another page, where nothing typed meanwhile would arrive.
-        const readOnly = !post && processing;
         const trouble = failure ? (
           <FailureText failure={failure} />
         ) : (
@@ -726,7 +829,12 @@ export default function PostForm({ post }: { post?: EditablePost }) {
 
         return (
           <>
-            <UnsavedChangesGuard dirty={dirty && !processing} onDiscard={discard} />
+            {/* While a save is on its way, only what was typed since it was sent is unsaved. */}
+            <UnsavedChangesGuard
+              dirty={sending ? !sameFields(fields, sending) : dirty}
+              version={version}
+              onDiscard={discard}
+            />
 
             <ConfirmDialog
               open={draft !== null}
@@ -734,7 +842,8 @@ export default function PostForm({ post }: { post?: EditablePost }) {
               onOpenChange={() => {
                 if (!draft) return;
                 setFields(draft.fields);
-                setVersion(draft.version);
+                // One without a version was typed as this post was first saved.
+                setVersion(draft.version ?? post?.version ?? null);
                 setDraft(null);
               }}
               title="Restore your unsaved text?"
@@ -766,7 +875,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
               }}
             />
 
-            <div className="grid min-w-0 grid-cols-1 content-start gap-6">
+            <div ref={form} className="grid min-w-0 grid-cols-1 content-start gap-6">
               <div className="grid gap-2">
                 <Label htmlFor="title">Title</Label>
                 <Input
@@ -774,7 +883,6 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                   name="title"
                   value={title}
                   onChange={(event) => set({ title: event.target.value })}
-                  readOnly={readOnly}
                   required
                   maxLength={200}
                   lang={locale}
@@ -783,13 +891,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                 <InputError message={errors.title} />
               </div>
 
-              <BodyEditor
-                body={body}
-                lang={locale}
-                readOnly={readOnly}
-                onChange={(value) => set({ body: value })}
-                error={errors.body}
-              />
+              <BodyEditor body={body} lang={locale} onChange={(value) => set({ body: value })} error={errors.body} />
             </div>
 
             {/* Beside the body on wide screens, it stays in view (the save button too) while a long post scrolls. */}
@@ -819,7 +921,6 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                     aria-describedby="save-effect"
                     value={publishedAt}
                     onChange={(event) => set({ publishedAt: event.target.value })}
-                    readOnly={readOnly}
                   />
                   <div className="flex gap-2">
                     <Button
@@ -832,7 +933,6 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                         setNow(current);
                         set({ publishedAt: current });
                       }}
-                      disabled={readOnly}
                     >
                       Now
                     </Button>
@@ -841,7 +941,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                       variant="ghost"
                       size="sm"
                       onClick={() => set({ publishedAt: '' })}
-                      disabled={readOnly || !publishedAt}
+                      disabled={!publishedAt}
                     >
                       Clear
                     </Button>
@@ -888,12 +988,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                 )}
               </div>
 
-              <LanguagePicker
-                value={locale}
-                disabled={readOnly}
-                onChange={(next) => set({ locale: next })}
-                error={errors.locale}
-              />
+              <LanguagePicker value={locale} onChange={(next) => set({ locale: next })} error={errors.locale} />
 
               <div className="grid gap-2">
                 <Label htmlFor="slug">Slug</Label>
@@ -902,7 +997,6 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                   name="slug"
                   value={slug}
                   onChange={(event) => set({ slug: event.target.value })}
-                  readOnly={readOnly}
                   placeholder={slugify(title) || 'from-the-title'}
                   pattern="[a-z0-9]+(-[a-z0-9]+)*"
                   maxLength={200}
@@ -919,7 +1013,6 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                   name="description"
                   value={description}
                   onChange={(event) => set({ description: event.target.value })}
-                  readOnly={readOnly}
                   required
                   maxLength={300}
                   rows={4}

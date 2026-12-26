@@ -44,12 +44,18 @@ export function sameFields(a: PostFields, b: PostFields) {
   return (Object.keys(a) as (keyof PostFields)[]).every((field) => a[field] === b[field]);
 }
 
+/** The ends that the server cuts off: spaces and characters that can't be seen (Str::trim in Laravel). */
+const ENDS =
+  /^(?:\u034F|\u17B4|\u17B5|[\s\p{Cf}\u115F\u1160\u2800\u3164\uFFA0])+|(?:\u034F|\u17B4|\u17B5|[\s\p{Cf}\u115F\u1160\u2800\u3164\uFFA0])+$/gu;
+
 /** Whether saving the draft would change nothing: The server trims texts and fills in an empty slug. */
-export function isSaved({ fields }: PostDraft, saved: PostFields) {
-  const trimmed = (field: keyof PostFields) => fields[field].trim() === saved[field].trim();
+export function isSaved({ fields }: Pick<PostDraft, 'fields'>, saved: PostFields) {
+  const trim = (text: string) => text.replace(ENDS, '');
 
   return (Object.keys(fields) as (keyof PostFields)[]).every(
-    (field) => trimmed(field) || (field === 'slug' && saved.slug !== '' && fields.slug.trim() === ''),
+    (field) =>
+      trim(fields[field]) === trim(saved[field]) ||
+      (field === 'slug' && saved.slug !== '' && fields.slug.trim() === ''),
   );
 }
 
