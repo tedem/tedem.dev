@@ -61,6 +61,12 @@ final class PostImage
         return ($post->updated_at?->getTimestamp() ?? 0).'-'.mb_substr(hash('xxh128', $this->design.$this->input($post)), 0, 8);
     }
 
+    /** Deletes the post's images, for a post that is no longer public. */
+    public function forget(Post $post): void
+    {
+        File::delete(File::glob(storage_path("app/og/posts/{$post->public_id}-*.png")));
+    }
+
     private function path(Post $post): string
     {
         return storage_path("app/og/posts/{$post->public_id}-{$this->version($post)}.png");

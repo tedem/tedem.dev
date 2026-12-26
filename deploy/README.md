@@ -756,7 +756,8 @@ The second command shows three lines: `daily`, `rotate 13`, and `ifempty`.
 
 Posts' share images (the picture in link previews) are drawn on first request with Node
 (`resources/og/post-image.mjs`) and kept in `storage/app/og/`, one per version of a post.
-Deleting the folder just has them drawn again.
+Deleting the folder just has them drawn again. When a post is deleted or taken back, its image
+goes with it, and Cloudflare lets go of its copy within a day.
 
 ### GitHub repositories
 

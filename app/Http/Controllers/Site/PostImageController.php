@@ -10,8 +10,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * A published post's share image (og:image). The URL carries the post's version
- * (?v=..., see PostController::show), so the image can be cached for good: An edit
- * changes the URL.
+ * (?v=..., see PostController::show), so browsers can keep the image for good: An edit
+ * changes the URL. Cloudflare keeps it for a day at most, since nothing tells it when a post
+ * is deleted or taken back.
  */
 final class PostImageController
 {
@@ -21,7 +22,7 @@ final class PostImageController
 
         return response()->file($images->file($post), [
             'Content-Type' => 'image/png',
-            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'Cache-Control' => 'public, max-age=31536000, s-maxage=86400, immutable',
         ]);
     }
 }

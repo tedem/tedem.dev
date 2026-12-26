@@ -54,7 +54,7 @@ test('a published post has a share image, drawn once and then reused', function 
     $this->get($url)
         ->assertOk()
         ->assertHeader('Content-Type', 'image/png')
-        ->assertHeader('Cache-Control', 'immutable, max-age=31536000, public');
+        ->assertHeader('Cache-Control', 'immutable, max-age=31536000, public, s-maxage=86400');
 
     $this->get($url)->assertOk();
 
@@ -143,6 +143,22 @@ test('the version changes with what the image says', function (): void {
 
     expect(resolve(PostImage::class)->version($post))->not->toBe($version);
 });
+
+test('a post that is deleted or taken back loses its image', function (Closure $away): void {
+    fakeRenderer();
+    [$post, $other] = Post::factory()->count(2)->create();
+    $this->get(route('posts.image', ['publicId' => $post->public_id]))->assertOk();
+    $this->get(route('posts.image', ['publicId' => $other->public_id]))->assertOk();
+
+    $away($post);
+
+    expect(File::glob(storage_path("app/og/posts/{$post->public_id}-*.png")))->toBeEmpty()
+        ->and(File::glob(storage_path("app/og/posts/{$other->public_id}-*.png")))->toHaveCount(1);
+})->with([
+    'deleted' => [fn (Post $post) => $post->delete()],
+    'back to a draft' => [fn (Post $post) => $post->update(['published_at' => null])],
+    'scheduled' => [fn (Post $post) => $post->update(['published_at' => now()->addWeek()])],
+]);
 
 test('drafts and scheduled posts have no image', function (): void {
     fakeRenderer();

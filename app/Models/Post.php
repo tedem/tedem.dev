@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\Locale;
 use App\Markdown\MarkdownRenderer;
 use App\Support\EditVersion;
+use App\Support\PostImage;
 use Carbon\CarbonImmutable;
 use Database\Factories\PostFactory;
 use Dom\HTMLDocument;
@@ -209,6 +210,14 @@ final class Post extends Model
         self::creating(function (self $post): void {
             $post->public_id ??= self::newPublicId();
         });
+
+        // Its share image carries the title and the description, so it goes with the post.
+        self::updated(function (self $post): void {
+            if (! $post->isPublished()) {
+                resolve(PostImage::class)->forget($post);
+            }
+        });
+        self::deleted(fn (self $post) => resolve(PostImage::class)->forget($post));
     }
 
     /**
