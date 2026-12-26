@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 
 /*
- * deploy:install and deploy:update only run other programs, so the tests fake them and
+ * The deploy commands only run other programs, so the tests fake them and
  * check what runs, in which order, and what happens when one fails.
  *
  * Stray processes are blocked: These commands run `git reset --hard` and
@@ -79,11 +79,22 @@ test('an update fetches, goes down, builds, and comes back up', function (): voi
 
     $this->artisan('deploy:update')->assertSuccessful();
 
-    expect(array_slice(ranCommands(), 0, 13))->toBe([
+    expect(array_slice(ranCommands(), 0, 6))->toBe([
         'git fetch --prune origin main',
         'php artisan down --render=maintenance --retry=60 --refresh=15',
         'git reset --hard origin/main',
         'composer install --no-dev --optimize-autoloader --no-interaction --no-progress',
+        'php artisan deploy:build',
+        'php artisan up',
+    ]);
+});
+
+test('the build prepares the version on disk and restarts the SSR server', function (): void {
+    fakeProcesses();
+
+    $this->artisan('deploy:build')->assertSuccessful();
+
+    expect(ranCommands())->toBe([
         'npm ci --no-audit --no-fund',
         'php artisan config:clear',
         'php artisan migrate --force',
@@ -92,7 +103,6 @@ test('an update fetches, goes down, builds, and comes back up', function (): voi
         'npm run build:ssr',
         'php artisan optimize',
         'php artisan inertia:stop-ssr',
-        'php artisan up',
     ]);
 });
 
@@ -105,22 +115,23 @@ test('a failed fetch leaves the site up and untouched', function (): void {
 });
 
 test('a failed step after going down keeps the site in maintenance mode', function (): void {
-    fakeProcesses(['npm run build:ssr']);
+    fakeProcesses(['php artisan deploy:build', 'npm run build:ssr']);
 
     $this->artisan('deploy:update')
         ->expectsOutputToContain('still in maintenance mode')
         ->assertFailed();
 
-    expect(ranCommands())->not->toContain('php artisan optimize')
-        ->not->toContain('php artisan up');
+    expect(ranCommands())->not->toContain('php artisan up');
+
+    $this->artisan('deploy:build')->assertFailed();
+
+    expect(ranCommands())->not->toContain('php artisan optimize');
 });
 
 test('no running SSR server does not fail the deploy', function (): void {
     fakeProcesses(['php artisan inertia:stop-ssr']);
 
-    $this->artisan('deploy:update')->assertSuccessful();
-
-    expect(ranCommands())->toContain('php artisan up');
+    $this->artisan('deploy:build')->assertSuccessful();
 });
 
 test('another branch can be deployed', function (): void {
@@ -140,9 +151,11 @@ test('install builds without generating a key that exists', function (): void {
 
     $this->artisan('deploy:install')->assertSuccessful();
 
-    expect(ranCommands())->not->toContain('php artisan key:generate --force')
-        ->toContain('npm run build:ssr')
-        ->toContain('php artisan migrate --force');
+    expect(ranCommands())->toBe([
+        'php artisan config:clear',
+        'composer install --no-dev --optimize-autoloader --no-interaction --no-progress',
+        'php artisan deploy:build',
+    ]);
 });
 
 test("a deploy leaves the app's own cache alone", function (): void {
@@ -175,7 +188,7 @@ test('install generates the app key when there is none', function (): void {
     $this->artisan('deploy:install')->assertSuccessful();
 
     // None of them gets the empty key this process started with.
-    expect(array_unique($inherited))->toBe([false]);
+    expect($inherited)->toBe([false, false, false, false]);
 });
 
 test('install stops when .env has no line for the key', function (): void {
@@ -184,7 +197,7 @@ test('install stops when .env has no line for the key', function (): void {
 
     $this->artisan('deploy:install')->expectsOutputToContain('No APP_KEY line in .env')->assertFailed();
 
-    expect(ranCommands())->not->toContain('npm run build:ssr');
+    expect(ranCommands())->not->toContain('php artisan deploy:build');
 });
 
 test('deploy commands refuse to run on a development machine', function (string $command): void {
@@ -194,7 +207,7 @@ test('deploy commands refuse to run on a development machine', function (string 
     $this->artisan($command)->expectsOutputToContain('only run on the server')->assertFailed();
 
     Process::assertNothingRan();
-})->with(['deploy:update', 'deploy:install']);
+})->with(['deploy:update', 'deploy:install', 'deploy:build']);
 
 test('expired cache entries are deleted, and the others stay', function (): void {
     config(['cache.default' => 'database']);

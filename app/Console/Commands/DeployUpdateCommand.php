@@ -57,8 +57,8 @@ final class DeployUpdateCommand extends Command
             // A reset rather than a merge, so a rewritten history on GitHub still deploys.
             // Only tracked files change; .env and storage/ aren't in the repository.
             $this->step('Checking out origin/'.$branch, ['git', 'reset', '--hard', 'origin/'.$branch]);
-            $this->build();
-            $this->restartSsr();
+            $this->installPhpDependencies();
+            $this->buildInNewProcess();
         } catch (RuntimeException $runtimeException) {
             $this->components->error($runtimeException->getMessage());
             $this->components->warn('The site is still in maintenance mode. Fix the cause and run deploy:update again.');

@@ -47,8 +47,8 @@ final class DeployInstallCommand extends Command
                 }
             }
 
-            $this->build();
-            $this->restartSsr();
+            $this->installPhpDependencies();
+            $this->buildInNewProcess();
         } catch (RuntimeException $runtimeException) {
             $this->components->error($runtimeException->getMessage());
 

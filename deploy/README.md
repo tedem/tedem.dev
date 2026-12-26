@@ -698,11 +698,11 @@ It:
 
 1. fetches `main` from GitHub (the site stays up if this fails)
 2. puts the site into maintenance mode (a static page, `resources/views/maintenance.blade.php`)
-3. checks out the new commit
-4. runs `composer install`, `npm ci`, the migrations, `optimize:clear --except=cache` (what
-   the app itself cached stays, the GitHub list among it), `cache:prune-expired` (deletes the
-   form limits that are over, with their IP addresses, as the privacy policy says), the client
-   and SSR builds, and `optimize`
+3. checks out the new commit and runs `composer install`
+4. hands over to the new version's own steps (`deploy:build`): `npm ci`, the migrations,
+   `optimize:clear --except=cache` (what the app itself cached stays, the GitHub list among it),
+   `cache:prune-expired` (deletes the form limits that are over, with their IP addresses, as the
+   privacy policy says), the client and SSR builds, and `optimize`
 5. restarts the SSR server and brings the site back up
 
 If a step after 2 fails, the site stays in maintenance mode instead of serving half-updated
