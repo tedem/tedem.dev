@@ -56,6 +56,39 @@ function splitSpaces(selected: string, placeholder: string) {
   return { lead: selected.slice(0, from), core, trail: selected.slice(from + core.length) };
 }
 
+/** A letter, a digit, or "_", next to which "_" is a character like any other. */
+const WORD_END = /[\p{L}\p{N}_]$/u;
+const WORD_START = /^[\p{L}\p{N}_]/u;
+
+/**
+ * Italic, with "_" around whole words and "*" within one ("un*believ*able"), where "_" doesn't
+ * work. Takes away either.
+ */
+export function italic(selection: Selection): Edit {
+  const { value, start, end } = selection;
+  const selected = value.slice(start, end);
+  const stars = (text: string, pattern: RegExp) => pattern.exec(text)?.[0].length ?? 0;
+  // One star is italic, two are bold, and three are both.
+  const italicStars = (left: number, right: number) => left % 2 === 1 && right % 2 === 1;
+
+  const outside = italicStars(stars(value.slice(0, start), /\*+$/), stars(value.slice(end), /^\*+/));
+  // One run from end to end, not "*a* and *b*": no single star and no space at the ends within it.
+  const inner = selected.slice(1, -1);
+  const inside =
+    inner !== '' &&
+    italicStars(stars(selected, /^\*+/), stars(selected, /\*+$/)) &&
+    inner.trim() === inner &&
+    (inner.match(/\*+/g) ?? []).every((run) => run.length % 2 === 0);
+  if (outside || inside) return wrap(selection, '*', '*', 'italic text');
+
+  const { lead, trail } = splitSpaces(selected, '');
+  const inWord = WORD_END.test(value.slice(0, start + lead.length)) || WORD_START.test(value.slice(end - trail.length));
+  // "_|word|_" is to be unwrapped, not in a word.
+  const wrapped = value[start - 1] === '_' && value[end] === '_';
+
+  return inWord && !wrapped ? wrap(selection, '*', '*', 'italic text') : wrap(selection, '_', '_', 'italic text');
+}
+
 /** Start of the line holding `index`, and end of the line holding `end`. */
 function lineBounds(value: string, start: number, end: number) {
   const from = value.lastIndexOf('\n', start - 1) + 1;

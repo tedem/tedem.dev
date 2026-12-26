@@ -6,6 +6,7 @@ import {
   continueList,
   divider,
   type Edit,
+  italic,
   link,
   type Selection,
   table,
@@ -54,7 +55,7 @@ const GROUPS: Action[][] = [
   ],
   [
     { id: 'bold', label: 'Bold', icon: Bold, keys: ['Mod', 'B'], run: (s) => wrap(s, '**', '**', 'bold text') },
-    { id: 'italic', label: 'Italic', icon: Italic, keys: ['Mod', 'I'], run: (s) => wrap(s, '_', '_', 'italic text') },
+    { id: 'italic', label: 'Italic', icon: Italic, keys: ['Mod', 'I'], run: italic },
     {
       id: 'strike',
       label: 'Strikethrough',
