@@ -56,8 +56,8 @@ but Cloudflare's cache ([Turning the proxy off](#turning-the-proxy-off)).
 
 There is no queue worker and no scheduler: The one daily job, deleting what is out of date, runs
 after the first request of the day (`app/Support/DailyCleanup.php`). Mail goes out
-through Resend over SMTP, sent while the request runs, such as the contact form's messages and
-password resets ([Contact form and WhatsApp](#contact-form-and-whatsapp)).
+through Resend over SMTP, while the request runs or right after its answer
+([Contact form and WhatsApp](#contact-form-and-whatsapp) lists what is sent).
 
 ### What the site owns on the server
 
@@ -566,9 +566,9 @@ only, through the hosts file. Nothing changes for visitors, and the certificate 
 
    ```bash
    echo '127.0.0.1 tedem.dev www.tedem.dev' | sudo tee -a /etc/hosts
-   for path in / /about /projects /projects/settiny /projects/alpine /posts /contact /terms-of-service /privacy-policy /feed.xml \
-     /en /en/about /en/projects /en/projects/settiny /en/projects/alpine /en/posts /en/contact /en/terms-of-service /en/privacy-policy /en/feed.xml \
-     /sitemap.xml /robots.txt /up; do
+   for path in / /about /projects /projects/settiny /projects/alpine /posts /ask /workshop /contact /terms-of-service /privacy-policy /feed.xml \
+     /en /en/about /en/projects /en/projects/settiny /en/projects/alpine /en/posts /en/ask /en/workshop /en/contact /en/terms-of-service /en/privacy-policy /en/feed.xml \
+     /sitemap.xml /robots.txt /up /up/server; do
      curl -s -o /dev/null -w "%{http_code} $path\n" "https://tedem.dev$path"
    done
    sudo sed -i '/ tedem.dev www.tedem.dev$/d' /etc/hosts
@@ -589,9 +589,10 @@ only, through the hosts file. Nothing changes for visitors, and the certificate 
    **Protocol** column shows `h3` from the second load on (the first learns of it from
    `alt-svc`); `h2` means UDP 443 is closed ([1.1](#11-create-the-vm)).
 
-3. By hand: Open the home page, `/projects` (the GitHub list), `/posts`, `/about`, `/contact`,
-   and a legal page in both languages; sign in at `/admin/login`, write a post, approve a
-   comment, set a status; open the post's share image (`/og/posts/<public-id>.png`).
+3. By hand: Open the home page, `/projects` (the GitHub list), `/posts`, `/ask`, `/workshop`,
+   `/about`, `/contact`, and a legal page in both languages; sign in at `/admin/login`, write a
+   post, approve a comment, answer a question, and set a status; open the post's share image
+   (`/og/posts/<public-id>.png`).
 4. Take the line out again, or the switch will be invisible to you:
 
    ```bash
@@ -599,8 +600,8 @@ only, through the hosts file. Nothing changes for visitors, and the certificate 
    sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder
    ```
 
-What you write while trying stays in the server's database: Delete test posts and comments
-in the admin area before the switch.
+What you write while trying stays in the server's database: Delete test posts, comments, and
+questions in the admin area before the switch.
 
 ### 3.3 The switch
 
@@ -833,6 +834,16 @@ five a day per IP address; with IPv6, per /64 network, since one connection has 
 The same address hears of each new comment and question that waits in the admin area, with a
 link to it and none of its text: at most 20 emails a day.
 
+Mail also goes to others, always from `MAIL_FROM_ADDRESS`:
+
+- **Who asked a question** on `/ask` and left an address: one email once it's answered
+- **Who waits for a project** on `/workshop`: a link to confirm the address, then one email when
+  the project is out, sent from the admin area
+- **Admins**: password resets, the link that verifies an address, and a note to the old address
+  when it changes
+
+A mail server that doesn't answer is given up on after 10 seconds (`config/mail.php`).
+
 To set up mail:
 
 1. On resend.com, add `tedem.dev` under **Domains** and add the DNS records it lists in
@@ -890,7 +901,9 @@ gcloud compute snapshots list
 Each snapshot is kept for 14 days and holds only what changed since the one before, so
 together they cost little more than one copy of the disk. The site stays up while one is taken.
 It catches the disk as a power cut would, and PostgreSQL recovers from that on its own when it
-starts. Snapshots hold commenters' names and email addresses too, for as long as they're kept.
+starts. Snapshots hold the personal data in the database too, for as long as they're kept: names
+and email addresses of commenters, those of people whose question isn't answered yet, and the
+addresses of those who wait for a project.
 So what is deleted on the site stays in them for up to 14 more days, as the privacy policy says:
 If you change `--max-retention-days`, change it there too.
 
@@ -923,7 +936,7 @@ ssh your-user@SERVER_IP 'rm tedem-YYYY-MM-DD.dump'
 ```
 
 `umask 077` makes a file that only you can read, and it isn't in `/tmp`, which every user of the
-server sees and Debian 13 keeps in memory. The dump holds commenters' names and email addresses:
+server sees and Debian 13 keeps in memory. The dump holds the same personal data as a snapshot:
 Keep it somewhere private, and delete it within 14 days, as the privacy policy promises for
 backups.
 
