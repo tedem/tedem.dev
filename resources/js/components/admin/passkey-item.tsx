@@ -6,7 +6,7 @@ import type { Passkey } from '@/types/auth';
 
 export default function PasskeyItem({ passkey }: { passkey: Passkey }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b p-4 last:border-b-0">
+    <li className="flex items-center justify-between gap-4 border-b p-4 last:border-b-0">
       <div className="flex min-w-0 items-center gap-3">
         <div className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-full">
           <KeyRound className="text-muted-foreground size-5" />
@@ -48,6 +48,6 @@ export default function PasskeyItem({ passkey }: { passkey: Passkey }) {
           </Button>
         }
       />
-    </div>
+    </li>
   );
 }

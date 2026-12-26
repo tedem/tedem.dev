@@ -1,5 +1,5 @@
 import { usePasskeyRegister } from '@laravel/passkeys/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import InputError from '@/components/shared/form/input-error';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
@@ -37,6 +37,8 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
   const [name, setName] = useState(suggestedName);
 
   const [showForm, setShowForm] = useState(false);
+  // The form goes away with the button that was pressed in it.
+  const closed = useRef(false);
   const { register, isLoading, error, isSupported } = usePasskeyRegister({
     // Explicit routes: The library's defaults (/user/passkeys) miss the /admin prefix.
     routes: {
@@ -44,25 +46,25 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
       submit: store().url,
     },
     onSuccess: () => {
-      setName(suggestedName());
-      setShowForm(false);
+      close();
       onSuccess();
     },
   });
 
+  function close() {
+    closed.current = true;
+    setShowForm(false);
+    setName(suggestedName());
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!name.trim()) {
+    if (isLoading || !name.trim()) {
       return;
     }
 
     await register(name);
-  };
-
-  const handleCancel = () => {
-    setShowForm(false);
-    setName(suggestedName());
   };
 
   if (!isSupported) {
@@ -71,7 +73,16 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
 
   if (!showForm) {
     return (
-      <Button variant="outline" className="self-start" onClick={() => setShowForm(true)}>
+      <Button
+        ref={(button) => {
+          if (!button || !closed.current) return;
+          closed.current = false;
+          button.focus();
+        }}
+        variant="outline"
+        className="self-start"
+        onClick={() => setShowForm(true)}
+      >
         Add passkey
       </Button>
     );
@@ -96,10 +107,16 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
       {error && <InputError role="alert" message={error} />}
 
       <div className="flex gap-2">
-        <Button type="submit" disabled={isLoading || !name.trim()}>
+        {/* aria-disabled while it runs, so the focus is still here for another try. */}
+        <Button
+          type="submit"
+          disabled={!name.trim()}
+          aria-disabled={isLoading}
+          className="aria-disabled:cursor-wait aria-disabled:opacity-60"
+        >
           {isLoading ? 'Registering...' : 'Register passkey'}
         </Button>
-        <Button type="button" variant="ghost" onClick={handleCancel}>
+        <Button type="button" variant="ghost" onClick={close}>
           Cancel
         </Button>
       </div>

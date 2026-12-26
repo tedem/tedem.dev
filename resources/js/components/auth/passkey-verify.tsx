@@ -42,7 +42,14 @@ export default function PasskeyVerify({ routes, label, loadingLabel, separator, 
   return (
     <>
       <div className="grid gap-2">
-        <Button type="button" variant="outline" className="w-full" onClick={verify} disabled={isLoading}>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full aria-disabled:cursor-wait aria-disabled:opacity-60"
+          // aria-disabled and not disabled, so the focus is still here for another try.
+          aria-disabled={isLoading}
+          onClick={() => !isLoading && void verify()}
+        >
           {isLoading ? <Spinner data-icon="inline-start" /> : <KeyRound data-icon="inline-start" />}
           {isLoading ? (loadingLabel ?? 'Authenticating...') : (label ?? 'Sign in with a passkey')}
         </Button>

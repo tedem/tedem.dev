@@ -37,7 +37,11 @@ export default function ManagePasskeys(props: Props) {
     <SettingsSection title="Passkeys" description="Manage your passkeys for passwordless sign-in">
       <div className="border-border overflow-hidden rounded-xl border">
         {passkeys.length > 0 ? (
-          passkeys.map((passkey) => <PasskeyItem key={passkey.id} passkey={passkey} />)
+          <ul>
+            {passkeys.map((passkey) => (
+              <PasskeyItem key={passkey.id} passkey={passkey} />
+            ))}
+          </ul>
         ) : (
           <EmptyState />
         )}
