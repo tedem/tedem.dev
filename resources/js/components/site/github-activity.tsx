@@ -1,7 +1,7 @@
 import { LOCALES, useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { GitHubContributions } from '@/types';
-import { type CSSProperties, useEffect, useMemo, useRef } from 'react';
+import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 /*
  * The GitHub contribution calendar, drawn as GitHub draws it on a profile: a column per week,
@@ -53,7 +53,9 @@ export function GitHubActivity({ calendar, className }: { calendar: GitHubContri
   const t = useMessages();
   const locale = useLocale();
   const copy = t.projects.activity;
+  const id = useId();
   const scroller = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
 
   const { days, offset, weeks, months } = useMemo(() => {
     const intl = LOCALES[locale].intl;
@@ -97,21 +99,34 @@ export function GitHubActivity({ calendar, className }: { calendar: GitHubContri
     return { days, offset, weeks, months };
   }, [calendar, locale, copy]);
 
-  // Open on the latest weeks when the calendar is wider than the screen.
+  // Open on the latest weeks when the calendar is wider than the screen; only then does it take the
+  // focus, so that the arrow keys can move it in Safari too.
   useEffect(() => {
     const element = scroller.current;
-    if (element) {
-      element.scrollLeft = element.scrollWidth;
-    }
+    if (!element) return;
+    element.scrollLeft = element.scrollWidth;
+
+    const observer = new ResizeObserver(() => setScrolls(element.scrollWidth > element.clientWidth));
+    observer.observe(element);
+
+    return () => observer.disconnect();
   }, []);
 
   const total = new Intl.NumberFormat(LOCALES[locale].intl).format(calendar.total);
 
   return (
     <figure className={cn('flex flex-col gap-4', className)}>
-      <figcaption className="text-sm font-medium tabular-nums">{copy.total(total)}</figcaption>
+      <figcaption id={id} className="text-sm font-medium tabular-nums">
+        {copy.total(total)}
+      </figcaption>
 
-      <div ref={scroller} className="overflow-x-auto pb-2">
+      <div
+        ref={scroller}
+        tabIndex={scrolls ? 0 : undefined}
+        role={scrolls ? 'group' : undefined}
+        aria-labelledby={scrolls ? id : undefined}
+        className="overflow-x-auto pb-2"
+      >
         {/* One grid: the weekday names in the first column, the month names in the first row,
             then a column per week. The weeks share the width, never narrower than SIZE. */}
         <div
