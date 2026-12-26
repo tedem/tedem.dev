@@ -28,7 +28,7 @@ export default function TwoFactorChallenge() {
 
     return {
       title: 'Authentication code',
-      description: 'Enter the authentication code provided by your authenticator application.',
+      description: 'Enter the authentication code from your authenticator app.',
       toggleText: 'log in using a recovery code',
     };
   }, [showRecoveryInput]);

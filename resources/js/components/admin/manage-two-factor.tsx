@@ -50,8 +50,7 @@ export default function ManageTwoFactor(props: Props) {
       {twoFactorEnabled ? (
         <div className="flex flex-col items-start justify-start gap-6">
           <p className="text-muted-foreground text-sm">
-            You'll be prompted for a secure, random PIN during login, which you can retrieve from the TOTP-supported
-            application on your phone.
+            It's on: After your password, you're asked for a code from your authenticator app.
           </p>
 
           <div className="relative inline">
@@ -59,10 +58,10 @@ export default function ManageTwoFactor(props: Props) {
               action={disable()}
               title="Disable two-factor authentication?"
               description="Your password alone will be enough to sign in, and your recovery codes stop working. To enable it again, you'll have to set up your authenticator app anew."
-              confirmLabel="Disable 2FA"
+              confirmLabel="Disable"
               trigger={
                 <Button type="button" variant="destructive">
-                  Disable 2FA
+                  Disable
                 </Button>
               }
             />
@@ -77,8 +76,7 @@ export default function ManageTwoFactor(props: Props) {
       ) : (
         <div className="flex flex-col items-start justify-start gap-6">
           <p className="text-muted-foreground text-sm">
-            When you enable two-factor authentication, you'll be prompted for a secure PIN during login. This PIN can be
-            retrieved from a TOTP-supported application on your phone.
+            Once it's on, you're asked for a code from an authenticator app on your phone after your password.
           </p>
 
           <div>
@@ -101,7 +99,7 @@ export default function ManageTwoFactor(props: Props) {
                   onClick={(event) => processing && event.preventDefault()}
                 >
                   {hasSetupData && <ShieldCheck data-icon="inline-start" />}
-                  {hasSetupData ? 'Continue setup' : 'Enable 2FA'}
+                  {hasSetupData ? 'Continue setup' : 'Enable'}
                 </Button>
               )}
             </Form>

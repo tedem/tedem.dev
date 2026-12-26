@@ -35,3 +35,13 @@ test('two factor challenge can be rendered', function (): void {
             ->component('auth/two-factor-challenge'),
         );
 });
+
+test('a wrong code is refused in the words of the page', function (string $field, string $message): void {
+    $user = User::factory()->withTwoFactor()->create(['two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP')]);
+    $this->post(route('login'), ['email' => $user->email, 'password' => 'password']);
+
+    $this->post(route('two-factor.login.store'), [$field => 'wrong'])->assertSessionHasErrors([$field => $message]);
+})->with([
+    ['code', "This authentication code isn't valid. Enter the one your app shows now."],
+    ['recovery_code', "This recovery code isn't valid, or it was used before."],
+]);

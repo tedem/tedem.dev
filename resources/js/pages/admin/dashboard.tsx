@@ -37,7 +37,12 @@ type Overview = {
 /** Account pages, for every signed-in user. */
 const SHORTCUTS = [
   { title: 'Profile', description: 'Name and email address', href: editProfile(), icon: UserRound },
-  { title: 'Security', description: 'Password, two-factor, and passkeys', href: editSecurity(), icon: KeyRound },
+  {
+    title: 'Security',
+    description: 'Password, two-factor authentication, and passkeys',
+    href: editSecurity(),
+    icon: KeyRound,
+  },
   { title: 'Appearance', description: 'Light, dark, or system theme', href: editAppearance(), icon: Palette },
 ] as const;
 

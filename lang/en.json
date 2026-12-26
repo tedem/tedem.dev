@@ -1,0 +1,4 @@
+{
+  "The provided two factor authentication code was invalid.": "This authentication code isn't valid. Enter the one your app shows now.",
+  "The provided two factor recovery code was invalid.": "This recovery code isn't valid, or it was used before."
+}

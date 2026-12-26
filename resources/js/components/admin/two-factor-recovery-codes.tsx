@@ -44,10 +44,11 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
       <CardHeader>
         <CardTitle className="flex items-center gap-3">
           <LockKeyhole className="size-5" aria-hidden="true" />
-          2FA recovery codes
+          Recovery codes
         </CardTitle>
         <CardDescription>
-          Recovery codes let you regain access if you lose your 2FA device. Store them in a secure password manager.
+          Recovery codes let you regain access if you lose your authenticator app. Store them in a secure password
+          manager.
         </CardDescription>
       </CardHeader>
       <CardContent>
