@@ -166,3 +166,13 @@ test('the post page and the list show the read count', function (): void {
     $this->get($post->url())->assertInertia(fn (Assert $page): Assert => $page->where('post.reads', 128));
     $this->get(route('posts'))->assertInertia(fn (Assert $page): Assert => $page->where('posts.0.reads', 128));
 });
+
+test("reads don't use up the presses of the WhatsApp button", function (): void {
+    $post = Post::factory()->create();
+
+    foreach (range(1, 11) as $ignored) {
+        readPost($post)->assertNoContent();
+    }
+
+    expect($this->postJson(route('contact.whatsapp'))->status())->not->toBe(429);
+});

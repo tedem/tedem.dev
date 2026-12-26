@@ -6,11 +6,15 @@ namespace App\Providers;
 
 use App\Markdown\MarkdownRenderer;
 use App\Models\User;
+use App\Support\ClientNetwork;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -34,6 +38,10 @@ final class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // Each with a count of its own, by the reader's network: `throttle:10,1` would share one.
+        RateLimiter::for('whatsapp', fn (Request $request): Limit => Limit::perMinute(10)->by(ClientNetwork::of($request)));
+        RateLimiter::for('reads', fn (Request $request): Limit => Limit::perMinute(30)->by(ClientNetwork::of($request)));
 
         // Only admins write and publish posts; registration can be open, so this isn't every user.
         Gate::define('manage-posts', fn (User $user): bool => $user->is_admin);

@@ -59,7 +59,7 @@ foreach (Locale::cases() as $locale) {
             Route::post('contact', [ContactController::class, 'store'])->name('contact.store');
             // Posted, not linked: The number is only ever in this answer (see the controller).
             Route::post('contact/whatsapp', ContactWhatsAppController::class)
-                ->middleware('throttle:10,1')
+                ->middleware('throttle:whatsapp')
                 ->name('contact.whatsapp');
             // Both legal pages share one component; the copy lives in resources/js/i18n/legal.
             Route::inertia('terms-of-service', 'site/legal', ['document' => 'terms'])->name('terms');
@@ -97,5 +97,5 @@ Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, Pr
 // The browser reports a real read of a post here (App\Support\PostReads).
 Route::post('posts/{publicId}/reads', PostReadController::class)
     ->where('publicId', '[A-Za-z0-9]+')
-    ->middleware('throttle:30,1')
+    ->middleware('throttle:reads')
     ->name('posts.reads.store');
