@@ -1,3 +1,5 @@
+// Before Inertia, so it hears of Back and Forward first.
+import '@/lib/back-guard';
 import { createInertiaApp, router } from '@inertiajs/react';
 import { TooltipProvider } from '@/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';

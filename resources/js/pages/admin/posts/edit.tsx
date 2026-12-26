@@ -4,6 +4,7 @@ import AdminPage from '@/components/admin/page';
 import PostForm from '@/components/admin/post-form';
 import { Button } from '@/ui/button';
 import { index } from '@/routes/admin/posts';
+import { dropDraft } from '@/lib/post-draft';
 import type { EditablePost } from '@/types';
 import { Head } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
@@ -24,6 +25,8 @@ export default function EditPost({ post }: { post: EditablePost }) {
             title={`Delete "${post.title}"?`}
             description="The post, its comments, and its read counts are deleted for good, and its address stops working. This can't be undone."
             confirmLabel="Delete post"
+            // Unsaved changes to it have nowhere to go anymore.
+            onDeleted={() => dropDraft(post.id)}
             trigger={
               <Button type="button" variant="destructive">
                 <Trash2 data-icon="inline-start" aria-hidden="true" />

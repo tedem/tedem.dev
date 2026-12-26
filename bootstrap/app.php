@@ -32,9 +32,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // one. So a new password, changed or reset, signs out whoever else is in.
         $middleware->authenticateSessions();
 
+        // A form that holds a long text (the post editor) asks to stay on its page: It gets a 401
+        // and says so, instead of being swapped for the login page together with the text.
+        $middleware->redirectGuestsTo(fn (Request $request): ?string => $request->hasHeader('X-Stay-On-Page') ? null : route('login'));
+
         // An outdated session makes its visitor a guest. Only the admin has to send a guest to the
         // login: The site's own pages open again, and a form's page opens where it was sent from.
-        AuthenticateSession::redirectUsing(fn (Request $request): string => match (true) {
+        AuthenticateSession::redirectUsing(fn (Request $request): ?string => match (true) {
+            $request->hasHeader('X-Stay-On-Page') => null,
             $request->is('admin', 'admin/*') => route('login'),
             $request->isMethod('GET') => $request->fullUrl(),
             default => url()->previous(),
