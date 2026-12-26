@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Question;
 use App\Rules\ReachableEmail;
 use App\Support\ClientNetwork;
+use App\Support\OwnerNotice;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -21,7 +22,7 @@ use Inertia\Response;
 
 /**
  * /ask: visitors' questions, and the answers to them. A new question reaches only the admin
- * (Admin\QuestionController) and shows here once it's answered, in the language it was asked
+ * (Admin\QuestionController), told by an email that it's there, and shows here once it's answered, in the language it was asked
  * in, or never, when its asker wants the answer by email alone.
  *
  * Spam is kept out the way comments keep it out (CommentController): a honeypot field, a few
@@ -77,6 +78,7 @@ final class QuestionController extends Controller
         $question = new Question($validated);
         $question->locale = Locale::current();
         $question->save();
+        OwnerNotice::send('question', route('admin.questions.index'));
 
         return $this->thank($request, 'question', ['name', 'email', 'is_private']);
     }

@@ -56,7 +56,7 @@ but Cloudflare's cache ([Turning the proxy off](#turning-the-proxy-off)).
 
 There is no queue worker and no scheduler: The one daily job, deleting what is out of date, runs
 after the first request of the day (`app/Support/DailyCleanup.php`). Mail goes out
-through Resend over SMTP, sent while the request runs: the contact form's messages and
+through Resend over SMTP, sent while the request runs, such as the contact form's messages and
 password resets ([Contact form and WhatsApp](#contact-form-and-whatsapp)).
 
 ### What the site owns on the server
@@ -825,6 +825,9 @@ empty), with the sender as `Reply-To`, so replying answers them. Nothing is stor
 that can't be sent is reported to the log, and the visitor is asked to email instead. Spam is
 kept out with a hidden honeypot field and a limit of two messages a minute and
 five a day per IP address; with IPv6, per /64 network, since one connection has a whole one.
+
+The same address hears of each new comment and question that waits in the admin area, with a
+link to it and none of its text: at most 20 emails a day.
 
 To set up mail:
 

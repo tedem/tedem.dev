@@ -10,6 +10,7 @@ use App\Models\Comment;
 use App\Models\Post;
 use App\Rules\ReachableEmail;
 use App\Support\ClientNetwork;
+use App\Support\OwnerNotice;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -19,7 +20,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Readers' comments on a published post. A new comment waits for the admin's approval
- * (Admin\CommentController) before it shows on the site.
+ * (Admin\CommentController) before it shows on the site; an email says that it's there.
  *
  * Each IP may send a few comments a minute and a daily handful more. Going over is a
  * validation error on the `form` key rather than a 429 response, so the visitor stays on
@@ -76,6 +77,7 @@ final class CommentController extends Controller
         }
 
         $post->comments()->create($validated);
+        OwnerNotice::send('comment', route('admin.comments.index'));
 
         return $this->thank($request, 'comment', to: $post->url());
     }
