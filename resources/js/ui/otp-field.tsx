@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils';
 /**
  * A code of a few digits, one box per digit. It's a single field underneath, so pasting,
  * the phone's offer of a code from a message, and the keyboard all work as in any field; the
- * boxes only draw what is typed and where the next digit goes.
+ * boxes only draw what is typed and where the next digit goes. It takes no `maxLength`, which
+ * would cut "123 456" before the space is taken out.
  */
 export function OtpField({
   length,
@@ -67,7 +68,6 @@ export function OtpField({
         inputMode="numeric"
         autoComplete="one-time-code"
         pattern={`\\d{${length}}`}
-        maxLength={length}
         spellCheck={false}
         className="absolute inset-0 cursor-text bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent disabled:cursor-not-allowed"
         {...props}
