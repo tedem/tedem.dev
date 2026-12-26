@@ -111,7 +111,7 @@ const tr: Messages = {
 
   profile: {
     lead: "Web, mobil, oyun ve masaüstü için yazılım geliştiriyorum: veri tabanından ve API'den, insanların her gün dokunduğu ekrana kadar.",
-    body: 'Herkesin rahatça kullanabildiği, hızlı açılan ve yıllar sonra da okunabilen işler çıkarmaya önem veriyorum; bir özelliği ilk fikirden yayına kadar sahiplenmeyi seviyorum.',
+    body: 'Herkesin rahatça kullanabildiği, hızlı açılan ve kodu yıllar sonra da kolayca okunan işler çıkarmaya önem veriyorum; bir özelliği ilk fikirden yayına kadar sahiplenmeyi seviyorum.',
     role: 'Yazılım geliştirici',
     headline: 'Web, mobil, oyun ve masaüstü geliştirici',
     location: 'İstanbul, Türkiye',
@@ -317,7 +317,7 @@ const tr: Messages = {
       ],
       calculator: {
         title: 'Küçük bir tadımlık: eDPI',
-        text: "eDPI, Settiny'de oyuncuları karşılaştırdığımız sayı. Kendi değerlerini gir, CS2'de tam bir tur için farenin ne kadar yol gittiğini gör.",
+        text: "eDPI, Settiny'nin oyuncuları karşılaştırmak için kullandığı sayı. Kendi değerlerini gir, CS2'de tam bir tur için farenin ne kadar yol gittiğini gör.",
         dpi: 'Fare DPI',
         sensitivity: 'Oyun içi hassasiyet',
         edpi: 'eDPI',
@@ -970,7 +970,7 @@ const tr: Messages = {
       ],
     },
     invite: {
-      title: 'Bir sorun mu var?',
+      title: 'Sormak istediğin bir şey mi var?',
       text: 'Proje olması gerekmez. Merak ettiğini yaz, istersen adını bile verme.',
       action: 'Soru sor',
     },
@@ -1004,7 +1004,8 @@ const tr: Messages = {
     open: 'Durumları gör',
     openNew: 'Yeni durumu gör',
     count: (count: number) => `${count} durum`,
-    title: (name: string) => `${name} durumu`,
+    // The ending fits "tedem", the only name it gets (content/profile.ts, WORDMARK).
+    title: (name: string) => `${name}'in durumu`,
     help: 'Sağa dokununca sonraki, sola dokununca önceki; basılı tutunca durur. Ok tuşları ve boşluk da çalışır.',
     previous: 'Önceki durum',
     next: 'Sonraki durum',
