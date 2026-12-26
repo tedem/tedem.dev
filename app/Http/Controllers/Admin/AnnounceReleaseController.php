@@ -25,11 +25,14 @@ use Throwable;
  * so it never holds up the others.
  *
  * The server sends mail within the request (its queue runs `sync`), so a press sends to a
- * limited number, and the next press goes on from there.
+ * limited number and for a limited time, and the next press goes on from there.
  */
 final class AnnounceReleaseController extends Controller
 {
     public const int PER_PRESS = 40;
+
+    /** No email is begun after this many seconds: nginx gives up on the page after 60. */
+    public const int SECONDS = 30;
 
     public function __invoke(Project $project): RedirectResponse
     {
@@ -43,8 +46,13 @@ final class AnnounceReleaseController extends Controller
         $sent = 0;
         $failed = 0;
         $unreachable = false;
+        $end = Date::now()->addSeconds(self::SECONDS);
 
         foreach ($this->next($project) as $id) {
+            if (Date::now()->gte($end)) {
+                break;
+            }
+
             try {
                 $sent += (int) $this->tell($id);
             } catch (Throwable $throwable) {

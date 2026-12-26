@@ -10,6 +10,8 @@ use App\Models\ProjectStage;
 use App\Models\ReleaseSubscriber;
 use App\Models\User;
 use App\Models\WorkshopNote;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 use Symfony\Component\Mailer\Exception\TransportException;
@@ -212,4 +214,16 @@ test('a note can be corrected', function (): void {
 
     // Named as on the page, not as in the database.
     $correct(['body_tr' => ''])->assertSessionHasErrors(['body_tr' => 'The Turkish text field is required.']);
+});
+
+test('a slow mail server ends the press before the page times out', function (): void {
+    ProjectStage::query()->create(['project' => Project::Verim, 'stage' => Stage::Live]);
+    ReleaseSubscriber::factory()->count(5)->create(['project' => Project::Verim]);
+    Event::listen(MessageSending::class, fn () => $this->travel(12)->seconds());
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->post(route('admin.workshop.announce', 'verim'))
+        ->assertInertiaFlash('toast.message', 'Emails sent: 3. Still waiting: 2. Send again to go on.');
+
+    expect(ReleaseSubscriber::query()->count())->toBe(2);
 });
