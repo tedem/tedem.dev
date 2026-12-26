@@ -312,7 +312,7 @@ function Elsewhere() {
                   <Icon className="size-5" />
                 </span>
                 <span className="text-sm font-medium">{label}</span>
-                <span className="text-muted-foreground ml-auto truncate text-sm">{handle}</span>
+                <span className="text-foreground/75 ml-auto truncate text-sm">{handle}</span>
                 <span className="sr-only">{t.common.opensInNewTab}</span>
                 <ArrowUpRight
                   className="text-subtle group-hover:text-foreground size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"

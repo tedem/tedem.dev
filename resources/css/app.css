@@ -675,7 +675,7 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --brand: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.53 0.225 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --field: oklch(0.62 0 0);
@@ -2189,7 +2189,7 @@ html.dark:has(.admin-root) {
 }
 
 @utility letter-send {
-  background: linear-gradient(100deg, var(--tint-deep), color-mix(in oklab, var(--tint-deep) 70%, var(--tint)));
+  background: linear-gradient(100deg, var(--tint-deep), color-mix(in oklab, var(--tint-deep) 85%, var(--tint)));
   box-shadow:
     var(--tw-ring-offset-shadow, 0 0 #0000),
     var(--tw-ring-shadow, 0 0 #0000),

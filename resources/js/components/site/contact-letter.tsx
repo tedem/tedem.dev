@@ -25,8 +25,8 @@ export const TOPIC_LOOKS: Record<Topic, { icon: LucideIcon; tint: string; deep: 
   web: { icon: Globe, tint: '#0ea5e9', deep: '#0369a1' },
   mobile: { icon: Smartphone, tint: '#8b5cf6', deep: '#6d28d9' },
   game: { icon: Gamepad2, tint: '#ec4899', deep: '#be185d' },
-  desktop: { icon: AppWindow, tint: '#f59e0b', deep: '#b45309' },
-  cad: { icon: DraftingCompass, tint: '#84cc16', deep: '#4d7c0f' },
+  desktop: { icon: AppWindow, tint: '#f59e0b', deep: '#a84b08' },
+  cad: { icon: DraftingCompass, tint: '#84cc16', deep: '#47730e' },
   other: { icon: Sparkles, tint: '#10b981', deep: '#047857' },
 };
 

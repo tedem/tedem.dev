@@ -58,7 +58,7 @@ type PlatformLook = {
   handle: string;
   /** The profile the bio is on, for the card's "Follow" link. */
   profile: string;
-  /** The platform's own color: the glow behind the card and what the visitor presses. */
+  /** The platform's own color: the glow behind the card and what the visitor presses. Text wears it a shade off. */
   accent: string;
   /** The row under the post, as the platform draws it; `like` is the one that can be pressed. */
   actions: readonly (Icon | 'like')[];
@@ -216,7 +216,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
       ref={card}
       onPointerMove={follow}
       onPointerLeave={rest}
-      className="group/post bg-surface border-border p-gutter relative w-full max-w-md overflow-hidden rounded-2xl border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--accent-color)_45%,transparent)] transition-transform duration-300 ease-out will-change-transform"
+      className="group/post bg-surface border-border p-gutter relative w-full max-w-md overflow-hidden rounded-2xl border shadow-[0_24px_60px_-30px_color-mix(in_oklab,var(--accent-color)_45%,transparent)] transition-transform duration-300 ease-out will-change-transform [--accent-ink:color-mix(in_oklab,var(--accent-color)_80%,black)] dark:[--accent-ink:color-mix(in_oklab,var(--accent-color)_85%,white)]"
       style={{ '--accent-color': look.accent } as CSSProperties}
     >
       {/* The light that follows the pointer. */}
@@ -260,7 +260,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
           href={look.profile}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-foreground text-background focus-visible:ring-ring chip min-h-8 shrink-0 transition-colors outline-none hover:bg-(--accent-color) focus-visible:ring-2 focus-visible:ring-offset-2"
+          className="bg-foreground text-background focus-visible:ring-ring chip min-h-8 shrink-0 transition-colors outline-none hover:bg-(--accent-ink) focus-visible:ring-2 focus-visible:ring-offset-2"
         >
           {copy.follow}
           <span className="sr-only"> {t.common.opensInNewTab}</span>
@@ -296,7 +296,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
                 setLiked((value) => !value);
                 if (!liked) setBursts((count) => count + 1);
               }}
-              className="focus-visible:ring-ring touch-hit relative flex items-center gap-1.5 text-xs font-medium transition-colors outline-none hover:text-(--accent-color) focus-visible:ring-2"
+              className="focus-visible:ring-ring touch-hit relative flex items-center gap-1.5 text-xs font-medium transition-colors outline-none hover:text-(--accent-ink) focus-visible:ring-2"
             >
               {liked && <Burst key={bursts} />}
               <LikeIcon
@@ -307,7 +307,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
                 )}
                 aria-hidden="true"
               />
-              <span className={cn(liked ? 'text-(--accent-color)' : 'sr-only')}>
+              <span className={cn(liked ? 'text-(--accent-ink)' : 'sr-only')}>
                 {liked ? copy.thanks : look.like === 'star' ? copy.star : copy.like}
               </span>
             </button>
@@ -364,7 +364,7 @@ function Clock() {
   const { city, timeLabel } = useOwnerTime();
 
   return (
-    <span className="text-muted-foreground text-xs font-medium tabular-nums" suppressHydrationWarning>
+    <span className="text-foreground/75 text-xs font-medium tabular-nums" suppressHydrationWarning>
       {timeLabel ? t.welcome.post.clock(city, timeLabel) : '\u00a0'}
     </span>
   );

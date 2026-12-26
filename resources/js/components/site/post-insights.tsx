@@ -85,7 +85,7 @@ export function ReadingMeter({ percent, minutes }: { percent: number; minutes: n
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
         <p className="text-[2rem] leading-none font-medium tracking-[-0.04em] tabular-nums">
           <RollingDigits value={String(percent)} />
-          <span className="text-subtle ml-0.5 text-base tracking-normal">%</span>
+          <span className="text-muted-foreground ml-0.5 text-base tracking-normal">%</span>
         </p>
         <p className="text-muted-foreground text-sm/5 whitespace-nowrap">{status}</p>
       </div>

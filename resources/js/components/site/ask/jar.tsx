@@ -13,7 +13,7 @@ export type JarNote = NoteColor | 'idea';
 
 /** Each color of paper: one to shine, one deep enough to carry white text. None is red, which is for errors. */
 export const NOTE_LOOKS: Record<NoteColor, { tint: string; deep: string }> = {
-  yellow: { tint: '#f59e0b', deep: '#b45309' },
+  yellow: { tint: '#f59e0b', deep: '#a84b08' },
   pink: { tint: '#ec4899', deep: '#be185d' },
   violet: { tint: '#8b5cf6', deep: '#6d28d9' },
   blue: { tint: '#0ea5e9', deep: '#0369a1' },

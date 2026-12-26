@@ -185,7 +185,7 @@ function Status() {
             '--:--'
           )}
         </p>
-        <p className="text-muted-foreground mt-3 min-h-5 text-sm">
+        <p className="text-foreground/75 mt-3 min-h-5 text-sm">
           {city} · {offsetLabel}
           {differenceLabel && ` · ${differenceLabel}`}
         </p>
@@ -255,7 +255,7 @@ function Elsewhere() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium">{name}</span>
-                  <span className="text-muted-foreground mt-0.5 block text-sm wrap-anywhere">{handle}</span>
+                  <span className="text-foreground/75 mt-0.5 block text-sm wrap-anywhere">{handle}</span>
                   <span className="sr-only">{t.common.opensInNewTab}</span>
                 </span>
                 <ArrowUpRight

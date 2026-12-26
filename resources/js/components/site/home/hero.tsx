@@ -230,7 +230,8 @@ function Day() {
         {shown && <Sky time={shown} />}
         <div className="flex items-center justify-between gap-4">
           <CellLabel id="hero-time-title">{mine ? t.time.yourTime : t.time.timeIn(city)}</CellLabel>
-          <span className="text-muted-foreground text-xs font-medium">
+          {/* The sky is behind it, in any of its colors. */}
+          <span className="text-foreground/75 text-xs font-medium">
             {mine ? formatUtcOffset(visitorOffset) : offsetLabel}
           </span>
         </div>
