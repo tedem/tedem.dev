@@ -68,9 +68,11 @@ foreach (Locale::cases() as $locale) {
             Route::get('{platform}', WelcomeController::class)
                 ->whereIn('platform', WelcomePlatform::values())
                 ->name('welcome');
-            // The same for everyone, like the crawler files below: no session, no cookies.
+            // The same for everyone, like the crawler files below: no session, no cookies. Readers ask
+            // for it again and again: With an ETag, one that hasn't changed is answered with a 304.
             Route::get('feed.xml', FeedController::class)
                 ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])
+                ->middleware('cache.headers:etag')
                 ->name('feed');
         });
 }

@@ -54,8 +54,9 @@ final class FeedController extends Controller
         $xml->writeElement('subtitle', self::SUBTITLES[$locale->value]);
         $this->link($xml, route($locale->route('feed')), 'self', 'application/atom+xml');
         $this->link($xml, route($locale->route('posts')), 'alternate', 'text/html');
-        // A feed must say when it last changed; with no posts yet, that is now.
-        $xml->writeElement('updated', ($posts->map($this->updated(...))->max() ?? CarbonImmutable::now())->toAtomString());
+        // A feed must say when it last changed; with no posts yet, that is today, so
+        // that it doesn't change with every visit.
+        $xml->writeElement('updated', ($posts->map($this->updated(...))->max() ?? CarbonImmutable::today())->toAtomString());
 
         $xml->startElement('author');
         $xml->writeElement('name', (string) config('app.owner'));

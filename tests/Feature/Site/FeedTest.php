@@ -91,6 +91,19 @@ test('a control character in a post leaves the feed readable', function (): void
         ->and((string) $entry->content)->toContain('A line 😀');
 });
 
+test('a reader that has the feed already gets no second copy until it changes', function (): void {
+    $post = Post::factory()->create();
+    $etag = (string) $this->get(route('feed'))->assertOk()->headers->get('ETag');
+
+    $this->get(route('feed'), ['If-None-Match' => $etag])->assertStatus(304);
+    // nginx marks the tag as weak when it compresses the feed.
+    $this->get(route('feed'), ['If-None-Match' => "W/{$etag}"])->assertStatus(304);
+
+    $post->update(['title' => 'Another title']);
+
+    $this->get(route('feed'), ['If-None-Match' => $etag])->assertOk();
+});
+
 test('an entry is updated only by changes after it went out', function (string $updated, string $shown): void {
     $post = Post::factory()->create(['published_at' => '2026-11-20 09:00:00']);
     Post::query()->whereKey($post->id)->toBase()->update(['updated_at' => $updated]);
@@ -112,4 +125,13 @@ test('the feed keeps the latest 20 posts', function (): void {
 
 test('the feed sets no cookies', function (): void {
     expect($this->get(route('feed'))->assertOk()->headers->getCookies())->toBeEmpty();
+});
+
+test('a feed without posts stays the same for the day', function (): void {
+    $this->travelTo('2026-11-20 09:00:00');
+    $etag = (string) $this->get(route('feed'))->assertOk()->headers->get('ETag');
+
+    $this->travel(1)->minutes();
+
+    $this->get(route('feed'), ['If-None-Match' => $etag])->assertStatus(304);
 });
