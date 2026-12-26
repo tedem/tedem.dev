@@ -24,7 +24,7 @@ export type ProductSchema = {
   platform?: string;
 };
 
-/** Dates of a post, as "YYYY-MM-DD", and its share image. */
+/** When a post went out and last changed, as ISO 8601 with the time, and its share image. */
 export type ArticleDates = {
   publishedAt: string;
   updatedAt: string | null;

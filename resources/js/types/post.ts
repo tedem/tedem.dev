@@ -39,6 +39,9 @@ export type PostStats = {
 
 /** A published post with its rendered Markdown. */
 export type Post = PostSummary & {
+  /** The dates of the summary with their time, for search engines: ISO 8601, in the site's timezone. */
+  publishedTime: string;
+  updatedTime: string | null;
   html: string;
   outline: PostHeading[];
   stats: PostStats;

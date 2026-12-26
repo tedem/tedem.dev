@@ -68,6 +68,8 @@ final class PostController extends Controller
         return Inertia::render('site/post', [
             'post' => [
                 ...$post->toSummary(),
+                'publishedTime' => $post->published_at?->toAtomString(),
+                'updatedTime' => $post->revisedOn() === null ? null : $post->updated_at?->toAtomString(),
                 'html' => $post->html(),
                 'outline' => $post->outline(),
                 'stats' => $post->stats(),

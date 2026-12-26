@@ -792,8 +792,8 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
         type="article"
         pageType="BlogPosting"
         article={{
-          publishedAt: post.publishedAt,
-          updatedAt: post.updatedAt,
+          publishedAt: post.publishedTime,
+          updatedAt: post.updatedTime,
           image: post.image,
         }}
         image={{ url: post.image, alt: post.title }}
