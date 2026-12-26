@@ -265,7 +265,7 @@ function Sent({ action, onAction, note }: { action: string; onAction: () => void
 
   // The form is taller than this note, so the page shrinks under the reader; bring it into view.
   useEffect(() => {
-    ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    ref.current?.scrollIntoView({ block: 'nearest' });
   }, []);
 
   return (

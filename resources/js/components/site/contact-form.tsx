@@ -125,7 +125,7 @@ function Sent({ name, height, onAgain }: { name: string; height: number; onAgain
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    ref.current?.scrollIntoView({ block: 'nearest' });
   }, []);
 
   const rise =

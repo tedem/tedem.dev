@@ -26,10 +26,7 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
 
     if (!codesAreVisible) {
       setTimeout(() => {
-        codesSectionRef.current?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'nearest',
-        });
+        codesSectionRef.current?.scrollIntoView({ block: 'nearest' });
       });
     }
   }, [codesAreVisible, recoveryCodesList.length, fetchRecoveryCodes]);
