@@ -316,8 +316,12 @@ sudo -u postgres psql -v ON_ERROR_STOP=1 \
 PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U tedem -d tedem -c 'select version();'
 ```
 
-The `tedem` role owns its database and nothing else: Next to another site, neither can read
-the other's data. The last line logs in the way the app does.
+The `tedem` role owns its database and nothing else. The last line logs in the way the app
+does.
+
+That keeps the sites' databases apart, not the sites: All of them run as `deploy`, which can
+read every site's folder, and with it the database password in `.env`. Whoever breaks into one
+site has the others too, so put only sites you trust equally on one server.
 
 ### 2.2 Folder, deploy key, and code
 
