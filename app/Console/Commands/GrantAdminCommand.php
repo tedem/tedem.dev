@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  * vouches for the account, and verification mail may not be set up yet (it isn't when
  * MAIL_MAILER=log, and LOG_LEVEL=warning keeps the link out of the log too).
  */
-#[Description('Let a user manage posts in the admin area, or take that away with --revoke')]
+#[Description('Let a user manage the site in the admin, or take that away with --revoke')]
 #[Signature('admin:grant
         {email : Email address of the account}
         {--revoke : Remove admin rights instead}')]
@@ -47,8 +47,8 @@ final class GrantAdminCommand extends Command
         }
 
         $this->components->success($user->is_admin
-            ? "{$email} can now manage posts."
-            : "{$email} can no longer manage posts.");
+            ? "{$user->email} can now manage the site: posts, statuses, comments, questions, and the workshop."
+            : "{$user->email} can no longer manage the site.");
 
         return self::SUCCESS;
     }
