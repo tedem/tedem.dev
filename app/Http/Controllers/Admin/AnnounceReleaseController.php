@@ -11,6 +11,7 @@ use App\Mail\ProjectReleased;
 use App\Models\ProjectStage;
 use App\Models\ReleaseSubscriber;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Throwable;
@@ -36,22 +37,14 @@ final class AnnounceReleaseController extends Controller
         }
 
         $sent = 0;
+        $subscribers = ReleaseSubscriber::query()->where('project', $project)->oldest('id')->limit(self::PER_PRESS)->get();
 
-        foreach (ReleaseSubscriber::query()->where('project', $project)->oldest('id')->limit(self::PER_PRESS)->get() as $subscriber) {
+        foreach ($subscribers as $subscriber) {
             try {
-                Mail::to($subscriber->email)->send(new ProjectReleased(
-                    project: $project->name,
-                    language: $subscriber->locale->value,
-                    url: route($subscriber->locale->route('projects')).'#'.$project->value,
-                ));
+                $sent += (int) $this->tell($subscriber->id);
             } catch (Throwable $throwable) {
                 report($throwable);
-
-                continue;
             }
-
-            $subscriber->delete();
-            $sent++;
         }
 
         $left = ReleaseSubscriber::query()->where('project', $project)->count();
@@ -61,5 +54,30 @@ final class AnnounceReleaseController extends Controller
             : ['type' => 'error', 'message' => __('Emails sent: :sent. Still waiting: :left. Press again to go on.', ['sent' => $sent, 'left' => $left])]);
 
         return back();
+    }
+
+    /**
+     * Whether the email went out. The row stays locked until it has: A second press at the same
+     * moment passes over it, and finds it gone later, so nobody is written to twice.
+     */
+    private function tell(int $id): bool
+    {
+        return DB::transaction(function () use ($id): bool {
+            $subscriber = ReleaseSubscriber::query()->lock('for update skip locked')->find($id);
+
+            if (! $subscriber instanceof ReleaseSubscriber) {
+                return false;
+            }
+
+            Mail::to($subscriber->email)->send(new ProjectReleased(
+                project: $subscriber->project->name,
+                language: $subscriber->locale->value,
+                url: route($subscriber->locale->route('projects')).'#'.$subscriber->project->value,
+            ));
+
+            $subscriber->delete();
+
+            return true;
+        });
     }
 }

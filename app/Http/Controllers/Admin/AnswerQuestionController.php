@@ -58,25 +58,38 @@ final class AnswerQuestionController extends Controller
      */
     private function notify(Question $question): array
     {
-        if ($question->email === null) {
-            return ['type' => 'success', 'message' => __('Answer saved.')];
-        }
-
         try {
-            Mail::to($question->email)->send(new QuestionAnswered(
-                question: $question->body,
-                answer: (string) $question->answer,
-                language: $question->locale->value,
-                url: $question->url(),
-            ));
+            $sent = DB::transaction(fn (): bool => $this->send($question->id));
         } catch (Throwable $throwable) {
             report($throwable);
 
             return ['type' => 'error', 'message' => __("Answer saved, but the email couldn't be sent. Save it again to retry.")];
         }
 
+        return ['type' => 'success', 'message' => $sent ? __('Answer saved and sent by email.') : __('Answer saved.')];
+    }
+
+    /**
+     * Whether there was an address to send the answer to. The question stays locked until the
+     * address is removed, so the second of two answers at the same moment finds none.
+     */
+    private function send(int $id): bool
+    {
+        $question = Question::query()->lockForUpdate()->find($id);
+
+        if ($question?->email === null) {
+            return false;
+        }
+
+        Mail::to($question->email)->send(new QuestionAnswered(
+            question: $question->body,
+            answer: (string) $question->answer,
+            language: $question->locale->value,
+            url: $question->url(),
+        ));
+
         $question->forceFill(['email' => null])->save();
 
-        return ['type' => 'success', 'message' => __('Answer saved and sent by email.')];
+        return true;
     }
 }
