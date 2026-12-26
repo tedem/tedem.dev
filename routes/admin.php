@@ -32,7 +32,10 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::redirect('settings', '/admin/settings/profile')->name('settings');
 
         Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-        Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+        // Throttled, as another email address takes the password; on a count of its own (`profile`).
+        Route::patch('settings/profile', [ProfileController::class, 'update'])
+            ->middleware('throttle:6,1,profile')
+            ->name('profile.update');
     });
 
     Route::middleware(['auth', 'verified'])->group(function (): void {
