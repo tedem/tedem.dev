@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Override;
 
 /**
  * A reader's comment on a post, or a reply to one. Anyone may write one with a name and
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $post_id
  * @property int|null $parent_id
  * @property int|null $user_id
+ * @property bool $from_owner
  * @property string $author_name
  * @property string $author_email
  * @property string $body
@@ -41,6 +43,12 @@ final class Comment extends Model
     use HasFactory;
 
     public const int MAX_LENGTH = 2000;
+
+    /** @var array<string, mixed> */
+    #[Override]
+    protected $attributes = [
+        'from_owner' => false,
+    ];
 
     /** @return BelongsTo<Post, $this> */
     public function post(): BelongsTo
@@ -71,10 +79,10 @@ final class Comment extends Model
         return $this->approved_at !== null;
     }
 
-    /** Written by the site owner from the admin area. */
+    /** Written by the site owner from the admin area; it stays so when their account is deleted. */
     public function isFromOwner(): bool
     {
-        return $this->user_id !== null;
+        return $this->from_owner;
     }
 
     /**
@@ -90,7 +98,7 @@ final class Comment extends Model
             'name' => $this->author_name,
             'body' => $this->body,
             'createdAt' => $this->created_at?->toIso8601String(),
-            'isOwner' => $this->isFromOwner(),
+            'isOwner' => $this->from_owner,
             'replies' => $this->relationLoaded('replies')
                 ? array_values($this->replies->map(fn (self $reply): array => $reply->toPublic())->all())
                 : [],
@@ -122,6 +130,7 @@ final class Comment extends Model
     {
         return [
             'approved_at' => 'immutable_datetime',
+            'from_owner' => 'boolean',
         ];
     }
 }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Mail\EmailAddressChanged;
+use App\Models\Comment;
 use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Mail;
@@ -195,4 +196,14 @@ test('the new address gets a link to verify it', function (): void {
 
     $save('new@example.com')->assertInertiaFlash('toast.type', 'success');
     Notification::assertSentTo($user, VerifyEmail::class);
+});
+
+test("replies stay the owner's when the account is deleted", function (): void {
+    $admin = User::factory()->admin()->create();
+    $comment = Comment::factory()->create();
+    $this->actingAs($admin)->post(route('admin.comments.reply', $comment), ['body' => 'Thanks!']);
+
+    $this->delete(route('admin.profile.destroy'), ['password' => 'password'])->assertSessionHasNoErrors();
+
+    expect($comment->replies()->sole())->user_id->toBeNull()->isFromOwner()->toBeTrue();
 });

@@ -41,6 +41,7 @@ final class CommentReplyController extends Controller
         ]);
         $reply->post_id = $parent->post_id;
         $reply->user_id = $user->id;
+        $reply->from_owner = true;
         $reply->approved_at = Date::now();
         $reply->save();
 
