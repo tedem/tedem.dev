@@ -8,13 +8,14 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 /*
- * The site's error page, rendered by App\Exceptions\RenderErrorPage for 403, 404,
- * and (outside debug mode) 500 and 503. Laid out like the laravel.com 404: the title,
- * what went wrong (with the requested path), two buttons, then the main pages as cells. A 404
- * has a scene beside the text: the logo and the hole it can fall through (HoleGame).
+ * The site's error page, rendered by App\Exceptions\RenderErrorPage for client errors and
+ * (outside debug mode) 500 and 503. A client error without a text of its own has a general one.
+ * Laid out like the laravel.com 404: the title, what went wrong (with the requested path), two
+ * buttons, then the main pages as cells. A 404 has a scene beside the text: the logo and the
+ * hole it can fall through (HoleGame).
  */
 
-type Status = 403 | 404 | 500 | 503;
+type Known = 400 | 403 | 404 | 419 | 429 | 500 | 503;
 
 const focusRing = 'outline-none focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-ring';
 
@@ -27,7 +28,7 @@ function readable(path: string) {
   }
 }
 
-export default function ErrorPage({ status }: { status: Status }) {
+export default function ErrorPage({ status }: { status: number }) {
   const { url } = usePage();
   const path = readable(url.split(/[?#]/)[0]);
   const t = useMessages();
@@ -35,7 +36,8 @@ export default function ErrorPage({ status }: { status: Status }) {
   const home = routes.home().url;
   // The home page has the button above, so the four others fill their rows at every width.
   const pages = useSitePages().filter(({ href }) => href !== home);
-  const { title, message } = t.errors[status] ?? t.errors[500];
+  const { title, message } =
+    t.errors[status === 405 ? 400 : (status as Known)] ?? (status < 500 ? t.errors.refused : t.errors[500]);
 
   return (
     <>

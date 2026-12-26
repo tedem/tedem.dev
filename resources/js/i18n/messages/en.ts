@@ -1093,6 +1093,24 @@ const en = {
       title: 'Page not found',
       message: "The page you're looking for doesn't exist or has moved.",
     },
+    /** The address itself is wrong. */
+    400: {
+      title: "This address doesn't open",
+      message: 'It may be incomplete or mistyped.',
+    },
+    /** Any other request that was refused. */
+    refused: {
+      title: "This request couldn't be completed",
+      message: 'Go back, reload the page, and try again.',
+    },
+    419: {
+      title: 'This page has expired',
+      message: 'It was open for a long time. Go back, reload the page, and try again.',
+    },
+    429: {
+      title: 'A little too fast',
+      message: 'Too many requests came in a short time. Please try again in a minute.',
+    },
     500: {
       title: 'Something went wrong',
       message: 'An error on my side stopped this page from loading. Please try again in a moment.',

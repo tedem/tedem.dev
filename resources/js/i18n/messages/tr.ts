@@ -1073,6 +1073,24 @@ const tr: Messages = {
       title: 'Sayfa bulunamadı',
       message: 'Aradığın sayfa yok ya da başka bir yere taşınmış.',
     },
+    /** The address itself is wrong. */
+    400: {
+      title: 'Bu adres açılamadı',
+      message: 'Adres eksik ya da hatalı yazılmış olabilir.',
+    },
+    /** Any other request that was refused. */
+    refused: {
+      title: 'Bu istek tamamlanamadı',
+      message: 'Geri dön, sayfayı yenile ve tekrar dene.',
+    },
+    419: {
+      title: 'Sayfanın süresi doldu',
+      message: 'Bu sayfa uzun süre açık kalmış. Geri dön, sayfayı yenile ve tekrar dene.',
+    },
+    429: {
+      title: 'Biraz hızlı gittin',
+      message: 'Kısa sürede çok fazla istek geldi. Bir dakika sonra tekrar dener misin?',
+    },
     500: {
       title: 'Bir şeyler ters gitti',
       message: 'Benim tarafımda bir şey bozuldu, sayfa açılamadı. Biraz sonra tekrar dener misin?',

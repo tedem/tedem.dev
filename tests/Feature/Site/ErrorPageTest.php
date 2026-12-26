@@ -42,6 +42,26 @@ test('forbidden pages render the error page with a 403', function (): void {
         ->assertInertia(fn (Assert $page): Assert => $page->component('site/error')->where('status', 403));
 });
 
+test('other client errors render the error page too', function (string $url, int $status, string $locale): void {
+    $this->get($url)
+        ->assertStatus($status)
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('site/error')
+            ->where('status', $status)
+            ->where('locale', $locale));
+})->with([
+    "an address that isn't valid text" => ['/posts/%ff%fe', 400, 'tr'],
+    'an address only a form is sent to' => ['/contact/whatsapp', 405, 'tr'],
+    'the same in English' => ['/en/contact/whatsapp', 405, 'en'],
+]);
+
+test('the error page keeps the headers that programs go by', function (): void {
+    Route::get('/_test/busy', fn () => abort(429, headers: ['Retry-After' => '30']));
+
+    $this->get('/contact/whatsapp')->assertHeader('Allow', 'POST');
+    $this->get('/_test/busy')->assertTooManyRequests()->assertHeader('Retry-After', '30');
+});
+
 test('the error page has the saved theme, for an unknown URL too', function (): void {
     $cookies = ['appearance' => 'dark', CookieConsent::COOKIE => '{"v":1,"preferences":true}'];
 
