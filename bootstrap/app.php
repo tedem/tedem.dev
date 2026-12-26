@@ -13,6 +13,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\AuthenticateSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,6 +26,18 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Signed-in users who open a guest page (for example /admin/login) go to the admin dashboard.
         $middleware->redirectUsersTo(fn (): string => route('admin.dashboard'));
+
+        // Every session keeps a hash of the password it began with, and ends once that's another
+        // one. So a new password, changed or reset, signs out whoever else is in.
+        $middleware->authenticateSessions();
+
+        // An outdated session makes its visitor a guest. Only the admin has to send a guest to the
+        // login: The site's own pages open again, and a form's page opens where it was sent from.
+        AuthenticateSession::redirectUsing(fn (Request $request): string => match (true) {
+            $request->is('admin', 'admin/*') => route('login'),
+            $request->isMethod('GET') => $request->fullUrl(),
+            default => url()->previous(),
+        });
 
         // Global, not web-only, so 404s for unknown URLs get the headers too.
         $middleware->append(AddSecurityHeaders::class);
