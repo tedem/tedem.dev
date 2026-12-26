@@ -93,7 +93,7 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
         <p className="text-muted-foreground text-xs">A name helps you identify this passkey later.</p>
       </div>
 
-      {error && <InputError message={error} />}
+      {error && <InputError role="alert" message={error} />}
 
       <div className="flex gap-2">
         <Button type="submit" disabled={isLoading || !name.trim()}>

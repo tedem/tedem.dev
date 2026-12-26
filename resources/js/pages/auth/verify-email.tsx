@@ -25,7 +25,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
               {processing && <Spinner data-icon="inline-start" />}
               Resend verification email
             </Button>
-            <InputError message={errors.verification} />
+            <InputError role="alert" message={errors.verification} />
 
             <TextLink href={logout()} className="block text-sm">
               Log out

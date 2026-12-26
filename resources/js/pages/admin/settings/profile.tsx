@@ -127,7 +127,7 @@ export default function Profile({
                       A new verification link has been sent to your email address.
                     </div>
                   )}
-                  <InputError className="mt-2" message={pageErrors.verification} />
+                  <InputError role="alert" className="mt-2" message={pageErrors.verification} />
                 </div>
               )}
 

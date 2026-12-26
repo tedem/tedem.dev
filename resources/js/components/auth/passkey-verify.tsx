@@ -46,7 +46,7 @@ export default function PasskeyVerify({ routes, label, loadingLabel, separator, 
           {isLoading ? <Spinner data-icon="inline-start" /> : <KeyRound data-icon="inline-start" />}
           {isLoading ? (loadingLabel ?? 'Authenticating...') : (label ?? 'Sign in with a passkey')}
         </Button>
-        {error && <InputError message={error} className="text-center" />}
+        {error && <InputError role="alert" message={error} className="text-center" />}
       </div>
 
       <div className="relative">

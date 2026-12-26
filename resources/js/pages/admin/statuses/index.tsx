@@ -200,7 +200,7 @@ function CurrentWorkFields({
               {errors.version ? 'Replace the newer version' : 'Save'}
             </Button>
           </div>
-          <InputError message={errors.version} />
+          <InputError role="alert" message={errors.version} />
         </>
       )}
     </Form>
