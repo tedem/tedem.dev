@@ -26,7 +26,9 @@ export default function Security(props: Props) {
     <>
       <Head title="Security settings" />
 
-      <h1 className="sr-only">Security settings</h1>
+      <h1 tabIndex={-1} className="sr-only">
+        Security settings
+      </h1>
 
       <SettingsSection
         title="Update password"

@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import SettingsSection from '@/components/admin/settings-section';
 import TwoFactorRecoveryCodes from '@/components/admin/two-factor-recovery-codes';
 import TwoFactorSetupModal from '@/components/admin/two-factor-setup-modal';
@@ -54,13 +55,17 @@ export default function ManageTwoFactor(props: Props) {
           </p>
 
           <div className="relative inline">
-            <Form {...disable.form()}>
-              {({ processing }) => (
-                <Button variant="destructive" type="submit" disabled={processing}>
+            <ConfirmDelete
+              action={disable()}
+              title="Disable two-factor authentication?"
+              description="Your password alone will be enough to sign in, and your recovery codes stop working. To enable it again, you'll have to set up your authenticator app anew."
+              confirmLabel="Disable 2FA"
+              trigger={
+                <Button type="button" variant="destructive">
                   Disable 2FA
                 </Button>
-              )}
-            </Form>
+              }
+            />
           </div>
 
           <TwoFactorRecoveryCodes
