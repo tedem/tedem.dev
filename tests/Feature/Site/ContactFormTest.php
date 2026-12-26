@@ -73,6 +73,28 @@ test('the message arrives as it was written', function (): void {
     expect($mail->render())->toContain("Conan O'Brien")->toContain('It\'s "R&D" <soon>.');
 });
 
+test('a form sent before its script was there gets its thanks from the page', function (): void {
+    Mail::fake();
+
+    $this->followingRedirects()
+        ->from(route('contact'))
+        ->post(route('contact.store'), validMessage())
+        ->assertInertia(fn (Assert $page): Assert => $page->hasFlash('sent', [
+            'name' => 'Ada Lovelace', 'topic' => 'mobile', 'form' => 'contact',
+        ])->where('typed', null));
+});
+
+test('a form sent before its script was there and refused keeps what was typed', function (): void {
+    $this->followingRedirects()
+        ->from(route('contact'))
+        ->post(route('contact.store'), validMessage(['message' => 'Short']))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->has('errors.message')
+            ->where('typed.message', 'Short')
+            ->where('typed.name', 'Ada Lovelace')
+            ->missingFlash('sent'));
+});
+
 test('senders are counted by their network, so another IPv6 address in it is no way around the limit', function (): void {
     Mail::fake();
 

@@ -3,6 +3,7 @@ import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
 import { Textarea } from '@/ui/textarea';
+import { useEarlyForm } from '@/hooks/use-early-form';
 import { formatPostDate, type Locale, useLocale, useMessages, useRoutes } from '@/i18n';
 import { useLegalNames } from '@/i18n/legal/titles';
 import { cn } from '@/lib/utils';
@@ -286,7 +287,6 @@ function CommentForm({
   const routes = useRoutes();
   const notice = useNotice();
   const id = useId();
-  const [sent, setSent] = useState(false);
   // The comment didn't arrive, and not for something in it: no answer, or not one we know.
   const [trouble, setTrouble] = useState<'unreachable' | 'unexpected' | null>(null);
 
@@ -297,6 +297,17 @@ function CommentForm({
     parent_id: parent?.id ?? null,
     [HONEYPOT]: '',
   });
+
+  const early = useEarlyForm('comment', routes.comment(post).url, (typed, errors) => {
+    form.setData((data) => ({
+      ...data,
+      author_name: typed.author_name ?? '',
+      author_email: typed.author_email ?? '',
+      body: typed.body ?? '',
+    }));
+    form.setError(errors as Partial<typeof form.errors>);
+  });
+  const [sent, setSent] = useState(early.sent !== null);
 
   // The server's messages aren't localized; every error is worded here instead.
   const errors = {
@@ -342,7 +353,14 @@ function CommentForm({
   const title = parent ? t.comments.form.replyTitle(parent.name) : t.comments.form.title;
 
   return (
-    <form onSubmit={submit} aria-labelledby={`${id}-title`} noValidate className="flex flex-col gap-6">
+    <form
+      onSubmit={submit}
+      method="post"
+      action={routes.comment(post).url}
+      aria-labelledby={`${id}-title`}
+      noValidate={early.hydrated}
+      className="flex flex-col gap-6"
+    >
       <h3 id={`${id}-title`} className={parent ? 'sr-only' : 'text-lg font-medium tracking-tight'}>
         {title}
       </h3>
@@ -424,6 +442,7 @@ function CommentForm({
           name="body"
           required
           rows={parent ? 3 : 5}
+          minLength={2}
           maxLength={MAX_LENGTH}
           placeholder={t.comments.form.bodyPlaceholder}
           value={form.data.body}

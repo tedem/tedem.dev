@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Site;
 
+use App\Concerns\ThanksSenders;
 use App\Http\Controllers\Controller;
 use App\Models\Comment;
 use App\Models\Post;
@@ -25,6 +26,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class CommentController extends Controller
 {
+    use ThanksSenders;
+
     /**
      * Name of the honeypot field: hidden from people, so only bots fill it in. Meaningless
      * on purpose: Autofill fills fields named like "website" or "url" even when hidden.
@@ -46,7 +49,7 @@ final class CommentController extends Controller
         if ($request->filled(self::HONEYPOT)) {
             Log::warning('Comment dropped by the honeypot.', ['post' => $post->id, 'ip' => $request->ip()]);
 
-            return back();
+            return $this->thank($request, 'comment');
         }
 
         $validated = $request->validate([
@@ -68,7 +71,7 @@ final class CommentController extends Controller
 
         $post->comments()->create($validated);
 
-        return back();
+        return $this->thank($request, 'comment');
     }
 
     /**

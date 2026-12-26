@@ -4,6 +4,7 @@ import { fieldBox, LetterField, LetterLight, RoomRing } from '@/components/site/
 import { sectionTitle } from '@/components/site/section-header';
 import { Button } from '@/ui/button';
 import { Checkbox } from '@/ui/checkbox';
+import { useEarlyForm } from '@/hooks/use-early-form';
 import { useMessages, useRoutes } from '@/i18n';
 import { useLegalNames } from '@/i18n/legal/titles';
 import { launchConfetti } from '@/lib/confetti';
@@ -66,6 +67,11 @@ function Notice({ text }: { text: string }) {
 
 type SentNote = { name: string; way: 'page' | 'email' | 'private' };
 
+const noteFor = (name: string, email: string, isPrivate: boolean): SentNote => ({
+  name: name.trim(),
+  way: isPrivate ? 'private' : email.trim() === '' ? 'page' : 'email',
+});
+
 /** What is left when the note is in the jar; from lg as tall as the form was, so nothing jumps. */
 function Sent({ note, height, onAgain }: { note: SentNote; height: number; onAgain: () => void }) {
   const copy = useMessages().ask.sent;
@@ -121,8 +127,6 @@ export function AskForm({
   const copy = useMessages().ask.form;
   const routes = useRoutes();
   const id = useId();
-  const [stage, setStage] = useState<'writing' | 'folding' | 'sent'>('writing');
-  const [sent, setSent] = useState<SentNote>({ name: '', way: 'page' });
   const [height, setHeight] = useState(0);
   const [refusals, setRefusals] = useState(0);
   const [trouble, setTrouble] = useState<'unreachable' | 'unexpected' | null>(null);
@@ -136,6 +140,23 @@ export function AskForm({
     is_private: boolean;
     [HONEYPOT]: string;
   }>({ body: '', name: '', email: '', is_private: false, [HONEYPOT]: '' });
+
+  const early = useEarlyForm('question', routes.askStore().url, (typed, errors) => {
+    form.setData((data) => ({
+      ...data,
+      body: typed.body ?? '',
+      name: typed.name ?? '',
+      email: typed.email ?? '',
+      is_private: typed.is_private === '1',
+    }));
+    form.setError(errors as Partial<typeof form.errors>);
+    const picked = NOTE_COLORS.find((option) => option === typed.color);
+    if (picked) onColor(picked);
+  });
+  const [stage, setStage] = useState<'writing' | 'folding' | 'sent'>(early.sent ? 'sent' : 'writing');
+  const [sent, setSent] = useState<SentNote>(() =>
+    noteFor(early.sent?.name ?? '', early.sent?.email ?? '', early.sent?.is_private === '1'),
+  );
 
   const { body, name, email, is_private: isPrivate } = form.data;
   const ready = body.trim().length >= MIN_LENGTH;
@@ -202,7 +223,7 @@ export function AskForm({
       preserveScroll: true,
       onSuccess: () => {
         setTrouble(null);
-        setSent({ name: name.trim(), way: isPrivate ? 'private' : email.trim() === '' ? 'page' : 'email' });
+        setSent(noteFor(name, email, isPrivate));
         setHeight(paper.current?.offsetHeight ?? 0);
         setStage('folding');
       },
@@ -238,8 +259,10 @@ export function AskForm({
       <form
         ref={paper}
         onSubmit={submit}
+        method="post"
+        action={routes.askStore().url}
         aria-labelledby={`${id}-title`}
-        noValidate
+        noValidate={early.hydrated}
         inert={stage === 'folding'}
         className={cn(
           'flex flex-col gap-6',
@@ -280,6 +303,7 @@ export function AskForm({
               name="body"
               required
               rows={3}
+              minLength={MIN_LENGTH}
               maxLength={MAX_LENGTH}
               placeholder={copy.placeholder}
               value={body}
@@ -398,6 +422,8 @@ export function AskForm({
         </div>
 
         <div className="flex gap-3">
+          {/* The box is drawn, not a field; this is what the browser sends for it. */}
+          <input type="hidden" name="is_private" value={isPrivate ? '1' : '0'} />
           <Checkbox
             id={`${id}-private`}
             checked={isPrivate}
