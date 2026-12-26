@@ -16,7 +16,7 @@ import { Textarea } from '@/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { login } from '@/routes';
 import { preview as previewRoute } from '@/routes/admin/posts';
-import { type Locale, LOCALES } from '@/i18n';
+import type { Locale } from '@/i18n';
 import type { EditablePost, PostStatus } from '@/types';
 import type { Page } from '@inertiajs/core';
 import { Form, router, usePage } from '@inertiajs/react';
@@ -33,6 +33,7 @@ import {
   readDraft,
   sameFields,
 } from '@/lib/post-draft';
+import { LANGUAGES } from '@/lib/languages';
 import { cn } from '@/lib/utils';
 import { xsrfToken } from '@/lib/xsrf';
 
@@ -186,13 +187,13 @@ function LanguagePicker({
         onValueChange={(next) => next && onChange(next as Locale)}
         className="glass grid w-full grid-cols-2 gap-0.5 rounded-full p-1"
       >
-        {(Object.keys(LOCALES) as Locale[]).map((locale) => (
+        {(Object.keys(LANGUAGES) as Locale[]).map((locale) => (
           <ToggleGroupItem
             key={locale}
             value={locale}
             className="text-muted-foreground data-[state=on]:bg-foreground/10 data-[state=on]:text-foreground rounded-full!"
           >
-            {LOCALES[locale].label}
+            {LANGUAGES[locale]}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>

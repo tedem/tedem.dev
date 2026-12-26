@@ -3,7 +3,8 @@ import AdminPage from '@/components/admin/page';
 import PostStatusBadge from '@/components/admin/post-status-badge';
 import { Button } from '@/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/table';
-import { type Locale, LOCALES } from '@/i18n';
+import type { Locale } from '@/i18n';
+import { LANGUAGES } from '@/lib/languages';
 import { useDates } from '@/hooks/use-dates';
 import { cn } from '@/lib/utils';
 import { create, edit, index } from '@/routes/admin/posts';
@@ -41,11 +42,11 @@ function listUrl(status: PostFilter, locale: Locale | null) {
   return index({ query }).url;
 }
 
-/** "All languages · Türkçe · English": which language's posts the list shows. */
+/** "All languages · Turkish · English": which language's posts the list shows. */
 function LanguageFilter({ filter }: { filter: PostsPageProps['filter'] }) {
   const options: { value: Locale | null; label: string }[] = [
     { value: null, label: 'All languages' },
-    ...(Object.keys(LOCALES) as Locale[]).map((value) => ({ value, label: LOCALES[value].label })),
+    ...(Object.keys(LANGUAGES) as Locale[]).map((value) => ({ value, label: LANGUAGES[value] })),
   ];
 
   return (
@@ -113,7 +114,7 @@ export default function PostsIndex({ posts, filter, counts }: PostsPageProps) {
 
           {posts.length === 0 ? (
             <div className="border-border text-muted-foreground p-gutter rounded-2xl border border-dashed text-center text-sm md:p-8">
-              {filter.locale ? `${empty.slice(0, -1)} in ${LOCALES[filter.locale].label}.` : empty}
+              {filter.locale ? `${empty.slice(0, -1)} in ${LANGUAGES[filter.locale]}.` : empty}
             </div>
           ) : (
             <div className="@container">
@@ -126,7 +127,7 @@ export default function PostsIndex({ posts, filter, counts }: PostsPageProps) {
                     </Link>
                     <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums">
                       <PostStatusBadge status={post.status} />
-                      <span>{LOCALES[post.locale].label}</span>
+                      <span>{LANGUAGES[post.locale]}</span>
                       {post.publishedAt && <span>{formatDate(post.publishedAt)}</span>}
                     </div>
                   </li>
@@ -156,7 +157,7 @@ export default function PostsIndex({ posts, filter, counts }: PostsPageProps) {
                             {post.path}
                           </div>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">{LOCALES[post.locale].label}</TableCell>
+                        <TableCell className="text-muted-foreground">{LANGUAGES[post.locale]}</TableCell>
                         <TableCell>
                           <PostStatusBadge status={post.status} />
                         </TableCell>

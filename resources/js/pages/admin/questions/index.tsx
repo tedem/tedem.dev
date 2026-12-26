@@ -4,6 +4,7 @@ import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
+import { LANGUAGES } from '@/lib/languages';
 import { selectClass } from '@/ui/select-class';
 import { cn } from '@/lib/utils';
 import { answer, destroy, index, update } from '@/routes/admin/questions';
@@ -44,8 +45,6 @@ const FILTERS: { value: QuestionFilter; label: string }[] = [
   { value: 'answered', label: 'Answered' },
   { value: 'all', label: 'All' },
 ];
-
-const LANGUAGES: Record<AdminQuestion['locale'], string> = { tr: 'Turkish', en: 'English' };
 
 const EMPTY: Record<QuestionFilter, string> = {
   pending: 'Nothing waiting for an answer.',
