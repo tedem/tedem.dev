@@ -88,3 +88,41 @@ test('deleting the account allows six attempts a minute', function (): void {
     $this->delete(route('admin.profile.destroy'), ['password' => 'password'])->assertTooManyRequests();
     expect($user->fresh())->not->toBeNull();
 });
+
+test('a form that was sent too often stays and says how long to wait', function (): void {
+    $form = fn () => $this->from(route('login'))->post(
+        route('login.store'),
+        ['email' => 'someone@example.com', 'password' => 'wrong-password'],
+        ['X-Inertia' => 'true'],
+    );
+
+    foreach (range(1, 5) as $ignored) {
+        $form();
+    }
+
+    $form()->assertRedirect(route('login'))->assertSessionHasErrors('email');
+    expect(session('errors')->first('email'))->toMatch('/^Too many attempts\. Please try again in \d+ seconds?\.$/');
+});
+
+test("a profile saved too often says so at a field that's always there", function (): void {
+    $user = User::factory()->create();
+    $save = fn () => $this->actingAs($user)->from(route('admin.profile.edit'))
+        ->patch(route('admin.profile.update'), ['name' => 'Ada', 'email' => $user->email], ['X-Inertia' => 'true']);
+
+    foreach (range(1, 6) as $ignored) {
+        $save();
+    }
+
+    $save()->assertRedirect(route('admin.profile.edit'))->assertSessionHasErrors('email');
+});
+
+test('the page with the verification link stays when the link is asked for too often', function (): void {
+    $this->actingAs(User::factory()->unverified()->create());
+    $send = fn () => $this->from(route('admin.profile.edit'))->post(route('verification.send'), [], ['X-Inertia' => 'true']);
+
+    foreach (range(1, 6) as $ignored) {
+        $send();
+    }
+
+    $send()->assertRedirect(route('admin.profile.edit'))->assertSessionHasErrors('verification');
+});

@@ -1,5 +1,6 @@
 // Components
 import { Form, Head } from '@inertiajs/react';
+import InputError from '@/components/shared/form/input-error';
 import TextLink from '@/components/auth/text-link';
 import { Button } from '@/ui/button';
 import { Spinner } from '@/ui/spinner';
@@ -18,12 +19,13 @@ export default function VerifyEmail({ status }: { status?: string }) {
       )}
 
       <Form {...send.form()} className="flex flex-col gap-6 text-center">
-        {({ processing }) => (
+        {({ processing, errors }) => (
           <>
             <Button disabled={processing} variant="secondary" className="self-center">
               {processing && <Spinner data-icon="inline-start" />}
               Resend verification email
             </Button>
+            <InputError message={errors.verification} />
 
             <TextLink href={logout()} className="block text-sm">
               Log out

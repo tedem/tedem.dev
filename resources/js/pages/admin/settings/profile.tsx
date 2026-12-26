@@ -18,7 +18,8 @@ type PageProps = {
 };
 
 export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) {
-  const { auth } = usePage<PageProps>().props;
+  // The form has its own errors; these are those of the link that sends the verification again.
+  const { auth, errors: pageErrors } = usePage<PageProps>().props;
   const [email, setEmail] = useState(auth.user.email);
   // As the server compares them: in lowercase.
   const changesEmail = email.trim().toLowerCase() !== auth.user.email;
@@ -114,6 +115,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                       A new verification link has been sent to your email address.
                     </div>
                   )}
+                  <InputError className="mt-2" message={pageErrors.verification} />
                 </div>
               )}
 
