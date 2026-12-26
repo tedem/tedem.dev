@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\Concerns;
 
+use Illuminate\Process\Exceptions\ProcessTimedOutException;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Process;
 use RuntimeException;
@@ -45,21 +46,38 @@ trait RunsDeploySteps
     }
 
     /**
-     * Runs one step and streams its output. Throws when it fails, unless `mayFail`.
+     * Runs one step, streams its output, and says whether it worked. Throws when it fails or
+     * takes too long, unless `mayFail`.
      *
      * @param  list<string>  $command
      */
-    private function step(string $title, array $command, bool $mayFail = false, ?int $timeout = self::STEP_TIMEOUT): void
+    private function step(string $title, array $command, bool $mayFail = false, ?int $timeout = self::STEP_TIMEOUT): bool
     {
         $this->components->info($title);
 
-        $result = $this->process($timeout)->run($command, function (string $type, string $output): void {
-            $this->output->write($output);
-        });
+        try {
+            $result = $this->process($timeout)->run($command, function (string $type, string $output): void {
+                $this->output->write($output);
+            });
+        } catch (ProcessTimedOutException $processTimedOutException) {
+            return $mayFail ? false : throw $processTimedOutException;
+        }
 
         if ($result->failed() && ! $mayFail) {
             throw new RuntimeException(sprintf('[%s] failed with exit code %d.', implode(' ', $command), $result->exitCode()));
         }
+
+        return $result->successful();
+    }
+
+    /**
+     * Runs a command without showing what it prints.
+     *
+     * @param  list<string>  $command
+     */
+    private function succeeds(array $command): bool
+    {
+        return $this->process(self::STEP_TIMEOUT)->run($command)->successful();
     }
 
     private function process(?int $timeout): PendingProcess

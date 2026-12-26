@@ -397,8 +397,8 @@ php artisan admin:create       # asks for a name, an email address, and a passwo
 ```
 
 `deploy:install` generates the app key, installs the dependencies, runs the migrations, builds
-the client and SSR bundles, and caches the config. It's safe to run
-again.
+the client and SSR bundles, and caches the config. It says that no SSR server was stopped: That
+comes next. It's safe to run again.
 
 Copy `APP_KEY` from `.env` to your password manager now. It encrypts the sessions and the
 admins' two-factor secrets in the database: A backup restored under another key loses them.
@@ -703,7 +703,8 @@ It:
    `optimize:clear --except=cache` (what the app itself cached stays, the GitHub list among it),
    `cache:prune-expired` (deletes the form limits that are over, with their IP addresses, as the
    privacy policy says), the client and SSR builds, and `optimize`
-5. restarts the SSR server and brings the site back up
+5. restarts the SSR server, waits until it answers (about 30 seconds at most), and brings the site back
+   up
 
 If a step after 2 fails, the site stays in maintenance mode instead of serving half-updated
 code. Fix the cause and run the command again; `php artisan up` brings the site back as it

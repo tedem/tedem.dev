@@ -2,11 +2,16 @@
 
 declare(strict_types=1);
 
+use Illuminate\Process\Exceptions\ProcessTimedOutException;
 use Illuminate\Process\PendingProcess;
+use Illuminate\Process\ProcessResult;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Sleep;
+use Symfony\Component\Process\Exception\ProcessTimedOutException as SymfonyTimeout;
+use Symfony\Component\Process\Process as SymfonyProcess;
 
 /*
  * The deploy commands only run other programs, so the tests fake them and
@@ -18,6 +23,7 @@ use Illuminate\Support\Facades\Process;
 
 beforeEach(function (): void {
     Process::preventStrayProcesses();
+    Sleep::fake(syncWithCarbon: true);
 });
 
 afterEach(function (): void {
@@ -103,6 +109,7 @@ test('the build prepares the version on disk and restarts the SSR server', funct
         'npm run build:ssr',
         'php artisan optimize',
         'php artisan inertia:stop-ssr',
+        'php artisan inertia:check-ssr',
     ]);
 });
 
@@ -131,7 +138,34 @@ test('a failed step after going down keeps the site in maintenance mode', functi
 test('no running SSR server does not fail the deploy', function (): void {
     fakeProcesses(['php artisan inertia:stop-ssr']);
 
-    $this->artisan('deploy:build')->assertSuccessful();
+    $this->artisan('deploy:build')->expectsOutputToContain('No SSR server was stopped')->assertSuccessful();
+
+    expect(ranCommands())->not->toContain('php artisan inertia:check-ssr');
+});
+
+test('an SSR server that hangs does not stop the deploy', function (): void {
+    Process::fake(function (PendingProcess $process) {
+        if (in_array('inertia:stop-ssr', (array) $process->command, true)) {
+            expect($process->timeout)->toBe(10);
+
+            $hung = new SymfonyProcess(['php']);
+
+            throw new ProcessTimedOutException(new SymfonyTimeout($hung, SymfonyTimeout::TYPE_GENERAL), new ProcessResult($hung));
+        }
+
+        return Process::result();
+    });
+
+    $this->artisan('deploy:build')->expectsOutputToContain('it is down or hangs')->assertSuccessful();
+});
+
+test('the build waits for the SSR server, but not forever', function (): void {
+    fakeProcesses(['php artisan inertia:check-ssr']);
+
+    $this->artisan('deploy:build')->expectsOutputToContain("didn't come back")->assertSuccessful();
+
+    expect(array_count_values(ranCommands())['php artisan inertia:check-ssr'])->toBe(30);
+    Sleep::assertSleptTimes(30);
 });
 
 test('another branch can be deployed', function (): void {

@@ -9,6 +9,8 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Hidden;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Sleep;
 use RuntimeException;
 
 /**
@@ -23,6 +25,12 @@ use RuntimeException;
 final class DeployBuildCommand extends Command
 {
     use RunsDeploySteps;
+
+    /** Seconds the SSR server has to stop. One that hangs would never answer. */
+    private const int SSR_STOP = 10;
+
+    /** Seconds it has to come back; systemd starts it after two. */
+    private const int SSR_WAIT = 30;
 
     public function handle(): int
     {
@@ -59,11 +67,28 @@ final class DeployBuildCommand extends Command
     }
 
     /**
-     * Stops the SSR server so systemd starts it again with the new bundle. Not an error
-     * when none is running (inertia:stop-ssr exits 1 then).
+     * Stops the SSR server, so systemd starts it again with the new bundle, and waits until it
+     * answers: Pages sent before that would have no content. Never stops the deploy, since the
+     * site works without it.
      */
     private function restartSsr(): void
     {
-        $this->step('Restarting the SSR server', ['php', 'artisan', 'inertia:stop-ssr'], mayFail: true);
+        if (! $this->step('Restarting the SSR server', ['php', 'artisan', 'inertia:stop-ssr'], mayFail: true, timeout: self::SSR_STOP)) {
+            $this->components->warn('No SSR server was stopped. On a new server, it comes next (deploy/README.md, 2.5). Otherwise, it is down or hangs: Run "sudo systemctl restart tedem-ssr".');
+
+            return;
+        }
+
+        $end = Date::now()->addSeconds(self::SSR_WAIT);
+
+        while (Date::now()->lt($end)) {
+            Sleep::for(1)->second();
+
+            if ($this->succeeds(['php', 'artisan', 'inertia:check-ssr'])) {
+                return;
+            }
+        }
+
+        $this->components->warn("The SSR server didn't come back: Pages go out without their content. See \"journalctl -u tedem-ssr\".");
     }
 }
