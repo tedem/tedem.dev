@@ -1123,7 +1123,8 @@ html.dark:has(.admin-root) {
     @apply border-border overflow-x-auto rounded-(--block-radius) border p-4 font-mono text-sm leading-6 [tab-size:2];
   }
 
-  /* Code blocks get a bar with the language and a copy button (useCodeBlocks in post.tsx). */
+  /* Code blocks get a bar with the language (withCodeBars in post.tsx) and a copy button, which
+     comes with the scripts: The bar has its height from the start, so nothing moves then. */
   .post-body .code-block {
     @apply border-border overflow-hidden rounded-(--block-radius) border;
   }
@@ -1134,7 +1135,7 @@ html.dark:has(.admin-root) {
   }
 
   .post-body .code-block-bar {
-    @apply border-border bg-muted/40 text-muted-foreground flex items-center justify-between gap-4 border-b py-1 pr-1 pl-4 font-mono text-xs;
+    @apply border-border bg-muted/40 text-muted-foreground flex min-h-[calc(2.5rem+1px)] items-center justify-between gap-4 border-b py-1 pr-1 pl-4 font-mono text-xs;
   }
 
   /* The copy button: an icon in a circle, concentric with the bar's right corner. On touch
@@ -1149,7 +1150,7 @@ html.dark:has(.admin-root) {
 
   @media (pointer: coarse) {
     .post-body .code-block-bar {
-      @apply py-1.5 pr-1.5;
+      @apply min-h-[calc(2.75rem+1px)] py-1.5 pr-1.5;
     }
   }
 

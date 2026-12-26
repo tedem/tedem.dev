@@ -402,9 +402,20 @@ function languageLabel(language: string | undefined) {
 }
 
 /**
- * Gives each code block a bar with its language and a copy button. The body is server
- * HTML, so this works on the DOM after it renders; a new post replaces the HTML, and the
- * bars are added again.
+ * Puts each code block in a box with a bar that names its language. Done in the HTML itself, so
+ * the bars are there before the scripts are and don't push the text down when those start.
+ */
+function withCodeBars(html: string) {
+  return html.replace(/<pre\b([^>]*)>[\s\S]*?<\/pre>/g, (pre, attributes: string) => {
+    const language = languageLabel(/\bdata-language="([^"]*)"/.exec(attributes)?.[1]);
+
+    return `<div class="code-block"><div class="code-block-bar"><span>${language}</span></div>${pre}</div>`;
+  });
+}
+
+/**
+ * Adds a copy button to the bar of each code block. The body is server HTML, so this works on
+ * the DOM after it renders; a new post replaces the HTML, and the buttons are added again.
  */
 function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: string) {
   const t = useMessages();
@@ -415,18 +426,9 @@ function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: strin
 
     const timers: ReturnType<typeof setTimeout>[] = [];
 
-    for (const pre of root.querySelectorAll<HTMLPreElement>('pre')) {
-      if (pre.parentElement?.classList.contains('code-block')) continue;
-
-      const wrapper = document.createElement('div');
-      wrapper.className = 'code-block';
-      pre.replaceWith(wrapper);
-
-      const bar = document.createElement('div');
-      bar.className = 'code-block-bar';
-
-      const language = document.createElement('span');
-      language.textContent = languageLabel(pre.dataset.language);
+    for (const bar of root.querySelectorAll<HTMLElement>('.code-block-bar')) {
+      const pre = bar.nextElementSibling;
+      if (!pre || bar.querySelector('button')) continue;
 
       // An icon button: Its name is read out and shown on hover. Copying swaps the icon
       // for a tick and says "Copied" through a live region, then puts both back.
@@ -461,8 +463,7 @@ function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: strin
         }
       });
 
-      bar.append(language, button, status);
-      wrapper.append(bar, pre);
+      bar.append(button, status);
     }
 
     return () => timers.forEach(clearTimeout);
@@ -777,8 +778,9 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
   const commentCount = comments.reduce((total, comment) => total + 1 + comment.replies.length, 0);
   const url = useShareUrl(routes.post({ slug: post.slug, publicId: post.publicId }).url);
 
-  useCodeBlocks(body, post.html);
-  useScrollableRegions(body, post.html);
+  const html = useMemo(() => withCodeBars(post.html), [post.html]);
+  useCodeBlocks(body, html);
+  useScrollableRegions(body, html);
   useReadTracker(article, post.publicId, post.readingMinutes);
 
   return (
@@ -813,7 +815,7 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
                   ref={body}
                   className="post-body max-w-[44rem]"
                   // Rendered on the server from Markdown that only admins can write.
-                  dangerouslySetInnerHTML={{ __html: post.html }}
+                  dangerouslySetInnerHTML={{ __html: html }}
                 />
 
                 {/* On wide screens the sidebar carries these. */}
