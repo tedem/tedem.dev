@@ -229,7 +229,8 @@ export function MarkdownToolbar({
 
   function run(action: Action) {
     const element = textarea.current;
-    if (element) applyEdit(element, action.run(selectionOf(element)), onChange);
+    // Script can write into a read-only field too.
+    if (element && !element.readOnly) applyEdit(element, action.run(selectionOf(element)), onChange);
   }
 
   function move(event: KeyboardEvent<HTMLDivElement>) {

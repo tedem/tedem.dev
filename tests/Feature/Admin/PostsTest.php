@@ -142,6 +142,13 @@ test('admins can update and publish a post', function (): void {
         ->and($post->isPublished())->toBeTrue();
 });
 
+test("the editor is told when it's signed out, instead of being led away", function (): void {
+    $post = Post::factory()->create();
+
+    $this->put(route('admin.posts.update', $post), [], ['X-Stay-On-Page' => 'true'])->assertUnauthorized();
+    $this->put(route('admin.posts.update', $post))->assertRedirect(route('login'));
+});
+
 test('a post is written in one of the site languages', function (?string $locale): void {
     $this->actingAs(User::factory()->admin()->create());
 

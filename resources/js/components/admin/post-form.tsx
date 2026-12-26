@@ -11,13 +11,26 @@ import { Spinner } from '@/ui/spinner';
 import { Tabs, TabsList, TabsTrigger } from '@/ui/tabs';
 import { Textarea } from '@/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
+import { login, logout } from '@/routes';
 import { preview as previewRoute } from '@/routes/admin/posts';
 import { type Locale, LOCALES } from '@/i18n';
 import type { EditablePost, PostStatus } from '@/types';
-import { type GlobalEvent } from '@inertiajs/core';
+import type { GlobalEvent, Page } from '@inertiajs/core';
 import { Form, router, usePage } from '@inertiajs/react';
 import { ArrowRight, Eye, ExternalLink, FileText, PenLine } from 'lucide-react';
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { guardBack } from '@/lib/back-guard';
+import {
+  draftKey,
+  dropDraft,
+  fieldsOf,
+  isSaved,
+  keepDraft,
+  type PostDraft,
+  type PostFields,
+  readDraft,
+  sameFields,
+} from '@/lib/post-draft';
 import { cn } from '@/lib/utils';
 import { xsrfToken } from '@/lib/xsrf';
 
@@ -73,6 +86,13 @@ function statusFor(publishedAt: string, now: string): PostStatus {
 
 const DATE_FORMAT = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 const TIME_FORMAT = new Intl.DateTimeFormat('en-US', { timeStyle: 'short', timeZone: 'UTC' });
+
+/** The moment a draft was kept, in the same form, by the clock of this device. */
+function formatKept(time: number) {
+  const date = new Date(time);
+
+  return `${date.toLocaleDateString('en-US', { dateStyle: 'long' })}, at ${date.toLocaleTimeString('en-US', { timeStyle: 'short' })}`;
+}
 
 /** "November 27, 2026, at 6:30 PM" from the field's value, which already is in the app's timezone. */
 function formatLocal(value: string) {
@@ -146,10 +166,12 @@ function useNowIn(timeZone: string) {
  */
 function LanguagePicker({
   value,
+  disabled,
   onChange,
   error,
 }: {
   value: Locale;
+  disabled: boolean;
   onChange: (value: Locale) => void;
   error?: string;
 }) {
@@ -161,6 +183,7 @@ function LanguagePicker({
         type="single"
         spacing={0}
         value={value}
+        disabled={disabled}
         onValueChange={(next) => next && onChange(next as Locale)}
         className="glass grid w-full grid-cols-2 gap-0.5 rounded-full p-1"
       >
@@ -204,49 +227,143 @@ function useAutoGrow(textarea: RefObject<HTMLTextAreaElement | null>, value: str
 }
 
 /**
- * Asks before leaving with unsaved changes: Following a link inside the admin opens the
- * dialog, and going on repeats that visit. Closing or reloading the tab can only show the
- * browser's own prompt. Saving and deleting aren't leaving.
+ * Keeps unsaved text on this device (lib/post-draft.ts) a moment after each change and as the
+ * page goes away, and drops it once it's saved or taken back. Returns a way to drop it early.
  */
-function UnsavedChangesGuard({ dirty }: { dirty: boolean }) {
-  const [visit, setVisit] = useState<GlobalEvent<'before'>['detail']['visit'] | null>(null);
+function useKeptDraft(id: number | undefined, fields: PostFields, dirty: boolean) {
+  /** Writes what isn't kept yet. */
+  const pending = useRef<(() => void) | null>(null);
+  /** Whether a kept draft would be this form's; one from before may still wait for an answer. */
+  const own = useRef(false);
+
+  useEffect(() => {
+    if (!dirty) {
+      if (own.current) dropDraft(id);
+      own.current = false;
+      pending.current = null;
+      return;
+    }
+
+    own.current = true;
+    const keep = () => {
+      pending.current = null;
+      keepDraft(id, { fields, keptAt: Date.now() });
+    };
+    pending.current = keep;
+    const timer = setTimeout(keep, 500);
+
+    return () => clearTimeout(timer);
+  }, [id, fields, dirty]);
+
+  // Another tab with the same post dropped the draft as it saved, but it's this text's too now.
+  useEffect(() => {
+    if (!dirty) return;
+
+    const keepAgain = (event: StorageEvent) => {
+      if (event.key === draftKey(id) && event.newValue === null) {
+        keepDraft(id, { fields, keptAt: Date.now() });
+      }
+    };
+    window.addEventListener('storage', keepAgain);
+
+    return () => window.removeEventListener('storage', keepAgain);
+  }, [id, fields, dirty]);
+
+  useEffect(() => {
+    const flush = () => pending.current?.();
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, []);
+
+  return () => {
+    pending.current = null;
+    own.current = false;
+    dropDraft(id);
+  };
+}
+
+/**
+ * Asks before leaving with unsaved changes: Following a link inside the admin, logging out, or
+ * going back or forward opens the dialog, and going on repeats that step. Closing or reloading
+ * the tab can only show the browser's own prompt. Saving and deleting aren't leaving.
+ */
+function UnsavedChangesGuard({ dirty, onDiscard }: { dirty: boolean; onDiscard: () => void }) {
+  const [step, setStep] = useState<GlobalEvent<'before'>['detail']['visit'] | 'history' | null>(null);
   const [open, setOpen] = useState(false);
   const leaving = useRef(false);
+
+  // Right after a release, Inertia loads the next page from scratch instead of calling onSuccess.
+  const leftByLoad = useEffectEvent(() => {
+    if (leaving.current) onDiscard();
+  });
+  useEffect(() => router.on('location', () => leftByLoad()), []);
 
   useEffect(() => {
     if (!dirty) return;
 
-    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!leaving.current) event.preventDefault();
+    };
     window.addEventListener('beforeunload', onBeforeUnload);
 
     const removeRouterGuard = router.on('before', (event) => {
       const next = event.detail.visit;
+      const leaves = next.method === 'get' || next.url.pathname === logout().url;
       // Hovering a menu link only loads it ahead.
-      if (next.method !== 'get' || next.prefetch || leaving.current) return;
+      if (!leaves || next.prefetch || leaving.current) return;
 
-      setVisit(next);
+      setStep(next);
       setOpen(true);
       return false;
     });
 
+    // Back and forward can't be refused: By now the browser is on the other entry. The editor's
+    // goes on top of it again before Inertia hears of it, which leaves the other one a step
+    // behind, whichever way it was.
+    const { pathname, href } = window.location;
+    const entry: unknown = window.history.state;
+    const removeBackGuard = guardBack(() => {
+      if (leaving.current || window.location.pathname === pathname) return false;
+
+      window.history.pushState(entry, '', href);
+      setStep('history');
+      setOpen(true);
+      return true;
+    });
+
     return () => {
       window.removeEventListener('beforeunload', onBeforeUnload);
+      removeBackGuard();
       removeRouterGuard();
     };
   }, [dirty]);
 
   function leave() {
-    if (!visit) return;
+    if (!step) return;
 
     leaving.current = true;
-    router.visit(visit.url, {
-      preserveScroll: visit.preserveScroll,
-      preserveState: visit.preserveState,
-      replace: visit.replace,
+    setOpen(false);
+
+    if (step === 'history') {
+      onDiscard();
+      window.history.back();
+      return;
+    }
+
+    router.visit(step.url, {
+      method: step.method,
+      data: step.data,
+      preserveScroll: step.preserveScroll,
+      preserveState: step.preserveState,
+      replace: step.replace,
+      // Only once it's gone: Without a connection the text is still here.
+      onSuccess: onDiscard,
       // Still here, for example without a connection: Ask again next time.
       onFinish: () => (leaving.current = false),
     });
-    setOpen(false);
   }
 
   return (
@@ -262,18 +379,54 @@ function UnsavedChangesGuard({ dirty }: { dirty: boolean }) {
   );
 }
 
+/** Why a save didn't get through, when it wasn't for something in the fields. */
+type Failure = 'signed-out' | 'gone' | 'updating' | 'unreachable' | 'unexpected';
+
+function failureFor(status: number): Failure {
+  if (status === 401 || status === 419) return 'signed-out';
+  if (status === 404) return 'gone';
+  if (status === 503) return 'updating';
+
+  return 'unexpected';
+}
+
+function FailureText({ failure }: { failure: Failure }) {
+  switch (failure) {
+    case 'signed-out':
+      return (
+        <>
+          Not saved: You're signed out.{' '}
+          <a href={login().url} target="_blank" rel="noopener" className="underline underline-offset-4">
+            Sign in in a new tab
+          </a>
+          , then save here again.
+        </>
+      );
+    case 'gone':
+      return 'Not saved: This post has been deleted. Copy your text into a new one.';
+    case 'updating':
+      return 'Not saved: The site is being updated. Your text is still here; save again in a minute.';
+    case 'unreachable':
+      return "Not saved: The site can't be reached. Your text is still here; check your connection and save again.";
+    case 'unexpected':
+      return 'Not saved: Something went wrong on the server. Your text is still here; save again in a moment.';
+  }
+}
+
 /** Same pace as App\Models\Post::readingMinutes() on the server. */
 const WORDS_PER_MINUTE = 200;
 
 function BodyEditor({
   body,
   lang,
+  readOnly,
   onChange,
   error,
 }: {
   body: string;
   /** The post's language, so the browser spell-checks the right one. */
   lang: Locale;
+  readOnly: boolean;
   onChange: (value: string) => void;
   error?: string;
 }) {
@@ -373,7 +526,8 @@ function BodyEditor({
           name="body"
           value={body}
           onChange={(event) => onChange(event.target.value)}
-          onKeyDown={onKeyDown}
+          onKeyDown={readOnly ? undefined : onKeyDown}
+          readOnly={readOnly}
           required
           spellCheck
           lang={lang}
@@ -436,12 +590,13 @@ function SaveBar({
   label,
   processing,
   dirty,
-  failed,
+  trouble,
 }: {
   label: string;
   processing: boolean;
   dirty: boolean;
-  failed: boolean;
+  /** Why the last save didn't get through. */
+  trouble: ReactNode;
 }) {
   return (
     <div
@@ -450,9 +605,9 @@ function SaveBar({
     >
       {processing ? (
         <span className="text-muted-foreground text-xs">Saving...</span>
-      ) : failed ? (
-        <p className="text-destructive text-xs font-medium" role="alert">
-          Not saved. Check the marked fields.
+      ) : trouble ? (
+        <p className="text-destructive min-w-0 flex-1 basis-48 text-xs font-medium" role="alert">
+          {trouble}
         </p>
       ) : dirty ? (
         <UnsavedNote />
@@ -469,10 +624,28 @@ function SaveBar({
 
 export default function PostForm({ post }: { post?: EditablePost }) {
   const { time } = usePage().props;
-  const [title, setTitle] = useState(post?.title ?? '');
-  const [body, setBody] = useState(post?.body ?? '');
-  const [publishedAt, setPublishedAt] = useState(post?.publishedAt ?? '');
-  const [locale, setLocale] = useState<Locale>(post?.locale ?? 'tr');
+  const [fields, setFields] = useState(() => fieldsOf(post));
+  /** What the server has, as far as this form knows. */
+  const [saved, setSaved] = useState(fields);
+  /** Text kept from last time, until it's restored or discarded. */
+  const [draft, setDraft] = useState<PostDraft | null>(null);
+  const [failure, setFailure] = useState<Failure | null>(null);
+  const sent = useRef(fields);
+
+  const { title, slug, description, body, publishedAt, locale } = fields;
+  const set = (change: Partial<PostFields>) => setFields((current) => ({ ...current, ...change }));
+  const dirty = !sameFields(fields, saved);
+  const discard = useKeptDraft(post?.id, fields, dirty);
+
+  // After the first render, which the server draws too and knows no draft.
+  useEffect(() => {
+    const kept = readDraft(post?.id);
+    if (!kept) return;
+
+    if (isSaved(kept, fieldsOf(post))) dropDraft(post?.id);
+    else setDraft(kept);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the post it opened with
+  }, []);
 
   const action = post ? PostController.update.form(post.id) : PostController.store.form();
   const [now, setNow] = useNowIn(time.timezone);
@@ -494,167 +667,246 @@ export default function PostForm({ post }: { post?: EditablePost }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Right after a release, Inertia loads the new post's page from scratch instead of calling
+  // onSaved: That is a save too.
+  const saveEndedElsewhere = useEffectEvent((path: string) => {
+    if (!post && /\/posts\/\d+\/edit$/.test(path)) discard();
+  });
+  useEffect(() => router.on('location', ({ detail }) => saveEndedElsewhere(detail.url.pathname)), []);
+
+  /** What was sent is saved now. What was typed since then isn't. */
+  const onSaved = (page: Page) => {
+    // A new post goes on in the editor of its own page.
+    if (!post) return discard();
+
+    const { slug: given } = page.props.post as EditablePost;
+    // An empty slug came back filled in.
+    setFields((now) => (now.slug === sent.current.slug ? { ...now, slug: given } : now));
+    setSaved({ ...sent.current, slug: given });
+  };
+
   return (
     <Form
       {...action}
+      // Signed out, the server says so instead of leading away from here (bootstrap/app.php).
+      headers={{ 'X-Stay-On-Page': 'true' }}
       options={{ preserveScroll: true }}
-      // After a save the saved values are the new baseline, so the form is clean again.
-      setDefaultsOnSuccess
+      onStart={() => {
+        sent.current = fields;
+        setFailure(null);
+      }}
+      onSuccess={onSaved}
+      // False keeps Inertia from showing the answer in place of the editor.
+      onHttpException={({ status }) => {
+        setFailure(failureFor(status));
+        return false;
+      }}
+      onNetworkError={() => {
+        setFailure('unreachable');
+        return false;
+      }}
       className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8"
     >
-      {({ processing, errors, isDirty }) => (
-        <>
-          <UnsavedChangesGuard dirty={isDirty && !processing} />
+      {({ processing, errors }) => {
+        // The first save leads to another page, where nothing typed meanwhile would arrive.
+        const readOnly = !post && processing;
+        const trouble = failure ? (
+          <FailureText failure={failure} />
+        ) : (
+          Object.keys(errors).length > 0 && 'Not saved. Check the marked fields.'
+        );
 
-          <div className="grid min-w-0 grid-cols-1 content-start gap-6">
-            <div className="grid gap-2">
-              <Label htmlFor="title">Title</Label>
-              <Input
-                id="title"
-                name="title"
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                required
-                maxLength={200}
+        return (
+          <>
+            <UnsavedChangesGuard dirty={dirty && !processing} onDiscard={discard} />
+
+            <ConfirmDialog
+              open={draft !== null}
+              // Everything but the button that discards it brings it back; nothing is saved by that.
+              onOpenChange={() => {
+                if (!draft) return;
+                setFields(draft.fields);
+                setDraft(null);
+              }}
+              title="Restore your unsaved text?"
+              description={`This device kept what you wrote here on ${draft ? formatKept(draft.keptAt) : ''}, and didn't save. Restoring puts it in the editor and changes nothing on the site.`}
+              confirmLabel="Discard it"
+              cancelLabel="Restore"
+              onConfirm={() => {
+                dropDraft(post?.id);
+                setDraft(null);
+              }}
+            />
+
+            <div className="grid min-w-0 grid-cols-1 content-start gap-6">
+              <div className="grid gap-2">
+                <Label htmlFor="title">Title</Label>
+                <Input
+                  id="title"
+                  name="title"
+                  value={title}
+                  onChange={(event) => set({ title: event.target.value })}
+                  readOnly={readOnly}
+                  required
+                  maxLength={200}
+                  lang={locale}
+                  className="text-base"
+                />
+                <InputError message={errors.title} />
+              </div>
+
+              <BodyEditor
+                body={body}
                 lang={locale}
-                className="text-base"
+                readOnly={readOnly}
+                onChange={(value) => set({ body: value })}
+                error={errors.body}
               />
-              <InputError message={errors.title} />
             </div>
 
-            <BodyEditor body={body} lang={locale} onChange={setBody} error={errors.body} />
-          </div>
+            {/* Beside the body on wide screens, it stays in view (the save button too) while a long post scrolls. */}
+            <aside className="grid content-start gap-6 xl:sticky xl:top-24 xl:self-start">
+              <div className="card p-gutter grid gap-6">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-medium">Status</span>
+                  {/* The saved status, and the next one while saving would change it. */}
+                  <span className="flex items-center gap-1.5">
+                    <PostStatusBadge status={saving.from} />
+                    {saving.to !== saving.from && (
+                      <>
+                        <ArrowRight className="text-muted-foreground size-3" aria-hidden="true" />
+                        <span className="sr-only">becomes, once saved,</span>
+                        <PostStatusBadge status={saving.to} />
+                      </>
+                    )}
+                  </span>
+                </div>
 
-          {/* Beside the body on wide screens, it stays in view (the save button too) while a long post scrolls. */}
-          <aside className="grid content-start gap-6 xl:sticky xl:top-24 xl:self-start">
-            <div className="card p-gutter grid gap-6">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium">Status</span>
-                {/* The saved status, and the next one while saving would change it. */}
-                <span className="flex items-center gap-1.5">
-                  <PostStatusBadge status={saving.from} />
-                  {saving.to !== saving.from && (
-                    <>
-                      <ArrowRight className="text-muted-foreground size-3" aria-hidden="true" />
-                      <span className="sr-only">becomes, once saved,</span>
-                      <PostStatusBadge status={saving.to} />
-                    </>
-                  )}
-                </span>
+                <div className="grid gap-2">
+                  <Label htmlFor="published_at">Publish date</Label>
+                  <Input
+                    id="published_at"
+                    name="published_at"
+                    type="datetime-local"
+                    aria-describedby="save-effect"
+                    value={publishedAt}
+                    onChange={(event) => set({ publishedAt: event.target.value })}
+                    readOnly={readOnly}
+                  />
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const current = nowIn(time.timezone);
+                        // Together, or the new date would count as future until the next tick.
+                        setNow(current);
+                        set({ publishedAt: current });
+                      }}
+                      disabled={readOnly}
+                    >
+                      Now
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => set({ publishedAt: '' })}
+                      disabled={readOnly || !publishedAt}
+                    >
+                      Clear
+                    </Button>
+                  </div>
+                  <p id="save-effect" role="status" className="text-muted-foreground text-xs leading-5 text-pretty">
+                    {saving.effect}
+                  </p>
+                  <InputError message={errors.published_at} />
+                </div>
+
+                <Button
+                  ref={save}
+                  type="submit"
+                  disabled={processing}
+                  aria-describedby="save-effect"
+                  aria-keyshortcuts={isApple ? 'Meta+S' : 'Control+S'}
+                  // Still there for Mod+S below xl, where SaveBar shows the button.
+                  className="max-xl:hidden"
+                >
+                  {processing && <Spinner data-icon="inline-start" />}
+                  {saving.label}
+                  <Kbd className="bg-primary-foreground/15 text-primary-foreground/80 ml-auto">
+                    {isApple ? '⌘S' : 'Ctrl+S'}
+                  </Kbd>
+                </Button>
+                {!processing && trouble ? (
+                  <p className="text-destructive -mt-4 text-xs font-medium text-pretty max-xl:hidden" role="alert">
+                    {trouble}
+                  </p>
+                ) : (
+                  dirty && !processing && <UnsavedNote className="-mt-4 justify-center max-xl:hidden" />
+                )}
+
+                {post?.url && (
+                  <a
+                    href={post.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground hover:text-foreground flex items-center justify-center gap-2 text-sm"
+                  >
+                    View on site
+                    <ExternalLink className="size-4" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+
+              <LanguagePicker
+                value={locale}
+                disabled={readOnly}
+                onChange={(next) => set({ locale: next })}
+                error={errors.locale}
+              />
+
+              <div className="grid gap-2">
+                <Label htmlFor="slug">Slug</Label>
+                <Input
+                  id="slug"
+                  name="slug"
+                  value={slug}
+                  onChange={(event) => set({ slug: event.target.value })}
+                  readOnly={readOnly}
+                  placeholder={slugify(title) || 'from-the-title'}
+                  pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                  maxLength={200}
+                  className="font-mono text-sm"
+                />
+                <p className="text-muted-foreground text-xs">Leave empty to use the title.</p>
+                <InputError message={errors.slug} />
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="published_at">Publish date</Label>
-                <Input
-                  id="published_at"
-                  name="published_at"
-                  type="datetime-local"
-                  aria-describedby="save-effect"
-                  value={publishedAt}
-                  onChange={(event) => setPublishedAt(event.target.value)}
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  name="description"
+                  value={description}
+                  onChange={(event) => set({ description: event.target.value })}
+                  readOnly={readOnly}
+                  required
+                  maxLength={300}
+                  rows={4}
+                  lang={locale}
+                  className="min-h-24 resize-y"
                 />
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      const current = nowIn(time.timezone);
-                      // Together, or the new date would count as future until the next tick.
-                      setNow(current);
-                      setPublishedAt(current);
-                    }}
-                  >
-                    Now
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setPublishedAt('')}
-                    disabled={!publishedAt}
-                  >
-                    Clear
-                  </Button>
-                </div>
-                <p id="save-effect" role="status" className="text-muted-foreground text-xs leading-5 text-pretty">
-                  {saving.effect}
-                </p>
-                <InputError message={errors.published_at} />
+                <p className="text-muted-foreground text-xs">Shown in post lists, search results, and link previews.</p>
+                <InputError message={errors.description} />
               </div>
+            </aside>
 
-              <Button
-                ref={save}
-                type="submit"
-                disabled={processing}
-                aria-describedby="save-effect"
-                aria-keyshortcuts={isApple ? 'Meta+S' : 'Control+S'}
-                // Still there for Mod+S below xl, where SaveBar shows the button.
-                className="max-xl:hidden"
-              >
-                {processing && <Spinner data-icon="inline-start" />}
-                {saving.label}
-                <Kbd className="bg-primary-foreground/15 text-primary-foreground/80 ml-auto">
-                  {isApple ? '⌘S' : 'Ctrl+S'}
-                </Kbd>
-              </Button>
-              {isDirty && !processing && <UnsavedNote className="-mt-4 justify-center max-xl:hidden" />}
-
-              {post?.url && (
-                <a
-                  href={post.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-foreground flex items-center justify-center gap-2 text-sm"
-                >
-                  View on site
-                  <ExternalLink className="size-4" aria-hidden="true" />
-                </a>
-              )}
-            </div>
-
-            <LanguagePicker value={locale} onChange={setLocale} error={errors.locale} />
-
-            <div className="grid gap-2">
-              <Label htmlFor="slug">Slug</Label>
-              <Input
-                id="slug"
-                name="slug"
-                defaultValue={post?.slug ?? ''}
-                placeholder={slugify(title) || 'from-the-title'}
-                pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                maxLength={200}
-                className="font-mono text-sm"
-              />
-              <p className="text-muted-foreground text-xs">Leave empty to use the title.</p>
-              <InputError message={errors.slug} />
-            </div>
-
-            <div className="grid gap-2">
-              <Label htmlFor="description">Description</Label>
-              <Textarea
-                id="description"
-                name="description"
-                defaultValue={post?.description ?? ''}
-                required
-                maxLength={300}
-                rows={4}
-                lang={locale}
-                className="min-h-24 resize-y"
-              />
-              <p className="text-muted-foreground text-xs">Shown in post lists, search results, and link previews.</p>
-              <InputError message={errors.description} />
-            </div>
-          </aside>
-
-          <SaveBar
-            label={saving.label}
-            processing={processing}
-            dirty={isDirty}
-            failed={Object.keys(errors).length > 0}
-          />
-        </>
-      )}
+            <SaveBar label={saving.label} processing={processing} dirty={dirty} trouble={trouble} />
+          </>
+        );
+      }}
     </Form>
   );
 }

@@ -120,10 +120,12 @@ function nearestNeighbor(rows: Element[]) {
 export function ConfirmDelete({
   action,
   trigger,
+  onDeleted,
   ...text
 }: Pick<ConfirmDialogProps, 'title' | 'description' | 'confirmLabel'> & {
   action: { url: string; method: 'delete' };
   trigger: ReactNode;
+  onDeleted?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -148,6 +150,7 @@ export function ConfirmDelete({
       onSuccess: () => {
         done = true;
         setOpen(false);
+        onDeleted?.();
       },
       // The dialog says so itself, in place of the router's own error window.
       onHttpException: () => false,
