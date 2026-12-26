@@ -1,3 +1,4 @@
+import { HalfWrittenGuard } from '@/components/admin/unsaved-changes';
 import { Toaster } from '@/ui/toast';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import AdminLayoutTemplate from '@/layouts/admin/sidebar-layout';
@@ -18,6 +19,7 @@ export default function AdminLayout({
   return (
     <>
       <AdminLayoutTemplate breadcrumbs={breadcrumbs}>{children}</AdminLayoutTemplate>
+      <HalfWrittenGuard />
       <Toaster />
     </>
   );

@@ -8,6 +8,7 @@ import { approve, destroy, index, reply, update } from '@/routes/admin/comments'
 import type { AdminComment, AdminPagination, CommentFilter } from '@/types';
 import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
+import { HalfWritten } from '@/components/admin/unsaved-changes';
 import { useDates } from '@/hooks/use-dates';
 import FilterTabs from '@/components/admin/filter-tabs';
 import LimitedTextarea from '@/components/admin/limited-textarea';
@@ -79,8 +80,9 @@ function ReplyForm({ comment, maxLength, onDone }: { comment: AdminComment; maxL
       resetOnSuccess
       className="mt-6 flex flex-col gap-6"
     >
-      {({ processing, errors }) => (
+      {({ processing, errors, isDirty }) => (
         <>
+          <HalfWritten dirty={isDirty} sending={processing} />
           <label htmlFor={`reply-${comment.id}`} className="sr-only">
             Reply to {comment.name}
           </label>
@@ -122,8 +124,9 @@ function EditForm({ comment, maxLength, onDone }: { comment: AdminComment; maxLe
       onSuccess={onDone}
       className="mt-6 flex flex-col gap-6"
     >
-      {({ processing, errors }) => (
+      {({ processing, errors, isDirty }) => (
         <>
+          <HalfWritten dirty={isDirty} sending={processing} />
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor={id('name')}>Name</Label>

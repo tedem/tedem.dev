@@ -1,6 +1,7 @@
 import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
 import Pager from '@/components/admin/pager';
+import { HalfWritten } from '@/components/admin/unsaved-changes';
 import LinkedText from '@/components/shared/linked-text';
 import { useDates } from '@/hooks/use-dates';
 import InputError from '@/components/shared/form/input-error';
@@ -119,8 +120,9 @@ function CurrentWorkFields({
       onSuccess={onSaved}
       className="flex flex-col gap-6"
     >
-      {({ processing, errors }) => (
+      {({ processing, errors, isDirty }) => (
         <>
+          <HalfWritten dirty={isDirty} sending={processing} />
           {/* "none" is EditVersion::NONE. */}
           <input type="hidden" name="version" value={currentWork?.version ?? 'none'} />
           {/* Refused once for a newer version, a second try replaces it. */}
@@ -201,6 +203,7 @@ function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHou
     >
       {({ processing, errors }) => (
         <>
+          <HalfWritten dirty={(body + english).trim() !== ''} sending={processing} />
           <div className="grid gap-2">
             <Label htmlFor="status-body">New status</Label>
             <Textarea

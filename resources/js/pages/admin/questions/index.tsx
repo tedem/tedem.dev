@@ -10,6 +10,7 @@ import { destroy as deleteEmail } from '@/routes/admin/questions/email';
 import type { AdminPagination, AdminQuestion, QuestionFilter } from '@/types';
 import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
+import { HalfWritten } from '@/components/admin/unsaved-changes';
 import { useDates } from '@/hooks/use-dates';
 import FilterTabs from '@/components/admin/filter-tabs';
 import LimitedTextarea from '@/components/admin/limited-textarea';
@@ -78,8 +79,9 @@ function AnswerForm({
       onSuccess={onDone}
       className="mt-6 flex flex-col gap-6"
     >
-      {({ processing, errors }) => (
+      {({ processing, errors, isDirty }) => (
         <>
+          <HalfWritten dirty={isDirty} sending={processing} />
           <input type="hidden" name="version" value={version} />
           {/* Refused once for a newer answer, a second try replaces it. */}
           {errors.version && <input type="hidden" name="overwrite" value="1" />}
@@ -137,8 +139,9 @@ function EditForm({ question, maxLength, onDone }: { question: AdminQuestion; ma
       onSuccess={onDone}
       className="mt-6 flex flex-col gap-6"
     >
-      {({ processing, errors }) => (
+      {({ processing, errors, isDirty }) => (
         <>
+          <HalfWritten dirty={isDirty} sending={processing} />
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor={id('name')}>Name (optional)</Label>

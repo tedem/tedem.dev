@@ -6,6 +6,7 @@ import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
 import { selectClass } from '@/ui/select-class';
+import { HalfWritten } from '@/components/admin/unsaved-changes';
 import { useDates } from '@/hooks/use-dates';
 import { announce, index, update } from '@/routes/admin/workshop';
 import { destroy, store, update as correct } from '@/routes/admin/workshop/notes';
@@ -200,8 +201,9 @@ function NoteForm({ projects, today, maxLength, note, onDone }: NoteFormProps) {
       options={{ preserveScroll: true }}
       className={cn('flex flex-col gap-6', !note && 'card p-gutter max-w-2xl')}
     >
-      {({ processing, errors }) => (
+      {({ processing, errors, isDirty }) => (
         <>
+          <HalfWritten dirty={isDirty} sending={processing} />
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor={id('project')}>About</Label>

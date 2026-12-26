@@ -1,6 +1,7 @@
 import PostController from '@/actions/App/Http/Controllers/Admin/PostController';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
 import { MarkdownToolbar, useMarkdownKeys } from '@/components/admin/markdown-toolbar';
+import { UnsavedChangesGuard } from '@/components/admin/unsaved-changes';
 import { useIsApple } from '@/hooks/use-is-apple';
 import PostStatusBadge from '@/components/admin/post-status-badge';
 import InputError from '@/components/shared/form/input-error';
@@ -12,15 +13,14 @@ import { Spinner } from '@/ui/spinner';
 import { Tabs, TabsList, TabsTrigger } from '@/ui/tabs';
 import { Textarea } from '@/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
-import { login, logout } from '@/routes';
+import { login } from '@/routes';
 import { preview as previewRoute } from '@/routes/admin/posts';
 import { type Locale, LOCALES } from '@/i18n';
 import type { EditablePost, PostStatus } from '@/types';
-import type { GlobalEvent, Page } from '@inertiajs/core';
+import type { Page } from '@inertiajs/core';
 import { Form, router, usePage } from '@inertiajs/react';
 import { ArrowRight, Eye, ExternalLink, FileText, PenLine } from 'lucide-react';
 import { type ReactNode, type RefObject, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
-import { guardBack } from '@/lib/back-guard';
 import {
   draftKey,
   dropDraft,
@@ -281,111 +281,6 @@ function useKeptDraft(id: number | undefined, fields: PostFields, version: strin
     own.current = false;
     dropDraft(id);
   };
-}
-
-/**
- * Asks before leaving with unsaved changes: Following a link inside the admin, logging out, or
- * going back or forward opens the dialog, and going on repeats that step. Closing or reloading
- * the tab can only show the browser's own prompt. Saving and deleting aren't leaving.
- */
-function UnsavedChangesGuard({
-  dirty,
-  version,
-  onDiscard,
-}: {
-  dirty: boolean;
-  /** The saved post's: Each save gives the page another history entry to go back to. */
-  version: string | null;
-  onDiscard: () => void;
-}) {
-  const [step, setStep] = useState<GlobalEvent<'before'>['detail']['visit'] | 'history' | null>(null);
-  const [open, setOpen] = useState(false);
-  const leaving = useRef(false);
-
-  // Right after a release, Inertia loads the next page from scratch instead of calling onSuccess.
-  // It only does so on a way that was asked about or for a save, so nothing is left to ask.
-  const leftByLoad = useEffectEvent(() => {
-    if (leaving.current) onDiscard();
-    leaving.current = true;
-  });
-  useEffect(() => router.on('location', () => leftByLoad()), []);
-
-  useEffect(() => {
-    if (!dirty) return;
-
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (!leaving.current) event.preventDefault();
-    };
-    window.addEventListener('beforeunload', onBeforeUnload);
-
-    const removeRouterGuard = router.on('before', (event) => {
-      const next = event.detail.visit;
-      const leaves = next.method === 'get' || next.url.pathname === logout().url;
-      // Hovering a menu link only loads it ahead.
-      if (!leaves || next.prefetch || leaving.current) return;
-
-      setStep(next);
-      setOpen(true);
-      return false;
-    });
-
-    // Back and forward can't be refused: By now the browser is on the other entry. The editor's
-    // goes on top of it again before Inertia hears of it, which leaves the other one a step
-    // behind, whichever way it was.
-    const { pathname, href } = window.location;
-    const entry: unknown = window.history.state;
-    const removeBackGuard = guardBack(() => {
-      if (leaving.current || window.location.pathname === pathname) return false;
-
-      window.history.pushState(entry, '', href);
-      setStep('history');
-      setOpen(true);
-      return true;
-    });
-
-    return () => {
-      window.removeEventListener('beforeunload', onBeforeUnload);
-      removeBackGuard();
-      removeRouterGuard();
-    };
-  }, [dirty, version]);
-
-  function leave() {
-    if (!step) return;
-
-    leaving.current = true;
-    setOpen(false);
-
-    if (step === 'history') {
-      onDiscard();
-      window.history.back();
-      return;
-    }
-
-    router.visit(step.url, {
-      method: step.method,
-      data: step.data,
-      preserveScroll: step.preserveScroll,
-      preserveState: step.preserveState,
-      replace: step.replace,
-      // Only once it's gone: Without a connection the text is still here.
-      onSuccess: onDiscard,
-      // Still here, for example without a connection: Ask again next time.
-      onFinish: () => (leaving.current = false),
-    });
-  }
-
-  return (
-    <ConfirmDialog
-      open={open}
-      onOpenChange={setOpen}
-      title="Leave without saving?"
-      description="Your changes to this post aren't saved and will be lost."
-      confirmLabel="Discard changes"
-      cancelLabel="Keep editing"
-      onConfirm={leave}
-    />
-  );
 }
 
 /** Why a save didn't get through, when it wasn't for something in the fields. */
@@ -859,6 +754,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
             <UnsavedChangesGuard
               dirty={sending ? !sameFields(fields, sending) : dirty}
               version={version}
+              description="Your changes to this post aren't saved and will be lost."
               onDiscard={discard}
             />
 
