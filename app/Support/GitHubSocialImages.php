@@ -153,14 +153,16 @@ final class GitHubSocialImages
 
     /**
      * Files of one repository. The hash's length is checked, as "alpine-*" also matches the
-     * files of a repository named "alpine-docs".
+     * files of a repository named "alpine-docs", and so is the extension: Another request may be
+     * saving an image right now, under a longer name until it's whole.
      *
      * @return list<string>
      */
     private function matching(string $pattern): array
     {
         $stem = preg_quote(mb_strstr($pattern, '*', true) ?: $pattern, '~');
-        $rest = str_ends_with($pattern, '-*') ? '[0-9a-f]{12}\.\w+' : '\w+';
+        $extension = implode('|', self::EXTENSIONS);
+        $rest = str_ends_with($pattern, '-*') ? "[0-9a-f]{12}\\.(?:{$extension})" : "(?:{$extension})";
 
         return array_values(array_filter(
             File::glob("{$this->directory()}/{$pattern}"),

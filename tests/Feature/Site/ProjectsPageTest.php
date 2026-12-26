@@ -185,6 +185,22 @@ test("when a repository's page doesn't answer, the image it had stays", function
         ->where('repositories.0.image', '/og/repositories/kept-0123456789ab.png'));
 });
 
+test('an image that another request is saving stays', function (): void {
+    $directory = storage_path('app/og/repositories');
+    File::ensureDirectoryExists($directory);
+    // What File::replace() writes to before the image gets its name.
+    File::put($unfinished = "{$directory}/fresh-0123456789ab.pngX1y2Z3", 'half');
+    Http::fake([
+        'api.github.com/*' => Http::response([githubRepository('fresh')]),
+        'https://github.com/tedem/fresh' => Http::response(githubPage('https://repository-images.githubusercontent.com/1/fresh')),
+        'repository-images.githubusercontent.com/*' => Http::response(onePixelPng()),
+    ]);
+
+    $this->get(route('projects'))->assertInertia(fn (Assert $page): Assert => $page
+        ->where('repositories.0.image', fn (string $image): bool => str_ends_with($image, '.png')));
+    expect(File::exists($unfinished))->toBeTrue();
+});
+
 test("an image that isn't there isn't found", function (): void {
     $this->get('/og/repositories/missing-0123456789ab.png')->assertNotFound();
 });
