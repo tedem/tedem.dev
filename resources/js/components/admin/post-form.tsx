@@ -492,6 +492,10 @@ function BodyEditor({
   const [failed, setFailed] = useState(false);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const onKeyDown = useMarkdownKeys(textarea, onChange);
+  /** The preview on its way; none while writing. */
+  const rendering = useRef<AbortController | null>(null);
+
+  useEffect(() => () => rendering.current?.abort(), []);
 
   useAutoGrow(textarea, body, tab === 'write');
 
@@ -499,6 +503,11 @@ function BodyEditor({
   const minutes = Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
 
   async function showPreview() {
+    // A press on the tab asks twice: once as it goes down, and once as the tab gets the focus.
+    if (rendering.current) return;
+
+    const request = new AbortController();
+    rendering.current = request;
     setTab('preview');
     setLoading(true);
     setFailed(false);
@@ -508,19 +517,23 @@ function BodyEditor({
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-XSRF-TOKEN': xsrfToken() },
         body: JSON.stringify({ body }),
+        signal: request.signal,
       });
 
       if (!response.ok) throw new Error(String(response.status));
 
       setHtml(((await response.json()) as { html: string }).html);
     } catch {
-      setFailed(true);
+      if (!request.signal.aborted) setFailed(true);
     } finally {
-      setLoading(false);
+      // Left before it came, it has nothing to say about a preview that was opened since.
+      if (!request.signal.aborted) setLoading(false);
     }
   }
 
   function showWrite() {
+    rendering.current?.abort();
+    rendering.current = null;
     setTab('write');
     // Back to writing where you left off.
     requestAnimationFrame(() => textarea.current?.focus());
