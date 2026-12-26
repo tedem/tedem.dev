@@ -41,6 +41,9 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
+/** For a moment, not a plain date: the day it was here. */
+const FAILED_FORMAT = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+
 const select =
   'border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-2 pointer-coarse:text-base';
 
@@ -86,9 +89,17 @@ function ProjectRow({ project }: { project: AdminWorkshopProject }) {
         <details className="text-sm">
           <summary className="text-muted-foreground hover:text-foreground cursor-pointer text-xs">Addresses</summary>
           <ul className="mt-2 flex flex-col">
-            {subscribers.map(({ id, email }) => (
+            {subscribers.map(({ id, email, failedAt }) => (
               <li key={id} className="flex items-center justify-between gap-4">
-                <span className="min-w-0 break-words">{email}</span>
+                <span className="min-w-0 break-words">
+                  {email}
+                  {failedAt && (
+                    <span className="text-destructive block text-xs">
+                      Its email couldn't be sent on{' '}
+                      <time dateTime={failedAt}>{FAILED_FORMAT.format(new Date(failedAt))}</time>.
+                    </span>
+                  )}
+                </span>
                 <ConfirmDelete
                   action={unsubscribe(id)}
                   title={`Delete ${email}?`}

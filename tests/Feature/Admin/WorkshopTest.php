@@ -12,6 +12,8 @@ use App\Models\User;
 use App\Models\WorkshopNote;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\Exception\UnexpectedResponseException;
 
 test('only admins can see and change the workshop', function (): void {
     $note = WorkshopNote::factory()->create();
@@ -90,14 +92,48 @@ test('a project that is not out cannot be announced', function (): void {
     expect(ReleaseSubscriber::query()->count())->toBe(1);
 });
 
-test('an address stays when its email could not be sent', function (): void {
+test('a refused address stays, marked, and the others still get their email', function (): void {
     ProjectStage::query()->create(['project' => Project::Verim, 'stage' => Stage::Live]);
     ReleaseSubscriber::factory()->create();
-    Mail::shouldReceive('to')->once()->andThrow(new RuntimeException('Down'));
+    ReleaseSubscriber::factory()->create();
+    Mail::shouldReceive('to')->twice()->andReturnUsing(
+        fn (): never => throw new UnexpectedResponseException('Expected 250, got 550.', 550),
+        fn () => Mockery::mock(['send' => null]),
+    );
 
-    $this->actingAs(User::factory()->admin()->create())->post(route('admin.workshop.announce', 'verim'))->assertRedirect();
+    $this->actingAs(User::factory()->admin()->create())->post(route('admin.workshop.announce', 'verim'))
+        ->assertRedirect()
+        ->assertInertiaFlash('toast.type', 'error');
 
-    expect(ReleaseSubscriber::query()->count())->toBe(1);
+    expect(ReleaseSubscriber::query()->sole())->id->toBe(1)->failed_at->not->toBeNull();
+});
+
+test('a mail server that is down is tried once, and marks nobody', function (Throwable $down): void {
+    ProjectStage::query()->create(['project' => Project::Verim, 'stage' => Stage::Live]);
+    ReleaseSubscriber::factory()->count(3)->create();
+    Mail::shouldReceive('to')->once()->andThrow($down);
+
+    $this->actingAs(User::factory()->admin()->create())->post(route('admin.workshop.announce', 'verim'))
+        ->assertInertiaFlash('toast.type', 'error');
+
+    expect(ReleaseSubscriber::query()->whereNull('failed_at')->count())->toBe(3);
+})->with([
+    'not reached' => [new TransportException('Connection refused')],
+    'closed for now' => [new UnexpectedResponseException('Expected 220, got 421.', 421)],
+]);
+
+test('refused addresses wait behind the others', function (): void {
+    Mail::fake();
+    ProjectStage::query()->create(['project' => Project::Verim, 'stage' => Stage::Live]);
+    $refused = ReleaseSubscriber::factory()->count(AnnounceReleaseController::PER_PRESS)->create();
+    ReleaseSubscriber::query()->update(['failed_at' => now()->subDay()]);
+    ReleaseSubscriber::query()->whereKey($refused->last()->id)->update(['failed_at' => now()]);
+    $new = ReleaseSubscriber::factory()->create();
+
+    $this->actingAs(User::factory()->admin()->create())->post(route('admin.workshop.announce', 'verim'));
+
+    Mail::assertQueued(ProjectReleased::class, fn (ProjectReleased $mail): bool => $mail->hasTo($new->email));
+    expect(ReleaseSubscriber::query()->sole()->id)->toBe($refused->last()->id);
 });
 
 test('one press writes to a limited number', function (): void {
@@ -105,7 +141,9 @@ test('one press writes to a limited number', function (): void {
     ProjectStage::query()->create(['project' => Project::Verim, 'stage' => Stage::Live]);
     ReleaseSubscriber::factory()->count(AnnounceReleaseController::PER_PRESS + 2)->create();
 
-    $this->actingAs(User::factory()->admin()->create())->post(route('admin.workshop.announce', 'verim'));
+    $this->actingAs(User::factory()->admin()->create())->post(route('admin.workshop.announce', 'verim'))
+        // Not a failure: There are only more than one press writes to.
+        ->assertInertiaFlash('toast.type', 'success');
 
     expect(ReleaseSubscriber::query()->count())->toBe(2);
 });

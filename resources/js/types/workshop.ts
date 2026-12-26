@@ -18,7 +18,8 @@ export type AdminWorkshopProject = {
   key: FeaturedProjectKey;
   name: string;
   stage: Stage;
-  subscribers: { id: number; email: string }[];
+  /** `failedAt`: when its email last couldn't be sent. */
+  subscribers: { id: number; email: string; failedAt: string | null }[];
 };
 
 /** A journal line in the admin, in both languages. */

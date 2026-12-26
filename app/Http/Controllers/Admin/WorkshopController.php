@@ -33,7 +33,11 @@ final class WorkshopController extends Controller
                 'name' => $project->name,
                 'stage' => $stages[$project->value]->value,
                 'subscribers' => $waiting->get($project->value, collect())
-                    ->map(fn (ReleaseSubscriber $row): array => ['id' => $row->id, 'email' => $row->email])
+                    ->map(fn (ReleaseSubscriber $row): array => [
+                        'id' => $row->id,
+                        'email' => $row->email,
+                        'failedAt' => $row->failed_at?->toIso8601String(),
+                    ])
                     ->values(),
             ], Project::cases()),
             'notes' => WorkshopNote::query()
