@@ -1,6 +1,7 @@
 import PostController from '@/actions/App/Http/Controllers/Admin/PostController';
 import { ConfirmDialog } from '@/components/admin/confirm-dialog';
-import { isApple, MarkdownToolbar, useMarkdownKeys } from '@/components/admin/markdown-toolbar';
+import { MarkdownToolbar, useMarkdownKeys } from '@/components/admin/markdown-toolbar';
+import { useIsApple } from '@/hooks/use-is-apple';
 import PostStatusBadge from '@/components/admin/post-status-badge';
 import InputError from '@/components/shared/form/input-error';
 import { Button } from '@/ui/button';
@@ -712,6 +713,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
   const [draft, setDraft] = useState<PostDraft | null>(null);
   const [conflict, setConflict] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
+  const apple = useIsApple();
   /** What is on its way to the server; null while nothing is. */
   const [sending, setSending] = useState<PostFields | null>(null);
   const sent = useRef(fields);
@@ -982,14 +984,14 @@ export default function PostForm({ post }: { post?: EditablePost }) {
                   type="submit"
                   disabled={processing}
                   aria-describedby="save-effect"
-                  aria-keyshortcuts={isApple ? 'Meta+S' : 'Control+S'}
+                  aria-keyshortcuts={apple ? 'Meta+S' : 'Control+S'}
                   // Still there for Mod+S below xl, where SaveBar shows the button.
                   className="max-xl:hidden"
                 >
                   {processing && <Spinner data-icon="inline-start" />}
                   {saving.label}
                   <Kbd className="bg-primary-foreground/15 text-primary-foreground/80 ml-auto">
-                    {isApple ? '⌘S' : 'Ctrl+S'}
+                    {apple ? '⌘S' : 'Ctrl+S'}
                   </Kbd>
                 </Button>
                 {!processing && trouble ? (

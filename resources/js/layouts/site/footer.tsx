@@ -16,7 +16,7 @@ import { useLegalTitles } from '@/i18n/legal/titles';
 import { Link, usePage } from '@inertiajs/react';
 import { openCookieSettings } from '@/lib/cookie-consent';
 import { setMotionStopped, useMotionStopped } from '@/lib/motion';
-import { isApple } from '@/lib/platform';
+import { useIsApple } from '@/hooks/use-is-apple';
 import { playSound, setSoundsEnabled, useSoundsEnabled } from '@/lib/sounds';
 import { sectionTitle } from '@/components/site/section-header';
 import { cn } from '@/lib/utils';
@@ -34,7 +34,7 @@ import {
   VolumeOff,
   type LucideIcon,
 } from 'lucide-react';
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 
 /* -------------------------------------------------------------------------- */
 /* Content                                                                    */
@@ -190,8 +190,6 @@ function SoundSwitch() {
   );
 }
 
-const never = () => () => {};
-
 /** Stops what moves by itself on every page (lib/motion.ts); with reduced motion nothing does. */
 function MotionSwitch() {
   const t = useMessages();
@@ -219,7 +217,7 @@ function MotionSwitch() {
 function TerminalButton() {
   const t = useMessages();
   // The server can't tell, so its page says ⌘K until the scripts run.
-  const apple = useSyncExternalStore(never, isApple, () => true);
+  const apple = useIsApple();
 
   return (
     <button

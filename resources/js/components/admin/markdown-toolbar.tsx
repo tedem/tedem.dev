@@ -13,6 +13,8 @@ import {
   toggleLines,
   wrap,
 } from '@/lib/markdown-edit';
+import { useIsApple } from '@/hooks/use-is-apple';
+import { isApple } from '@/lib/platform';
 import { cn } from '@/lib/utils';
 import {
   Bold,
@@ -101,19 +103,16 @@ const SHORTCUTS = new Map(
 );
 
 /** Apple keyboards show ⌘ and use Meta for shortcuts; everyone else uses Ctrl. */
-export const isApple =
-  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-
-function keyLabel(key: string) {
-  if (key === 'Mod') return isApple ? '⌘' : 'Ctrl';
-  if (key === 'Shift') return isApple ? '⇧' : 'Shift';
+function keyLabel(key: string, apple: boolean) {
+  if (key === 'Mod') return apple ? '⌘' : 'Ctrl';
+  if (key === 'Shift') return apple ? '⇧' : 'Shift';
 
   return key;
 }
 
 /** "Mod+B" for aria-keyshortcuts, which spells the modifier out. */
-function ariaKeys(keys: string[]) {
-  return keys.map((key) => (key === 'Mod' ? (isApple ? 'Meta' : 'Control') : key)).join('+');
+function ariaKeys(keys: string[], apple: boolean) {
+  return keys.map((key) => (key === 'Mod' ? (apple ? 'Meta' : 'Control') : key)).join('+');
 }
 
 /**
@@ -152,7 +151,7 @@ export function useMarkdownKeys(textarea: RefObject<HTMLTextAreaElement | null>,
     // Leave keys alone while an input method is composing a character.
     if (!element || event.nativeEvent.isComposing) return;
 
-    const mod = isApple ? event.metaKey : event.ctrlKey;
+    const mod = isApple() ? event.metaKey : event.ctrlKey;
 
     if (mod && !event.altKey) {
       // Layout-independent where it matters: Shift+7 is "&" or "/" depending on the keyboard,
@@ -203,6 +202,7 @@ export function MarkdownToolbar({
   onChange: (value: string) => void;
   className?: string;
 }) {
+  const apple = useIsApple();
   const [active, setActive] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const scroller = useRef<HTMLDivElement>(null);
@@ -281,7 +281,7 @@ export function MarkdownToolbar({
                     type="button"
                     tabIndex={position === active ? 0 : -1}
                     aria-label={action.label}
-                    aria-keyshortcuts={action.keys ? ariaKeys(action.keys) : undefined}
+                    aria-keyshortcuts={action.keys ? ariaKeys(action.keys, apple) : undefined}
                     // Keep the textarea's selection: A mouse press would otherwise move focus first.
                     onMouseDown={(event) => event.preventDefault()}
                     onFocus={() => setActive(position)}
@@ -295,7 +295,7 @@ export function MarkdownToolbar({
                 </TooltipTrigger>
                 <TooltipContent side="bottom" sideOffset={6}>
                   {action.label}
-                  {action.keys && <Kbd>{action.keys.map(keyLabel).join(isApple ? '' : '+')}</Kbd>}
+                  {action.keys && <Kbd>{action.keys.map((key) => keyLabel(key, apple)).join(apple ? '' : '+')}</Kbd>}
                 </TooltipContent>
               </Tooltip>
             );
