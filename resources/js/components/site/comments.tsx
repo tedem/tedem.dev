@@ -177,6 +177,12 @@ function CommentItem({
   const t = useMessages();
   const isReply = onReply === undefined;
   const open = replyingTo === comment.id;
+  const replyButton = useRef<HTMLButtonElement>(null);
+  /** The form had the focus, and it's gone. */
+  const closeReply = () => {
+    onReply?.(null);
+    replyButton.current?.focus();
+  };
 
   return (
     <article id={`comment-${comment.id}`} aria-labelledby={`comment-${comment.id}-author`} className="scroll-mt-24">
@@ -208,6 +214,7 @@ function CommentItem({
 
           {!isReply && (
             <Button
+              ref={replyButton}
               type="button"
               variant="ghost"
               size="xs"
@@ -231,13 +238,7 @@ function CommentItem({
           ))}
 
           {open && (
-            <CommentForm
-              post={post}
-              parent={comment}
-              onDraft={onDraft}
-              onCancel={() => onReply(null)}
-              onSent={() => onReply(null)}
-            />
+            <CommentForm post={post} parent={comment} onDraft={onDraft} onCancel={closeReply} onSent={closeReply} />
           )}
         </div>
       )}
@@ -262,24 +263,27 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 function Sent({ action, onAction, note }: { action: string; onAction: () => void; note?: string }) {
   const t = useMessages();
   const ref = useRef<HTMLDivElement>(null);
+  const title = useRef<HTMLParagraphElement>(null);
 
-  // The form is taller than this note, so the page shrinks under the reader; bring it into view.
+  // The form had the focus, and it's gone: The thanks take it, which also reads them out. The form
+  // is taller than this note, so the page shrinks under the reader; bring it into view.
   useEffect(() => {
+    title.current?.focus({ preventScroll: true });
     ref.current?.scrollIntoView({ block: 'nearest' });
   }, []);
 
   return (
     <div
       ref={ref}
-      role="status"
       className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 scroll-mt-24 scroll-mb-8"
     >
-      <p className="flex items-center gap-3 font-medium">
+      <p ref={title} tabIndex={-1} className="flex items-center gap-3 font-medium outline-none">
         <StatusDot />
         {t.comments.sent.title}
       </p>
       <p className="text-muted-foreground mt-2 text-sm leading-6">{t.comments.sent.text}</p>
-      {note && <p className="mt-4 max-w-prose text-sm leading-6">{note}</p>}
+      {/* The note can come later, when the comment that a reply was written to is gone. */}
+      <div role="status">{note && <p className="mt-4 max-w-prose text-sm leading-6">{note}</p>}</div>
       <Button type="button" variant="outline" size="sm" onClick={onAction} className="mt-6">
         {action}
         <ArrowRight data-icon="inline-end" aria-hidden="true" />
@@ -318,6 +322,7 @@ function CommentForm({
   const id = useId();
   // The comment didn't arrive, and not for something in it: no answer, or not one we know.
   const [trouble, setTrouble] = useState<'unreachable' | 'unexpected' | null>(null);
+  const [refusals, setRefusals] = useState(0);
 
   const form = useForm({
     author_name: '',
@@ -329,6 +334,7 @@ function CommentForm({
 
   // The server doesn't see the part after "#"; with it, each form on the page has its own action.
   const action = routes.comment(post).url + (parent ? `#comment-${parent.id}` : '');
+  const root = useRef<HTMLFormElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
 
   const early = useEarlyForm(
@@ -384,11 +390,19 @@ function CommentForm({
   /** Says what went wrong on the way. False keeps Inertia from showing the answer itself. */
   const fail = (what: 'unreachable' | 'unexpected') => {
     setTrouble(what);
+    setRefusals((count) => count + 1);
     return false;
+  };
+
+  /** Changes a field and takes back what was said about it. */
+  const write = (key: 'author_name' | 'author_email' | 'body', value: string) => {
+    form.setData(key, value);
+    form.clearErrors(key);
   };
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (form.processing) return;
     setTrouble(null);
     form.post(routes.comment(post).url, {
       preserveScroll: true,
@@ -397,6 +411,11 @@ function CommentForm({
       onSuccess: () => {
         form.reset();
         setSent(true);
+      },
+      onError: () => {
+        setRefusals((count) => count + 1);
+        // Once the errors are on the page: the first field that needs another look.
+        requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus());
       },
     });
   };
@@ -408,7 +427,10 @@ function CommentForm({
     ) : (
       <Sent
         action={t.comments.sent.again}
-        onAction={() => setSent(false)}
+        onAction={() => {
+          setSent(false);
+          requestAnimationFrame(() => field.current?.focus());
+        }}
         note={orphan && taken !== orphan ? t.comments.errors.parent : undefined}
       />
     );
@@ -418,6 +440,7 @@ function CommentForm({
 
   return (
     <form
+      ref={root}
       onSubmit={submit}
       method="post"
       action={action}
@@ -460,7 +483,7 @@ function CommentForm({
             required
             maxLength={80}
             value={form.data.author_name}
-            onChange={(event) => form.setData('author_name', event.target.value)}
+            onChange={(event) => write('author_name', event.target.value)}
             aria-invalid={errors.name ? true : undefined}
             aria-describedby={errors.name ? `${id}-name-error` : undefined}
             className="h-11 px-4"
@@ -478,7 +501,7 @@ function CommentForm({
             required
             maxLength={255}
             value={form.data.author_email}
-            onChange={(event) => form.setData('author_email', event.target.value)}
+            onChange={(event) => write('author_email', event.target.value)}
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={cn(`${id}-email-hint`, errors.email && `${id}-email-error`)}
             className="h-11 px-4"
@@ -514,7 +537,7 @@ function CommentForm({
           maxLength={MAX_LENGTH}
           placeholder={t.comments.form.bodyPlaceholder}
           value={form.data.body}
-          onChange={(event) => form.setData('body', event.target.value)}
+          onChange={(event) => write('body', event.target.value)}
           aria-invalid={errors.body ? true : undefined}
           aria-describedby={errors.body ? `${id}-body-error` : undefined}
           className="min-h-24 resize-y rounded-lg px-4 py-3 leading-6"
@@ -524,6 +547,7 @@ function CommentForm({
 
       {errors.form && (
         <p
+          key={refusals}
           role="alert"
           className="border-destructive/40 bg-destructive/5 text-destructive rounded-lg border px-4 py-3 text-sm"
         >
@@ -540,7 +564,13 @@ function CommentForm({
               {t.comments.cancel}
             </Button>
           )}
-          <Button type="submit" size="lg" disabled={form.processing} className="disabled:cursor-wait">
+          <Button
+            type="submit"
+            size="lg"
+            // Not disabled, which would drop the keyboard focus; submit() ignores a second press.
+            aria-disabled={form.processing}
+            className="aria-disabled:cursor-wait"
+          >
             {form.processing ? t.comments.form.sending : parent ? t.comments.form.submitReply : t.comments.form.submit}
             <Send data-icon="inline-end" aria-hidden="true" />
           </Button>

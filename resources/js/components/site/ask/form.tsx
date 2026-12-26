@@ -247,7 +247,14 @@ export function AskForm({
     return (
       <>
         <LetterLight progress={1} />
-        <Sent note={sent} height={height} onAgain={() => setStage('writing')} />
+        <Sent
+          note={sent}
+          height={height}
+          onAgain={() => {
+            setStage('writing');
+            requestAnimationFrame(() => field.current?.focus());
+          }}
+        />
       </>
     );
   }

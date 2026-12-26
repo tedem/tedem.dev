@@ -123,8 +123,11 @@ function Notice() {
 function Sent({ name, height, onAgain }: { name: string; height: number; onAgain: () => void }) {
   const copy = useMessages().contact.form;
   const ref = useRef<HTMLDivElement>(null);
+  const thanks = useRef<HTMLParagraphElement>(null);
 
+  // The form had the focus, and it's gone: The thanks take it, which also reads them out.
   useEffect(() => {
+    thanks.current?.focus({ preventScroll: true });
     ref.current?.scrollIntoView({ block: 'nearest' });
   }, []);
 
@@ -132,12 +135,14 @@ function Sent({ name, height, onAgain }: { name: string; height: number; onAgain
     'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 fill-mode-both duration-700';
 
   return (
-    <div ref={ref} role="status" style={{ minHeight: height }} className="flex scroll-mt-28 scroll-mb-8 flex-col">
+    <div ref={ref} style={{ minHeight: height }} className="flex scroll-mt-28 scroll-mb-8 flex-col">
       <Flight>
         <p
+          ref={thanks}
+          tabIndex={-1}
           className={cn(
             rise,
-            'text-[min(2rem,9.5vw)]/tight font-medium tracking-[-0.035em] text-balance wrap-anywhere delay-500 md:text-[2.5rem]/tight',
+            'text-[min(2rem,9.5vw)]/tight font-medium tracking-[-0.035em] text-balance wrap-anywhere delay-500 outline-none md:text-[2.5rem]/tight',
           )}
         >
           {copy.sentThanks(name)}
@@ -363,7 +368,14 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
     return (
       <div style={letterColors(sent.topic)} className="letter">
         <LetterLight progress={1} />
-        <Sent name={sent.name} height={height} onAgain={() => setStage('writing')} />
+        <Sent
+          name={sent.name}
+          height={height}
+          onAgain={() => {
+            setStage('writing');
+            requestAnimationFrame(() => letter.current?.querySelector<HTMLElement>('[type=radio]')?.focus());
+          }}
+        />
       </div>
     );
   }
