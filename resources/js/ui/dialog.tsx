@@ -1,11 +1,20 @@
 import { XIcon } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import type { ComponentProps } from 'react';
+import { useBackCloses } from '@/hooks/use-back-closes';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
 
-/** A window over the page that keeps focus until it's closed. */
-export function Dialog(props: ComponentProps<typeof DialogPrimitive.Root>) {
+/**
+ * A window over the page that keeps focus until it's closed. With `backCloses`, the browser's
+ * Back closes it too, for one opened with `open`.
+ */
+export function Dialog({
+  backCloses = false,
+  ...props
+}: ComponentProps<typeof DialogPrimitive.Root> & { backCloses?: boolean }) {
+  useBackCloses(backCloses && props.open === true, props.onOpenChange);
+
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
 

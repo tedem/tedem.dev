@@ -123,7 +123,7 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
   );
 
   return (
-    <Dialog open={open} onOpenChange={setCookieSettingsOpen}>
+    <Dialog backCloses open={open} onOpenChange={setCookieSettingsOpen}>
       <DialogContent
         closeLabel={t.common.close}
         // Outside .site-root, so the capsule and glass buttons and the cards' corners are set here.

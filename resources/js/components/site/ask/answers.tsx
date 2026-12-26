@@ -126,7 +126,7 @@ export function PulledNote({
   const t = useMessages();
 
   return (
-    <Dialog open={question !== null} onOpenChange={(open) => !open && onClose()}>
+    <Dialog backCloses open={question !== null} onOpenChange={(open) => !open && onClose()}>
       {question && (
         <DialogContent
           closeLabel={t.common.close}

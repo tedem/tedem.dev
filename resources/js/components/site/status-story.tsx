@@ -191,7 +191,7 @@ export function StatusStory({
         label: `${hasNew ? t.status.openNew : t.status.open} · ${now === null ? t.status.count(statuses.length) : ago(latest.createdAt, locale, now)}`,
       })}
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog backCloses open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
           // The card itself, not its first button: Focus on a control means someone is using it.

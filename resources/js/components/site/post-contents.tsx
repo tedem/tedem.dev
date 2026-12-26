@@ -1,6 +1,7 @@
 import { readingProgress } from '@/components/site/post-insights';
 import { useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
+import { whenEntryGone } from '@/lib/window-entry';
 import type { Post, PostHeading } from '@/types';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/ui/sheet';
 import { ChevronDown } from 'lucide-react';
@@ -54,6 +55,7 @@ export function PostContents({
 
   return (
     <Sheet
+      backCloses
       open={open}
       onOpenChange={(next) => {
         if (next) setLeft(minutesLeft(post.readingMinutes));
@@ -96,8 +98,10 @@ export function PostContents({
           // Closed without a choice, the focus goes back to the button (Radix does it).
           if (!chosen.current) return;
           event.preventDefault();
-          goTo(chosen.current);
+          const id = chosen.current;
           chosen.current = null;
+          // The section's address is an entry of its own, which the step over the sheet's must not take.
+          whenEntryGone(() => goTo(id));
         }}
         className="border-foreground/10 data-[side=bottom]:data-open:slide-in-from-bottom data-[side=bottom]:data-closed:slide-out-to-bottom motion-reduce:data-[side=bottom]:data-open:slide-in-from-bottom-0 motion-reduce:data-[side=bottom]:data-closed:slide-out-to-bottom-0 mx-auto max-h-[min(36rem,80dvh)] max-w-lg gap-0 overflow-hidden rounded-2xl border data-open:duration-400 data-open:ease-[cubic-bezier(0.32,0.72,0,1)] data-[side=bottom]:inset-x-2 data-[side=bottom]:bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] [&_[data-slot=button]]:size-11 [&_[data-slot=button]]:rounded-full [&>[data-slot=sheet-close]]:top-2 [&>[data-slot=sheet-close]]:right-2"
       >

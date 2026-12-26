@@ -597,7 +597,7 @@ export function Terminal() {
 
   return (
     <>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog backCloses open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
           onOpenAutoFocus={(event) => {

@@ -1,11 +1,20 @@
 import { XIcon } from 'lucide-react';
 import { Dialog as SheetPrimitive } from 'radix-ui';
 import type { ComponentProps } from 'react';
+import { useBackCloses } from '@/hooks/use-back-closes';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
 
-/** A panel that slides in from an edge of the screen: the admin's menu on a phone, a post's contents. */
-export function Sheet(props: ComponentProps<typeof SheetPrimitive.Root>) {
+/**
+ * A panel that slides in from an edge of the screen: the admin's menu on a phone, a post's
+ * contents. With `backCloses`, the browser's Back closes it too, for one opened with `open`.
+ */
+export function Sheet({
+  backCloses = false,
+  ...props
+}: ComponentProps<typeof SheetPrimitive.Root> & { backCloses?: boolean }) {
+  useBackCloses(backCloses && props.open === true, props.onOpenChange);
+
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
 
