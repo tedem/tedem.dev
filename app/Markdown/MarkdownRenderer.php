@@ -39,6 +39,15 @@ final class MarkdownRenderer
      */
     public const int VERSION = 4;
 
+    /**
+     * IDs that the post page itself uses: A heading "Comments" gets "comments-1". Those of the
+     * comments, "comment-12", are left to HeadingSlugNormalizer.
+     */
+    private const array PAGE_IDS = [
+        'app', 'comments', 'comments-title', 'footer-cta-title', 'footer-subscribe', 'main-content', 'more-posts-title',
+        'post-title', 'rail-reading', 'sidebar-author', 'sidebar-outline', 'sidebar-share', 'sidebar-subscribe', 'top',
+    ];
+
     private ?MarkdownConverter $converter = null;
 
     /**
@@ -62,6 +71,7 @@ final class MarkdownRenderer
             'allow_unsafe_links' => false,
             'slug_normalizer' => [
                 'instance' => new HeadingSlugNormalizer,
+                'reserved' => self::PAGE_IDS,
             ],
             // Tables scroll sideways inside a wrapper on narrow screens, so the table itself
             // can keep its full width and table layout.

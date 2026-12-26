@@ -38,6 +38,23 @@ test('the ID is on the heading, not on the hidden "#" link', function (): void {
         ->not->toContain('>#</a>');
 });
 
+test("a heading never takes an ID of the page's own", function (): void {
+    $html = (new MarkdownRenderer)->render("## Comments\n\n## Top\n\n## Comments");
+
+    expect($html)->toContain('<h2 id="comments-1">')
+        ->toContain('<h2 id="top-1">')
+        ->toContain('<h2 id="comments-2">')
+        ->not->toContain('id="comments"');
+});
+
+test('a heading never takes the ID of a comment', function (): void {
+    $html = (new MarkdownRenderer)->render("## Comment 12\n\n## Comment\n\n## Comment\n\n## Commenting");
+
+    expect($html)->not->toMatch('/id="comment-?\d*"/')
+        ->toContain('<h2 id="heading-comment-12">')
+        ->toContain('<h2 id="commenting">');
+});
+
 test('a top heading is one step lower, as the title is the only h1', function (): void {
     $html = (new MarkdownRenderer)->render("# Kurulum\n\n## Adımlar\n\nAlt başlık\n===");
 

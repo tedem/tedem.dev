@@ -14,6 +14,9 @@ use League\Config\ConfigurationInterface;
  * mb_strtolower(), which turns "İ" into "i" plus a combining dot (U+0307), so "İzleyici yok"
  * became "i̇zleyici-yok", and every shared link to it carried "%CC%87". Mapping the dotted
  * capital to a plain "i" first gives "izleyici-yok".
+ *
+ * A heading "Comment" or "Comment 12" gets "heading-comment" or "heading-comment-12", since the
+ * comments under the post have IDs of that kind, and a second "Comment" would become "comment-1".
  */
 final readonly class HeadingSlugNormalizer implements ConfigurationAwareInterface, TextNormalizerInterface
 {
@@ -35,6 +38,8 @@ final readonly class HeadingSlugNormalizer implements ConfigurationAwareInterfac
     public function normalize(string $text, array $context = []): string
     {
         // Precomposed "İ" (U+0130), and "I" followed by a combining dot above.
-        return $this->slugs->normalize(str_replace(['İ', "I\u{0307}"], 'i', $text), $context);
+        $slug = $this->slugs->normalize(str_replace(['İ', "I\u{0307}"], 'i', $text), $context);
+
+        return preg_match('/^comment(-\d+)*$/', $slug) === 1 ? "heading-{$slug}" : $slug;
     }
 }
