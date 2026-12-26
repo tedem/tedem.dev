@@ -190,6 +190,9 @@ export function Terminal() {
   const nextId = useRef(0);
   const input = useRef<HTMLInputElement>(null);
   const screen = useRef<HTMLDivElement>(null);
+  /** Has the focus back in the end, also when the window was a tab in the corner in between. */
+  const opener = useRef<HTMLElement>(null);
+  const restored = useRef(false);
   const inputId = useId();
 
   // ⌘K / Ctrl+K anywhere, and the footer's button.
@@ -259,6 +262,7 @@ export function Terminal() {
   };
 
   const restore = () => {
+    restored.current = true;
     setMinimized(false);
     setOpen(true);
     playSound('click');
@@ -624,9 +628,18 @@ export function Terminal() {
           showCloseButton={false}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
+            const active = document.activeElement;
+            if (active instanceof HTMLElement && active.tabIndex >= 0) opener.current = active;
+            else if (!restored.current) opener.current = null;
+            restored.current = false;
             input.current?.focus();
             const element = windowRef.current;
             if (element && !zoomed) setOffset((current) => keepInView(current, element));
+          }}
+          onCloseAutoFocus={(event) => {
+            if (!opener.current?.isConnected) return;
+            event.preventDefault();
+            opener.current.focus({ preventScroll: true });
           }}
           ref={windowRef}
           data-scheme={ownScheme ?? undefined}

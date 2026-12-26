@@ -1,6 +1,6 @@
 import { XIcon } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useRef } from 'react';
 import { useBackCloses } from '@/hooks/use-back-closes';
 import { cn } from '@/lib/utils';
 import { Button } from '@/ui/button';
@@ -34,12 +34,17 @@ export function DialogContent({
   children,
   showCloseButton = true,
   closeLabel = 'Close',
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
   /** The close button's accessible name; pass a translated one on the public site. */
   closeLabel?: string;
 }) {
+  // Most dialogs open without a trigger of their own, the one element Radix gives the focus back to.
+  const opener = useRef<HTMLElement | null>(null);
+
   return (
     <DialogPrimitive.Portal data-slot="dialog-portal">
       <DialogPrimitive.Overlay
@@ -53,6 +58,18 @@ export function DialogContent({
           'bg-popover text-popover-foreground ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 p-gutter fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-2xl text-sm ring-1 duration-100 outline-none sm:max-w-md',
           className,
         )}
+        onOpenAutoFocus={(event) => {
+          const active = document.activeElement;
+          // Safari doesn't focus a button that is clicked, so this may be the page or its content.
+          opener.current = active instanceof HTMLElement && active.tabIndex >= 0 ? active : null;
+          onOpenAutoFocus?.(event);
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          if (event.defaultPrevented || !opener.current?.isConnected) return;
+          event.preventDefault();
+          opener.current.focus({ preventScroll: true });
+        }}
         {...props}
       >
         {children}

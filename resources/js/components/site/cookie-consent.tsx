@@ -13,10 +13,11 @@ import {
   setCookieSettingsOpen,
   useCookieConsent,
 } from '@/lib/cookie-consent';
+import { focusPage } from '@/lib/focus-page';
 import { cn } from '@/lib/utils';
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
-import { useId, useState } from 'react';
+import { type Ref, useId, useRef, useState } from 'react';
 
 /* -------------------------------------------------------------------------- */
 /* Content                                                                    */
@@ -115,9 +116,19 @@ function CategoryRow({
  * Settings dialog. Its draft starts from the saved choice each time it opens
  * (the parent remounts it with a new key), and nothing is stored until a button is pressed.
  */
-function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices | null }) {
+function SettingsDialog({
+  open,
+  saved,
+  onClosed,
+}: {
+  open: boolean;
+  saved: ConsentChoices | null;
+  /** Says where the focus goes; `followed` is true when the link to the policy closed this. */
+  onClosed: (event: Event, followed: boolean) => void;
+}) {
   const t = useMessages();
   const routes = useRoutes();
+  const followed = useRef(false);
   const [draft, setDraft] = useState<ConsentChoices>(
     () => saved ?? (Object.fromEntries(OPTIONAL_CATEGORIES.map((category) => [category, false])) as ConsentChoices),
   );
@@ -126,6 +137,7 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
     <Dialog backCloses open={open} onOpenChange={setCookieSettingsOpen}>
       <DialogContent
         closeLabel={t.common.close}
+        onCloseAutoFocus={(event) => onClosed(event, followed.current)}
         // Outside .site-root, so the capsule and glass buttons and the cards' corners are set here.
         className="[&_[data-slot=button][data-variant=outline]]:glass max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] gap-0 overflow-y-auto rounded-2xl p-0 break-words sm:max-w-lg [&_[data-slot=button]]:rounded-full"
       >
@@ -139,7 +151,11 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
           </DialogDescription>
           <Link
             href={`${routes.privacy().url}#cookies`}
-            onClick={() => setCookieSettingsOpen(false)}
+            onClick={(event) => {
+              // With one of these keys the policy opens elsewhere, and this page stays.
+              followed.current = !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+              setCookieSettingsOpen(false);
+            }}
             className={cn(
               'group text-foreground mt-6 inline-flex items-center gap-2 text-sm font-medium transition-colors',
               focusRing,
@@ -188,7 +204,7 @@ function SettingsDialog({ open, saved }: { open: boolean; saved: ConsentChoices 
  * (no label row, smaller padding) so it leaves most of the first screen to the page; held
  * sideways, it's a low, wide bar with the text beside the answers, clear of the notch.
  */
-function Banner() {
+function Banner({ customize, onCustomize }: { customize: Ref<HTMLButtonElement>; onCustomize: () => void }) {
   const t = useMessages();
   const titleId = useId();
 
@@ -237,10 +253,11 @@ function Banner() {
           </Button>
         </div>
         <Button
+          ref={customize}
           type="button"
           variant="ghost"
           className="text-muted-foreground sideways:h-[min(2rem,38px)] sideways:leading-none w-full"
-          onClick={() => setCookieSettingsOpen(true)}
+          onClick={onCustomize}
         >
           {t.cookies.customize}
         </Button>
@@ -259,6 +276,27 @@ export default function CookieConsent() {
   // A new key each time the dialog opens resets its draft to the saved choice.
   const [openCount, setOpenCount] = useState(0);
   const [wasOpen, setWasOpen] = useState(settingsOpen);
+  const customize = useRef<HTMLButtonElement>(null);
+  const fromBanner = useRef(false);
+
+  const onCustomize = () => {
+    fromBanner.current = true;
+    setCookieSettingsOpen(true);
+  };
+
+  const onClosed = (event: Event, followed: boolean) => {
+    // The banner was away since it opened the settings, so its button is a new one.
+    const button = fromBanner.current ? customize.current : null;
+    fromBanner.current = false;
+    if (followed) {
+      // On to the policy, not back; on another page it's PageAnnouncer that moves the focus.
+      event.preventDefault();
+      focusPage();
+    } else if (button) {
+      event.preventDefault();
+      button.focus({ preventScroll: true });
+    }
+  };
 
   if (settingsOpen !== wasOpen) {
     setWasOpen(settingsOpen);
@@ -267,8 +305,8 @@ export default function CookieConsent() {
 
   return (
     <>
-      {!decided && !settingsOpen && <Banner />}
-      <SettingsDialog key={openCount} open={settingsOpen} saved={choices} />
+      {!decided && !settingsOpen && <Banner customize={customize} onCustomize={onCustomize} />}
+      <SettingsDialog key={openCount} open={settingsOpen} saved={choices} onClosed={onClosed} />
     </>
   );
 }
