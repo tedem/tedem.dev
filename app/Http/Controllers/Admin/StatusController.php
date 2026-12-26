@@ -39,6 +39,7 @@ final class StatusController extends Controller
             'statuses' => $statuses->getCollection()->map(fn (Status $status): array => [
                 'id' => $status->id,
                 'body' => $status->body,
+                'bodyEn' => $status->body_en,
                 'createdAt' => $status->created_at?->toIso8601String(),
                 'expiresAt' => $status->expires_at->toIso8601String(),
                 'isActive' => $status->isActive(),
@@ -59,10 +60,12 @@ final class StatusController extends Controller
     {
         $validated = $request->validate([
             'body' => ['required', 'string', 'min:2', 'max:'.Status::MAX_LENGTH],
+            'body_en' => ['nullable', 'string', 'min:2', 'max:'.Status::MAX_LENGTH],
         ], [], ['body' => 'status']);
 
         Status::query()->create([
             'body' => mb_trim($validated['body']),
+            'body_en' => filled($validated['body_en'] ?? null) ? mb_trim($validated['body_en']) : null,
             'expires_at' => now()->addHours(Status::LIFETIME_HOURS),
         ]);
 

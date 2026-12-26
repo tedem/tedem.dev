@@ -77,7 +77,7 @@ final class HandleInertiaRequests extends Middleware
             // The owner's statuses still up, for the story on the header's logo; none in the admin.
             'statuses' => fn (): array => $request->routeIs('admin.*')
                 ? []
-                : Status::query()->active()->get()->map(fn (Status $status): array => $status->toPublic())->all(),
+                : Status::query()->active()->get()->map(fn (Status $status): array => $status->toPublic(Locale::current()))->all(),
             // The projects that aren't out yet, for "Coming soon" beside them; none in the admin.
             'upcoming' => fn (): array => $request->routeIs('admin.*') ? [] : ProjectStage::upcoming(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

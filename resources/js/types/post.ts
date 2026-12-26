@@ -162,11 +162,13 @@ export type EditablePost = {
 export type SiteStatus = {
   id: number;
   body: string;
+  /** Of the text: Without an English one, the English pages show the Turkish one. */
+  language: Locale;
   createdAt: string | null;
   expiresAt: string;
 };
 
-export type AdminStatus = SiteStatus & { isActive: boolean };
+export type AdminStatus = Omit<SiteStatus, 'language'> & { bodyEn: string | null; isActive: boolean };
 
 /** "Now" on a welcome page (App\Models\CurrentWork::toPublic), in the page's language. */
 export type CurrentWork = {

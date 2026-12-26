@@ -86,3 +86,18 @@ test('older statuses are on further pages, and can be deleted there', function (
 
     $this->get(route('admin.statuses.index', ['page' => 2]))->assertRedirect(route('admin.statuses.index'));
 });
+
+test('a status speaks the language of the page when it has a text for it', function (): void {
+    $this->actingAs(User::factory()->admin()->create());
+    $this->post(route('admin.statuses.store'), ['body' => 'Merhaba', 'body_en' => ' Hello '])->assertSessionHasNoErrors();
+    $this->post(route('admin.statuses.store'), ['body' => 'Yalnızca Türkçe', 'body_en' => ''])->assertSessionHasNoErrors();
+
+    $this->get(route('home'))->assertInertia(fn (Assert $page): Assert => $page
+        ->where('statuses.0.body', 'Merhaba')
+        ->where('statuses.0.language', 'tr'));
+    $this->get(route('en.home'))->assertInertia(fn (Assert $page): Assert => $page
+        ->where('statuses.0.body', 'Hello')
+        ->where('statuses.0.language', 'en')
+        ->where('statuses.1.body', 'Yalnızca Türkçe')
+        ->where('statuses.1.language', 'tr'));
+});

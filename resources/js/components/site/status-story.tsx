@@ -289,6 +289,7 @@ export function StatusStory({
               {current && (
                 <p
                   key={current.id}
+                  lang={current.language}
                   className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 text-[min(1.5rem,5.2dvh,6.4vw)]/[1.3] font-medium tracking-[-0.03em] text-balance break-words whitespace-pre-line duration-500"
                 >
                   {/* Over the tap zones. */}

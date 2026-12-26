@@ -184,13 +184,18 @@ function CurrentWorkFields({
 
 function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHours: number }) {
   const [body, setBody] = useState('');
-  const left = maxLength - body.length;
+  const [english, setEnglish] = useState('');
+  // Of the one that has fewer: The other fits then too.
+  const left = maxLength - Math.max(body.length, english.length);
 
   return (
     <Form
       {...store.form()}
       resetOnSuccess
-      onSuccess={() => setBody('')}
+      onSuccess={() => {
+        setBody('');
+        setEnglish('');
+      }}
       options={{ preserveScroll: true }}
       className="card p-gutter flex max-w-2xl flex-col gap-6"
     >
@@ -201,6 +206,7 @@ function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHou
             <Textarea
               id="status-body"
               name="body"
+              lang="tr"
               rows={3}
               maxLength={maxLength}
               value={body}
@@ -209,6 +215,21 @@ function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHou
               className="resize-none text-base"
             />
             <InputError message={errors.body} />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="status-body-en">In English (optional)</Label>
+            <Textarea
+              id="status-body-en"
+              name="body_en"
+              lang="en"
+              rows={3}
+              maxLength={maxLength}
+              value={english}
+              onChange={(event) => setEnglish(event.target.value)}
+              placeholder="Without one, the English pages show the text above."
+              className="resize-none text-base"
+            />
+            <InputError message={errors.body_en} />
           </div>
           <div className="flex items-center justify-between gap-4">
             <p className="text-muted-foreground text-xs">
@@ -262,6 +283,11 @@ export default function StatusesIndex({
                     <p lang="tr" className="text-base/6 break-words whitespace-pre-line">
                       <LinkedText text={status.body} newTab="(opens in a new tab)" />
                     </p>
+                    {status.bodyEn && (
+                      <p lang="en" className="text-muted-foreground mt-1 text-sm break-words whitespace-pre-line">
+                        <LinkedText text={status.bodyEn} newTab="(opens in a new tab)" />
+                      </p>
+                    )}
                     <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-xs">
                       {status.isActive ? (
                         // By the clock, which has gone on since the server drew it.
