@@ -299,7 +299,11 @@ function Source() {
       <div className="lg:text-right">
         {/* Four and four from lg, so no name is left alone on the last row. On a touch screen the
             rows stand 44px apart, so the areas under a finger don't overlap. */}
-        <ul className="flex flex-wrap gap-2 lg:ml-auto lg:max-w-[32rem] lg:justify-end" aria-label={copy.parts}>
+        <ul
+          role="list"
+          className="flex flex-wrap gap-2 lg:ml-auto lg:max-w-[32rem] lg:justify-end"
+          aria-label={copy.parts}
+        >
           {LARAVEL_PARTS.map((item) => (
             <li key={item.key}>
               <button
@@ -438,7 +442,11 @@ export default function Footer() {
             © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {LEGAL_NAME}. {t.footer.rights}
           </p>
 
-          <ul className="flex items-center gap-4 pointer-coarse:gap-8" aria-label={t.footer.columns.elsewhere}>
+          <ul
+            role="list"
+            className="flex items-center gap-4 pointer-coarse:gap-8"
+            aria-label={t.footer.columns.elsewhere}
+          >
             {SOCIALS.map(({ href, label, icon: Icon }) => (
               <li key={label} className="flex">
                 <a

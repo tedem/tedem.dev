@@ -240,7 +240,7 @@ function Stack() {
               <CellLabel>{labels[key]}</CellLabel>
             </dt>
             <dd className="mt-6">
-              <ul className="flex flex-wrap gap-2" aria-label={labels[key]}>
+              <ul role="list" className="flex flex-wrap gap-2" aria-label={labels[key]}>
                 {items.map((item) => {
                   const focus = CURRENT_FOCUS.includes(item);
 

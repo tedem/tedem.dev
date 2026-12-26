@@ -130,7 +130,7 @@ function LegalTableView({ table }: { table: LegalTable }) {
         </Table>
       </div>
 
-      <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @3xl:hidden">
+      <ul role="list" className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @3xl:hidden">
         {table.rows.map((row) => (
           <li key={row[0]} className="border-border rounded-xl border p-4">
             <p className="text-foreground text-sm leading-6 font-medium">{rich(row[0])}</p>
@@ -158,7 +158,7 @@ function Block({ block }: { block: LegalBlock }) {
 
   if ('list' in block) {
     return (
-      <ul className="flex max-w-[42rem] flex-col gap-3">
+      <ul role="list" className="flex max-w-[42rem] flex-col gap-3">
         {block.list.map((item) => (
           <li key={item} className="text-muted-foreground flex gap-3 leading-7">
             <span className="bg-subtle mt-3 size-1 shrink-0 rounded-full" aria-hidden="true" />

@@ -236,7 +236,7 @@ function Product({ project }: { project: FeaturedProject }) {
           {showcase && project.scene !== 'solo-check' && <div className="h-52 sm:h-68" />}
           <div className={cn(project.scene === 'fiber-cable' && 'dark text-foreground [&>.shelf]:[--shelf:#0a0e15]')}>
             <div className={cn('p-gutter flex flex-col gap-6 md:p-8', showcase && 'shelf')}>
-              <ul className="flex flex-wrap gap-2" aria-label={project.name}>
+              <ul role="list" className="flex flex-wrap gap-2" aria-label={project.name}>
                 {copy.tags.map((tag) => (
                   <li key={tag} className={cn('chip', showcase ? 'glass' : 'bg-surface/70 text-muted-foreground')}>
                     {tag}
@@ -605,13 +605,13 @@ export default function ProjectsPage({
                   <GitHubActivity calendar={contributions} />
                 </div>
               )}
-              <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
+              <ul role="list" className="grid gap-3 md:grid-cols-2 md:gap-4">
                 {large.map((repository) => (
                   <RepositoryCard key={repository.name} repository={repository} />
                 ))}
               </ul>
               {rest.length > 0 && (
-                <ul className="card mt-3 overflow-hidden md:mt-4">
+                <ul role="list" className="card mt-3 overflow-hidden md:mt-4">
                   {rest.map((repository) => (
                     <RepositoryRow key={repository.name} repository={repository} />
                   ))}

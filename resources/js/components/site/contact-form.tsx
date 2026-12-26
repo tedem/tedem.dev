@@ -554,7 +554,11 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
               className="placeholder:text-muted-foreground block field-sizing-content max-h-120 min-h-36 w-full resize-none bg-transparent px-4 pt-1.5 pb-3 text-base/7 outline-none"
             />
             <div className="border-border flex flex-wrap items-center gap-x-4 gap-y-2 border-t p-3">
-              <ul className="flex flex-1 flex-wrap gap-2 max-sm:basis-full" aria-label={t.contact.page.includeLabel}>
+              <ul
+                role="list"
+                className="flex flex-1 flex-wrap gap-2 max-sm:basis-full"
+                aria-label={t.contact.page.includeLabel}
+              >
                 {copy.starters.map(({ label, line }) => (
                   <li key={label}>
                     <button

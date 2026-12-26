@@ -87,7 +87,7 @@ function CategoryRow({
           {copy.text}
         </p>
 
-        <ul className="mt-6 flex flex-wrap gap-2">
+        <ul role="list" className="mt-6 flex flex-wrap gap-2">
           {COOKIES[category].map((name) => (
             <li key={name} className="chip border-border border">
               {name}
@@ -169,7 +169,7 @@ function SettingsDialog({
           </Link>
         </div>
 
-        <ul className="divide-border divide-y">
+        <ul role="list" className="divide-border divide-y">
           <CategoryRow category="necessary" checked />
           {OPTIONAL_CATEGORIES.map((category) => (
             <CategoryRow

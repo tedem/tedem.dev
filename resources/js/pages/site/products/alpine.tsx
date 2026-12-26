@@ -136,7 +136,7 @@ function Editions() {
           return (
             <li key={name} className={cn(cell, 'flex flex-col gap-6')}>
               <h3 className={cn('text-lg font-medium tracking-[-0.02em]', top && TONE.text)}>{name}</h3>
-              <ul className="flex flex-col gap-3">
+              <ul role="list" className="flex flex-col gap-3">
                 {items.map((item) => (
                   <li key={item} className="flex gap-3 text-sm/6">
                     <Check className={cn('mt-1 size-4 shrink-0', TONE.text)} aria-hidden="true" />
@@ -238,11 +238,11 @@ function Flarum() {
           height={1688}
           className="lg:row-span-2 lg:items-center [&>div]:max-w-64"
         />
-        <ul className="contents">
+        <ul role="list" className="contents">
           {copy.tiers.map(({ name, items }, index) => (
             <li key={name} className={cn(cell, 'flex flex-col gap-6 lg:col-span-1')}>
               <h3 className={cn('text-lg font-medium tracking-[-0.02em]', index > 0 && TONE.text)}>{name}</h3>
-              <ul className="flex flex-col gap-3">
+              <ul role="list" className="flex flex-col gap-3">
                 {items.map((item) => (
                   <li key={item} className="flex gap-3 text-sm/6">
                     <Check className={cn('mt-1 size-4 shrink-0', TONE.text)} aria-hidden="true" />

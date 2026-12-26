@@ -207,7 +207,7 @@ export function StoryCraft({
       <Cells columns={1}>
         <div className={cn(cell, 'flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6')}>
           <h3 className="text-muted-foreground shrink-0 text-xs font-medium">{copy.stackLabel}</h3>
-          <ul className="flex flex-wrap gap-2">
+          <ul role="list" className="flex flex-wrap gap-2">
             {stack.map((tool) => (
               <li key={tool} className="bg-muted/70 chip">
                 {tool}

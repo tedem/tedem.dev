@@ -627,7 +627,7 @@ export default function Comments({ comments, post }: { comments: PostComment[]; 
           <p className="text-muted-foreground mt-2 text-sm">{t.comments.emptyText}</p>
         </div>
       ) : (
-        <ol className="divide-border border-border mt-8 divide-y border-y">
+        <ol role="list" className="divide-border border-border mt-8 divide-y border-y">
           {comments.map((comment) => (
             <li key={comment.id} className="py-8">
               <CommentItem

@@ -113,7 +113,7 @@ export function ShareIcons({ title, url }: { title: string; url: string }) {
   const targets = useTargets(title, url);
 
   return (
-    <ul className="-mx-[calc((2.25rem-1rem)/2)] flex flex-wrap items-center gap-1">
+    <ul role="list" className="-mx-[calc((2.25rem-1rem)/2)] flex flex-wrap items-center gap-1">
       {targets.map(({ name, href, icon: Icon, external }) => {
         const label = external ? t.posts.share.on(name) : name;
 
