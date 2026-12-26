@@ -26,12 +26,12 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
  * The header's logo square, which can be picked up and thrown. Dragged, it follows the
  * pointer and leans into the movement; let go gently, it springs back. Thrown, it flies on
  * in that direction, bounces off the edges of the window, slows down, rests a moment, and
- * glides back to its place. It can be caught again mid-flight.
+ * glides back to its place. It can be caught again mid-flight, and goes home when let go.
  *
- * A press that doesn't move stays a click on the link around it; a drag swallows that
- * click so the page doesn't change. Everything is written straight to the element's
- * transform, so React doesn't re-render while it moves. Without motion it still drags but
- * returns at once.
+ * A press on it at home that doesn't move stays a click on the link around it; a drag or a
+ * catch swallows that click so the page doesn't change. Everything is written straight to the
+ * element's transform, so React doesn't re-render while it moves. Without motion it still
+ * drags but returns at once.
  */
 export function DraggableMark({ className }: { className?: string }) {
   const mark = useRef<HTMLSpanElement>(null);
@@ -61,6 +61,15 @@ export function DraggableMark({ className }: { className?: string }) {
   const stop = () => {
     cancelAnimationFrame(frame.current);
     clearTimeout(rest.current);
+  };
+
+  /** Stops where it's seen: On its way home, it isn't yet where its offset says. */
+  const hold = () => {
+    stop();
+    if (!mark.current) return;
+    const { a, b, e, f } = new DOMMatrix(getComputedStyle(mark.current).transform);
+    offset.current = { x: e, y: f, angle: (Math.atan2(b, a) * 180) / Math.PI };
+    render();
   };
 
   const goHome = () => {
@@ -184,7 +193,7 @@ export function DraggableMark({ className }: { className?: string }) {
     // Stops the browser starting its own drag of the link (and selecting text) instead.
     if (event.pointerType === 'mouse') event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    stop(); // Caught mid-flight or on its way home: It stays where it is.
+    hold(); // Caught mid-flight or on its way home: It stays where it is.
     drag.current = {
       startX: event.clientX,
       startY: event.clientY,
@@ -220,7 +229,15 @@ export function DraggableMark({ className }: { className?: string }) {
   const release = (event: PointerEvent<HTMLSpanElement>) => {
     const state = drag.current;
     drag.current = null;
-    if (!state?.moved) return;
+    if (!state) return;
+    if (!state.moved) {
+      // Caught away from its place: The press was for the mark, not for the link.
+      if (state.originX !== 0 || state.originY !== 0) {
+        dragged.current = true;
+        goHome();
+      }
+      return;
+    }
 
     dragged.current = true;
 
