@@ -242,7 +242,7 @@ function Elsewhere() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(
-                  'card group hover:bg-card relative isolate flex min-w-0 flex-1 items-center gap-2 overflow-hidden p-4 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
+                  'card group hover:bg-card relative isolate flex min-w-0 flex-1 items-center gap-2 overflow-hidden p-4 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5 max-[24rem]:p-3',
                   focusRing,
                 )}
               >
@@ -255,7 +255,7 @@ function Elsewhere() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium">{name}</span>
-                  <span className="text-muted-foreground mt-0.5 block truncate text-sm">{handle}</span>
+                  <span className="text-muted-foreground mt-0.5 block text-sm wrap-anywhere">{handle}</span>
                   <span className="sr-only">{t.common.opensInNewTab}</span>
                 </span>
                 <ArrowUpRight
