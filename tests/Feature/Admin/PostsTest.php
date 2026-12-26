@@ -35,6 +35,41 @@ test('admins see every post with its status', function (): void {
             ]));
 });
 
+test('the page for a new post opens', function (): void {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.posts.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->component('admin/posts/create'));
+});
+
+test('the page for editing a post has what the form shows', function (): void {
+    $post = Post::factory()->create(['title' => 'Hello', 'slug' => 'hello', 'body' => '## Hi', 'published_at' => '2026-12-01 09:30:00']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.posts.edit', $post))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('admin/posts/edit')
+            ->where('post', [
+                'id' => $post->id,
+                'locale' => 'tr',
+                'title' => 'Hello',
+                'slug' => 'hello',
+                'description' => $post->description,
+                'body' => '## Hi',
+                'publishedAt' => '2026-12-01T09:30',
+                'status' => 'published',
+                'version' => $post->editVersion(),
+                'url' => $post->url(),
+            ]));
+});
+
+test('a post that is not out has no address on its page for editing', function (string $state, string $status): void {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.posts.edit', Post::factory()->{$state}()->create()))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('post.status', $status)->where('post.url', null));
+})->with([['draft', 'draft'], ['scheduled', 'scheduled']]);
+
 test('admins can create a post, with the slug taken from the title', function (): void {
     $this->actingAs(User::factory()->admin()->create());
 
