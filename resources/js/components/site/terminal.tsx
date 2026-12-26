@@ -305,6 +305,11 @@ export function Terminal() {
   const pages: { names: string[]; label: Record<Locale, string>; href: string }[] = [
     { names: ['~', '/', 'home', 'ana-sayfa', 'anasayfa'], label: { tr: '~', en: '~' }, href: routes.home().url },
     { names: ['about', 'hakkimda', 'hakkımda'], label: { tr: 'hakkimda', en: 'about' }, href: routes.about().url },
+    {
+      names: ['projects', 'projeler'],
+      label: { tr: 'projeler', en: 'projects' },
+      href: routes.projects().url,
+    },
     { names: ['posts', 'yazilar', 'yazılar', 'blog'], label: { tr: 'yazilar', en: 'posts' }, href: routes.posts().url },
     {
       names: ['workshop', 'atolye', 'atölye'],
