@@ -918,8 +918,9 @@ export default function PostForm({ post }: { post?: EditablePost }) {
               <BodyEditor body={body} lang={locale} onChange={(value) => set({ body: value })} error={errors.body} />
             </div>
 
-            {/* Beside the body on wide screens, it stays in view (the save button too) while a long post scrolls. */}
-            <aside className="grid content-start gap-6 xl:sticky xl:top-24 xl:self-start">
+            {/* Beside the body on wide screens, it stays in view (the save button too) while a long post scrolls.
+                In a low window it scrolls by itself, with room at its edges for shadows and focus rings. */}
+            <aside className="grid content-start gap-6 xl:sticky xl:top-22 xl:-m-2 xl:max-h-[calc(100dvh-6rem)] xl:self-start xl:overflow-y-auto xl:p-2">
               <div className="card p-gutter grid gap-6">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-medium">Status</span>
