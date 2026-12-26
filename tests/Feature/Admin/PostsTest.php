@@ -181,6 +181,21 @@ test("the editor is told when it's signed out, instead of being led away", funct
     $this->put(route('admin.posts.update', $post))->assertRedirect(route('login'));
 });
 
+test('the editor stays as it is when a new version of the site went out meanwhile', function (): void {
+    $post = Post::factory()->create();
+    $this->actingAs(User::factory()->admin()->create());
+    $edit = route('admin.posts.edit', $post);
+    $old = ['X-Inertia' => 'true', 'X-Inertia-Version' => 'before'];
+
+    $this->get($edit, [...$old, 'X-Stay-On-Page' => 'true', 'Referer' => $edit])
+        ->assertOk()
+        ->assertJsonPath('version', 'before');
+
+    // Another page may need the new files.
+    $this->get($edit, [...$old, 'X-Stay-On-Page' => 'true', 'Referer' => route('admin.posts.create')])->assertStatus(409);
+    $this->get($edit, [...$old, 'Referer' => $edit])->assertStatus(409);
+});
+
 test('a post is written in one of the site languages', function (?string $locale): void {
     $this->actingAs(User::factory()->admin()->create());
 

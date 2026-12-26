@@ -30,10 +30,19 @@ final class HandleInertiaRequests extends Middleware
     /**
      * Determines the current asset version.
      *
+     * Another one than the browser's makes it load the page from scratch, and a text that is being
+     * written with it. A form that asks to stay on its page (the post editor) needs none of the new
+     * files as long as its answer is that same page, so it goes on with the version it has. The
+     * next page still loads anew.
+     *
      * @see https://inertiajs.com/asset-versioning
      */
     public function version(Request $request): ?string
     {
+        if ($request->hasHeader('X-Stay-On-Page') && $request->header('referer') === $request->fullUrl()) {
+            return $request->header('X-Inertia-Version');
+        }
+
         return parent::version($request);
     }
 
