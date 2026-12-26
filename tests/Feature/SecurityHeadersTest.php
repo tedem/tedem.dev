@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Str;
+
 dataset('security headers', [
     ['X-Content-Type-Options', 'nosniff'],
     ['Referrer-Policy', 'strict-origin-when-cross-origin'],
@@ -42,3 +44,10 @@ test("HSTS isn't sent over plain HTTP", function (): void {
 test("HSTS isn't sent outside production", function (): void {
     $this->get('https://localhost/')->assertHeaderMissing('Strict-Transport-Security');
 });
+
+test('nginx sends the same headers with the pages it serves itself', function (string $header, string $value): void {
+    $nginx = (string) file_get_contents(base_path('deploy/nginx.conf'));
+    $showcase = Str::before(Str::after($nginx, 'location /showcase/ {'), '}');
+
+    expect(str_replace('"', '', $showcase))->toContain("add_header {$header} {$value} always;");
+})->with('security headers');
