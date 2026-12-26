@@ -4,12 +4,14 @@ import ProfileController from '@/actions/App/Http/Controllers/Admin/Settings/Pro
 import DeleteUser from '@/components/admin/delete-user';
 import SettingsSection from '@/components/admin/settings-section';
 import InputError from '@/components/shared/form/input-error';
+import PasswordInput from '@/components/shared/form/password-input';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
 import { edit } from '@/routes/admin/profile';
 import type { Auth } from '@/types';
 import { send } from '@/routes/verification';
+import { useState } from 'react';
 
 type PageProps = {
   auth: Auth;
@@ -17,6 +19,9 @@ type PageProps = {
 
 export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) {
   const { auth } = usePage<PageProps>().props;
+  const [email, setEmail] = useState(auth.user.email);
+  // As the server compares them: in lowercase.
+  const changesEmail = email.trim().toLowerCase() !== auth.user.email;
 
   return (
     <>
@@ -30,6 +35,8 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
           options={{
             preserveScroll: true,
           }}
+          resetOnError={['current_password']}
+          resetOnSuccess={['current_password']}
           className="flex flex-col gap-6"
         >
           {({ processing, errors }) => (
@@ -57,7 +64,8 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                   id="email"
                   type="email"
                   className="block w-full"
-                  defaultValue={auth.user.email}
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
                   name="email"
                   required
                   autoComplete="username"
@@ -66,6 +74,27 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
 
                 <InputError message={errors.email} />
               </div>
+
+              {changesEmail && (
+                <div className="grid gap-2">
+                  <Label htmlFor="current_password">Current password</Label>
+
+                  <PasswordInput
+                    id="current_password"
+                    name="current_password"
+                    className="block w-full"
+                    required
+                    autoComplete="current-password"
+                    placeholder="Current password"
+                    aria-describedby="current-password-hint"
+                  />
+
+                  <p id="current-password-hint" className="text-muted-foreground text-xs">
+                    Another email address takes your password.
+                  </p>
+                  <InputError message={errors.current_password} />
+                </div>
+              )}
 
               {mustVerifyEmail && auth.user.email_verified_at === null && (
                 <div>

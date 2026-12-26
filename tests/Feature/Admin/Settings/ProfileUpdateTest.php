@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use Illuminate\Support\Facades\Mail;
 
 test('profile page is displayed', function (): void {
     $user = User::factory()->create();
@@ -22,6 +23,7 @@ test('profile information can be updated', function (): void {
         ->patch(route('admin.profile.update'), [
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'current_password' => 'password',
         ]);
 
     $response
@@ -43,6 +45,7 @@ test('email is stored in lowercase so the user can still log in', function (): v
         ->patch(route('admin.profile.update'), [
             'name' => 'Test User',
             'email' => 'Test@Example.com',
+            'current_password' => 'password',
         ])
         ->assertSessionHasNoErrors();
 
@@ -57,6 +60,22 @@ test('email is stored in lowercase so the user can still log in', function (): v
 
     $this->assertAuthenticatedAs($user);
 });
+
+test('another email address takes the password', function (?string $password): void {
+    Mail::fake();
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patch(route('admin.profile.update'), [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'current_password' => $password,
+        ])
+        ->assertSessionHasErrors('current_password');
+
+    expect($user->fresh()->email)->toBe($user->email);
+    Mail::assertNothingOutgoing();
+})->with([null, 'wrong-password']);
 
 test('email must be unique regardless of case', function (): void {
     User::factory()->create(['email' => 'taken@example.com']);
