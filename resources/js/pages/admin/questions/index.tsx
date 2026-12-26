@@ -9,6 +9,7 @@ import { destroy as deleteEmail } from '@/routes/admin/questions/email';
 import type { AdminPagination, AdminQuestion, QuestionFilter } from '@/types';
 import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
+import { useDates } from '@/hooks/use-dates';
 import FilterTabs from '@/components/admin/filter-tabs';
 import LimitedTextarea from '@/components/admin/limited-textarea';
 import Pager from '@/components/admin/pager';
@@ -42,14 +43,6 @@ const FILTERS: { value: QuestionFilter; label: string }[] = [
 ];
 
 const LANGUAGES: Record<AdminQuestion['locale'], string> = { tr: 'Turkish', en: 'English' };
-
-const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-});
 
 /** What saving the answer does, said before it's done. */
 function outcome({ isPrivate, email }: AdminQuestion) {
@@ -187,6 +180,7 @@ function QuestionCard({
   // The answer is saved, but its email never left: The address would be gone otherwise.
   const unsent = !pending && question.email !== null;
   const waits = pending || unsent;
+  const { formatMoment } = useDates();
   const name = question.name ?? 'Anonymous';
 
   return (
@@ -220,7 +214,7 @@ function QuestionCard({
 
         <div className="text-muted-foreground text-right text-xs">
           <time dateTime={question.createdAt} className="tabular-nums">
-            {DATE_FORMAT.format(new Date(question.createdAt))}
+            {formatMoment(question.createdAt)}
           </time>
           {question.url && (
             <a

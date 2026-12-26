@@ -8,6 +8,7 @@ import { approve, destroy, index, reply, update } from '@/routes/admin/comments'
 import type { AdminComment, AdminPagination, CommentFilter } from '@/types';
 import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
+import { useDates } from '@/hooks/use-dates';
 import FilterTabs from '@/components/admin/filter-tabs';
 import LimitedTextarea from '@/components/admin/limited-textarea';
 import Pager from '@/components/admin/pager';
@@ -46,14 +47,6 @@ const FILTERS: { value: CommentFilter; label: string }[] = [
   { value: 'approved', label: 'Approved' },
   { value: 'all', label: 'All' },
 ];
-
-const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-});
 
 function Filters({ filter, counts }: { filter: CommentFilter; counts: CommentsPageProps['counts'] }) {
   return (
@@ -169,6 +162,7 @@ function CommentCard({ comment, maxLength }: { comment: AdminComment; maxLength:
   const [mode, setMode] = useState<'view' | 'reply' | 'edit'>('view');
   const pending = comment.approvedAt === null;
   const isReply = comment.parent !== null;
+  const { formatMoment } = useDates();
 
   return (
     <li className={cn('card p-gutter relative overflow-hidden', pending && 'ring-brand/40 ring-1')}>
@@ -197,7 +191,7 @@ function CommentCard({ comment, maxLength }: { comment: AdminComment; maxLength:
 
         <div className="text-muted-foreground text-right text-xs">
           <time dateTime={comment.createdAt} className="tabular-nums">
-            {DATE_FORMAT.format(new Date(comment.createdAt))}
+            {formatMoment(comment.createdAt)}
           </time>
           <a
             href={comment.post.url}

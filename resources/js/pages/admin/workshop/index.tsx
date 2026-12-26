@@ -5,6 +5,7 @@ import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
+import { useDates } from '@/hooks/use-dates';
 import { announce, index, update } from '@/routes/admin/workshop';
 import { destroy, store } from '@/routes/admin/workshop/notes';
 import { destroy as unsubscribe } from '@/routes/admin/workshop/subscribers';
@@ -43,9 +44,6 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
   timeZone: 'UTC',
 });
-
-/** For a moment, not a plain date: the day it was here. */
-const FAILED_FORMAT = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
@@ -124,6 +122,7 @@ function Announce({ project, perPress }: { project: AdminWorkshopProject; perPre
 function ProjectRow({ project, perPress }: { project: AdminWorkshopProject; perPress: number }) {
   const { key, name, stage, subscribers } = project;
   const waiting = subscribers.length;
+  const { formatDay } = useDates();
 
   return (
     <li className="p-gutter flex flex-col gap-4">
@@ -161,8 +160,7 @@ function ProjectRow({ project, perPress }: { project: AdminWorkshopProject; perP
                   {email}
                   {failedAt && (
                     <span className="text-destructive block text-xs">
-                      Its email couldn't be sent on{' '}
-                      <time dateTime={failedAt}>{FAILED_FORMAT.format(new Date(failedAt))}</time>.
+                      Its email couldn't be sent on <time dateTime={failedAt}>{formatDay(failedAt)}</time>.
                     </span>
                   )}
                 </span>

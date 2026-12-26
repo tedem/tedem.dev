@@ -4,6 +4,7 @@ import PostStatusBadge from '@/components/admin/post-status-badge';
 import { Button } from '@/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/table';
 import { type Locale, LOCALES } from '@/i18n';
+import { useDates } from '@/hooks/use-dates';
 import { cn } from '@/lib/utils';
 import { create, edit, index } from '@/routes/admin/posts';
 import type { AdminPostRow, PostFilter } from '@/types';
@@ -30,10 +31,6 @@ const STATUSES: { value: PostFilter; label: string; empty: string }[] = [
   { value: 'scheduled', label: 'Scheduled', empty: 'Nothing scheduled.' },
   { value: 'published', label: 'Published', empty: 'Nothing published yet.' },
 ];
-
-const DATE_FORMAT = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
-
-const formatDate = (iso: string | null) => (iso ? DATE_FORMAT.format(new Date(iso)) : '—');
 
 /** The list's URL for a status and a language; defaults are left out. */
 function listUrl(status: PostFilter, locale: Locale | null) {
@@ -82,6 +79,8 @@ function LanguageFilter({ filter }: { filter: PostsPageProps['filter'] }) {
 
 export default function PostsIndex({ posts, filter, counts }: PostsPageProps) {
   const empty = STATUSES.find(({ value }) => value === filter.status)?.empty ?? 'No posts.';
+  const { formatDay } = useDates();
+  const formatDate = (iso: string | null) => (iso ? formatDay(iso) : '—');
 
   return (
     <>

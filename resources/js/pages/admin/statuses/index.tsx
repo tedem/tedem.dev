@@ -1,5 +1,6 @@
 import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
+import { useDates } from '@/hooks/use-dates';
 import InputError from '@/components/shared/form/input-error';
 import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
@@ -27,13 +28,6 @@ type StatusesPageProps = {
   currentWorkLimits: { title: number; description: number };
 };
 
-const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
-  day: 'numeric',
-  month: 'long',
-  hour: 'numeric',
-  minute: '2-digit',
-});
-
 /** "5 h left" / "40 min left" until a status leaves the site. */
 function timeLeft(expiresAt: string) {
   const minutes = Math.max(0, Math.round((new Date(expiresAt).getTime() - Date.now()) / 60_000));
@@ -54,6 +48,7 @@ function CurrentWorkForm({
   // Counts this page's own saves and clearings: Each starts the form over with what is saved. A
   // change from somewhere else doesn't, or it would take along what is being written here.
   const [round, setRound] = useState(0);
+  const { formatMoment } = useDates();
 
   return (
     <section className="card p-gutter flex max-w-2xl flex-col gap-6">
@@ -67,7 +62,7 @@ function CurrentWorkForm({
                 {' '}
                 Updated{' '}
                 <time dateTime={currentWork.updatedAt} className="tabular-nums">
-                  {DATE_FORMAT.format(new Date(currentWork.updatedAt))}
+                  {formatMoment(currentWork.updatedAt)}
                 </time>
                 .
               </>
@@ -235,6 +230,8 @@ export default function StatusesIndex({
   currentWork,
   currentWorkLimits,
 }: StatusesPageProps) {
+  const { formatMoment } = useDates();
+
   return (
     <>
       <Head title="Statuses" />
@@ -260,13 +257,14 @@ export default function StatusesIndex({
                     <p className="text-base/6 break-words whitespace-pre-line">{status.body}</p>
                     <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-xs">
                       {status.isActive ? (
-                        <Badge>{timeLeft(status.expiresAt)}</Badge>
+                        // By the clock, which has gone on since the server drew it.
+                        <Badge suppressHydrationWarning>{timeLeft(status.expiresAt)}</Badge>
                       ) : (
                         <Badge variant="secondary">Expired</Badge>
                       )}
                       {status.createdAt && (
                         <time dateTime={status.createdAt} className="tabular-nums">
-                          {DATE_FORMAT.format(new Date(status.createdAt))}
+                          {formatMoment(status.createdAt)}
                         </time>
                       )}
                     </div>
