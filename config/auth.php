@@ -116,4 +116,9 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    // How long a sign-in or a reset link takes at least, in microseconds. The password's hash is
+    // worked out only for an address with an account; Laravel's 0.2 seconds are about as long as
+    // that takes, and on a slower server it would show.
+    'timebox_duration' => 500_000,
+
 ];

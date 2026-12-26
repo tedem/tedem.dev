@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Responses\PasswordResetLinkAnswer;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
@@ -77,4 +78,30 @@ test('password cannot be reset with invalid token', function (): void {
     ]);
 
     $response->assertSessionHasErrors('email');
+});
+
+test("the forms don't tell who has an account", function (): void {
+    Notification::fake();
+    $user = User::factory()->create();
+    $ask = fn (string $email) => $this->from(route('password.request'))->post(route('password.email'), ['email' => $email]);
+
+    // The second one for the same address comes too soon, and sends nothing.
+    foreach ([$user->email, $user->email, 'nobody@example.com'] as $email) {
+        $ask($email)
+            ->assertRedirect(route('password.request'))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', PasswordResetLinkAnswer::MESSAGE);
+    }
+
+    Notification::assertSentToTimes($user, ResetPassword::class);
+
+    foreach ([$user->email, 'nobody@example.com'] as $email) {
+        $this->post(route('password.update'), [
+            'token' => 'invalid-token', 'email' => $email, 'password' => 'newpassword123', 'password_confirmation' => 'newpassword123',
+        ])->assertSessionHasErrors(['email' => __('passwords.token')]);
+
+        $this->post(route('password.update'), [
+            'token' => ['x'], 'email' => $email, 'password' => 'newpassword123', 'password_confirmation' => 'newpassword123',
+        ])->assertSessionHasErrors('token');
+    }
 });

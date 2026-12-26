@@ -6,7 +6,9 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Responses\FailedPasswordReset;
 use App\Http\Responses\LogoutResponse;
+use App\Http\Responses\PasswordResetLinkAnswer;
 use App\Support\ClientNetwork;
 use App\Support\LoginAttempts;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -18,7 +20,10 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\FailedPasswordResetResponse;
 use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
+use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 use Laravel\Fortify\LoginRateLimiter;
@@ -30,7 +35,9 @@ final class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(SuccessfulPasswordResetLinkRequestResponse::class, PasswordResetLinkAnswer::class);
+        $this->app->bind(FailedPasswordResetLinkRequestResponse::class, PasswordResetLinkAnswer::class);
+        $this->app->bind(FailedPasswordResetResponse::class, FailedPasswordReset::class);
         $this->app->singleton(LogoutResponseContract::class, LogoutResponse::class);
         $this->app->bind(LoginRateLimiter::class, LoginAttempts::class);
 

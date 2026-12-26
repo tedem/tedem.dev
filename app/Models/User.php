@@ -16,6 +16,7 @@ use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Override;
+use SensitiveParameter;
 
 /**
  * @property int $id
@@ -52,6 +53,16 @@ final class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     protected $attributes = [
         'is_admin' => false,
     ];
+
+    /**
+     * Sent once the answer is out: Waiting for the mail server would show, by the time it
+     * takes, that the address has an account.
+     */
+    #[Override]
+    public function sendPasswordResetNotification(#[SensitiveParameter] $token): void
+    {
+        defer(fn () => parent::sendPasswordResetNotification($token));
+    }
 
     /**
      * Get the attributes that should be cast.
