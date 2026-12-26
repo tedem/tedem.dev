@@ -18,7 +18,10 @@ import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 're
  * breaks. Only the owner's answers get links.
  */
 
-/** How many are on the page before the rest are asked for. */
+/**
+ * How many are shown before the rest are asked for. The rest are on the page too, hidden, for
+ * search engines, and without JavaScript all of them are shown.
+ */
 const SHOWN = 8;
 
 /** What the browser's history keeps of the list, for the way back to it. */
@@ -49,12 +52,17 @@ function Answer({ text }: { text: string }) {
   );
 }
 
-function AnswerCard({ question }: { question: AnsweredQuestion }) {
+function AnswerCard({ question, hidden }: { question: AnsweredQuestion; hidden: boolean }) {
   return (
     <li
       id={`question-${question.id}`}
       style={noteColors(question.color)}
-      className={cn(cell, wash, 'jump-target relative isolate flex flex-col gap-6 overflow-hidden')}
+      className={cn(
+        cell,
+        wash,
+        'jump-target relative isolate flex flex-col gap-6 overflow-hidden',
+        hidden && 'hidden noscript:flex',
+      )}
     >
       <div className="flex items-start gap-4">
         <NoteMark color={question.color} className="size-10 shrink-0" />
@@ -78,11 +86,10 @@ export function Answers({ questions }: { questions: readonly AnsweredQuestion[] 
   const copy = useMessages().ask.answers;
   const [all, setAll] = useState(false);
   const restored = useRef(false);
-  const shown = all ? questions : questions.slice(0, SHOWN);
-  const left = questions.length - shown.length;
+  const left = all ? 0 : Math.max(0, questions.length - SHOWN);
 
   // Back from another page, the list is as long as it was before Inertia looks for the place it
-  // was read at. Not as the first state: The server's page never has the whole list.
+  // was read at. Not as the first state: The server's page hides the rest.
   useLayoutEffect(() => {
     if (router.restore(REMEMBER) !== true) return;
     restored.current = true;
@@ -98,7 +105,7 @@ export function Answers({ questions }: { questions: readonly AnsweredQuestion[] 
     return router.on('navigate', note);
   }, [all]);
 
-  // A link from the answer's email may point at one that isn't on the page yet. On the way back,
+  // A link from the answer's email may point at one that is still hidden. On the way back,
   // the reader has been there already.
   useEffect(() => {
     if (restored.current) return;
@@ -118,12 +125,12 @@ export function Answers({ questions }: { questions: readonly AnsweredQuestion[] 
   return (
     <HomeSection id="answers" eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
       <Cells columns={questions.length === 1 ? 1 : 2} from="lg" as="ul">
-        {shown.map((question) => (
-          <AnswerCard key={question.id} question={question} />
+        {questions.map((question, index) => (
+          <AnswerCard key={question.id} question={question} hidden={!all && index >= SHOWN} />
         ))}
       </Cells>
       {left > 0 && (
-        <div className={cn('mt-6 flex justify-center', GUTTER)}>
+        <div className={cn('mt-6 flex justify-center noscript:hidden', GUTTER)}>
           <Button type="button" variant="outline" size="lg" onClick={() => setAll(true)}>
             {copy.more(left)}
             <ArrowDown data-icon="inline-end" aria-hidden="true" />
