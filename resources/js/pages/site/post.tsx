@@ -532,7 +532,7 @@ function Subscribe() {
   return (
     <>
       <p className="text-muted-foreground text-sm/6 text-pretty">{t.posts.subscribe.text}</p>
-      <Button asChild className="mt-6 w-full">
+      <Button asChild className="mt-6 w-full sm:max-lg:w-auto">
         {/* Plain anchor: The feed is XML, not an Inertia page. */}
         <a href={routes.feed().url}>
           <Rss data-icon="inline-start" aria-hidden="true" />
@@ -792,6 +792,12 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
                     <AuthorCard />
                     <p className="text-muted-foreground text-sm/6 text-pretty">{t.profile.lead}</p>
                   </div>
+                  <section aria-labelledby="footer-subscribe">
+                    <h2 id="footer-subscribe" className="mb-2 text-sm font-medium">
+                      {t.posts.subscribe.title}
+                    </h2>
+                    <Subscribe />
+                  </section>
                 </footer>
               </div>
             </div>
