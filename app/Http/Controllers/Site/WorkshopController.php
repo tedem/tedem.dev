@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ProjectStage;
 use App\Models\ReleaseSubscriber;
 use App\Models\WorkshopNote;
+use App\Support\ClientNetwork;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -80,18 +81,20 @@ final class WorkshopController extends Controller
     }
 
     /**
-     * Counts this try against the sender's IP, or refuses it once a limit is reached.
+     * Counts this try against its sender (ClientNetwork), or refuses it once a limit is reached.
      */
     private function throttle(Request $request): void
     {
+        $sender = ClientNetwork::of($request);
+
         foreach (self::LIMITS as $window => [$max]) {
-            if (RateLimiter::tooManyAttempts("releases|{$window}|{$request->ip()}", $max)) {
+            if (RateLimiter::tooManyAttempts("releases|{$window}|{$sender}", $max)) {
                 throw ValidationException::withMessages(['form' => 'throttled']);
             }
         }
 
         foreach (self::LIMITS as $window => [, $seconds]) {
-            RateLimiter::hit("releases|{$window}|{$request->ip()}", $seconds);
+            RateLimiter::hit("releases|{$window}|{$sender}", $seconds);
         }
     }
 }
