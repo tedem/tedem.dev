@@ -7,13 +7,13 @@ import type { Passkey } from '@/types/auth';
 export default function PasskeyItem({ passkey }: { passkey: Passkey }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b p-4 last:border-b-0">
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3">
         <div className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-full">
           <KeyRound className="text-muted-foreground size-5" />
         </div>
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <p className="font-medium tracking-tight">{passkey.name}</p>
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="min-w-0 font-medium tracking-tight wrap-anywhere">{passkey.name}</p>
             {passkey.authenticator && (
               <span className="bg-muted text-muted-foreground ring-border chip ring-1 ring-inset">
                 {passkey.authenticator}
