@@ -1,3 +1,4 @@
+import { LegalLink } from '@/components/site/legal-link';
 import { StatusDot } from '@/components/site/status-dot';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
@@ -5,10 +6,9 @@ import { Label } from '@/ui/label';
 import { Textarea } from '@/ui/textarea';
 import { useEarlyForm } from '@/hooks/use-early-form';
 import { formatPostDate, type Locale, useLocale, useMessages, useRoutes } from '@/i18n';
-import { useLegalNames } from '@/i18n/legal/titles';
 import { cn } from '@/lib/utils';
 import type { PostComment } from '@/types';
-import { Link, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { ArrowRight, BadgeCheck, CornerDownRight, MessageSquare, Send } from 'lucide-react';
 import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
@@ -108,21 +108,11 @@ export function Linkified({ text, rel = UGC_REL }: { text: string; rel?: string 
 /** Turns {terms} and {privacy} in the form notice into links to those pages. */
 function useNotice() {
   const t = useMessages();
-  const routes = useRoutes();
-  const legal = useLegalNames();
   const link = 'text-foreground decoration-border hover:decoration-foreground underline underline-offset-4';
 
   const tokens: Record<string, ReactNode> = {
-    terms: (
-      <Link href={routes.terms().url} className={cn(link, focusRing)}>
-        {legal.terms}
-      </Link>
-    ),
-    privacy: (
-      <Link href={routes.privacy().url} className={cn(link, focusRing)}>
-        {legal.privacy}
-      </Link>
-    ),
+    terms: <LegalLink page="terms" className={cn(link, focusRing)} />,
+    privacy: <LegalLink page="privacy" className={cn(link, focusRing)} />,
   };
 
   return t.comments.form.notice.split(/(\{\w+\})/).map((part, index) => {

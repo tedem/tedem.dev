@@ -1,17 +1,17 @@
 import { NOTE_COLORS, NOTE_LOOKS } from '@/components/site/ask/jar';
 import { FieldError } from '@/components/site/contact-form';
 import { fieldBox, LetterField, LetterLight, RoomRing } from '@/components/site/contact-letter';
+import { LegalLink } from '@/components/site/legal-link';
 import { sectionTitle } from '@/components/site/section-header';
 import { Button } from '@/ui/button';
 import { Checkbox } from '@/ui/checkbox';
 import { useEarlyForm } from '@/hooks/use-early-form';
 import { useMessages, useRoutes } from '@/i18n';
-import { useLegalNames } from '@/i18n/legal/titles';
 import { launchConfetti } from '@/lib/confetti';
 import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import type { NoteColor } from '@/types';
-import { Link, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { ArrowRight, AtSign, CircleAlert, Lightbulb, Send, UserRound } from 'lucide-react';
 import { Fragment, type Ref, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 
@@ -43,26 +43,23 @@ export type AskFormHandle = { suggest: () => void };
 
 /** "What I keep is in the {privacy}" with the policy linked. */
 function Notice({ text }: { text: string }) {
-  const routes = useRoutes();
-  const legal = useLegalNames();
-
-  return text.split(/(\{privacy\})/).map((part, index) => (
-    <Fragment key={index}>
-      {part === '{privacy}' ? (
-        <Link
-          href={routes.privacy().url}
-          className={cn(
-            'text-foreground decoration-border hover:decoration-foreground underline underline-offset-4',
-            focusRing,
-          )}
-        >
-          {legal.privacy}
-        </Link>
-      ) : (
-        part
-      )}
-    </Fragment>
-  ));
+  return text
+    .split(/(\{privacy\})/)
+    .map((part, index) => (
+      <Fragment key={index}>
+        {part === '{privacy}' ? (
+          <LegalLink
+            page="privacy"
+            className={cn(
+              'text-foreground decoration-border hover:decoration-foreground underline underline-offset-4',
+              focusRing,
+            )}
+          />
+        ) : (
+          part
+        )}
+      </Fragment>
+    ));
 }
 
 type SentNote = { name: string; way: 'page' | 'email' | 'private' };

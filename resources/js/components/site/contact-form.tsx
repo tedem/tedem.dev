@@ -1,5 +1,6 @@
 import { cell, CellLabel, Cells } from '@/components/site/cells';
 import { HomeSection } from '@/components/site/home/section';
+import { LegalLink } from '@/components/site/legal-link';
 import {
   fieldBox,
   Flight,
@@ -17,11 +18,10 @@ import { Button } from '@/ui/button';
 import { EMAIL } from '@/content/profile';
 import { useEarlyForm } from '@/hooks/use-early-form';
 import { useMessages, useRoutes } from '@/i18n';
-import { useLegalNames } from '@/i18n/legal/titles';
 import { launchConfetti } from '@/lib/confetti';
 import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
-import { Link, router, useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { WhatsApp as WhatsAppIcon } from '@/components/shared/icons/brands';
 import { ArrowRight, AtSign, CircleAlert, Plus, RotateCw, Send, UserRound } from 'lucide-react';
 import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 'react';
@@ -85,26 +85,24 @@ export function FieldError({ id, message }: { id: string; message?: string }) {
 /** "Details in the {privacy}" with the policy linked. */
 function Notice() {
   const t = useMessages();
-  const routes = useRoutes();
-  const legal = useLegalNames();
 
-  return t.contact.form.notice.split(/(\{privacy\})/).map((part, index) => (
-    <Fragment key={index}>
-      {part === '{privacy}' ? (
-        <Link
-          href={routes.privacy().url}
-          className={cn(
-            'text-foreground decoration-border hover:decoration-foreground underline underline-offset-4',
-            focusRing,
-          )}
-        >
-          {legal.privacy}
-        </Link>
-      ) : (
-        part
-      )}
-    </Fragment>
-  ));
+  return t.contact.form.notice
+    .split(/(\{privacy\})/)
+    .map((part, index) => (
+      <Fragment key={index}>
+        {part === '{privacy}' ? (
+          <LegalLink
+            page="privacy"
+            className={cn(
+              'text-foreground decoration-border hover:decoration-foreground underline underline-offset-4',
+              focusRing,
+            )}
+          />
+        ) : (
+          part
+        )}
+      </Fragment>
+    ));
 }
 
 /** What is left when the letter has gone: as tall as the form was, so the page doesn't jump. */

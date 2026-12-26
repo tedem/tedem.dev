@@ -1,12 +1,12 @@
 import { cell } from '@/components/site/cells';
+import { LegalLink } from '@/components/site/legal-link';
 import { FEATURED_PROJECTS, type FeaturedProjectKey } from '@/content/projects';
 import { useEarlyForm } from '@/hooks/use-early-form';
 import { useMessages, useRoutes } from '@/i18n';
-import { useLegalNames } from '@/i18n/legal/titles';
 import { launchConfetti } from '@/lib/confetti';
 import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
-import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, CircleAlert } from 'lucide-react';
 import { Fragment, type Ref, useEffect, useId, useRef, useState } from 'react';
 
@@ -31,20 +31,17 @@ type Flash = { confirm?: { project: string; url: string }; confirmed?: string };
 
 /** "Details are in the {privacy}" with the policy linked. */
 function Notice({ text }: { text: string }) {
-  const routes = useRoutes();
-  const legal = useLegalNames();
-
-  return text.split(/(\{privacy\})/).map((part, index) => (
-    <Fragment key={index}>
-      {part === '{privacy}' ? (
-        <Link href={routes.privacy().url} className={cn('rounded-sm text-white underline underline-offset-4', ring)}>
-          {legal.privacy}
-        </Link>
-      ) : (
-        part
-      )}
-    </Fragment>
-  ));
+  return text
+    .split(/(\{privacy\})/)
+    .map((part, index) => (
+      <Fragment key={index}>
+        {part === '{privacy}' ? (
+          <LegalLink page="privacy" className={cn('rounded-sm text-white underline underline-offset-4', ring)} />
+        ) : (
+          part
+        )}
+      </Fragment>
+    ));
 }
 
 export function ReleaseForm({
