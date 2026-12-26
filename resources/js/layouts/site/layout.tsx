@@ -1,16 +1,22 @@
+import ErrorBoundary from '@/components/shared/error-boundary';
+import { GUTTER, PAGE_BOTTOM, PAGE_TOP } from '@/components/site/container';
 import CookieConsent from '@/components/site/cookie-consent';
+import { sectionTitle } from '@/components/site/section-header';
 import { Terminal } from '@/components/site/terminal';
 import Header, { TabBar } from '@/layouts/site/header';
 import Footer from '@/layouts/site/footer';
 import { useLocale, useMessages } from '@/i18n';
 import { useLiveFavicon } from '@/hooks/use-live-favicon';
 import { useOwnerTime } from '@/hooks/use-owner-time';
+import { cn } from '@/lib/utils';
+import { usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   const locale = useLocale();
   const t = useMessages();
   const { phase } = useOwnerTime();
+  const { url } = usePage();
 
   // A green square on the tab's icon while the owner is at the desk.
   useLiveFavicon(phase);
@@ -42,7 +48,17 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           <Header />
 
           <main id="main-content" className="flex-1">
-            {children}
+            <ErrorBoundary
+              resetKey={url}
+              fallback={
+                <div className={cn(GUTTER, PAGE_TOP, PAGE_BOTTOM)}>
+                  <h1 className={sectionTitle}>{t.errors[500].title}</h1>
+                  <p className="text-muted-foreground text-lead mt-4 max-w-md text-pretty">{t.errors[500].message}</p>
+                </div>
+              }
+            >
+              {children}
+            </ErrorBoundary>
           </main>
 
           <Footer />

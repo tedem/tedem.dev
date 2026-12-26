@@ -664,6 +664,7 @@ const tr: Messages = {
     count: (count: number) => `${count} yorum`,
     emptyTitle: 'Henüz yorum yok.',
     emptyText: 'İlk yorumu sen yaz. Sorular, düzeltmeler ve farklı görüşler her zaman başımın üstünde.',
+    failed: 'Yorumlar gösterilemedi. Sayfayı yenileyip tekrar dene.',
     author: 'Yazar',
     reply: 'Yanıtla',
     replyTo: (name: string) => `Yanıtla: ${name}`,

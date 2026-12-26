@@ -1,4 +1,5 @@
 import BrandMark from '@/components/shared/brand-mark';
+import ErrorBoundary from '@/components/shared/error-boundary';
 import Comments from '@/components/site/comments';
 import { cell, Cells } from '@/components/site/cells';
 import { GUTTER, PAGE_BOTTOM, PAGE_TOP, SECTION_TOP } from '@/components/site/container';
@@ -794,7 +795,9 @@ export default function PostPage({ post, comments, newer, older }: PostPageProps
         <div className={GUTTER}>
           <div className="card p-gutter md:p-12 lg:w-[calc(100%-20rem)] xl:w-[calc(100%-24rem)]">
             <div className="max-w-[44rem]">
-              <Comments comments={comments} post={post} />
+              <ErrorBoundary fallback={<p className="text-muted-foreground">{t.comments.failed}</p>}>
+                <Comments comments={comments} post={post} />
+              </ErrorBoundary>
             </div>
           </div>
         </div>

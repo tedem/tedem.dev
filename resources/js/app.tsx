@@ -1,6 +1,7 @@
 import { createInertiaApp, router } from '@inertiajs/react';
 import { TooltipProvider } from '@/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
+import ErrorBoundary from '@/components/shared/error-boundary';
 import SiteLayout from '@/layouts/site/layout';
 import type { ComponentType } from 'react';
 
@@ -30,6 +31,23 @@ function layoutsFor(name: string): LayoutKey[] {
   return [];
 }
 
+/** In place of everything, when the layout itself breaks. No props can be counted on here. */
+function Broken() {
+  const turkish = document.documentElement.lang === 'tr';
+
+  return (
+    <main className="mx-auto max-w-md px-6 py-24 text-center">
+      <h1 className="text-xl font-semibold">{turkish ? 'Bir şeyler ters gitti' : 'Something went wrong'}</h1>
+      <p className="mt-4">
+        {/* Not a link: With a #fragment in the address, it would load nothing. */}
+        <button type="button" onClick={() => window.location.reload()} className="underline underline-offset-4">
+          {turkish ? 'Sayfayı yenile' : 'Reload the page'}
+        </button>
+      </p>
+    </main>
+  );
+}
+
 void createInertiaApp({
   title: (title) => (title ? `${title} - ${appName}` : appName),
   // Pages are grouped by area (pages/site, pages/admin, pages/auth); the folder picks the layout.
@@ -53,7 +71,11 @@ void createInertiaApp({
   },
   strictMode: true,
   withApp(app) {
-    return <TooltipProvider delayDuration={0}>{app}</TooltipProvider>;
+    return (
+      <ErrorBoundary fallback={<Broken />}>
+        <TooltipProvider delayDuration={0}>{app}</TooltipProvider>
+      </ErrorBoundary>
+    );
   },
   progress: {
     color: '#4B5563',

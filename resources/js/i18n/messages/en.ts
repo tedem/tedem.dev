@@ -673,6 +673,7 @@ const en = {
     count: (count: number) => (count === 1 ? 'One comment' : `${capital(inWords(count))} comments`),
     emptyTitle: 'No comments yet.',
     emptyText: 'Questions, corrections, and second opinions are all welcome.',
+    failed: "The comments couldn't be shown. Reload the page to try again.",
     author: 'Author',
     reply: 'Reply',
     replyTo: (name: string) => `Reply to ${name}`,
