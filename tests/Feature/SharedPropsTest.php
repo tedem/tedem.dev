@@ -47,7 +47,16 @@ test('a missing category counts as declined', function (): void {
 });
 
 test('an appearance cookie the site never set falls back to the system', function (string|array $cookie): void {
-    $this->call('GET', route('home'), cookies: ['appearance' => $cookie])
+    $this->call('GET', route('home'), cookies: ['appearance' => $cookie, 'cookie_consent' => '{"v":1,"preferences":true}'])
         ->assertOk()
         ->assertViewHas('appearance', 'system');
 })->with(['a list' => [['a' => '1']], 'an unknown one' => 'pink']);
+
+test('the theme is remembered only while the consent to preferences is', function (?string $consent, string $expected): void {
+    $this->call('GET', route('home'), cookies: array_filter(['appearance' => 'dark', 'cookie_consent' => $consent]))
+        ->assertViewHas('appearance', $expected);
+})->with([
+    'allowed' => ['{"v":1,"preferences":true}', 'dark'],
+    'refused' => ['{"v":1,"preferences":false}', 'system'],
+    'run out' => [null, 'system'],
+]);

@@ -3,6 +3,7 @@ import '@/lib/back-guard';
 import { createInertiaApp, router } from '@inertiajs/react';
 import { TooltipProvider } from '@/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
+import { forgetWithoutConsent } from '@/lib/preference-storage';
 import { shareSignOut } from '@/lib/shared-sign-out';
 import ErrorBoundary from '@/components/shared/error-boundary';
 import SiteLayout from '@/layouts/site/layout';
@@ -106,6 +107,7 @@ function scrollToEncodedFragment() {
 }
 
 if (typeof window !== 'undefined') {
+  forgetWithoutConsent();
   shareSignOut();
   router.on('navigate', scrollToEncodedFragment);
   window.addEventListener('hashchange', scrollToEncodedFragment);

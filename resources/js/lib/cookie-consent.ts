@@ -14,8 +14,8 @@ export const CONSENT_COOKIE = 'cookie_consent';
 /** Bump when the categories change, so everyone is asked again. Keep in step with CookieConsent.php. */
 export const CONSENT_VERSION = 1;
 
-/** About six months, the usual upper bound for keeping a consent choice. */
-const CONSENT_MAX_AGE = 60 * 60 * 24 * 182;
+/** In seconds: about six months, the usual upper bound for keeping a consent choice. */
+export const CONSENT_MAX_AGE = 60 * 60 * 24 * 182;
 
 export const OPTIONAL_CATEGORIES = ['preferences'] as const;
 

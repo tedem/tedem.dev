@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Support\CookieConsent;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
@@ -21,7 +22,9 @@ final class HandleAppearance
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $appearance = $request->cookie('appearance');
+        // Remembered only while the consent to preferences is (use-appearance.tsx).
+        $allowed = CookieConsent::fromRequest($request)['preferences'] ?? false;
+        $appearance = $allowed ? $request->cookie('appearance') : null;
 
         // A cookie can hold anything, a list too (`appearance[a]=1`), which no view can print.
         View::share('appearance', in_array($appearance, self::APPEARANCES, true) ? $appearance : 'system');

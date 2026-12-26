@@ -4,7 +4,8 @@ import { hasConsent, onConsentChange } from '@/lib/cookie-consent';
  * Small choices the site remembers in localStorage: sounds on or off, the terminal's light
  * or dark look, which statuses were seen. Like the theme (hooks/use-appearance.tsx), they're
  * kept between visits only with the visitor's consent to preferences; without it they hold
- * for the current visit (in memory), and nothing is written. Withdrawing consent deletes them.
+ * for the current visit (in memory), and nothing is written. Withdrawing consent deletes them,
+ * and so does the first visit after it ran out.
  * They're listed in the privacy policy (i18n/legal); a new key belongs there too.
  */
 
@@ -35,6 +36,16 @@ export function writePreference(key: PreferenceKey, value: string | null) {
     else localStorage.setItem(key, value);
   } catch {
     // Private mode or full storage: It still holds for this visit.
+  }
+}
+
+/** Deletes what is stored when there's no consent, for example because it ran out. */
+export function forgetWithoutConsent() {
+  if (typeof window === 'undefined' || hasConsent('preferences')) return;
+  try {
+    for (const key of PREFERENCE_KEYS) localStorage.removeItem(key);
+  } catch {
+    // No storage: nothing to delete.
   }
 }
 

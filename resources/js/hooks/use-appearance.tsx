@@ -1,4 +1,4 @@
-import { hasConsent, onConsentChange } from '@/lib/cookie-consent';
+import { CONSENT_MAX_AGE, hasConsent, onConsentChange } from '@/lib/cookie-consent';
 import { useSyncExternalStore } from 'react';
 
 export type ResolvedAppearance = 'light' | 'dark';
@@ -21,12 +21,12 @@ const prefersDark = (): boolean => {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 };
 
-const setCookie = (name: string, value: string, days = 365): void => {
+/** Kept no longer than the consent it needs. */
+const setCookie = (name: string, value: string, maxAge = CONSENT_MAX_AGE): void => {
   if (typeof document === 'undefined') {
     return;
   }
 
-  const maxAge = days * 24 * 60 * 60;
   document.cookie = `${name}=${value};path=/;max-age=${maxAge};SameSite=Lax`;
 };
 
@@ -103,6 +103,9 @@ export function initializeTheme(): void {
   if (typeof window === 'undefined') {
     return;
   }
+
+  // The consent runs out before what it allowed: Without it, the stored theme goes too.
+  if (!hasConsent('preferences')) forget();
 
   currentAppearance = getStoredAppearance();
   applyTheme(currentAppearance);
