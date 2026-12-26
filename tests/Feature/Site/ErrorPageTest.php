@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\HealthController;
+use App\Support\CookieConsent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
@@ -39,6 +40,12 @@ test('forbidden pages render the error page with a 403', function (): void {
     $this->get('/_test/forbidden')
         ->assertForbidden()
         ->assertInertia(fn (Assert $page): Assert => $page->component('site/error')->where('status', 403));
+});
+
+test('the error page has the saved theme, for an unknown URL too', function (): void {
+    $cookies = ['appearance' => 'dark', CookieConsent::COOKIE => '{"v":1,"preferences":true}'];
+
+    $this->withUnencryptedCookies($cookies)->get('/this-page-does-not-exist')->assertNotFound()->assertSee('class="dark"', false);
 });
 
 test('server errors render the error page when debug is off', function (): void {

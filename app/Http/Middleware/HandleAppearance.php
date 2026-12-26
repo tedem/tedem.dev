@@ -16,11 +16,10 @@ final class HandleAppearance
     private const array APPEARANCES = ['light', 'dark', 'system'];
 
     /**
-     * Handle an incoming request.
-     *
-     * @param  Closure(Request): (Response)  $next
+     * Gives the page template the visitor's theme. The error page needs it too, also for an
+     * unknown URL, which no route middleware runs for (App\Exceptions\RenderErrorPage).
      */
-    public function handle(Request $request, Closure $next): Response
+    public static function share(Request $request): void
     {
         // Remembered only while the consent to preferences is (use-appearance.tsx).
         $allowed = CookieConsent::fromRequest($request)['preferences'] ?? false;
@@ -28,6 +27,16 @@ final class HandleAppearance
 
         // A cookie can hold anything, a list too (`appearance[a]=1`), which no view can print.
         View::share('appearance', in_array($appearance, self::APPEARANCES, true) ? $appearance : 'system');
+    }
+
+    /**
+     * Handle an incoming request.
+     *
+     * @param  Closure(Request): (Response)  $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        self::share($request);
 
         return $next($request);
     }

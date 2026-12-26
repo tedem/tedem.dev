@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Exceptions;
 
 use App\Enums\Locale;
+use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -53,13 +54,13 @@ final class RenderErrorPage
 
     private function page(int $status, Request $request): Response
     {
-        // Unknown URLs fail before any route middleware runs: SetLocale never set the
-        // language, so it comes from the path (/en/... is English), and the shared props
-        // (site name, app URL, time) that the layout and page need are added here. So is the
-        // asset version: Without it, Inertia takes the next page for a new release and loads
-        // it from scratch.
+        // An unknown URL fails before the middleware that sets these: The language comes from the
+        // path (/en/... is English), the theme from its cookie, and the shared props (site name,
+        // app URL, time) that the layout and page need are added here. So is the asset version:
+        // Without it, Inertia takes the next page for a new release and loads it from scratch.
         if ($request->route() === null) {
             app()->setLocale(Locale::fromPath($request->path())->value);
+            HandleAppearance::share($request);
         }
 
         $inertia = resolve(HandleInertiaRequests::class);
