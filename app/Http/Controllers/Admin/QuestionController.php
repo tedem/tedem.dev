@@ -79,7 +79,7 @@ final class QuestionController extends Controller
         $question->update($request->validate([
             'name' => ['nullable', 'string', 'max:80'],
             'body' => ['required', 'string', 'min:'.Question::MIN_LENGTH, 'max:'.Question::MAX_LENGTH],
-        ]));
+        ], [], ['body' => 'question']));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Question updated.')]);
 

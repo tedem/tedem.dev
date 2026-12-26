@@ -98,7 +98,7 @@ final class CommentController extends Controller
                 'max:255',
             ],
             'body' => ['required', 'string', 'min:2', 'max:'.Comment::MAX_LENGTH],
-        ]));
+        ], [], ['body' => 'comment']));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Comment updated.')]);
 

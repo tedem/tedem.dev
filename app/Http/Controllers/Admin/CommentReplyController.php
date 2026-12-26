@@ -23,7 +23,7 @@ final class CommentReplyController extends Controller
     {
         $validated = $request->validate([
             'body' => ['required', 'string', 'min:2', 'max:'.Comment::MAX_LENGTH],
-        ]);
+        ], [], ['body' => 'reply']);
 
         /** @var User $user */
         $user = $request->user();

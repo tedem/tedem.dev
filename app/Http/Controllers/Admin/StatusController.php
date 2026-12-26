@@ -46,7 +46,7 @@ final class StatusController extends Controller
     {
         $validated = $request->validate([
             'body' => ['required', 'string', 'min:2', 'max:'.Status::MAX_LENGTH],
-        ]);
+        ], [], ['body' => 'status']);
 
         Status::query()->create([
             'body' => mb_trim($validated['body']),

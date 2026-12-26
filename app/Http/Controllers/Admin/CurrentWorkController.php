@@ -25,7 +25,7 @@ final class CurrentWorkController extends Controller
             'description_tr' => ['nullable', 'string', 'max:'.CurrentWork::DESCRIPTION_LENGTH],
             'description_en' => ['nullable', 'string', 'max:'.CurrentWork::DESCRIPTION_LENGTH],
             'url' => ['nullable', 'url:https', 'max:255'],
-        ]);
+        ], [], ['title' => 'project']);
 
         $attributes = array_map(
             fn (?string $value): ?string => filled($value) ? mb_trim($value) : null,

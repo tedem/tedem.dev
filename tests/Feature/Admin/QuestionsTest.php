@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Mail\QuestionAnswered;
+use App\Models\Comment;
 use App\Models\Question;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
@@ -214,3 +215,20 @@ test('admins can delete a question', function (): void {
 
     expect(Question::query()->count())->toBe(0);
 });
+
+test('errors name the fields as the admin labels them', function (string $method, string $route, array $data, string $field, string $message): void {
+    $this->actingAs(User::factory()->admin()->create());
+    $model = match (true) {
+        str_contains($route, 'questions') => Question::factory()->create()->id,
+        str_contains($route, 'comments') => Comment::factory()->create()->id,
+        default => [],
+    };
+
+    $this->{$method}(route($route, $model), $data)->assertSessionHasErrors([$field => $message]);
+})->with([
+    ['patch', 'admin.questions.update', ['body' => 'Hm?'], 'body', 'The question field must be at least 5 characters.'],
+    ['patch', 'admin.comments.update', ['body' => ''], 'body', 'The comment field is required.'],
+    ['post', 'admin.comments.reply', ['body' => ''], 'body', 'The reply field is required.'],
+    ['post', 'admin.statuses.store', ['body' => 'X'], 'body', 'The status field must be at least 2 characters.'],
+    ['put', 'admin.current-work.update', ['title' => 'X'], 'title', 'The project field must be at least 2 characters.'],
+]);
