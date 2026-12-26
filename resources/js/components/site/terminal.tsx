@@ -66,6 +66,18 @@ const HOST = 'tedem.dev';
 
 type Scheme = 'dark' | 'light';
 
+/** How far the window may be from its place, so that its title bar can always be reached. */
+function keepInView({ x, y }: { x: number; y: number }, element: HTMLElement) {
+  // Its place, as the dialog's classes set it: centered, a fifth of the way down.
+  const left = (window.innerWidth - element.offsetWidth) / 2;
+  const top = window.innerHeight * 0.2;
+
+  return {
+    x: Math.min(window.innerWidth - left - 80, Math.max(80 - left - element.offsetWidth, x)),
+    y: Math.min(window.innerHeight - top - 36, Math.max(-top, y)),
+  };
+}
+
 /** The prompt in one of the terminal's folders. */
 function Prompt({ folder, code }: PromptState) {
   const { name, changes } = TERMINAL_FOLDERS[folder];
@@ -277,17 +289,24 @@ export function Terminal() {
     const state = drag.current;
     const element = windowRef.current;
     if (!state || !element) return;
-    const box = element.getBoundingClientRect();
-    // Where the window would be with no offset, to keep it on screen.
-    const homeLeft = box.left - offset.x;
-    const homeTop = box.top - offset.y;
     const x = state.originX + event.clientX - state.x;
     const y = state.originY + event.clientY - state.y;
-    setOffset({
-      x: Math.min(window.innerWidth - homeLeft - 80, Math.max(-homeLeft - box.width + 80, x)),
-      y: Math.min(window.innerHeight - homeTop - 36, Math.max(-homeTop, y)),
-    });
+    setOffset(keepInView({ x, y }, element));
   };
+
+  // It also stays there when the browser window gets smaller, even while this one is closed
+  // (onOpenAutoFocus below) or fills it.
+  useEffect(() => {
+    if (!open || zoomed) return;
+    const keep = () => {
+      const element = windowRef.current;
+      if (element) setOffset((current) => keepInView(current, element));
+    };
+
+    keep();
+    window.addEventListener('resize', keep);
+    return () => window.removeEventListener('resize', keep);
+  }, [open, zoomed]);
 
   const onBarPointerUp = () => {
     drag.current = null;
@@ -612,6 +631,8 @@ export function Terminal() {
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             input.current?.focus();
+            const element = windowRef.current;
+            if (element && !zoomed) setOffset((current) => keepInView(current, element));
           }}
           ref={windowRef}
           style={{
