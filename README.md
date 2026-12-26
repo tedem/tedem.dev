@@ -46,12 +46,19 @@ Set `REGISTRATION_ENABLED=true` in `.env` to open sign-up at `/admin/register`; 
 | Command                 | What it does                           |
 | ----------------------- | -------------------------------------- |
 | `composer test`         | Pint, PHPStan, and the Pest test suite |
+| `composer test:pgsql`   | The tests on PostgreSQL, see below     |
 | `composer types:check`  | PHPStan (level 8)                      |
 | `composer rector:check` | Rector, without changing files         |
 | `npm run check`         | Vite+ lint and formatting              |
 | `npm run types:check`   | TypeScript                             |
 
 Git hooks, run by [Solo](https://github.com/tedem/solo) and set in `solo.config.js`, run them for you: formatting and Rector on commit, commit message rules, then static analysis, tests, and a build before every push.
+
+The tests use SQLite in memory, and the server has PostgreSQL 17. Before a change to the database or its queries goes out, run them on PostgreSQL too. They empty the database `tedem_test`, which has to be there (`createdb tedem_test`); `DB_HOST`, `DB_PORT`, `DB_USERNAME`, and `DB_PASSWORD` come from the command line or `.env`:
+
+```bash
+DB_USERNAME=$(whoami) composer test:pgsql
+```
 
 ## Contributing
 
