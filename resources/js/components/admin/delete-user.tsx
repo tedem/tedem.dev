@@ -20,11 +20,13 @@ export default function DeleteUser() {
   const passwordInput = useRef<HTMLInputElement>(null);
 
   return (
-    <SettingsSection title="Delete account" description="Delete your account and all of its resources">
+    <SettingsSection title="Delete account" description="Delete your account and its passkeys">
       <div className="border-destructive/30 bg-destructive/[0.03] flex flex-col items-start gap-6 rounded-xl border p-4">
         <div className="flex flex-col gap-2">
           <p className="text-destructive text-sm font-medium">This can't be undone</p>
-          <p className="text-muted-foreground text-sm">Your account and everything in it are deleted for good.</p>
+          <p className="text-muted-foreground text-sm">
+            Your account and its passkeys are deleted for good. Posts and your replies to comments stay on the site.
+          </p>
         </div>
 
         <Dialog>
@@ -35,8 +37,10 @@ export default function DeleteUser() {
           </DialogTrigger>
           <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
             <DialogTitle>Delete your account?</DialogTitle>
-            <DialogDescription className="-mt-4 leading-6 text-pretty">
-              The account and everything in it are deleted for good. Enter your password to confirm.
+            <DialogDescription asChild>
+              <div className="-mt-4 grid gap-4 leading-6 text-pretty">
+                <p>The account and its passkeys are deleted for good. Enter your password to confirm.</p>
+              </div>
             </DialogDescription>
 
             <Form
