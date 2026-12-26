@@ -2,6 +2,7 @@ import ErrorBoundary from '@/components/shared/error-boundary';
 import { GUTTER, PAGE_BOTTOM, PAGE_TOP } from '@/components/site/container';
 import CookieConsent from '@/components/site/cookie-consent';
 import { sectionTitle } from '@/components/site/section-header';
+import { PageAnnouncer } from '@/components/site/page-announcer';
 import { Notice } from '@/components/site/notice';
 import { Terminal } from '@/components/site/terminal';
 import Header, { TabBar } from '@/layouts/site/header';
@@ -62,7 +63,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
 
           <Header />
 
-          <main id="main-content" className="flex-1">
+          <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
             <ErrorBoundary
               resetKey={url}
               fallback={
@@ -88,6 +89,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <Terminal />
       <CookieConsent />
       <Notice />
+      <PageAnnouncer />
     </div>
   );
 }
