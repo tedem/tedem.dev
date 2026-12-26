@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\HealthController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Route;
@@ -117,7 +119,10 @@ test('without a database, a page that needs none says so, and the log gets one e
 })->with(['/', '/posts', '/en/missing-page']);
 
 test('the uptime check fails without a database', function (): void {
-    $this->get('/up')->assertOk();
+    // A closure here broke once the routes were cached, as they are on the server.
+    expect(Route::getRoutes()->match(Request::create('/up'))->getActionName())->toBe(HealthController::class);
+
+    $this->get('/up')->assertOk()->assertSeeText('OK')->assertDontSee('<script', false);
 
     withoutDatabase(fn () => $this->get('/up')->assertInternalServerError());
 });
