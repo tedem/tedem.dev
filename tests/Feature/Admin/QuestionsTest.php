@@ -62,7 +62,7 @@ test('an answer publishes the question', function (): void {
     $question = Question::factory()->create();
 
     $this->actingAs(User::factory()->admin()->create())
-        ->put(route('admin.questions.answer', $question), ['answer' => 'With a book.'])
+        ->put(route('admin.questions.answer', $question), ['answer' => 'With a book.', 'version' => $question->answerVersion()])
         ->assertRedirect()
         ->assertSessionHasNoErrors();
 
@@ -80,7 +80,7 @@ test('an asker who left an address gets the answer once, and the address is remo
     $question = Question::factory()->inEnglish()->create(['email' => 'ada@example.com']);
     $this->actingAs(User::factory()->admin()->create());
 
-    $this->put(route('admin.questions.answer', $question), ['answer' => 'With a book.']);
+    $this->put(route('admin.questions.answer', $question), ['answer' => 'With a book.', 'version' => $question->answerVersion()]);
 
     Mail::assertQueued(QuestionAnswered::class, fn (QuestionAnswered $mail): bool => $mail->hasTo('ada@example.com')
         && $mail->answer === 'With a book.'
@@ -90,7 +90,7 @@ test('an asker who left an address gets the answer once, and the address is remo
 
     $answeredAt = $question->fresh()->answered_at;
     $this->travel(1)->day();
-    $this->put(route('admin.questions.answer', $question), ['answer' => 'With two books.']);
+    $this->put(route('admin.questions.answer', $question), ['answer' => 'With two books.', 'version' => $question->fresh()->answerVersion()]);
 
     Mail::assertQueuedCount(1);
     expect($question->fresh())
@@ -103,7 +103,7 @@ test('a private answer goes out by email and never to the site', function (): vo
     $question = Question::factory()->private()->create();
 
     $this->actingAs(User::factory()->admin()->create())
-        ->put(route('admin.questions.answer', $question), ['answer' => 'Just for you.']);
+        ->put(route('admin.questions.answer', $question), ['answer' => 'Just for you.', 'version' => $question->answerVersion()]);
 
     Mail::assertQueued(QuestionAnswered::class, fn (QuestionAnswered $mail): bool => $mail->url === null);
     expect($question->fresh())->url()->toBeNull()->email->toBeNull();
@@ -123,7 +123,7 @@ test("an answer whose email can't be sent is kept, with the address for another 
     $question = Question::factory()->create(['email' => 'ada@example.com']);
 
     $this->actingAs(User::factory()->admin()->create())
-        ->put(route('admin.questions.answer', $question), ['answer' => 'With a book.'])
+        ->put(route('admin.questions.answer', $question), ['answer' => 'With a book.', 'version' => $question->answerVersion()])
         ->assertRedirect();
 
     expect($question->fresh())->answer->toBe('With a book.')->email->toBe('ada@example.com');
@@ -146,10 +146,30 @@ test('an answer needs some text', function (): void {
     $question = Question::factory()->create();
 
     $this->actingAs(User::factory()->admin()->create())
-        ->put(route('admin.questions.answer', $question), ['answer' => ''])
+        ->put(route('admin.questions.answer', $question), ['answer' => '', 'version' => $question->answerVersion()])
         ->assertSessionHasErrors('answer');
 
     expect($question->fresh()->isAnswered())->toBeFalse();
+});
+
+test("an answer over a newer one is refused, unless it's meant", function (): void {
+    $question = Question::factory()->create();
+    $opened = $question->answerVersion();
+    $this->actingAs(User::factory()->admin()->create());
+
+    $answer = fn (string $answer, bool $overwrite = false) => $this->put(route('admin.questions.answer', $question), [
+        'answer' => $answer,
+        'version' => $opened,
+        'overwrite' => $overwrite,
+    ]);
+
+    $answer('From the phone.')->assertSessionHasNoErrors();
+    $answer('From the phone.')->assertSessionHasNoErrors();
+    $answer('From the desk.')->assertSessionHasErrors('version');
+    expect($question->fresh()->answer)->toBe('From the phone.');
+
+    $answer('From the desk.', overwrite: true)->assertSessionHasNoErrors();
+    expect($question->fresh()->answer)->toBe('From the desk.');
 });
 
 test('admins can correct a question without publishing a private one', function (): void {

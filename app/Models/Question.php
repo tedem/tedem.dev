@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\Locale;
+use App\Support\EditVersion;
 use Carbon\CarbonImmutable;
 use Database\Factories\QuestionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -49,6 +50,12 @@ final class Question extends Model
     public function isAnswered(): bool
     {
         return $this->answered_at !== null;
+    }
+
+    /** Which answer an answer form was opened with, for EditVersion. */
+    public function answerVersion(): string
+    {
+        return EditVersion::of($this, ['answer']);
     }
 
     /** Where it stands on the site, or null while it isn't there: unanswered, or private. */

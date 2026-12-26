@@ -21,6 +21,8 @@ export type PostFields = {
 
 export type PostDraft = {
   fields: PostFields;
+  /** The version of the post it was written on (App\Support\EditVersion), or null for a new post. */
+  version: string | null;
   /** When it was kept, in milliseconds. */
   keptAt: number;
 };

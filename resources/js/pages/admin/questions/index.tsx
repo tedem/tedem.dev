@@ -54,6 +54,8 @@ function outcome({ isPrivate, email }: AdminQuestion) {
 
 function AnswerForm({ question, onDone }: { question: AdminQuestion; onDone: () => void }) {
   const id = `answer-${question.id}`;
+  // As it was when the form opened, not as a refused answer brings it back.
+  const [version] = useState(question.answerVersion);
 
   return (
     <Form
@@ -64,6 +66,9 @@ function AnswerForm({ question, onDone }: { question: AdminQuestion; onDone: () 
     >
       {({ processing, errors }) => (
         <>
+          <input type="hidden" name="version" value={version} />
+          {/* Refused once for a newer answer, a second try replaces it. */}
+          {errors.version && <input type="hidden" name="overwrite" value="1" />}
           <div className="grid gap-2">
             <Label htmlFor={id}>Answer</Label>
             <Textarea
@@ -77,9 +82,11 @@ function AnswerForm({ question, onDone }: { question: AdminQuestion; onDone: () 
               aria-describedby={`${id}-outcome`}
               className="min-h-20 resize-y"
             />
-            <InputError message={errors.answer} />
+            <InputError message={errors.answer ?? errors.version} />
             <p id={`${id}-outcome`} className="text-muted-foreground text-xs">
-              {outcome(question)}
+              {errors.version && question.email
+                ? "The newer answer has probably gone to the asker by email. This one is emailed only if that couldn't be sent."
+                : outcome(question)}
             </p>
           </div>
           <div className="flex items-center justify-end gap-2">
@@ -88,7 +95,13 @@ function AnswerForm({ question, onDone }: { question: AdminQuestion; onDone: () 
             </Button>
             <Button type="submit" size="sm" disabled={processing}>
               <Reply data-icon="inline-start" aria-hidden="true" />
-              {question.answeredAt ? 'Save answer' : question.isPrivate ? 'Send answer' : 'Publish answer'}
+              {errors.version
+                ? 'Replace the newer answer'
+                : question.answeredAt
+                  ? 'Save answer'
+                  : question.isPrivate
+                    ? 'Send answer'
+                    : 'Publish answer'}
             </Button>
           </div>
         </>
@@ -142,7 +155,14 @@ function EditForm({ question, onDone }: { question: AdminQuestion; onDone: () =>
   );
 }
 
-function QuestionCard({ question }: { question: AdminQuestion }) {
+function QuestionCard({
+  question,
+  onAnswering,
+}: {
+  question: AdminQuestion;
+  /** Its answer form opened, or closed again. */
+  onAnswering: (question: AdminQuestion, open: boolean) => void;
+}) {
   const [mode, setMode] = useState<'view' | 'answer' | 'edit'>('view');
   const pending = question.answeredAt === null;
   const name = question.name ?? 'Anonymous';
@@ -200,7 +220,15 @@ function QuestionCard({ question }: { question: AdminQuestion }) {
         <p className="mt-4 text-base leading-6 font-medium break-words whitespace-pre-line">{question.body}</p>
       )}
 
-      {mode === 'answer' && <AnswerForm question={question} onDone={() => setMode('view')} />}
+      {mode === 'answer' && (
+        <AnswerForm
+          question={question}
+          onDone={() => {
+            setMode('view');
+            onAnswering(question, false);
+          }}
+        />
+      )}
 
       {question.answer && mode !== 'answer' && (
         <p className="bg-muted/60 mt-4 rounded-lg px-4 py-3 text-sm leading-6 break-words whitespace-pre-line">
@@ -217,7 +245,15 @@ function QuestionCard({ question }: { question: AdminQuestion }) {
 
       {mode === 'view' && (
         <div className="mt-6 flex flex-wrap items-center gap-2">
-          <Button type="button" variant={pending ? 'default' : 'outline'} size="sm" onClick={() => setMode('answer')}>
+          <Button
+            type="button"
+            variant={pending ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => {
+              setMode('answer');
+              onAnswering(question, true);
+            }}
+          >
             <Reply data-icon="inline-start" aria-hidden="true" />
             {pending ? 'Answer' : 'Edit answer'}
           </Button>
@@ -254,6 +290,12 @@ function QuestionCard({ question }: { question: AdminQuestion }) {
 }
 
 export default function QuestionsIndex({ questions, pagination, filter, counts }: QuestionsPageProps) {
+  // Answered somewhere else meanwhile, a question leaves the pending ones. With an answer to it
+  // half written here, it stays until that's sent or given up.
+  const [answering, setAnswering] = useState<AdminQuestion[]>([]);
+  const shown = [...answering.filter((held) => !questions.some(({ id }) => id === held.id)), ...questions];
+  const onAnswering = (question: AdminQuestion, open: boolean) =>
+    setAnswering((all) => [...all.filter(({ id }) => id !== question.id), ...(open ? [question] : [])]);
   return (
     <>
       <Head title="Questions" />
@@ -272,7 +314,7 @@ export default function QuestionsIndex({ questions, pagination, filter, counts }
             }))}
           />
 
-          {questions.length === 0 ? (
+          {shown.length === 0 ? (
             <div className="border-border text-muted-foreground p-gutter flex flex-col items-center gap-2 rounded-2xl border border-dashed text-center text-sm md:p-8">
               <MessageCircleQuestion className="size-4" aria-hidden="true" />
               {filter === 'pending' ? 'Nothing waiting for an answer.' : 'No questions yet.'}
@@ -280,8 +322,8 @@ export default function QuestionsIndex({ questions, pagination, filter, counts }
           ) : (
             <>
               <ul className="flex flex-col gap-3 md:gap-4">
-                {questions.map((question) => (
-                  <QuestionCard key={question.id} question={question} />
+                {shown.map((question) => (
+                  <QuestionCard key={question.id} question={question} onAnswering={onAnswering} />
                 ))}
               </ul>
               <Pager pagination={pagination} label="Question pages" />

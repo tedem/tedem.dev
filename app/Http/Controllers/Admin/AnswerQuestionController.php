@@ -7,9 +7,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Mail\QuestionAnswered;
 use App\Models\Question;
+use App\Support\EditVersion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Throwable;
@@ -28,10 +30,23 @@ final class AnswerQuestionController extends Controller
             'answer' => ['required', 'string', 'min:2', 'max:'.Question::MAX_ANSWER_LENGTH],
         ]);
 
-        $question->forceFill([
-            'answer' => $validated['answer'],
-            'answered_at' => $question->answered_at ?? Date::now(),
-        ])->save();
+        $question = DB::transaction(function () use ($request, $question, $validated): Question {
+            // Locked, so the second of two answers at the same moment sees the first.
+            $current = Question::query()->lockForUpdate()->findOrFail($question->id);
+
+            $current->forceFill([
+                'answer' => $validated['answer'],
+                'answered_at' => $current->answered_at ?? Date::now(),
+            ]);
+
+            if ($current->isDirty('answer')) {
+                EditVersion::check($request, $current->answerVersion());
+            }
+
+            $current->save();
+
+            return $current;
+        });
 
         Inertia::flash('toast', $this->notify($question));
 

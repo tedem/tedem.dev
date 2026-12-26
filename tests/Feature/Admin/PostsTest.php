@@ -67,7 +67,8 @@ test("the public ID can't be set from the form", function (): void {
         'description' => $post->description,
         'body' => $post->body,
         'public_id' => 'hacked',
-    ]);
+        'version' => $post->editVersion(),
+    ])->assertSessionHasNoErrors();
 
     expect($post->refresh()->public_id)->toBe($code);
 });
@@ -133,6 +134,7 @@ test('admins can update and publish a post', function (): void {
             'description' => 'Updated.',
             'body' => 'New body',
             'published_at' => '2026-01-01T10:00',
+            'version' => $post->editVersion(),
         ])
         ->assertRedirect(route('admin.posts.edit', $post));
 
@@ -140,6 +142,36 @@ test('admins can update and publish a post', function (): void {
 
     expect($post->title)->toBe('Renamed')
         ->and($post->isPublished())->toBeTrue();
+});
+
+test("a save over a newer version is refused, unless it's meant", function (): void {
+    $post = Post::factory()->create(['title' => 'First']);
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->get(route('admin.posts.edit', $post))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('post.version', $post->editVersion()));
+
+    $opened = $post->editVersion();
+    $save = fn (string $title, array $extra = []) => $this->put(route('admin.posts.update', $post), [
+        'locale' => 'tr',
+        'title' => $title,
+        'slug' => $post->slug,
+        'description' => $post->description,
+        'body' => $post->body,
+        'published_at' => '',
+        ...$extra,
+    ]);
+
+    $save('From the other tab', ['version' => $opened])->assertSessionHasNoErrors();
+    // Sent again, as after an answer that got lost, it's no conflict.
+    $save('From the other tab', ['version' => $opened])->assertSessionHasNoErrors();
+    // Within the same second, so a time of the last change wouldn't tell them apart.
+    $save('From this tab', ['version' => $opened])->assertSessionHasErrors('version');
+    $save('Without a version')->assertSessionHasErrors('version');
+    expect($post->fresh()->title)->toBe('From the other tab');
+
+    $save('From this tab', ['version' => $opened, 'overwrite' => true])->assertSessionHasNoErrors();
+    expect($post->fresh()->title)->toBe('From this tab');
 });
 
 test("the editor is told when it's signed out, instead of being led away", function (): void {

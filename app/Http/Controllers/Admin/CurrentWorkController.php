@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CurrentWork;
+use App\Support\EditVersion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,14 +37,16 @@ final class CurrentWorkController extends Controller
             ],
         );
 
-        DB::transaction(function () use ($attributes): void {
-            $current = CurrentWork::current();
+        DB::transaction(function () use ($request, $attributes): void {
+            // Locked, so the second of two saves at the same moment sees the first.
+            $current = CurrentWork::query()->lockForUpdate()->latest('id')->first();
+            $work = ($current ?? new CurrentWork)->fill($attributes);
 
-            if ($current instanceof CurrentWork) {
-                $current->update($attributes);
-            } else {
-                CurrentWork::query()->create($attributes);
+            if ($work->isDirty()) {
+                EditVersion::check($request, CurrentWork::version($current));
             }
+
+            $work->save();
         });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('"Now" updated.')]);

@@ -103,6 +103,8 @@ export type AdminQuestion = {
   answeredAt: string | null;
   /** Where it stands on the site; null while it's unanswered, or private. */
   url: string | null;
+  /** Which answer the answer form was opened with, sent back with it (App\Support\EditVersion). */
+  answerVersion: string;
 };
 
 export type QuestionFilter = 'pending' | 'answered' | 'all';
@@ -148,6 +150,8 @@ export type EditablePost = {
   publishedAt: string | null;
   status: PostStatus;
   url: string | null;
+  /** What the editor was opened with, sent back with a save (App\Support\EditVersion). */
+  version: string;
 };
 
 /** A status as the home page's story viewer gets it (App\Models\Status::toPublic). */
@@ -176,4 +180,6 @@ export type AdminCurrentWork = {
   descriptionEn: string | null;
   url: string | null;
   updatedAt: string | null;
+  /** What the form was opened with, sent back with a save (App\Support\EditVersion). */
+  version: string;
 };
