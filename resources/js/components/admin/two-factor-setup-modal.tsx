@@ -8,7 +8,6 @@ import { Input } from '@/ui/input';
 import { OtpField } from '@/ui/otp-field';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/ui/dialog';
 import { Spinner } from '@/ui/spinner';
-import { useAppearance } from '@/hooks/use-appearance';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { confirm } from '@/routes/two-factor';
@@ -46,7 +45,6 @@ function TwoFactorSetupStep({
   onNextStep: () => void;
   errors: string[];
 }) {
-  const { resolvedAppearance } = useAppearance();
   const { status, copy } = useCopyToClipboard();
   const IconComponent = status === 'copied' ? Check : Copy;
 
@@ -60,13 +58,11 @@ function TwoFactorSetupStep({
             <div className="border-border mx-auto aspect-square w-64 max-w-full rounded-lg border">
               <div className="z-10 flex h-full w-full items-center justify-center p-4">
                 {qrCodeSvg ? (
+                  // Dark on white in the dark theme too: Many apps can't read an inverted code.
                   <div
                     className="aspect-square w-full rounded-sm bg-white p-2 [&_svg]:size-full"
                     dangerouslySetInnerHTML={{
                       __html: qrCodeSvg,
-                    }}
-                    style={{
-                      filter: resolvedAppearance === 'dark' ? 'invert(1) brightness(1.5)' : undefined,
                     }}
                   />
                 ) : (
