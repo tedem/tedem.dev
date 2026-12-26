@@ -1,10 +1,22 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 import BrandMark from '@/components/shared/brand-mark';
 import { WORDMARK } from '@/content/profile';
+import { useConnectionErrors } from '@/hooks/use-connection-errors';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
 export default function AuthSimpleLayout({ children, title, description }: AuthLayoutProps) {
+  const [offline, setOffline] = useState(false);
+  useConnectionErrors(() => setOffline(true));
+  useEffect(
+    () =>
+      router.on('start', ({ detail }) => {
+        if (!detail.visit.prefetch) setOffline(false);
+      }),
+    [],
+  );
+
   return (
     <div className="admin-root bg-background [&_[data-slot=button][data-variant=outline]]:glass relative isolate flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10 [&_[data-slot=button]]:rounded-full">
       <div className="card p-gutter w-full max-w-sm md:p-8">
@@ -20,6 +32,11 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
               <p className="text-muted-foreground text-center text-sm">{description}</p>
             </div>
           </div>
+          {offline && (
+            <p role="alert" className="text-destructive text-center text-sm font-medium">
+              The site can't be reached. Check your connection and try again.
+            </p>
+          )}
           {children}
         </div>
       </div>

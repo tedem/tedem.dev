@@ -1,5 +1,6 @@
 import { HalfWrittenGuard } from '@/components/admin/unsaved-changes';
-import { Toaster } from '@/ui/toast';
+import { toast, Toaster } from '@/ui/toast';
+import { useConnectionErrors } from '@/hooks/use-connection-errors';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import AdminLayoutTemplate from '@/layouts/admin/sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
@@ -15,6 +16,7 @@ export default function AdminLayout({
   // Only admin pages have them, so the Toaster lives here and stays out of the site's bundle.
   // The layout persists across admin pages, so the listener is registered once.
   useFlashToast();
+  useConnectionErrors(toast.error);
 
   return (
     <>
