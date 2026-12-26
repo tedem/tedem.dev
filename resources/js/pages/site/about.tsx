@@ -92,9 +92,9 @@ function AtAGlance() {
 
   return (
     <section aria-labelledby="glance-title" className="card p-gutter">
-      <h2 id="glance-title">
-        <CellLabel>{t.aboutPage.atAGlance}</CellLabel>
-      </h2>
+      <CellLabel as="h2" id="glance-title">
+        {t.aboutPage.atAGlance}
+      </CellLabel>
 
       <dl className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-5 xl:flex xl:flex-col xl:gap-4">
         {facts.map(({ label, value }) => (

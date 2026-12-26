@@ -214,9 +214,11 @@ function Summary({ points }: { points: readonly string[] }) {
 
   return (
     <section aria-labelledby="legal-summary">
-      <h2 id="legal-summary" className={cn('pb-8 md:pb-10', SECTION_TOP, 'xl:pt-16', GUTTER)}>
-        <CellLabel>{t.legal.summary}</CellLabel>
-      </h2>
+      <div className={cn('pb-8 md:pb-10', SECTION_TOP, 'xl:pt-16', GUTTER)}>
+        <CellLabel as="h2" id="legal-summary">
+          {t.legal.summary}
+        </CellLabel>
+      </div>
 
       <Cells columns={2} as="ul">
         {points.map((point, index) => (
@@ -241,9 +243,9 @@ function Contents({ sections }: { sections: readonly LegalSection[] }) {
   return (
     <nav aria-labelledby="legal-contents" className={cn('xl:hidden', GUTTER)}>
       <div className={cell}>
-        <h2 id="legal-contents">
-          <CellLabel>{t.legal.contents}</CellLabel>
-        </h2>
+        <CellLabel as="h2" id="legal-contents">
+          {t.legal.contents}
+        </CellLabel>
 
         <ol className="mt-3 grid gap-x-8 md:mt-6 md:grid-cols-2 md:gap-y-3">
           {sections.map((section, index) => (

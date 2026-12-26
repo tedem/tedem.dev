@@ -45,16 +45,29 @@ export function Cells({
 /** One cell: a card (app.css) with room inside, more of it from md. */
 export const cell = 'card min-w-0 p-gutter md:p-8';
 
-/** The small label at the top of a cell, with an optional two-digit index. */
-export function CellLabel({ index, id, children }: { index?: number; id?: string; children: ReactNode }) {
+/**
+ * The small label at the top of a cell, with an optional two-digit index. Where it names a
+ * section, it's the heading itself (`as`): A heading can't have a paragraph in it.
+ */
+export function CellLabel({
+  as: Tag = 'p',
+  index,
+  id,
+  children,
+}: {
+  as?: 'p' | 'h2';
+  index?: number;
+  id?: string;
+  children: ReactNode;
+}) {
   return (
-    <p id={id} className="text-muted-foreground flex items-center gap-3 text-xs font-medium">
+    <Tag id={id} className="text-muted-foreground flex items-center gap-3 text-xs font-medium">
       {index !== undefined && (
         <span className="text-foreground tabular-nums" aria-hidden="true">
           {String(index).padStart(2, '0')}
         </span>
       )}
       {children}
-    </p>
+    </Tag>
   );
 }
