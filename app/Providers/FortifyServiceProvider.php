@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Responses\LogoutResponse;
 use App\Support\ClientNetwork;
 use App\Support\LoginAttempts;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -16,6 +17,8 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Inertia\Response;
+use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 use Laravel\Fortify\LoginRateLimiter;
@@ -28,6 +31,7 @@ final class FortifyServiceProvider extends ServiceProvider
     public function register(): void
     {
         //
+        $this->app->singleton(LogoutResponseContract::class, LogoutResponse::class);
         $this->app->bind(LoginRateLimiter::class, LoginAttempts::class);
 
         // As in routes/admin.php, for the one route with an ID that a package registers.
@@ -58,13 +62,18 @@ final class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
-            'canResetPassword' => Features::enabled(Features::resetPasswords()),
-            // A URL rather than a Wayfinder import: With sign-up closed, the route doesn't
-            // exist, so Wayfinder generates no helper for it, and the import would break the build.
-            'registerUrl' => Features::enabled(Features::registration()) ? route('register') : null,
-            'status' => $request->session()->get('status'),
-        ]));
+        Fortify::loginView(function (Request $request): Response {
+            // Whoever gets here is signed out, also when the session just ran out.
+            Inertia::clearHistory();
+
+            return Inertia::render('auth/login', [
+                'canResetPassword' => Features::enabled(Features::resetPasswords()),
+                // A URL rather than a Wayfinder import: With sign-up closed, the route doesn't
+                // exist, so Wayfinder generates no helper for it, and the import would break the build.
+                'registerUrl' => Features::enabled(Features::registration()) ? route('register') : null,
+                'status' => $request->session()->get('status'),
+            ]);
+        });
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
             'email' => is_string($request->query('email')) ? $request->query('email') : null,
