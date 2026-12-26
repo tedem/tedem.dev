@@ -2,6 +2,7 @@ import { HalfWrittenGuard } from '@/components/admin/unsaved-changes';
 import { toast, Toaster } from '@/ui/toast';
 import { useConnectionErrors } from '@/hooks/use-connection-errors';
 import { useFlashToast } from '@/hooks/use-flash-toast';
+import { useFreshPages } from '@/hooks/use-fresh-pages';
 import AdminLayoutTemplate from '@/layouts/admin/sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 
@@ -17,6 +18,7 @@ export default function AdminLayout({
   // The layout persists across admin pages, so the listener is registered once.
   useFlashToast();
   useConnectionErrors(toast.error);
+  useFreshPages();
 
   return (
     <>

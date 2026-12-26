@@ -16,7 +16,7 @@ import { destroy, index, store } from '@/routes/admin/statuses';
 import type { AdminCurrentWork, AdminPagination, AdminStatus } from '@/types';
 import { Form, Head } from '@inertiajs/react';
 import { Eraser, Save, Send, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 /*
  * Statuses: a line or two that every page of the site shows like a story for a day, from the ring
@@ -101,6 +101,17 @@ function CurrentWorkForm({
   );
 }
 
+/** Inside a form nobody has written in: When what it was opened with is no longer the newest, it starts over. */
+function StartOver({ stale, onStale }: { stale: boolean; onStale: () => void }) {
+  const startOver = useEffectEvent(onStale);
+
+  useEffect(() => {
+    if (stale) startOver();
+  }, [stale]);
+
+  return null;
+}
+
 function CurrentWorkFields({
   currentWork: current,
   limits,
@@ -123,6 +134,7 @@ function CurrentWorkFields({
       {({ processing, errors, isDirty }) => (
         <>
           <HalfWritten dirty={isDirty} sending={processing} />
+          <StartOver stale={!isDirty && !processing && current?.version !== currentWork?.version} onStale={onSaved} />
           {/* "none" is EditVersion::NONE. */}
           <input type="hidden" name="version" value={currentWork?.version ?? 'none'} />
           {/* Refused once for a newer version, a second try replaces it. */}
