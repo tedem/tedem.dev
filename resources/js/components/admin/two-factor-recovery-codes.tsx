@@ -53,6 +53,7 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
       <CardContent>
         <div className="flex flex-col gap-3 select-none sm:flex-row sm:items-center sm:justify-between sm:gap-2">
           <Button
+            id="recovery-codes-toggle"
             onClick={toggleCodesVisibility}
             className="w-fit"
             aria-expanded={codesAreVisible}

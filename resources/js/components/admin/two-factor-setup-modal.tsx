@@ -269,7 +269,16 @@ export default function TwoFactorSetupModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        onCloseAutoFocus={(event) => {
+          // What opened it is gone once two-factor authentication is on: The recovery codes come next.
+          const next = twoFactorEnabled && document.getElementById('recovery-codes-toggle');
+          if (!next) return;
+          event.preventDefault();
+          next.focus();
+        }}
+      >
         <DialogHeader className="flex items-center justify-center">
           <GridScanIcon />
           <DialogTitle>{modalConfig.title}</DialogTitle>
