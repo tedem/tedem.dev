@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import { useState } from 'react';
 import InputError from '@/components/shared/form/input-error';
 import PasswordInput from '@/components/shared/form/password-input';
 import TextLink from '@/components/auth/text-link';
@@ -19,11 +20,14 @@ type Props = {
 };
 
 export default function Login({ status, canResetPassword, registerUrl }: Props) {
+  // The passkey is no part of the form, but goes by the same box.
+  const [remember, setRemember] = useState(false);
+
   return (
     <>
       <Head title="Log in" />
 
-      <PasskeyVerify />
+      <PasskeyVerify remember={remember} />
 
       <Form {...store.form()} resetOnSuccess={['password']} className="flex flex-col gap-6">
         {({ processing, errors }) => (
@@ -65,7 +69,13 @@ export default function Login({ status, canResetPassword, registerUrl }: Props) 
               </div>
 
               <div className="flex items-center gap-2">
-                <Checkbox id="remember" name="remember" tabIndex={3} />
+                <Checkbox
+                  id="remember"
+                  name="remember"
+                  tabIndex={3}
+                  checked={remember}
+                  onCheckedChange={(checked) => setRemember(checked === true)}
+                />
                 <Label htmlFor="remember">Remember me</Label>
               </div>
 

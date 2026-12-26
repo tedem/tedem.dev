@@ -17,9 +17,11 @@ type Props = {
   label?: string;
   loadingLabel?: string;
   separator?: string;
+  /** At sign-in, whether to stay signed in on this device. */
+  remember?: boolean;
 };
 
-export default function PasskeyVerify({ routes, label, loadingLabel, separator }: Props = {}) {
+export default function PasskeyVerify({ routes, label, loadingLabel, separator, remember = false }: Props = {}) {
   const { verify, isLoading, error, isSupported } = usePasskeyVerify({
     // Always explicit: The library's defaults are fixed paths (/passkeys/login), which miss
     // the /admin prefix Fortify's routes have. Without `routes`, this is the login ceremony.
@@ -27,6 +29,7 @@ export default function PasskeyVerify({ routes, label, loadingLabel, separator }
       options: (routes?.options ?? loginOptions()).url,
       submit: (routes?.submit ?? login()).url,
     },
+    remember,
     onSuccess: (response) => {
       router.visit(response.redirect ?? dashboard().url);
     },
