@@ -3,13 +3,13 @@ import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
-import { Textarea } from '@/ui/textarea';
 import { cn } from '@/lib/utils';
 import { approve, destroy, index, reply, update } from '@/routes/admin/comments';
 import type { AdminComment, AdminPagination, CommentFilter } from '@/types';
 import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
 import FilterTabs from '@/components/admin/filter-tabs';
+import LimitedTextarea from '@/components/admin/limited-textarea';
 import Pager from '@/components/admin/pager';
 import { Form, Head } from '@inertiajs/react';
 import {
@@ -37,6 +37,8 @@ type CommentsPageProps = {
   pagination: AdminPagination;
   filter: CommentFilter;
   counts: Record<CommentFilter, number>;
+  /** How long a comment or a reply may be, in characters. */
+  maxLength: number;
 };
 
 const FILTERS: { value: CommentFilter; label: string }[] = [
@@ -69,7 +71,7 @@ function Filters({ filter, counts }: { filter: CommentFilter; counts: CommentsPa
   );
 }
 
-function ReplyForm({ comment, onDone }: { comment: AdminComment; onDone: () => void }) {
+function ReplyForm({ comment, maxLength, onDone }: { comment: AdminComment; maxLength: number; onDone: () => void }) {
   return (
     <Form
       {...reply.form(comment.id)}
@@ -84,12 +86,13 @@ function ReplyForm({ comment, onDone }: { comment: AdminComment; onDone: () => v
             Reply to {comment.name}
           </label>
           <div className="grid gap-2">
-            <Textarea
+            <LimitedTextarea
               id={`reply-${comment.id}`}
               name="body"
               rows={3}
               required
               autoFocus
+              maxLength={maxLength}
               placeholder={`Reply to ${comment.name}...`}
               className="min-h-20 resize-y"
             />
@@ -110,7 +113,7 @@ function ReplyForm({ comment, onDone }: { comment: AdminComment; onDone: () => v
   );
 }
 
-function EditForm({ comment, onDone }: { comment: AdminComment; onDone: () => void }) {
+function EditForm({ comment, maxLength, onDone }: { comment: AdminComment; maxLength: number; onDone: () => void }) {
   const id = (field: string) => `comment-${comment.id}-${field}`;
 
   return (
@@ -136,11 +139,12 @@ function EditForm({ comment, onDone }: { comment: AdminComment; onDone: () => vo
           </div>
           <div className="grid gap-2">
             <Label htmlFor={id('body')}>Comment</Label>
-            <Textarea
+            <LimitedTextarea
               id={id('body')}
               name="body"
               rows={4}
               required
+              maxLength={maxLength}
               defaultValue={comment.body}
               className="min-h-20 resize-y"
             />
@@ -161,7 +165,7 @@ function EditForm({ comment, onDone }: { comment: AdminComment; onDone: () => vo
   );
 }
 
-function CommentCard({ comment }: { comment: AdminComment }) {
+function CommentCard({ comment, maxLength }: { comment: AdminComment; maxLength: number }) {
   const [mode, setMode] = useState<'view' | 'reply' | 'edit'>('view');
   const pending = comment.approvedAt === null;
   const isReply = comment.parent !== null;
@@ -219,14 +223,14 @@ function CommentCard({ comment }: { comment: AdminComment }) {
       )}
 
       {mode === 'edit' ? (
-        <EditForm comment={comment} onDone={() => setMode('view')} />
+        <EditForm comment={comment} maxLength={maxLength} onDone={() => setMode('view')} />
       ) : (
         <p dir="auto" className="mt-4 text-sm leading-6 break-words whitespace-pre-line">
           {comment.body}
         </p>
       )}
 
-      {mode === 'reply' && <ReplyForm comment={comment} onDone={() => setMode('view')} />}
+      {mode === 'reply' && <ReplyForm comment={comment} maxLength={maxLength} onDone={() => setMode('view')} />}
 
       {mode === 'view' && (
         <div className="mt-6 flex flex-wrap items-center gap-2">
@@ -277,7 +281,7 @@ function CommentCard({ comment }: { comment: AdminComment }) {
   );
 }
 
-export default function CommentsIndex({ comments, pagination, filter, counts }: CommentsPageProps) {
+export default function CommentsIndex({ comments, pagination, filter, counts, maxLength }: CommentsPageProps) {
   return (
     <>
       <Head title="Comments" />
@@ -295,7 +299,7 @@ export default function CommentsIndex({ comments, pagination, filter, counts }: 
             <>
               <ul className="flex flex-col gap-3 md:gap-4">
                 {comments.map((comment) => (
-                  <CommentCard key={comment.id} comment={comment} />
+                  <CommentCard key={comment.id} comment={comment} maxLength={maxLength} />
                 ))}
               </ul>
               <Pager pagination={pagination} label="Comment pages" />

@@ -3,13 +3,13 @@ import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
-import { Textarea } from '@/ui/textarea';
 import { cn } from '@/lib/utils';
 import { answer, destroy, index, update } from '@/routes/admin/questions';
 import type { AdminPagination, AdminQuestion, QuestionFilter } from '@/types';
 import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
 import FilterTabs from '@/components/admin/filter-tabs';
+import LimitedTextarea from '@/components/admin/limited-textarea';
 import Pager from '@/components/admin/pager';
 import { Form, Head } from '@inertiajs/react';
 import { Check, ExternalLink, Lock, Mail, MessageCircleQuestion, Pencil, Reply, Trash2 } from 'lucide-react';
@@ -27,7 +27,11 @@ type QuestionsPageProps = {
   pagination: AdminPagination;
   filter: QuestionFilter;
   counts: Record<QuestionFilter, number>;
+  /** How long each may be, in characters. */
+  limits: Limits;
 };
+
+type Limits = { question: number; answer: number };
 
 const FILTERS: { value: QuestionFilter; label: string }[] = [
   { value: 'pending', label: 'Pending' },
@@ -52,7 +56,15 @@ function outcome({ isPrivate, email }: AdminQuestion) {
   return email ? 'Shows on the site and goes to the asker by email.' : 'Shows on the site.';
 }
 
-function AnswerForm({ question, onDone }: { question: AdminQuestion; onDone: () => void }) {
+function AnswerForm({
+  question,
+  maxLength,
+  onDone,
+}: {
+  question: AdminQuestion;
+  maxLength: number;
+  onDone: () => void;
+}) {
   const id = `answer-${question.id}`;
   // As it was when the form opened, not as a refused answer brings it back.
   const [version] = useState(question.answerVersion);
@@ -71,12 +83,13 @@ function AnswerForm({ question, onDone }: { question: AdminQuestion; onDone: () 
           {errors.version && <input type="hidden" name="overwrite" value="1" />}
           <div className="grid gap-2">
             <Label htmlFor={id}>Answer</Label>
-            <Textarea
+            <LimitedTextarea
               id={id}
               name="answer"
               rows={5}
               required
               autoFocus
+              maxLength={maxLength}
               lang={question.locale}
               defaultValue={question.answer ?? ''}
               aria-describedby={`${id}-outcome`}
@@ -110,7 +123,7 @@ function AnswerForm({ question, onDone }: { question: AdminQuestion; onDone: () 
   );
 }
 
-function EditForm({ question, onDone }: { question: AdminQuestion; onDone: () => void }) {
+function EditForm({ question, maxLength, onDone }: { question: AdminQuestion; maxLength: number; onDone: () => void }) {
   const id = (field: string) => `question-${question.id}-${field}`;
 
   return (
@@ -129,12 +142,12 @@ function EditForm({ question, onDone }: { question: AdminQuestion; onDone: () =>
           </div>
           <div className="grid gap-2">
             <Label htmlFor={id('body')}>Question</Label>
-            <Textarea
+            <LimitedTextarea
               id={id('body')}
               name="body"
               rows={3}
               required
-              maxLength={500}
+              maxLength={maxLength}
               defaultValue={question.body}
               className="min-h-20 resize-y"
             />
@@ -157,9 +170,11 @@ function EditForm({ question, onDone }: { question: AdminQuestion; onDone: () =>
 
 function QuestionCard({
   question,
+  limits,
   onAnswering,
 }: {
   question: AdminQuestion;
+  limits: Limits;
   /** Its answer form opened, or closed again. */
   onAnswering: (question: AdminQuestion, open: boolean) => void;
 }) {
@@ -215,7 +230,7 @@ function QuestionCard({
       </div>
 
       {mode === 'edit' ? (
-        <EditForm question={question} onDone={() => setMode('view')} />
+        <EditForm question={question} maxLength={limits.question} onDone={() => setMode('view')} />
       ) : (
         <p dir="auto" className="mt-4 text-base leading-6 font-medium break-words whitespace-pre-line">
           {question.body}
@@ -225,6 +240,7 @@ function QuestionCard({
       {mode === 'answer' && (
         <AnswerForm
           question={question}
+          maxLength={limits.answer}
           onDone={() => {
             setMode('view');
             onAnswering(question, false);
@@ -291,7 +307,7 @@ function QuestionCard({
   );
 }
 
-export default function QuestionsIndex({ questions, pagination, filter, counts }: QuestionsPageProps) {
+export default function QuestionsIndex({ questions, pagination, filter, counts, limits }: QuestionsPageProps) {
   // Answered somewhere else meanwhile, a question leaves the pending ones. With an answer to it
   // half written here, it stays until that's sent or given up.
   const [answering, setAnswering] = useState<AdminQuestion[]>([]);
@@ -325,7 +341,7 @@ export default function QuestionsIndex({ questions, pagination, filter, counts }
             <>
               <ul className="flex flex-col gap-3 md:gap-4">
                 {shown.map((question) => (
-                  <QuestionCard key={question.id} question={question} onAnswering={onAnswering} />
+                  <QuestionCard key={question.id} question={question} limits={limits} onAnswering={onAnswering} />
                 ))}
               </ul>
               <Pager pagination={pagination} label="Question pages" />

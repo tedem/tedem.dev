@@ -77,6 +77,7 @@ final class CommentController extends Controller
                 'approved' => Comment::query()->approved()->count(),
                 'all' => Comment::query()->count(),
             ],
+            'maxLength' => Comment::MAX_LENGTH,
         ]);
     }
 

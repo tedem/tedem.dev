@@ -66,6 +66,7 @@ final class QuestionController extends Controller
                 'answered' => Question::query()->answered()->count(),
                 'all' => Question::query()->count(),
             ],
+            'limits' => ['question' => Question::MAX_LENGTH, 'answer' => Question::MAX_ANSWER_LENGTH],
         ]);
     }
 
