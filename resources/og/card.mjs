@@ -7,8 +7,9 @@
  * satori lays the card out (flexbox, like the site) and draws it as SVG; resvg turns the
  * SVG into a PNG. Fonts are the site's own, from the static @fontsource packages (satori
  * reads .woff but not the variable .woff2 files the site loads). Latin Extended carries
- * the Turkish letters. The site turns on Google Sans Flex's stylistic set 1 (its own "a");
- * satori applies no OpenType features, so withStylisticSet() bakes it into the font.
+ * the Turkish letters. Signs that they lack come from other fonts (FALLBACKS). The site
+ * turns on Google Sans Flex's stylistic set 1 (its own "a"); satori applies no OpenType
+ * features, so withStylisticSet() bakes it into the font.
  */
 import opentype from '@shuding/opentype.js';
 import { Resvg } from '@resvg/resvg-js';
@@ -40,9 +41,30 @@ const INSET = 28;
 /** The gap between cards. */
 const GAP = 16;
 
-const SANS = 'Sans, Sans-ext';
+/** For what the site's font lacks: "₺", Greek, and Cyrillic from Inter, then arrows and signs, then emoji. */
+const FALLBACKS = [
+  { pkg: '@fontsource/inter', subsets: ['latin-ext', 'greek', 'cyrillic'], weights: [400, 500] },
+  { pkg: '@fontsource/noto-sans-math', subsets: ['latin'], weights: [400] },
+  { pkg: '@fontsource/noto-emoji', subsets: ['emoji'], weights: [500] },
+];
+
+const SANS = [
+  'Sans',
+  'Sans-ext',
+  ...FALLBACKS.flatMap(({ pkg, subsets }) => subsets.map((subset) => familyOf(pkg, subset))),
+].join(', ');
 
 const require = createRequire(import.meta.url);
+
+function familyOf(pkg, subset) {
+  return `${pkg.split('/')[1]}-${subset}`;
+}
+
+/** One subset of a @fontsource package, in one weight. */
+function woffFile(pkg, subset, weight) {
+  const dir = join(dirname(require.resolve(`${pkg}/package.json`)), 'files');
+  return readFileSync(join(dir, `${pkg.split('/')[1]}-${subset}-${weight}-normal.woff`));
+}
 
 /**
  * One font entry per subset, each under its own family name ("Sans" and "Sans-ext"):
@@ -50,9 +72,8 @@ const require = createRequire(import.meta.url);
  * styles below name both ("Sans, Sans-ext").
  */
 function fontFiles(pkg, family, weight, stylisticSet = null) {
-  const dir = join(dirname(require.resolve(`${pkg}/package.json`)), 'files');
   return ['latin', 'latin-ext'].map((subset) => {
-    const woff = readFileSync(join(dir, `${pkg.split('/')[1]}-${subset}-${weight}-normal.woff`));
+    const woff = woffFile(pkg, subset, weight);
     return {
       name: subset === 'latin' ? family : `${family}-ext`,
       weight,
@@ -137,17 +158,39 @@ function cmapTable(mapping) {
  * ("a" to Google Sans Flex's ss01 "a"), the way font-feature-settings would draw them.
  */
 function withStylisticSet(woff, feature) {
-  const font = opentype.parse(woff.buffer.slice(woff.byteOffset, woff.byteOffset + woff.byteLength));
+  const font = parse(woff);
   const swaps = new Map((font.substitution.getFeature(feature, 'latn', 'dflt') ?? []).map(({ sub, by }) => [sub, by]));
-  const mapping = new Map(
-    Object.entries(font.tables.cmap.glyphIndexMap).map(([codePoint, glyph]) => [
-      Number(codePoint),
-      swaps.get(glyph) ?? glyph,
-    ]),
-  );
 
+  return withMapping(
+    woff,
+    glyphs(font).map(([codePoint, glyph]) => [codePoint, swaps.get(glyph) ?? glyph]),
+  );
+}
+
+/**
+ * A fallback font without ASCII: satori stays in a font as long as it can, so the space after an
+ * emoji would come from the emoji font, where it's as wide as a picture.
+ */
+function withoutAscii(woff) {
+  return withMapping(
+    woff,
+    glyphs(parse(woff)).filter(([codePoint]) => codePoint > 0x7f),
+  );
+}
+
+function parse(woff) {
+  return opentype.parse(woff.buffer.slice(woff.byteOffset, woff.byteOffset + woff.byteLength));
+}
+
+/** A font's characters and their glyphs, as [code point, glyph] pairs. */
+function glyphs(font) {
+  return Object.entries(font.tables.cmap.glyphIndexMap).map(([codePoint, glyph]) => [Number(codePoint), glyph]);
+}
+
+/** The font as an sfnt with other pairs of characters and glyphs. */
+function withMapping(woff, pairs) {
   const { flavor, tables } = woffTables(woff);
-  tables.set('cmap', cmapTable(mapping));
+  tables.set('cmap', cmapTable(new Map(pairs)));
 
   return sfnt(flavor, tables);
 }
@@ -156,7 +199,25 @@ const fonts = [
   ...fontFiles('@fontsource/google-sans-flex', 'Sans', 400, 'ss01'),
   ...fontFiles('@fontsource/google-sans-flex', 'Sans', 500, 'ss01'),
   ...fontFiles('@fontsource/google-sans-flex', 'Sans', 600, 'ss01'),
+  ...FALLBACKS.flatMap(({ pkg, subsets, weights }) =>
+    subsets.flatMap((subset) =>
+      weights.map((weight) => ({
+        name: familyOf(pkg, subset),
+        weight,
+        style: 'normal',
+        data: withoutAscii(woffFile(pkg, subset, weight)),
+      })),
+    ),
+  ),
 ];
+
+/**
+ * The text without the signs that join, color, or frame emoji: satori would draw each as an
+ * empty box, since it doesn't put the parts together.
+ */
+export function plainEmoji(text) {
+  return text.replace(/\u200d|\u20e3|\ufe0e|\ufe0f|[\u{1f3fb}-\u{1f3ff}]/gu, '');
+}
 
 /** A tiny hyperscript for satori's element objects. */
 export function h(type, style, ...children) {

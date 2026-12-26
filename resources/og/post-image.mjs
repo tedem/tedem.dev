@@ -8,7 +8,7 @@
  * The card itself is drawn by card.mjs.
  */
 import { readFileSync } from 'node:fs';
-import { card, h, lead, MUTED, SUBTLE, titleSize, writeCard } from './card.mjs';
+import { card, h, lead, MUTED, plainEmoji, SUBTLE, titleSize, writeCard } from './card.mjs';
 
 const output = process.argv[2];
 if (!output) {
@@ -16,7 +16,8 @@ if (!output) {
   process.exit(2);
 }
 
-const { title, description, section, code, details, site } = JSON.parse(readFileSync(0, 'utf8'));
+const { section, code, details, site, ...post } = JSON.parse(readFileSync(0, 'utf8'));
+const title = plainEmoji(post.title);
 
 await writeCard(
   card({
@@ -30,7 +31,7 @@ await writeCard(
     ),
     title,
     titleSize: titleSize(title),
-    lead: lead(description),
+    lead: lead(plainEmoji(post.description)),
     details,
   }),
   output,
