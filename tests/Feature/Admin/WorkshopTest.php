@@ -96,7 +96,7 @@ test('a project that is not out cannot be announced', function (): void {
 
 test('a refused address stays, marked, and the others still get their email', function (): void {
     ProjectStage::query()->create(['project' => Project::Verim, 'stage' => Stage::Live]);
-    ReleaseSubscriber::factory()->create();
+    $refused = ReleaseSubscriber::factory()->create();
     ReleaseSubscriber::factory()->create();
     Mail::shouldReceive('to')->twice()->andReturnUsing(
         fn (): never => throw new UnexpectedResponseException('Expected 250, got 550.', 550),
@@ -107,7 +107,7 @@ test('a refused address stays, marked, and the others still get their email', fu
         ->assertRedirect()
         ->assertInertiaFlash('toast.type', 'error');
 
-    expect(ReleaseSubscriber::query()->sole())->id->toBe(1)->failed_at->not->toBeNull();
+    expect(ReleaseSubscriber::query()->sole())->id->toBe($refused->id)->failed_at->not->toBeNull();
 });
 
 test('a mail server that is down is tried once, and marks nobody', function (Throwable $down): void {
