@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Site\ContactController;
 use App\Mail\ContactMessage;
 use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Log;
@@ -93,6 +94,14 @@ test('a form sent before its script was there and refused keeps what was typed',
             ->where('typed.message', 'Short')
             ->where('typed.name', 'Ada Lovelace')
             ->missingFlash('sent'));
+});
+
+test('line breaks count once, however the browser sends them', function (): void {
+    Mail::fake();
+    $lines = str_repeat("a\r\n", ContactController::MAX_LENGTH / 2 - 1).'ab';
+
+    $this->post(route('contact.store'), validMessage(['message' => $lines]))->assertSessionHasNoErrors();
+    Mail::assertQueued(ContactMessage::class, fn (ContactMessage $mail): bool => ! str_contains($mail->body, "\r"));
 });
 
 test('senders are counted by their network, so another IPv6 address in it is no way around the limit', function (): void {
