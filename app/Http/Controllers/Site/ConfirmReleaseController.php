@@ -44,10 +44,15 @@ final class ConfirmReleaseController extends Controller
             return $out;
         }
 
-        ReleaseSubscriber::query()->createOrFirst(
-            ['project' => $request->project, 'email' => $request->email],
-            ['locale' => $request->locale],
-        );
+        // Ignored when it's already there: PostgreSQL would write the address into its log with
+        // the error that `createOrFirst` counts on.
+        ReleaseSubscriber::query()->insertOrIgnore([
+            'project' => $request->project->value,
+            'email' => $request->email,
+            'locale' => $request->locale->value,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
         return $this->workshop('confirmed', $request->project->value);
     }
