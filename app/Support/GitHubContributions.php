@@ -33,6 +33,12 @@ final class GitHubContributions
     /** The last calendar GitHub returned, kept with no expiry for when GitHub is down. */
     public const string LAST_KNOWN_KEY = 'github.contributions.last';
 
+    /** Set after a failed fetch that no earlier calendar stands in for. */
+    public const string FAILED_KEY = 'github.contributions.failed';
+
+    /** Seconds before GitHub is asked again after that; visitors don't wait for it until then. */
+    private const int RETRY_AFTER = 300;
+
     /** Seconds a calendar counts as fresh, and after which it's no longer served at all. */
     private const array LIFETIME = [3600, 86400];
 
@@ -57,7 +63,7 @@ final class GitHubContributions
      */
     public function calendar(): ?array
     {
-        if (blank(config('services.github.token'))) {
+        if (blank(config('services.github.token')) || Cache::has(self::FAILED_KEY)) {
             return null;
         }
 
@@ -93,8 +99,15 @@ final class GitHubContributions
         } catch (Throwable $throwable) {
             Log::warning("GitHub contributions couldn't be fetched.", ['exception' => $throwable->getMessage()]);
 
-            /** @var Calendar|null */
-            return Cache::get(self::LAST_KNOWN_KEY);
+            /** @var Calendar|null $last */
+            $last = Cache::get(self::LAST_KNOWN_KEY);
+
+            // The cache takes no calendar for nothing cached, so it has to be told.
+            if ($last === null) {
+                Cache::put(self::FAILED_KEY, true, self::RETRY_AFTER);
+            }
+
+            return $last;
         }
     }
 

@@ -324,3 +324,20 @@ test('when GitHub has never given a calendar, there is none', function (): void 
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('contributions', null));
 });
+
+test("a contribution calendar that can't be fetched isn't asked for at every visit", function (): void {
+    config(['services.github.token' => 'secret-token']);
+    Http::fake(['api.github.com/graphql' => Http::response(status: 500), 'api.github.com/*' => Http::response([])]);
+    $asked = fn (): int => Http::recorded(fn (Request $request): bool => str_ends_with($request->url(), '/graphql'))->count();
+
+    foreach (range(1, 3) as $ignored) {
+        $this->get(route('projects'))->assertInertia(fn (Assert $page): Assert => $page->where('contributions', null));
+    }
+
+    expect($asked())->toBe(1);
+
+    $this->travel(6)->minutes();
+    $this->get(route('projects'))->assertOk();
+
+    expect($asked())->toBe(2);
+});
