@@ -795,6 +795,36 @@
     outline: none;
   }
 
+  /*
+   * What the keyboard moves to stops clear of the header and, below md, of the tab bar, both of
+   * which float over the page. A margin on the controls rather than a padding on the page, which
+   * would add to the margins of the sections that links lead to.
+   */
+  .site-root :is(main, footer) :where(a, button, input, select, summary, [tabindex='0']) {
+    scroll-margin-block: 5.5rem 1.5rem;
+
+    @variant max-md {
+      scroll-margin-bottom: calc(env(safe-area-inset-bottom) + 6rem);
+    }
+
+    @variant low {
+      scroll-margin-block: 1rem;
+    }
+  }
+
+  /* In a text area the browser follows the line being typed, which only the page's padding moves. */
+  html:has(.site-root textarea:focus) {
+    scroll-padding-block: 5.5rem 1.5rem;
+
+    @variant max-md {
+      scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 6rem);
+    }
+
+    @variant low {
+      scroll-padding-block: 1rem;
+    }
+  }
+
   body {
     @apply bg-background text-foreground;
   }
