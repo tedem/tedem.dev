@@ -1,11 +1,11 @@
 import alpineIcon from '@/../images/projects/alpine.svg';
-import avenIcon from '@/../images/projects/aven.png';
+import avenIcon from '@/../images/projects/aven.webp';
 import defterIcon from '@/../images/projects/defter.svg';
-import netwendIcon from '@/../images/projects/netwend.png';
+import netwendIcon from '@/../images/projects/netwend.webp';
 import settinyIcon from '@/../images/projects/settiny.svg';
 import soloIcon from '@/../images/projects/solo.svg';
 import verimIcon from '@/../images/projects/verim.svg';
-import zipureIcon from '@/../images/projects/zipure.png';
+import zipureIcon from '@/../images/projects/zipure.webp';
 
 /*
  * Products the owner runs, shown first on /projects and on the home page: websites that are
@@ -35,7 +35,8 @@ export type FeaturedProject = {
    * The project's own icon, shown beside its name: an app's from its asset catalog (AppIcon,
    * 256 px), a site's from its favicon.svg, its viewBox widened to the same macOS grid (the
    * tile 80% of the square, centered) so both sit alike. Kept in resources/images/projects;
-   * imported, so Vite fingerprints it.
+   * imported, so Vite fingerprints it. A WebP file has its PNG beside it, for the share image
+   * (resources/og/site-image.mjs).
    */
   icon?: string;
   /** What an app runs on, as the platform names it ("macOS 15+"). */

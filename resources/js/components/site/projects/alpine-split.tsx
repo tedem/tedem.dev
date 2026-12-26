@@ -1,5 +1,5 @@
-import indexDark from '@/../images/projects/alpine/index-dark.jpg';
-import indexLight from '@/../images/projects/alpine/index.jpg';
+import indexDark from '@/../images/projects/alpine/index-dark.webp';
+import indexLight from '@/../images/projects/alpine/index.webp';
 import { useMessages } from '@/i18n';
 import { Moon, Sun } from 'lucide-react';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';

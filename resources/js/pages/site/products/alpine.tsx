@@ -1,8 +1,8 @@
 import { AssemblingImage } from '@/components/site/assembling-image';
-import flarumIndex from '@/../images/projects/alpine/flarum-index.jpg';
-import flarumPhone from '@/../images/projects/alpine/flarum-mobile-dark.jpg';
-import index from '@/../images/projects/alpine/index-latest.jpg';
-import phoneDark from '@/../images/projects/alpine/mobile-dark.jpg';
+import flarumIndex from '@/../images/projects/alpine/flarum-index.webp';
+import flarumPhone from '@/../images/projects/alpine/flarum-mobile-dark.webp';
+import index from '@/../images/projects/alpine/index-latest.webp';
+import phoneDark from '@/../images/projects/alpine/mobile-dark.webp';
 import { GitHub } from '@/components/shared/icons/brands';
 import { cell, Cells } from '@/components/site/cells';
 import { CodeText } from '@/components/site/code-text';

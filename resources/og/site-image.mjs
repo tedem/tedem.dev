@@ -24,7 +24,10 @@ function ownerName() {
   return name;
 }
 
-/** Every product's icon in the site's order, as data URIs; projects.ts is read as text too. */
+/**
+ * Every product's icon in the site's order, as data URIs; projects.ts is read as text too. The
+ * renderer can't draw the site's WebP files, so each has the PNG it was made from beside it.
+ */
 function productIcons() {
   const source = readFileSync(join(root, 'resources/js/content/projects.ts'), 'utf8');
   const files = new Map(
@@ -35,7 +38,8 @@ function productIcons() {
     throw new Error('Product icons not found in resources/js/content/projects.ts');
   }
 
-  return icons.map((file) => {
+  return icons.map((icon) => {
+    const file = icon.replace(/\.webp$/, '.png');
     const type = file.endsWith('.svg') ? 'svg+xml' : 'png';
 
     return `data:image/${type};base64,${readFileSync(join(root, 'resources/images', file)).toString('base64')}`;
