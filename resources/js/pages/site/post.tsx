@@ -441,7 +441,8 @@ function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: strin
 
       button.addEventListener('click', async () => {
         try {
-          await navigator.clipboard.writeText(pre.textContent ?? '');
+          // Without the line break that ends every block: Pasted into a terminal, it would run the command.
+          await navigator.clipboard.writeText((pre.textContent ?? '').replace(/\n$/, ''));
           button.innerHTML = COPIED_ICON;
           button.title = t.posts.codeCopied;
           button.dataset.copied = 'true';
