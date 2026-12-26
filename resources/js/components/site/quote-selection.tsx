@@ -7,21 +7,63 @@ import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 're
 const MIN_LENGTH = 3;
 const MAX_LENGTH = 280;
 
+/** A part of a text fragment. A hyphen has a meaning of its own there, so it's encoded too. */
+function encodePart(words: string[]) {
+  return encodeURIComponent(words.join(' ')).replace(/-/g, '%2D');
+}
+
 /**
  * A link straight to the selected words, as a text fragment (`#:~:text=`). Long selections
- * are anchored by their first and last few words, so the link stays short.
+ * are anchored by their first and last few words, so the link stays short. So are those that
+ * run over several lines, paragraphs, or cells: Browsers look for one run of words within one
+ * block only. `text` has its line breaks and tabs, as the selection gives them.
  */
 function fragmentUrl(url: string, text: string) {
-  const words = text.split(/\s+/);
+  const blocks = text
+    .split(/[\n\r\t]+/)
+    .map((block) => block.split(/\s+/).filter(Boolean))
+    .filter((words) => words.length > 0);
+  const first = blocks[0] ?? [];
+  const last = blocks.at(-1) ?? [];
   const fragment =
-    words.length > 10
-      ? `${encodeURIComponent(words.slice(0, 4).join(' '))},${encodeURIComponent(words.slice(-4).join(' '))}`
-      : encodeURIComponent(text);
+    blocks.length > 1 || first.length > 10
+      ? `${encodePart(first.slice(0, 4))},${encodePart(last.slice(-4))}`
+      : encodePart(first);
   return `${url.split('#')[0]}#:~:text=${fragment}`;
 }
 
-/** Where the selected words are in the window. */
-type Selected = { text: string; left: number; right: number; top: number; bottom: number };
+/** The block a node lies in. A word can run through the inline elements inside it. */
+function blockOf(node: Node) {
+  let element = node instanceof Element ? node : node.parentElement;
+  while (element?.parentElement && getComputedStyle(element).display.startsWith('inline')) {
+    element = element.parentElement;
+  }
+
+  return element;
+}
+
+/**
+ * The rest of a word that the selection starts or ends in the middle of, on the side it left
+ * out: Browsers find whole words only.
+ */
+function restOfWord(node: Node, offset: number, side: 'before' | 'after') {
+  const block = blockOf(node);
+  if (!block || !('Segmenter' in Intl)) return '';
+
+  // Where the selection's edge is in the text of the whole block.
+  const before = document.createRange();
+  before.setStart(block, 0);
+  before.setEnd(node, offset);
+  const edge = before.toString().length;
+  const text = block.textContent;
+  const word = new Intl.Segmenter(undefined, { granularity: 'word' }).segment(text).containing(edge);
+  if (!word?.isWordLike || word.index === edge) return '';
+
+  return side === 'before' ? text.slice(word.index, edge) : text.slice(edge, word.index + word.segment.length);
+}
+
+/** The selected text, the same in whole words with its line breaks, and where it is in the window. */
+type Selected = { text: string; words: string; left: number; right: number; top: number; bottom: number };
 
 /** Space between the bar and the words, in px. */
 const GAP = 8;
@@ -68,13 +110,18 @@ export function QuoteSelection({ container, url }: { container: RefObject<HTMLEl
       if (!selection || selection.isCollapsed || selection.rangeCount === 0 || !root) return setSelected(null);
 
       const range = selection.getRangeAt(0);
-      const text = selection.toString().replace(/\s+/g, ' ').trim();
+      const raw = selection.toString();
+      const text = raw.replace(/\s+/g, ' ').trim();
       if (!root.contains(range.commonAncestorContainer) || text.length < MIN_LENGTH || text.length > MAX_LENGTH) {
         return setSelected(null);
       }
 
+      const words =
+        restOfWord(range.startContainer, range.startOffset, 'before') +
+        raw +
+        restOfWord(range.endContainer, range.endOffset, 'after');
       const box = boxOf(range);
-      setSelected(box && { text, ...box });
+      setSelected(box && { text, words, ...box });
     };
 
     const schedule = () => {
@@ -117,7 +164,7 @@ export function QuoteSelection({ container, url }: { container: RefObject<HTMLEl
 
   if (!selected) return null;
 
-  const link = fragmentUrl(url, selected.text);
+  const link = fragmentUrl(url, selected.words);
   const share = `https://x.com/intent/post?text=${encodeURIComponent(`"${selected.text}"`)}&url=${encodeURIComponent(link)}`;
   const copied = status === 'copied';
   const button =
