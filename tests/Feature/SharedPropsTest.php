@@ -45,3 +45,9 @@ test('a missing category counts as declined', function (): void {
         ->get(route('home'))
         ->assertInertia(fn (Assert $page): Assert => $page->where('cookieConsent', ['preferences' => false]));
 });
+
+test('an appearance cookie the site never set falls back to the system', function (string|array $cookie): void {
+    $this->call('GET', route('home'), cookies: ['appearance' => $cookie])
+        ->assertOk()
+        ->assertViewHas('appearance', 'system');
+})->with(['a list' => [['a' => '1']], 'an unknown one' => 'pink']);

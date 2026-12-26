@@ -11,6 +11,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class HandleAppearance
 {
+    /** Keep in step with Appearance in resources/js/hooks/use-appearance.tsx. */
+    private const array APPEARANCES = ['light', 'dark', 'system'];
+
     /**
      * Handle an incoming request.
      *
@@ -18,7 +21,10 @@ final class HandleAppearance
      */
     public function handle(Request $request, Closure $next): Response
     {
-        View::share('appearance', $request->cookie('appearance') ?? 'system');
+        $appearance = $request->cookie('appearance');
+
+        // A cookie can hold anything, a list too (`appearance[a]=1`), which no view can print.
+        View::share('appearance', in_array($appearance, self::APPEARANCES, true) ? $appearance : 'system');
 
         return $next($request);
     }
