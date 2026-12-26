@@ -59,17 +59,27 @@ test('each language lists only its own published posts, newest first', function 
 test('an entry carries the post in full', function (): void {
     $post = Post::factory()->create([
         'published_at' => '2026-11-20 09:00:00',
+        'created_at' => '2026-11-18 09:00:00',
         'body' => "## Setup\n\nInstall <it> & go.",
     ]);
 
     $entry = feed('feed')->xpath('a:entry')[0];
 
-    expect((string) $entry->id)->toBe("tag:localhost,2026-11-20:posts/{$post->public_id}")
+    expect((string) $entry->id)->toBe("tag:localhost,2026-11-18:posts/{$post->public_id}")
         ->and((string) $entry->link['href'])->toBe($post->url())
         ->and((string) $entry->summary)->toBe($post->description)
         ->and((string) $entry->published)->toBe(atom('2026-11-20 09:00:00'))
         ->and((string) $entry->content['type'])->toBe('html')
         ->and((string) $entry->content)->toBe($post->html());
+});
+
+test('an entry stays the same one when the post gets another date', function (): void {
+    $post = Post::factory()->create(['published_at' => now()->subDays(9)]);
+    $id = (string) feed('feed')->xpath('a:entry')[0]->id;
+
+    $post->update(['published_at' => now()->subDay()]);
+
+    expect((string) feed('feed')->xpath('a:entry')[0]->id)->toBe($id);
 });
 
 test('an entry is updated only by changes after it went out', function (string $updated, string $shown): void {
