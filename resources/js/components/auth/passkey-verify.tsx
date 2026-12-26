@@ -57,13 +57,10 @@ export default function PasskeyVerify({ routes, label, loadingLabel, separator, 
         <InputError role="alert" message={passkeyError(errorInstance)} className="text-center" />
       </div>
 
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center">
-          <Separator className="w-full" />
-        </div>
-        <div className="relative flex justify-center text-xs">
-          <span className="bg-background text-muted-foreground px-2">{separator ?? 'Or continue with email'}</span>
-        </div>
+      <div className="flex items-center gap-2">
+        <Separator className="flex-1" />
+        <span className="text-muted-foreground text-xs">{separator ?? 'Or continue with email'}</span>
+        <Separator className="flex-1" />
       </div>
     </>
   );
