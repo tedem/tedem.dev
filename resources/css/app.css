@@ -1,11 +1,13 @@
-@import 'tailwindcss';
+/* Only what makes pages is searched for classes: Tests and documents name some too. */
+@import 'tailwindcss' source(none);
 
 @import 'tw-animate-css';
 @import './fonts.css';
 @import '@fontsource-variable/jetbrains-mono';
 
+@source '../js';
 @source '../views';
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../app/Markdown';
 
 @custom-variant dark (&:is(.dark *));
 
