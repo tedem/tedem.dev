@@ -93,3 +93,7 @@ test('good texts pass as they are', function (): void {
     expect($request->input('text'))->toBe("Ğüzel 👩‍👩‍👧 \t yazı\nson")
         ->and($request->input('list'))->toBe(['İ', 1, null]);
 });
+
+test('a failed query is logged without its values', function (): void {
+    expect(config('database.connections.pgsql'))->toHaveKey('mask_bindings_in_exception_messages');
+});

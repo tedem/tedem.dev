@@ -101,6 +101,9 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // A failed query is logged without its values: They can be a reader's name, email
+            // address, and text.
+            'mask_bindings_in_exception_messages' => ! env('APP_DEBUG', false),
         ],
 
         'sqlsrv' => [
