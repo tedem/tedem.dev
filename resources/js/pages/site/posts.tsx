@@ -1,4 +1,3 @@
-import { Kbd } from '@/ui/kbd';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { playSound } from '@/lib/sounds';
 import { cell } from '@/components/site/cells';
@@ -15,8 +14,8 @@ import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState 
 
 /*
  * /posts, laid out like laravel.com/blog without its cards: a large title, a row with the
- * sort tabs and the search, then every post as a one-line row, 10 to a page. Everything
- * is filtered in the browser (press "/" to search): The list is small and already here.
+ * order and the search, then every post as a one-line row, 10 to a page. Everything
+ * is filtered in the browser: The list is small and already here.
  */
 
 type Order = 'newest' | 'oldest';
@@ -97,20 +96,6 @@ function Toolbar({
   const routes = useRoutes();
   const input = useRef<HTMLInputElement>(null);
 
-  // "/" focuses the search from anywhere on the page, unless the visitor is typing elsewhere.
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target;
-      if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
-      event.preventDefault();
-      input.current?.focus();
-    };
-
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, []);
-
   return (
     <div className={cn('flex flex-wrap items-center justify-between gap-x-8 gap-y-3', GUTTER)}>
       <ToggleGroup
@@ -152,11 +137,11 @@ function Toolbar({
               if (event.key === 'Escape') onQuery('');
             }}
             placeholder={t.posts.search.label}
-            aria-describedby="posts-search-shortcut posts-search-count"
+            aria-describedby="posts-search-count"
             autoComplete="off"
             className="placeholder:text-muted-foreground h-full w-full min-w-0 bg-transparent text-sm font-medium outline-none pointer-coarse:text-base [&::-webkit-search-cancel-button]:hidden"
           />
-          {query ? (
+          {query && (
             <Button
               type="button"
               variant="ghost"
@@ -170,14 +155,7 @@ function Toolbar({
             >
               <X aria-hidden="true" />
             </Button>
-          ) : (
-            <Kbd aria-hidden="true" className="shrink-0 max-sm:hidden">
-              /
-            </Kbd>
           )}
-          <span id="posts-search-shortcut" className="sr-only">
-            {t.posts.search.shortcut}
-          </span>
           <span id="posts-search-count" role="status" className="sr-only">
             {query && t.posts.search.results(shown, total)}
           </span>

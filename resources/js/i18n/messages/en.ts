@@ -631,7 +631,6 @@ const en = {
     search: {
       label: 'Search the titles and descriptions of posts',
       placeholder: 'Search titles and descriptions...',
-      shortcut: 'Press / to search',
       clear: 'Clear search',
       results: (count: number, total: number) => `${count} of ${total}`,
       emptyTitle: (query: string) => `No title or description contains "${query}".`,

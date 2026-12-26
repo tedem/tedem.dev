@@ -625,7 +625,6 @@ const tr: Messages = {
     search: {
       label: 'Yazıların başlık ve açıklamalarında ara',
       placeholder: 'Başlık ve açıklamalarda ara...',
-      shortcut: 'Aramak için / tuşuna bas',
       clear: 'Aramayı temizle',
       results: (count: number, total: number) => `${count} / ${total}`,
       emptyTitle: (query: string) => `Başlıklarda ve açıklamalarda "${query}" geçmiyor.`,
