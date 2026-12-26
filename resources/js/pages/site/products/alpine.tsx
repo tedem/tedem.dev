@@ -1,7 +1,7 @@
 import { AssemblingImage } from '@/components/site/assembling-image';
 import flarumIndex from '@/../images/projects/alpine/flarum-index.jpg';
 import flarumPhone from '@/../images/projects/alpine/flarum-mobile-dark.jpg';
-import indexLight from '@/../images/projects/alpine/index.jpg';
+import index from '@/../images/projects/alpine/index-latest.jpg';
 import phoneDark from '@/../images/projects/alpine/mobile-dark.jpg';
 import { GitHub } from '@/components/shared/icons/brands';
 import { cell, Cells } from '@/components/site/cells';
@@ -31,7 +31,9 @@ import { ArrowUpRight, Check, Mail } from 'lucide-react';
  * answers, the MyBB theme on a computer and a phone, its editions with their checkouts, the Flarum 2 version with its own
  * editions, how it was built, and a few lines of its stylesheet. Every claim is one the
  * repositories (tedem/mybb-alpine and tedem/flarum-alpine: README, CHANGELOG) bear out; the
- * screenshots are their READMEs', made on test boards with sample members.
+ * screenshots are those of the showcase pages (public/showcase/alpine), made on a sample forum
+ * about hiking. The pair in AlpineSplit is older, as the new light and dark ones show different
+ * parts of the page.
  */
 
 const PROJECT = FEATURED_PROJECTS.find((project) => project.key === 'alpine')!;
@@ -105,14 +107,14 @@ function Gallery() {
       <Cells columns={3} from="lg">
         {/* The whole page in light; its dark side is at the top of the story (AlpineSplit). */}
         <Shot
-          src={indexLight}
+          src={index}
           alt={copy.light}
           width={1440}
           height={900}
           crop={{ x: 80, y: 154 }}
           className="items-center lg:col-span-2"
         />
-        <Shot src={phoneDark} alt={copy.phone} width={640} height={1385} className="lg:items-center [&>div]:max-w-64" />
+        <Shot src={phoneDark} alt={copy.phone} width={780} height={1688} className="lg:items-center [&>div]:max-w-64" />
       </Cells>
     </HomeSection>
   );
@@ -224,9 +226,9 @@ function Flarum() {
         <Shot
           src={flarumIndex}
           alt={copy.shot}
-          width={1600}
-          height={1011}
-          crop={{ x: 480, y: 258 }}
+          width={1440}
+          height={900}
+          crop={{ x: 450, y: 460 }}
           className="lg:col-span-2"
         />
         <Shot

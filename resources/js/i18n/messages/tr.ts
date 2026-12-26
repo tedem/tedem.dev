@@ -558,7 +558,7 @@ const tr: Messages = {
         title: "Aynı tema, şimdi Flarum'da.",
         description:
           "Alpine for Flarum, aynı görünümü Flarum\u00a02'ye getiriyor: her sayfa yeniden tasarlandı, açık ve koyu mod, telefonda alt sekme çubuğu. Ücretsiz; Pro sürümüyle daha fazlası. Composer ile kuruluyor, kodu GitHub'da.",
-        shot: 'Alpine for Flarum ile konu listesi, açık modda: etiketler, istatistikler ve popüler konular',
+        shot: 'Alpine for Flarum ile forum ana sayfası, açık modda: karşılama alanı, etiketler ve konu listesi',
         phone: 'Telefonda koyu mod, alttaki sekme çubuğuyla',
         tiers: [
           {

@@ -564,7 +564,7 @@ const en = {
         title: 'The same theme, now on Flarum.',
         description:
           'Alpine for Flarum brings the same look to Flarum\u00a02: every page redesigned, light and dark mode, a phone layout with a bottom tab bar. Free, with more in Pro. It installs with Composer, and its code is on GitHub.',
-        shot: 'The discussion list with Alpine for Flarum in light mode: tags, statistics, and trending discussions',
+        shot: 'The forum index with Alpine for Flarum in light mode: a welcome area, tags, and the discussion list',
         phone: 'Dark mode on a phone, with the tab bar at the bottom',
         tiers: [
           {
