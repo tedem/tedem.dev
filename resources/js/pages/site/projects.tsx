@@ -319,7 +319,7 @@ function Product({ project }: { project: FeaturedProject }) {
                         <Button key={edition.name} asChild>
                           <a href={edition.url} target="_blank" rel="noopener noreferrer">
                             <ShoppingBag data-icon="inline-start" aria-hidden="true" />
-                            {t.projects.buy(edition.name)}
+                            {t.projects.buy(edition.name, edition.platform)}
                             <span className="sr-only"> {t.common.opensInNewTab}</span>
                           </a>
                         </Button>

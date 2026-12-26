@@ -61,9 +61,10 @@ export type FeaturedProject = {
   scene?: 'fiber-cable' | 'solo-check';
   /**
    * Paid editions, each with its checkout page (a Polar checkout link, as the product's own
-   * landing page has them), shown on /projects as "Buy <name>" buttons.
+   * landing page has them), shown on /projects as "Buy <name>" buttons, with the software they're
+   * for when the product is made for more than one.
    */
-  editions?: readonly { name: string; url: string }[];
+  editions?: readonly { name: string; url: string; platform?: string }[];
   /** The version now live, shown beside the address. */
   version?: string;
   /**
@@ -120,8 +121,16 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     platform: 'MyBB, Flarum',
     // Pro and Pro Max are the MyBB theme's; Flarum's Pro has no checkout yet.
     editions: [
-      { name: 'Pro', url: 'https://buy.polar.sh/polar_cl_a4SzpRKO4PomLhXscTYZEKIzSYwEGXL1bUYXR3qmNik' },
-      { name: 'Pro Max', url: 'https://buy.polar.sh/polar_cl_UibZ1T1KA6r3xSaYGVFu0gDdXhMqPlfIGfU8v0qUfH3' },
+      {
+        name: 'Pro',
+        platform: 'MyBB',
+        url: 'https://buy.polar.sh/polar_cl_a4SzpRKO4PomLhXscTYZEKIzSYwEGXL1bUYXR3qmNik',
+      },
+      {
+        name: 'Pro Max',
+        platform: 'MyBB',
+        url: 'https://buy.polar.sh/polar_cl_UibZ1T1KA6r3xSaYGVFu0gDdXhMqPlfIGfU8v0qUfH3',
+      },
     ],
     siblings: [{ platform: 'Flarum 2', url: 'https://github.com/tedem/flarum-alpine' }],
   },

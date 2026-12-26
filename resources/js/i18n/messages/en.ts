@@ -277,7 +277,7 @@ const en = {
     onMarketplace: 'Install in VS Code',
     /** A button to the same product for other software ("Flarum 2 version"). */
     siblingOf: (platform: string) => `${platform} version`,
-    buy: (edition: string) => `Buy ${edition}`,
+    buy: (edition: string, platform?: string) => (platform ? `Buy ${edition} for ${platform}` : `Buy ${edition}`),
     download: 'Download',
     downloadSoon: 'Not out yet',
     visitSoon: 'Not open yet',

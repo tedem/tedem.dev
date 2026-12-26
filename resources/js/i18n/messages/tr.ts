@@ -269,7 +269,8 @@ const tr: Messages = {
       'Solo bir terminalde commiti denetliyor: Dosyalar geçiyor, "feat: add a dark theme." mesajı sondaki nokta ve "a" yüzünden geri çevriliyor, düzeltilince commit atılıyor.',
     tryAven: "Aven'i dene",
     onMarketplace: "VS Code'a kur",
-    buy: (edition: string) => `${edition} satın al`,
+    buy: (edition: string, platform?: string) =>
+      platform ? `${platform} için ${edition} satın al` : `${edition} satın al`,
     download: 'İndir',
     downloadSoon: 'Henüz çıkmadı',
     /** A button to the same product for other software ("Flarum 2 sürümü"). */
