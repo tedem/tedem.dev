@@ -17,8 +17,9 @@ import { Eraser, Save, Send, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 /*
- * Statuses: a line or two that the home page shows like a story for a day. Posting puts it
- * up at once; deleting takes it down early. Expired ones stay here for the record.
+ * Statuses: a line or two that every page of the site shows like a story for a day, from the ring
+ * around its logo. Posting puts it up at once; deleting takes it down early. Expired ones stay
+ * here for the record.
  */
 
 type StatusesPageProps = {
@@ -210,7 +211,7 @@ function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHou
           </div>
           <div className="flex items-center justify-between gap-4">
             <p className="text-muted-foreground text-xs">
-              Shown on the home page for {lifetimeHours} hours.{' '}
+              Shown on every page of the site for {lifetimeHours} hours.{' '}
               <span className={cn('tabular-nums', left < 20 && 'text-foreground font-medium')}>{left}</span>{' '}
               {left === 1 ? 'character' : 'characters'} left.
             </p>
@@ -241,7 +242,7 @@ export default function StatusesIndex({
 
       <AdminPage
         title="Statuses"
-        description="Now, for the welcome pages, and short updates that play like a story on the home page for a day."
+        description="Now, for the welcome pages, and short updates that play like a story on every page of the site for a day."
       >
         <div className="flex flex-col gap-3 md:gap-4">
           <CurrentWorkForm currentWork={currentWork} limits={currentWorkLimits} />
@@ -281,8 +282,8 @@ export default function StatusesIndex({
                         <p className="text-foreground line-clamp-3">"{status.body}"</p>
                         <p>
                           {status.isActive
-                            ? 'It leaves the home page at once and is deleted for good.'
-                            : 'It has already left the home page; this removes it from the record too.'}{' '}
+                            ? 'It leaves the site at once and is deleted for good.'
+                            : 'It has already left the site; this removes it from the record too.'}{' '}
                           This can't be undone.
                         </p>
                       </>

@@ -158,7 +158,7 @@ export type EditablePost = {
   version: string;
 };
 
-/** A status as the home page's story viewer gets it (App\Models\Status::toPublic). */
+/** A status as the site's story viewer gets it (App\Models\Status::toPublic). */
 export type SiteStatus = {
   id: number;
   body: string;
