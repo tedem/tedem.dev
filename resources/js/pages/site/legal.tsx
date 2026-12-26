@@ -345,7 +345,8 @@ export default function Legal({ document: documentKey }: LegalPageProps) {
   // Opening /privacy-policy#cookies (for example from the cookie settings) lands on that section,
   // also when the page arrives through a client-side visit.
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    // Not decoded: The sections' ids are plain letters, and a cut-off code ("#100%") would throw.
+    const id = window.location.hash.slice(1);
     if (id) document.getElementById(id)?.scrollIntoView();
   }, [documentKey]);
 
