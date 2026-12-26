@@ -48,6 +48,15 @@ function initials(name: string) {
 /** http(s) addresses in a comment, up to the next space or angle bracket. */
 const URL_PATTERN = /https?:\/\/[^\s<>"]+/giu;
 
+/** `URL.canParse` is missing in Safari before 17, where calling it took the whole page down. */
+function isUrl(text: string) {
+  try {
+    return Boolean(new URL(text));
+  } catch {
+    return false;
+  }
+}
+
 /** Punctuation that ends a sentence rather than the address before it, as in "see https://x.dev." */
 const TRAILING_PUNCTUATION = /[.,;:!?'")\]}]+$/u;
 
@@ -63,7 +72,7 @@ export function Linkified({ text, rel = UGC_REL }: { text: string; rel?: string 
     const url = match[0].replace(TRAILING_PUNCTUATION, '');
     const start = match.index;
 
-    if (!URL.canParse(url)) {
+    if (!isUrl(url)) {
       continue;
     }
 
