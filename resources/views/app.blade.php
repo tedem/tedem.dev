@@ -46,9 +46,9 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
 
-    {{-- The body font, fetched with the page instead of after app.css is parsed. Both subsets:
-         Turkish letters and "İstanbul" in the hero need latin-ext on every page. --}}
-    @foreach (['latin', 'latin-ext'] as $subset)
+    {{-- The body font, fetched with the page instead of after app.css is parsed. Turkish letters
+         are in latin-ext, which English pages do without. --}}
+    @foreach (app()->getLocale() === 'tr' ? ['latin', 'latin-ext'] : ['latin'] as $subset)
       @php($font = Vite::asset("node_modules/@fontsource-variable/google-sans-flex/files/google-sans-flex-{$subset}-wght-normal.woff2"))
       @if ($font)
         <link rel="preload" href="{{ $font }}" as="font" type="font/woff2" crossorigin>
