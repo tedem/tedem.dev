@@ -16,6 +16,7 @@ import { useLegalTitles } from '@/i18n/legal/titles';
 import { Link, usePage } from '@inertiajs/react';
 import { openCookieSettings } from '@/lib/cookie-consent';
 import { setMotionStopped, useMotionStopped } from '@/lib/motion';
+import { isApple } from '@/lib/platform';
 import { playSound, setSoundsEnabled, useSoundsEnabled } from '@/lib/sounds';
 import { sectionTitle } from '@/components/site/section-header';
 import { cn } from '@/lib/utils';
@@ -189,7 +190,6 @@ function SoundSwitch() {
   );
 }
 
-const isApple = () => /mac|iphone|ipad/i.test(navigator.platform);
 const never = () => () => {};
 
 /** Stops what moves by itself on every page (lib/motion.ts); with reduced motion nothing does. */

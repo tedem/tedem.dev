@@ -9,6 +9,7 @@ import { useOwnerTime } from '@/hooks/use-owner-time';
 import { type Locale, type Messages, useLocale, useMessages, useRoutes } from '@/i18n';
 import { readPreference, writePreference } from '@/lib/preference-storage';
 import { playSound } from '@/lib/sounds';
+import { isApple } from '@/lib/platform';
 import { cn } from '@/lib/utils';
 import { Folder, Maximize2, Minimize2, Minus, Moon, SquareTerminal, Sun, X } from 'lucide-react';
 import { router, usePage } from '@inertiajs/react';
@@ -59,6 +60,10 @@ const USER = 'tedem';
 const HOST = 'tedem.dev';
 
 type Scheme = 'dark' | 'light';
+
+/** What takes text, unlike a radio or a slider. */
+const TEXT_FIELDS =
+  'textarea, [contenteditable="true"], input:not([type="radio"], [type="checkbox"], [type="range"], [type="button"], [type="submit"])';
 
 /** How far the window may be from its place, so that its title bar can always be reached. */
 function keepInView({ x, y }: { x: number; y: number }, element: HTMLElement) {
@@ -195,10 +200,14 @@ export function Terminal() {
   const restored = useRef(false);
   const inputId = useId();
 
-  // ⌘K / Ctrl+K anywhere, and the footer's button.
+  // ⌘K / Ctrl+K anywhere but in another text field, and the footer's button.
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
+      // On a Mac, Ctrl+K cuts to the end of the line.
+      if (event.key.toLowerCase() === 'k' && (isApple() ? event.metaKey : event.ctrlKey)) {
+        const { target } = event;
+        const typing = target instanceof Element && target.matches(TEXT_FIELDS);
+        if (typing && target !== input.current) return;
         event.preventDefault();
         setMinimized(false);
         setOpen((value) => !value);
