@@ -45,7 +45,7 @@ const X_HANDLE = SOCIALS.find((social) => social.label === 'X')?.handle;
  * navigation instead of piling up. Rendered on the server too when SSR is running.
  */
 export default function Metadata({
-  title,
+  title: givenTitle,
   description,
   type = 'website',
   pageType = 'WebPage',
@@ -69,7 +69,10 @@ export default function Metadata({
   const otherLocales = (Object.keys(LOCALES) as Locale[]).filter((other) => other !== locale);
 
   // The `url` prop is the path (with any query string); canonical drops the query.
-  const canonical = new URL(url.split(/[?#]/)[0], appUrl).toString();
+  const path = url.split(/[?#]/)[0];
+  const canonical = new URL(path, appUrl).toString();
+  // A title that is a sentence loses its period before the site's name; "..." stays.
+  const title = givenTitle?.replace(/(?<!\.)\.$/, '');
   const fullTitle = title ? `${title} - ${name}` : name;
   const schema = buildSchema({
     appUrl,
@@ -79,7 +82,7 @@ export default function Metadata({
     location: t.profile.location,
     canonical,
     // A post's headline is its own title, without the site name.
-    title: pageType === 'BlogPosting' && title ? title : fullTitle,
+    title: pageType === 'BlogPosting' && givenTitle ? givenTitle : fullTitle,
     description,
     pageType,
     article,
