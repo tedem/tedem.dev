@@ -8,11 +8,12 @@
  *   favicon.ico           16, 32, and 48 px, for browsers and tools that ask for /favicon.ico
  *   apple-touch-icon.png  180 px, for the home screen on iOS
  *   icon-192.png, icon-512.png  for site.webmanifest
+ *   icon-maskable-512.png       for it too: fills its square, since Android cuts its own shape
  *
  * The glyphs are turned into paths with opentype.js, so the icons need no font to show. The
  * header sets the mark at 14px in a 32px square; an icon is seen far smaller than that, so
  * the mark is drawn a step larger and bolder here, centered on its ink rather than its line.
- * The square's corners are round as on the page, except on iOS, which rounds them itself.
+ * The square's corners are round as on the page, except where the system rounds them itself.
  */
 import opentype from '@shuding/opentype.js';
 import { Resvg } from '@resvg/resvg-js';
@@ -123,6 +124,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   writeFileSync(out('apple-touch-icon.png'), png(markSvg({ rounded: false }), 180));
   writeFileSync(out('icon-192.png'), png(plain, 192));
   writeFileSync(out('icon-512.png'), png(plain, 512));
+  writeFileSync(out('icon-maskable-512.png'), png(markSvg({ rounded: false }), 512));
 
-  console.log('Wrote favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, and icon-512.png to public/.');
+  console.log('Wrote favicon.svg, favicon.ico, apple-touch-icon.png, and the icon-*.png files to public/.');
 }
