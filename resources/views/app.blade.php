@@ -33,6 +33,14 @@
       }
     </style>
 
+    {{-- The canvas for the browser's own bars; use-appearance.tsx keeps it in step with the theme. --}}
+    @if (($appearance ?? 'system') === 'system')
+      <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+      <meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)">
+    @else
+      <meta name="theme-color" content="{{ $appearance === 'dark' ? '#060606' : '#f5f5f7' }}">
+    @endif
+
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">

@@ -70,6 +70,9 @@ const isDarkMode = (appearance: Appearance): boolean => {
   return appearance === 'dark' || (appearance === 'system' && prefersDark());
 };
 
+/** The canvas of each theme (app.css, `--background` of .site-root), as app.blade.php writes them too. */
+const THEME_COLORS: Record<ResolvedAppearance, string> = { light: '#f5f5f7', dark: '#060606' };
+
 const applyTheme = (appearance: Appearance): void => {
   if (typeof document === 'undefined') {
     return;
@@ -79,6 +82,10 @@ const applyTheme = (appearance: Appearance): void => {
 
   document.documentElement.classList.toggle('dark', isDark);
   document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+  // One per system theme, or one alone: The theme chosen here goes before the system's.
+  document
+    .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+    .forEach((meta) => (meta.content = THEME_COLORS[isDark ? 'dark' : 'light']));
 };
 
 const subscribe = (callback: () => void) => {
