@@ -138,7 +138,7 @@ const en = {
       { label: 'Web', value: 'Sites and web apps that load fast and that anyone can use with ease.' },
       { label: 'Mobile', value: 'Apps for iOS and Android, published on the stores.' },
       { label: 'Games', value: 'Games that are fun to play, from the first idea to a playable build.' },
-      { label: 'Desktop and tools', value: 'Desktop apps and small tools that take the drudge out of daily work.' },
+      { label: 'Desktop and tools', value: 'Desktop apps and small tools that take the drudgery out of daily work.' },
       { label: '3D and CAD', value: 'Technical drawings and 3D models, designed to exact measurements.' },
     ],
     principles: [
@@ -158,7 +158,7 @@ const en = {
     stackGroups: {
       languages: 'Languages',
       frameworks: 'Frameworks',
-      platform: 'Platform & data',
+      platform: 'Platform and data',
       tooling: 'Tooling',
     },
   },
@@ -245,7 +245,7 @@ const en = {
   },
 
   aboutSection: {
-    title: 'Building the web, end to end.',
+    title: 'Building software, end to end.',
     years: (count: number) => `${count}+ years`,
     description: (years: number) =>
       `I've been building software for over ${years} years. I carry an idea's design, back end, and release myself, and whatever the screen, I like making things that stay simple and last.`,
@@ -732,12 +732,12 @@ const en = {
   },
 
   contact: {
-    title: 'Have a good one in mind?',
+    title: 'Have a good idea in mind?',
     description: "Web, mobile, a game, or something else. Let's talk about your project and see if we're a good fit.",
     availabilityAway: 'Away from my desk, still open to new projects',
-    availabilityAsleep: 'Asleep right now, your message is the first thing I read in the morning',
-    availabilityAsleepWeekend: 'Asleep right now, your message is the first thing I read on Monday',
-    availabilityWeekend: "It's the weekend; your message is the first thing I read on Monday",
+    availabilityAsleep: "I'm asleep right now; your message is the first thing I'll read in the morning",
+    availabilityAsleepWeekend: "I'm asleep right now; your message is the first thing I'll read on Monday",
+    availabilityWeekend: "It's the weekend; your message is the first thing I'll read on Monday",
     availability: 'Available for new projects',
     replyTime: 'On weekdays, I usually reply within 24 hours.',
     emailSubject: 'Project inquiry',
@@ -841,7 +841,7 @@ const en = {
     follow: 'See in the workshop',
     description: "Everything I make starts out as an idea. Here's how far each one has come.",
     road: {
-      label: 'The road of the projects',
+      label: 'Project roadmap',
       next: 'The next idea',
       /** Under a project's name: leads to the form. */
       tellMe: 'Let me know',
@@ -931,8 +931,7 @@ const en = {
       submit: 'Drop it in the jar',
       sending: 'Sending...',
       errors: {
-        body: (min: number, max: number) =>
-          `Your question needs ${inWords(min)} to ${max.toLocaleString('en-US')} characters.`,
+        body: (min: number, max: number) => `Your question needs ${min} to ${max.toLocaleString('en-US')} characters.`,
         name: 'Your name can be up to 80 characters long.',
         email: 'Enter a valid email address.',
         emailPrivate: 'I need your email address to answer only you.',
@@ -954,7 +953,7 @@ const en = {
       title: (count: number) =>
         count === 0
           ? 'The jar is waiting for you.'
-          : `${capital(inWords(count))} ${count === 1 ? 'question' : 'questions'} answered.`,
+          : `I've answered ${inWords(count)} ${count === 1 ? 'question' : 'questions'}.`,
       empty: 'No answered questions yet. The white notes hold ideas; the first colored one could be yours.',
       text: 'Pull one out and see what someone asked.',
       pull: 'Pull one out',
