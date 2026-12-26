@@ -1,5 +1,4 @@
 import { AvenPrompt } from '@/components/site/aven-prompt';
-import { AVEN_COLORS } from '@/content/aven';
 import { useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
@@ -25,7 +24,7 @@ const PROBLEMS = [
 ] as const;
 
 /** Solo's purple, that of its picture; darker and lighter than it prints it, to be read on Aven's two grounds. */
-const PURPLE = 'light-dark(#6a3bb0, #b17aff)';
+const PURPLE = '[--solo:#6a3bb0] dark:[--solo:#b17aff]';
 
 /** Solo's own spinner, a frame every 80 ms. */
 const FRAMES = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
@@ -258,8 +257,11 @@ export function SoloCheck({ className }: { className?: string }) {
       ref={box}
       role="img"
       aria-label={t.projects.soloCheck}
-      style={{ ...AVEN_COLORS, '--solo': PURPLE } as CSSProperties}
-      className={cn('font-mono text-[0.6875rem]/[1.125rem] text-(color:--term-fg) xl:text-xs/[1.1875rem]', className)}
+      className={cn(
+        'aven font-mono text-[0.6875rem]/[1.125rem] text-(color:--term-fg) xl:text-xs/[1.1875rem]',
+        PURPLE,
+        className,
+      )}
     >
       {/* The terminal's color, over all of the box this stands in. */}
       <div className="absolute inset-0 -z-10 bg-(color:--term-bg)" />

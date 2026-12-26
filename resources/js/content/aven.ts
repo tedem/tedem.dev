@@ -1,39 +1,8 @@
-import type { CSSProperties } from 'react';
-
 /*
- * Aven (github.com/tedem/aven), the owner's terminal theme, as the site's terminal wears it
- * (components/site/terminal.tsx): its colors, and the folders its prompt and Git shortcuts
- * work in. The colors are copied from `palette.json` in that repository; when they change
- * there, change them here.
+ * The folders that the prompt and Git shortcuts of the site's terminal work in
+ * (components/site/terminal.tsx). It wears Aven (github.com/tedem/aven), the owner's terminal
+ * theme, whose colors are the `aven` class in app.css.
  */
-
-/** `light-dark()` picks by the element's color-scheme, so Aven follows the page's theme by itself. */
-export const AVEN_COLORS = {
-  '--term-bg': 'light-dark(#f6f9fc, #1c252d)',
-  // The title bar is the Mac's, not Aven's.
-  '--term-bar': 'light-dark(#ececec, #28282a)',
-  '--term-title': 'light-dark(#4d4d4d, #a19f9f)',
-  '--term-border': 'light-dark(#d6dbe0, #38424b)',
-  '--term-fg': 'light-dark(#343c42, #b8c4cf)',
-  '--term-strong': 'light-dark(#171e24, #e1edf8)',
-  '--term-dim': 'light-dark(#5f676e, #919da7)',
-  '--term-accent': 'light-dark(#057869, #51cab5)',
-  '--term-cursor': 'light-dark(#43bba7, #51cab5)',
-  '--term-selection': 'light-dark(#bfeae6, #1b494e)',
-  '--term-red': 'light-dark(#ac454a, #e78485)',
-  '--term-green': 'light-dark(#427723, #8cbf74)',
-  '--term-yellow': 'light-dark(#896502, #dfb65f)',
-  '--term-blue': 'light-dark(#116eb4, #6bb4f7)',
-} as CSSProperties;
-
-/** The five aqua tones of the welcome line. */
-export const AVEN_TONES = [
-  'light-dark(#057869, #51cab5)',
-  'light-dark(#3a9489, #44a193)',
-  'light-dark(#71b2ab, #367871)',
-  'light-dark(#a6cecb, #2c5756)',
-  'light-dark(#d2e6e6, #243e41)',
-] as const;
 
 type Commit = { hash: string; subject: string; at: number; refs?: string };
 

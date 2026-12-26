@@ -1,6 +1,6 @@
 /**
  * Aven's prompt: folder, branch, changed files, then an arrow that turns red after a command
- * that failed (`tedem.dev main ❯`, `aven main ±2 ❯`). Inside a box with AVEN_COLORS.
+ * that failed (`tedem.dev main ❯`, `aven main ±2 ❯`). Inside a box with the `aven` class.
  */
 export function AvenPrompt({ name, changes, code }: { name: string; changes: number; code: number }) {
   return (

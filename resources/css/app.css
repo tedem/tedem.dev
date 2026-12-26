@@ -167,6 +167,63 @@
   }
 }
 
+/*
+ * Aven (github.com/tedem/aven), the owner's terminal theme, as the site's terminals wear it
+ * (terminal.tsx and solo-check.tsx). The colors are copied from `palette.json` in that
+ * repository; when they change there, change them here. They follow the page's theme, unless
+ * `data-scheme` names one. The five tones are those of the welcome line.
+ */
+@layer components {
+  .aven,
+  .dark .aven[data-scheme='light'] {
+    color-scheme: light;
+    --term-bg: #f6f9fc;
+    /* The title bar is the Mac's, not Aven's. */
+    --term-bar: #ececec;
+    --term-title: #4d4d4d;
+    --term-border: #d6dbe0;
+    --term-fg: #343c42;
+    --term-strong: #171e24;
+    --term-dim: #5f676e;
+    --term-accent: #057869;
+    --term-cursor: #43bba7;
+    --term-selection: #bfeae6;
+    --term-red: #ac454a;
+    --term-green: #427723;
+    --term-yellow: #896502;
+    --term-blue: #116eb4;
+    --term-tone-1: #057869;
+    --term-tone-2: #3a9489;
+    --term-tone-3: #71b2ab;
+    --term-tone-4: #a6cecb;
+    --term-tone-5: #d2e6e6;
+  }
+
+  .dark .aven,
+  .aven[data-scheme='dark'] {
+    color-scheme: dark;
+    --term-bg: #1c252d;
+    --term-bar: #28282a;
+    --term-title: #a19f9f;
+    --term-border: #38424b;
+    --term-fg: #b8c4cf;
+    --term-strong: #e1edf8;
+    --term-dim: #919da7;
+    --term-accent: #51cab5;
+    --term-cursor: #51cab5;
+    --term-selection: #1b494e;
+    --term-red: #e78485;
+    --term-green: #8cbf74;
+    --term-yellow: #dfb65f;
+    --term-blue: #6bb4f7;
+    --term-tone-1: #51cab5;
+    --term-tone-2: #44a193;
+    --term-tone-3: #367871;
+    --term-tone-4: #2c5756;
+    --term-tone-5: #243e41;
+  }
+}
+
 /* Where the light on the header's rim is, as a number, so it can glide between two values. */
 @property --light {
   syntax: '<percentage>';

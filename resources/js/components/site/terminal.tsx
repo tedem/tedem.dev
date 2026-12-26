@@ -1,13 +1,7 @@
 import { AvenPrompt } from '@/components/site/aven-prompt';
 import { THROW_LOGO_EVENT } from '@/components/site/draggable-mark';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/dialog';
-import {
-  AVEN_COLORS,
-  AVEN_TONES,
-  TERMINAL_FOLDERS,
-  type TerminalFolder,
-  type TerminalFolderName,
-} from '@/content/aven';
+import { TERMINAL_FOLDERS, type TerminalFolder, type TerminalFolderName } from '@/content/aven';
 import { EMAIL, mailtoWithSubject } from '@/content/profile';
 import { FEATURED_PROJECTS } from '@/content/projects';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
@@ -635,15 +629,14 @@ export function Terminal() {
             if (element && !zoomed) setOffset((current) => keepInView(current, element));
           }}
           ref={windowRef}
+          data-scheme={ownScheme ?? undefined}
           style={{
-            ...AVEN_COLORS,
-            colorScheme: scheme,
             // The dialog is centered with Tailwind's translate (the same CSS property), so the
             // drag offset is added to its -50%.
             translate: zoomed ? undefined : `calc(-50% + ${offset.x}px) ${offset.y}px`,
           }}
           className={cn(
-            'gap-0 overflow-hidden rounded-[16px] bg-(color:--term-bg) p-0 font-mono text-[0.8125rem]/6 text-(color:--term-fg) shadow-2xl ring-(color:--term-border)',
+            'aven gap-0 overflow-hidden rounded-[16px] bg-(color:--term-bg) p-0 font-mono text-[0.8125rem]/6 text-(color:--term-fg) shadow-2xl ring-(color:--term-border)',
             zoomed
               ? 'top-3 right-3 bottom-3 left-3 flex w-auto max-w-none translate-x-0 translate-y-0 flex-col sm:max-w-none'
               : 'top-[20%] translate-y-0 sm:max-w-2xl',
@@ -730,8 +723,8 @@ export function Terminal() {
             {/* Aven's welcome line: five aqua tones, the name, the date. */}
             <p className="flex flex-wrap items-center gap-x-[2ch]">
               <span className="flex" aria-hidden="true">
-                {AVEN_TONES.map((tone) => (
-                  <span key={tone} className="h-5 w-[2ch]" style={{ background: tone }} />
+                {[1, 2, 3, 4, 5].map((tone) => (
+                  <span key={tone} className="h-5 w-[2ch]" style={{ background: `var(--term-tone-${tone})` }} />
                 ))}
               </span>
               <span className="font-bold text-(color:--term-strong)">{USER}</span>
@@ -820,8 +813,8 @@ export function Terminal() {
         <button
           type="button"
           onClick={restore}
-          style={{ ...AVEN_COLORS, colorScheme: scheme }}
-          className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 fixed right-4 bottom-4 z-50 flex h-9 items-center gap-2 rounded-full border border-(color:--term-border) bg-(color:--term-bg) pr-4 pl-3 font-mono text-sm text-(color:--term-fg) shadow-lg transition-colors outline-none hover:border-(color:--term-accent) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) max-md:bottom-[calc(84px+env(safe-area-inset-bottom))] print:hidden"
+          data-scheme={ownScheme ?? undefined}
+          className="aven motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 fixed right-4 bottom-4 z-50 flex h-9 items-center gap-2 rounded-full border border-(color:--term-border) bg-(color:--term-bg) pr-4 pl-3 font-mono text-sm text-(color:--term-fg) shadow-lg transition-colors outline-none hover:border-(color:--term-accent) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) max-md:bottom-[calc(84px+env(safe-area-inset-bottom))] print:hidden"
         >
           <SquareTerminal className="size-4 text-(color:--term-accent)" aria-hidden="true" />
           {USER}@{HOST}
