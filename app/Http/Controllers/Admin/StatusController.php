@@ -7,8 +7,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\CurrentWork;
 use App\Models\Status;
+use App\Support\Pages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,19 +20,30 @@ use Inertia\Response;
  */
 final class StatusController extends Controller
 {
-    private const int LIST_LIMIT = 50;
+    /** Statuses per page. */
+    private const int PER_PAGE = 50;
 
-    public function index(): Response
+    public function index(): Response|RedirectResponse
     {
+        $statuses = Status::query()
+            ->latest()
+            ->latest('id')
+            ->paginate(self::PER_PAGE, page: min(Paginator::resolveCurrentPage(), 1_000_000));
+
+        // Past the last page (the last statuses there were deleted): Go to the last page that has any.
+        if ($statuses->isEmpty() && $statuses->currentPage() > 1) {
+            return to_route('admin.statuses.index', $statuses->lastPage() > 1 ? ['page' => $statuses->lastPage()] : []);
+        }
+
         return Inertia::render('admin/statuses/index', [
-            'statuses' => Status::query()
-                ->latest()
-                ->limit(self::LIST_LIMIT)
-                ->get()
-                ->map(fn (Status $status): array => [
-                    ...$status->toPublic(),
-                    'isActive' => $status->isActive(),
-                ]),
+            'statuses' => $statuses->getCollection()->map(fn (Status $status): array => [
+                'id' => $status->id,
+                'body' => $status->body,
+                'createdAt' => $status->created_at?->toIso8601String(),
+                'expiresAt' => $status->expires_at->toIso8601String(),
+                'isActive' => $status->isActive(),
+            ]),
+            'pagination' => Pages::of($statuses),
             'maxLength' => Status::MAX_LENGTH,
             'lifetimeHours' => Status::LIFETIME_HOURS,
             // "Now", edited on the same page: the welcome pages' card.

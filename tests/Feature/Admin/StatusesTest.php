@@ -69,3 +69,20 @@ test('an admin can delete a status', function (): void {
 
     expect(Status::query()->count())->toBe(0);
 });
+
+test('older statuses are on further pages, and can be deleted there', function (): void {
+    $oldest = Status::factory()->expired()->create(['created_at' => now()->subYear()]);
+    Status::factory()->count(50)->create();
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->get(route('admin.statuses.index'))->assertInertia(fn (Assert $page): Assert => $page
+        ->has('statuses', 50)
+        ->where('pagination.total', 51));
+    $this->get(route('admin.statuses.index', ['page' => 2]))->assertInertia(fn (Assert $page): Assert => $page
+        ->has('statuses', 1)
+        ->where('statuses.0.id', $oldest->id));
+
+    $oldest->delete();
+
+    $this->get(route('admin.statuses.index', ['page' => 2]))->assertRedirect(route('admin.statuses.index'));
+});

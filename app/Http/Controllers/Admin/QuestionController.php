@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Question;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use App\Support\Pages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -59,7 +59,7 @@ final class QuestionController extends Controller
                 'url' => $question->url(),
                 'answerVersion' => $question->answerVersion(),
             ]),
-            'pagination' => $this->pagination($questions),
+            'pagination' => Pages::of($questions),
             'filter' => $filter,
             'counts' => [
                 'pending' => Question::query()->pending()->count(),
@@ -93,24 +93,5 @@ final class QuestionController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Question deleted.')]);
 
         return back();
-    }
-
-    /**
-     * Where the list stands, for the pager under it.
-     *
-     * @param  LengthAwarePaginator<int, Question>  $paginator
-     * @return array{page: int, lastPage: int, from: int|null, to: int|null, total: int, previous: string|null, next: string|null}
-     */
-    private function pagination(LengthAwarePaginator $paginator): array
-    {
-        return [
-            'page' => $paginator->currentPage(),
-            'lastPage' => $paginator->lastPage(),
-            'from' => $paginator->firstItem(),
-            'to' => $paginator->lastItem(),
-            'total' => $paginator->total(),
-            'previous' => $paginator->previousPageUrl(),
-            'next' => $paginator->nextPageUrl(),
-        ];
     }
 }

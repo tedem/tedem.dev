@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Comment;
 use App\Rules\ReachableEmail;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use App\Support\Pages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -74,7 +74,7 @@ final class CommentController extends Controller
 
         return Inertia::render('admin/comments/index', [
             'comments' => $items,
-            'pagination' => $this->pagination($comments),
+            'pagination' => Pages::of($comments),
             'filter' => $filter,
             'counts' => [
                 'pending' => Comment::query()->pending()->count(),
@@ -116,24 +116,5 @@ final class CommentController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Comment deleted.')]);
 
         return back();
-    }
-
-    /**
-     * Where the list stands, for the pager under it.
-     *
-     * @param  LengthAwarePaginator<int, Comment>  $paginator
-     * @return array{page: int, lastPage: int, from: int|null, to: int|null, total: int, previous: string|null, next: string|null}
-     */
-    private function pagination(LengthAwarePaginator $paginator): array
-    {
-        return [
-            'page' => $paginator->currentPage(),
-            'lastPage' => $paginator->lastPage(),
-            'from' => $paginator->firstItem(),
-            'to' => $paginator->lastItem(),
-            'total' => $paginator->total(),
-            'previous' => $paginator->previousPageUrl(),
-            'next' => $paginator->nextPageUrl(),
-        ];
     }
 }

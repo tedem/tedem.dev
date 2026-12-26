@@ -1,5 +1,6 @@
 import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
+import Pager from '@/components/admin/pager';
 import { useDates } from '@/hooks/use-dates';
 import InputError from '@/components/shared/form/input-error';
 import { Badge } from '@/ui/badge';
@@ -10,7 +11,7 @@ import { Textarea } from '@/ui/textarea';
 import { cn } from '@/lib/utils';
 import { destroy as clearCurrentWork, update as updateCurrentWork } from '@/routes/admin/current-work';
 import { destroy, index, store } from '@/routes/admin/statuses';
-import type { AdminCurrentWork, AdminStatus } from '@/types';
+import type { AdminCurrentWork, AdminPagination, AdminStatus } from '@/types';
 import { Form, Head } from '@inertiajs/react';
 import { Eraser, Save, Send, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -22,6 +23,7 @@ import { useState } from 'react';
 
 type StatusesPageProps = {
   statuses: AdminStatus[];
+  pagination: AdminPagination;
   maxLength: number;
   lifetimeHours: number;
   currentWork: AdminCurrentWork | null;
@@ -225,6 +227,7 @@ function Composer({ maxLength, lifetimeHours }: { maxLength: number; lifetimeHou
 
 export default function StatusesIndex({
   statuses,
+  pagination,
   maxLength,
   lifetimeHours,
   currentWork,
@@ -295,6 +298,9 @@ export default function StatusesIndex({
               ))}
             </ul>
           )}
+          <div className="max-w-2xl">
+            <Pager pagination={pagination} label="Status pages" />
+          </div>
         </div>
       </AdminPage>
     </>
