@@ -109,7 +109,7 @@ test('a typed slug is normalized by the same rules', function (): void {
     expect(Post::query()->sole()->slug)->toBe('nasil-kurdum');
 });
 
-test('slugs must be unique', function (): void {
+test('slugs must be unique within a language', function (): void {
     Post::factory()->create(['slug' => 'taken']);
     $this->actingAs(User::factory()->admin()->create());
 
@@ -119,6 +119,22 @@ test('slugs must be unique', function (): void {
         'slug' => 'taken',
         'description' => 'x',
         'body' => 'x',
+    ])->assertSessionHasErrors('slug');
+
+    $this->post(route('admin.posts.store'), [
+        'locale' => 'en',
+        'title' => 'Its translation',
+        'slug' => 'taken',
+        'description' => 'x',
+        'body' => 'x',
+    ])->assertSessionHasNoErrors();
+
+    $translation = Post::query()->firstWhere('locale', 'en');
+
+    $this->put(route('admin.posts.update', $translation), [
+        ...$translation->only(['title', 'slug', 'description', 'body']),
+        'locale' => 'tr',
+        'version' => $translation->editVersion(),
     ])->assertSessionHasErrors('slug');
 });
 
@@ -196,7 +212,7 @@ test('the editor stays as it is when a new version of the site went out meanwhil
     $this->get($edit, [...$old, 'Referer' => $edit])->assertStatus(409);
 });
 
-test('a post is written in one of the site languages', function (?string $locale): void {
+test('a post is written in one of the site languages', function (mixed $locale): void {
     $this->actingAs(User::factory()->admin()->create());
 
     $this->post(route('admin.posts.store'), [
@@ -205,7 +221,7 @@ test('a post is written in one of the site languages', function (?string $locale
         'description' => 'x',
         'body' => 'x',
     ])->assertSessionHasErrors('locale');
-})->with([null, 'de', 'TR']);
+})->with([null, 'de', 'TR', [['tr']]]);
 
 test('admins can write a post in English', function (): void {
     $this->actingAs(User::factory()->admin()->create());

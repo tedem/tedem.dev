@@ -33,13 +33,15 @@ final class PostRequest extends FormRequest
     public function rules(): array
     {
         $post = $this->route('post');
+        $locale = $this->input('locale');
 
         return [
             'locale' => ['required', Rule::enum(Locale::class)],
             'title' => ['required', 'string', 'max:200'],
             'slug' => [
                 'required', 'string', 'max:200', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
-                Rule::unique('posts', 'slug')->ignore($post instanceof Post ? $post->id : null),
+                // Within its language, so a post and its translation can share one.
+                Rule::unique('posts', 'slug')->where('locale', is_string($locale) ? $locale : '')->ignore($post instanceof Post ? $post->id : null),
             ],
             'description' => ['required', 'string', 'max:300'],
             'body' => ['required', 'string'],
