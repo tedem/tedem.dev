@@ -153,7 +153,7 @@ function Toolbar({
             placeholder={t.posts.search.label}
             aria-describedby="posts-search-shortcut posts-search-count"
             autoComplete="off"
-            className="placeholder:text-muted-foreground h-full w-full min-w-0 bg-transparent text-sm font-medium outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="placeholder:text-muted-foreground h-full w-full min-w-0 bg-transparent text-sm font-medium outline-none pointer-coarse:text-base [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
             <Button

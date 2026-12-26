@@ -740,8 +740,9 @@ export function Terminal() {
                 <span className="sr-only">{t.terminal.inputLabel}</span>
               </label>
               {/* The real input is invisible on top; under it, the same text with a block
-                  cursor at the caret, hollow while the terminal has no focus. */}
-              <div className="relative min-w-0 flex-1">
+                  cursor at the caret, hollow while the terminal has no focus. At least 16 px on
+                  touch, as iPhones zoom in on a field with smaller text. */}
+              <div className="relative min-w-0 flex-1 pointer-coarse:text-base/6">
                 <div aria-hidden="true" className="break-all whitespace-pre-wrap">
                   {typedPart(0, at)}
                   <span
