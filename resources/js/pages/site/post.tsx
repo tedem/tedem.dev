@@ -13,6 +13,7 @@ import { useActiveSection } from '@/hooks/use-active-section';
 import { useReadTracker } from '@/hooks/use-read-tracker';
 import { formatPostDate, useLocale, useMessages, useRoutes } from '@/i18n';
 import { sectionTitle } from '@/components/site/section-header';
+import { whenSettled } from '@/lib/settled';
 import { cn } from '@/lib/utils';
 import type { Post, PostComment, PostHeading, PostSummary } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
@@ -75,6 +76,7 @@ function ReadingProgress({
     const base = `${title} - ${name}`;
     let welcome: ReturnType<typeof setTimeout> | undefined;
     let welcoming = false;
+    let settled = false;
     let done = false;
     let progress = 0;
 
@@ -91,7 +93,8 @@ function ReadingProgress({
     const update = () => {
       frame = 0;
       const element = target.current;
-      if (!element || !bar.current) return;
+      // Until it's settled, the window still stands where the page before this one was scrolled to.
+      if (!settled || !element || !bar.current) return;
       // A text that fits the window has no progress: no line, no minutes left, no thank-you.
       const measured = readingProgress(element);
       progress = measured ?? 0;
@@ -124,12 +127,16 @@ function ReadingProgress({
       }, 2000);
     };
 
-    update();
+    const cancel = whenSettled(() => {
+      settled = true;
+      update();
+    });
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
+      cancel();
       cancelAnimationFrame(frame);
       clearTimeout(welcome);
       window.removeEventListener('scroll', schedule);

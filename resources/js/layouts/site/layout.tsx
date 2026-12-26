@@ -8,9 +8,10 @@ import Footer from '@/layouts/site/footer';
 import { useLocale, useMessages } from '@/i18n';
 import { useLiveFavicon } from '@/hooks/use-live-favicon';
 import { useOwnerTime } from '@/hooks/use-owner-time';
+import { whenSettled } from '@/lib/settled';
 import { cn } from '@/lib/utils';
 import { usePage } from '@inertiajs/react';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   const locale = useLocale();
@@ -25,6 +26,19 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
+
+  // A new page starts at its top at once. The smooth scrolling is for links within a page: Here
+  // it would glide through the new text from as far down as the last page was.
+  useLayoutEffect(() => {
+    const { style } = document.documentElement;
+    style.scrollBehavior = 'auto';
+    const cancel = whenSettled(() => style.removeProperty('scroll-behavior'));
+
+    return () => {
+      cancel();
+      style.removeProperty('scroll-behavior');
+    };
+  }, [url]);
 
   // On the public site buttons are capsules and the outlined ones glass, as Liquid Glass
   // draws them (app.css); the admin keeps its own. The tab bar, terminal, and cookie notice

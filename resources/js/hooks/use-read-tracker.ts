@@ -1,3 +1,4 @@
+import { whenSettled } from '@/lib/settled';
 import { xsrfToken } from '@/lib/xsrf';
 import { store } from '@/routes/posts/reads';
 import { type RefObject, useEffect } from 'react';
@@ -29,6 +30,7 @@ export function useReadTracker(target: RefObject<HTMLElement | null>, publicId: 
     const needed = secondsToRead(minutes);
     let visibleSeconds = 0;
     let furthest = 0;
+    let settled = false;
     let sent = false;
 
     const send = () => {
@@ -53,14 +55,20 @@ export function useReadTracker(target: RefObject<HTMLElement | null>, publicId: 
     }, 1000);
 
     const onScroll = () => {
+      // Until then, the window still stands where the page before this one was scrolled to.
+      if (!settled) return;
       if (target.current) furthest = Math.max(furthest, progress(target.current));
       check();
     };
 
-    onScroll();
+    const cancel = whenSettled(() => {
+      settled = true;
+      onScroll();
+    });
     window.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
+      cancel();
       window.clearInterval(timer);
       window.removeEventListener('scroll', onScroll);
     };
