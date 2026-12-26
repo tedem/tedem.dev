@@ -306,9 +306,15 @@ export default function StatusesIndex({
           ) : (
             <ul className="card max-w-2xl divide-y overflow-hidden">
               {statuses.map((status) => (
-                <li key={status.id} className={cn('p-gutter flex items-start gap-4', !status.isActive && 'opacity-60')}>
+                <li key={status.id} className="p-gutter flex items-start gap-4">
                   <div className="min-w-0 flex-1">
-                    <p lang="tr" className="text-base/6 break-words whitespace-pre-line">
+                    <p
+                      lang="tr"
+                      className={cn(
+                        'text-base/6 break-words whitespace-pre-line',
+                        !status.isActive && 'text-muted-foreground',
+                      )}
+                    >
                       <LinkedText text={status.body} newTab="(opens in a new tab)" />
                     </p>
                     {status.bodyEn && (
