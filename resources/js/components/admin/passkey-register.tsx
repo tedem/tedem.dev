@@ -4,6 +4,7 @@ import InputError from '@/components/shared/form/input-error';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
+import { passkeyError } from '@/lib/passkey-error';
 import { registrationOptions, store } from '@/routes/passkey';
 
 type Props = {
@@ -39,7 +40,7 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
   const [showForm, setShowForm] = useState(false);
   // The form goes away with the button that was pressed in it.
   const closed = useRef(false);
-  const { register, isLoading, error, isSupported } = usePasskeyRegister({
+  const { register, isLoading, errorInstance, isSupported } = usePasskeyRegister({
     // Explicit routes: The library's defaults (/user/passkeys) miss the /admin prefix.
     routes: {
       options: registrationOptions().url,
@@ -104,7 +105,7 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
         <p className="text-muted-foreground text-xs">A name helps you identify this passkey later.</p>
       </div>
 
-      {error && <InputError role="alert" message={error} />}
+      <InputError role="alert" message={passkeyError(errorInstance)} />
 
       <div className="flex gap-2">
         {/* aria-disabled while it runs, so the focus is still here for another try. */}
