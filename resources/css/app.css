@@ -840,7 +840,7 @@ html.dark:has(.admin-root) {
 }
 
 /*
- * With enlarged text a long word or button label can be wider than a phone: There it breaks
+ * With enlarged text a long word or button label can be wider than its place: There it breaks
  * onto a second line instead of pushing the page sideways. Nothing changes where it fits.
  */
 @layer components {
@@ -849,13 +849,35 @@ html.dark:has(.admin-root) {
   }
 }
 
-@media (width < 48rem) {
-  .site-root [data-slot='button']:not([data-size^='icon']) {
-    max-width: 100%;
-    /* The size's own height stays the least; a label on two lines makes the button taller. */
-    min-height: fit-content;
-    padding-block: 0.1875rem;
-    white-space: normal;
+.site-root [data-slot='button']:not([data-size^='icon']) {
+  max-width: 100%;
+  /* The size's own height stays the least; a label on two lines makes the button taller. */
+  min-height: fit-content;
+  padding-block: 0.1875rem;
+  white-space: normal;
+}
+
+/*
+ * The header's bar holds one line of links, which can't wrap: With enlarged text its measures
+ * grow only as far as the window has room for them. At up to about 17px to the rem nothing changes.
+ */
+@utility bar-fit {
+  --bar-rem: 1rem;
+  --spacing: calc(var(--bar-rem) / 4);
+  --text-sm: calc(var(--bar-rem) * 0.875);
+  --text-base: var(--bar-rem);
+
+  @media (width >= 48rem) {
+    --bar-rem: min(1rem, 2.4vw);
+    --spacing-gutter: calc(var(--bar-rem) * 1.5);
+  }
+
+  @media (width >= 64rem) {
+    --bar-rem: min(1rem, 1.65vw);
+  }
+
+  @media (width >= 80rem) {
+    --bar-rem: min(1rem, 1.4vw);
   }
 }
 

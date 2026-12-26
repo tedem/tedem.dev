@@ -310,13 +310,13 @@ export default function Header() {
   // phone app, so the header keeps only the logo and the language. While a post is read
   // below lg, the section's name takes the wordmark's place and opens the contents. What it
   // holds stands 8px from its ends, 12px from md. The gaps are half a gutter, 12px, so they
-  // give way with enlarged text.
+  // give way with enlarged text, and so does all of the bar from md (`bar-fit` in app.css).
   return (
     <header className="pointer-events-none sticky top-0 z-50 pt-2 md:pt-3 print:static">
       <Container>
         <div
           ref={bar}
-          className="glass glass-thick group/bar pointer-events-auto relative flex h-13 items-center gap-[calc(var(--spacing-gutter)/2)] rounded-full px-2 md:h-14 md:gap-4 md:px-3"
+          className="glass glass-thick bar-fit group/bar pointer-events-auto relative flex h-13 items-center gap-[calc(var(--spacing-gutter)/2)] rounded-full px-2 md:h-14 md:gap-4 md:px-3"
         >
           <span
             aria-hidden="true"

@@ -126,7 +126,7 @@ function Toolbar({
             <TabsTrigger
               key={value}
               value={value}
-              className="data-active:bg-foreground/10! data-active:text-foreground h-9! flex-none rounded-full border-0 px-4 after:hidden"
+              className="data-active:bg-foreground/10! data-active:text-foreground h-9! flex-none rounded-full border-0 px-[calc(var(--spacing-gutter)*2/3)] after:hidden"
             >
               {t.posts.sort[value]}
             </TabsTrigger>

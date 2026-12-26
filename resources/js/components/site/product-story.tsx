@@ -102,7 +102,7 @@ export function StoryIntro({
           )}
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:gap-2">{actions}</div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-2">{actions}</div>
       </PageIntro>
       {scene && <div className={GUTTER}>{scene}</div>}
     </>

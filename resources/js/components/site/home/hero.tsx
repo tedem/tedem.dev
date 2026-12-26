@@ -114,7 +114,7 @@ function Actions() {
   // The first step a visitor with a project should take comes first; the products, the
   // proof, second. The products are on this page: A plain anchor needs no Inertia visit.
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:gap-2">
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-2">
       <Button asChild size="lg" className="max-sm:h-12">
         <Link href={routes.contact().url}>
           {t.hero.talkProject}

@@ -66,7 +66,7 @@ export default function ErrorPage({ status }: { status: number }) {
             <p className="text-muted-foreground text-pretty">{message}</p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:gap-2">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-2">
             <Button size="lg" className="max-sm:h-12" asChild>
               <Link href={home}>
                 <ArrowLeft data-icon="inline-start" aria-hidden="true" />

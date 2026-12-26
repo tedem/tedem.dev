@@ -189,7 +189,7 @@ function Product({ project }: { project: FeaturedProject }) {
         id={project.key}
         aria-labelledby={`${project.key}-title`}
         tabIndex={-1}
-        className="card jump-target relative isolate grid overflow-hidden lg:grid-cols-2"
+        className="card jump-target relative isolate grid grid-cols-1 overflow-hidden lg:grid-cols-2"
       >
         {project.icon && (
           <img
@@ -245,8 +245,8 @@ function Product({ project }: { project: FeaturedProject }) {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <span className="text-muted-foreground text-sm">{project.platform ?? project.host}</span>
                 {/* Two groups that wrap as wholes: where to read and go, then what to buy. */}
-                <div className="flex flex-wrap gap-2">
-                  <div className="flex flex-wrap gap-2">
+                <div className="flex min-w-0 flex-wrap gap-2">
+                  <div className="flex min-w-0 flex-wrap gap-2">
                     {story && (
                       <Button variant="outline" asChild>
                         <Link prefetch href={story}>
@@ -314,7 +314,7 @@ function Product({ project }: { project: FeaturedProject }) {
                     {project.download && <DownloadButton download={project.download} />}
                   </div>
                   {project.editions && (
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex min-w-0 flex-wrap gap-2">
                       {project.editions.map((edition) => (
                         <Button key={edition.name} asChild>
                           <a href={edition.url} target="_blank" rel="noopener noreferrer">

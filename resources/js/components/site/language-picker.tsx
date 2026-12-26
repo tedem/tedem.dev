@@ -48,10 +48,10 @@ export function LanguageMenu() {
           focusRing,
         )}
       >
-        <Globe className="size-[min(1rem,5vw)]" aria-hidden="true" />
+        <Globe className="size-[min(var(--bar-rem),5vw)]" aria-hidden="true" />
         <span className="max-lg:hidden">{LOCALES[locale].label}</span>
         <ChevronDown
-          className="size-[min(1rem,5vw)] transition-transform in-data-[state=open]:rotate-180"
+          className="size-[min(var(--bar-rem),5vw)] transition-transform in-data-[state=open]:rotate-180"
           aria-hidden="true"
         />
       </DropdownMenuTrigger>
