@@ -34,15 +34,26 @@ export function wrap({ value, start, end }: Selection, before: string, after: st
     return { from: start, to: end, insert: inner, select: [start, start + inner.length] };
   }
 
-  // Leading and trailing spaces stay outside the markers: "**word** " renders, "**word **" doesn't.
-  const text = selected || placeholder;
-  const lead = text.length - text.trimStart().length;
-  const trail = text.length - text.trimEnd().length;
-  const core = text.slice(lead, text.length - trail);
-  const insert = text.slice(0, lead) + before + core + after + text.slice(text.length - trail);
-  const coreStart = start + lead + before.length;
+  // Spaces stay outside the markers: "**word** " renders, "**word **" doesn't.
+  const { lead, core, trail } = splitSpaces(selected, placeholder);
+  const coreStart = start + lead.length + before.length;
 
-  return { from: start, to: end, insert, select: [coreStart, coreStart + core.length] };
+  return {
+    from: start,
+    to: end,
+    insert: lead + before + core + after + trail,
+    select: [coreStart, coreStart + core.length],
+  };
+}
+
+/** A selection's own text and the spaces around it; a placeholder where it has no text. */
+function splitSpaces(selected: string, placeholder: string) {
+  const core = selected.trim();
+  if (core === '') return { lead: selected, core: placeholder, trail: '' };
+
+  const from = selected.indexOf(core);
+
+  return { lead: selected.slice(0, from), core, trail: selected.slice(from + core.length) };
 }
 
 /** Start of the line holding `index`, and end of the line holding `end`. */
@@ -147,19 +158,19 @@ const URL_LIKE = /^(https?:\/\/|mailto:|\/|#)\S*$/;
  * address becomes the target, and the caret goes into the empty label.
  */
 export function link({ value, start, end }: Selection): Edit {
-  const selected = value.slice(start, end).trim();
+  const { lead, core, trail } = splitSpaces(value.slice(start, end), '');
+  // Where the label starts, after "[". The spaces stay around the link.
+  const label = start + lead.length + 1;
 
-  if (URL_LIKE.test(selected)) {
-    return { from: start, to: end, insert: `[](${selected})`, select: [start + 1, start + 1] };
+  if (URL_LIKE.test(core)) {
+    return { from: start, to: end, insert: `${lead}[](${core})${trail}`, select: [label, label] };
   }
 
-  const label = selected || 'text';
-  const insert = `[${label}](url)`;
-  const urlStart = start + label.length + 3;
+  if (core === '') return { from: start, to: end, insert: `${lead}[text](url)`, select: [label, label + 4] };
 
-  return selected
-    ? { from: start, to: end, insert, select: [urlStart, urlStart + 3] }
-    : { from: start, to: end, insert, select: [start + 1, start + 1 + label.length] };
+  const url = label + core.length + 2;
+
+  return { from: start, to: end, insert: `${lead}[${core}](url)${trail}`, select: [url, url + 3] };
 }
 
 /** A small table to fill in; the first header cell is selected. */
