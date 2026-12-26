@@ -98,21 +98,26 @@ final class Question extends Model
     }
 
     /**
+     * Answered, with nothing left to do.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function answered(Builder $query): void
     {
-        $query->whereNotNull('answered_at');
+        $query->whereNotNull('answered_at')->whereNull('email');
     }
 
     /**
+     * Waiting for the owner: unanswered, or answered with an email that couldn't be sent. A sent
+     * one takes the address with it.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function pending(Builder $query): void
     {
-        $query->whereNull('answered_at');
+        $query->where(fn (Builder $query): Builder => $query->whereNull('answered_at')->orWhereNotNull('email'));
     }
 
     /**

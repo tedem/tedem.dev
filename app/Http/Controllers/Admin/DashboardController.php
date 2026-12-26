@@ -15,7 +15,7 @@ use Inertia\Response;
 
 /**
  * The admin home: what needs attention (comments waiting for approval, questions waiting for
- * an answer, drafts) and how the posts are doing. Users who may not manage posts only get the
+ * an answer or its email, drafts) and how the posts are doing. Users who may not manage posts only get the
  * account shortcuts.
  */
 final class DashboardController extends Controller

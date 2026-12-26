@@ -127,6 +127,28 @@ test("an answer whose email can't be sent is kept, with the address for another 
         ->assertRedirect();
 
     expect($question->fresh())->answer->toBe('With a book.')->email->toBe('ada@example.com');
+
+    // It goes on waiting for the owner, until its email is out or given up.
+    $this->get(route('admin.questions.index'))->assertInertia(fn (Assert $page): Assert => $page
+        ->has('questions', 1)
+        ->where('pendingQuestions', 1)
+        ->where('counts', ['pending' => 1, 'answered' => 0, 'all' => 1]));
+});
+
+test("an address the answer can't be sent to can be deleted, but not before the answer", function (): void {
+    $unanswered = Question::factory()->private()->create();
+    $unsent = Question::factory()->answered()->create(['email' => 'ada@example.com']);
+
+    $this->delete(route('admin.questions.email.destroy', $unsent))->assertRedirect(route('login'));
+    $this->actingAs(User::factory()->create())->delete(route('admin.questions.email.destroy', $unsent))->assertForbidden();
+    expect($unsent->fresh()->email)->toBe('ada@example.com');
+
+    $this->actingAs(User::factory()->admin()->create());
+    $this->delete(route('admin.questions.email.destroy', $unsent))->assertRedirect();
+    $this->delete(route('admin.questions.email.destroy', $unanswered))->assertNotFound();
+
+    expect($unsent->fresh())->email->toBeNull()->answer->toBe($unsent->answer)
+        ->and($unanswered->fresh()->email)->not->toBeNull();
 });
 
 test('the mail is plain text in the language of the question', function (): void {

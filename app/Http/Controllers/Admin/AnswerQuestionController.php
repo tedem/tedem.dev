@@ -20,7 +20,7 @@ use Throwable;
  * Answers a question, or corrects its answer. An answered question is on the site at once,
  * unless it's private. When its asker left an address, they get the answer by email, once:
  * The address is removed as soon as the mail is out, and kept when it couldn't be sent, so
- * saving the answer again tries once more.
+ * saving the answer again tries once more. Until then the question counts as waiting.
  */
 final class AnswerQuestionController extends Controller
 {

@@ -70,7 +70,7 @@ final class HandleInertiaRequests extends Middleware
             'pendingComments' => fn (): ?int => $request->routeIs('admin.*') && $request->user()?->can('manage-posts')
                 ? Comment::query()->pending()->count()
                 : null,
-            // Questions waiting for an answer, for the badge beside them there.
+            // Questions waiting for an answer, or for its email, for the badge beside them there.
             'pendingQuestions' => fn (): ?int => $request->routeIs('admin.*') && $request->user()?->can('manage-posts')
                 ? Question::query()->pending()->count()
                 : null,

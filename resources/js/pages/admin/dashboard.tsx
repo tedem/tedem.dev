@@ -118,7 +118,7 @@ function Overview({ overview }: { overview: Overview }) {
           <Stat
             label="Pending questions"
             value={pendingQuestions}
-            hint={pendingQuestions > 0 ? 'Waiting for your answer' : 'All caught up'}
+            hint={pendingQuestions > 0 ? 'Waiting for an answer or its email' : 'All caught up'}
             href={questionsIndex({ query: { status: 'pending' } })}
             icon={MessageCircleQuestion}
             attention={pendingQuestions > 0}

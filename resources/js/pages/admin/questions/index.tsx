@@ -5,6 +5,7 @@ import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
 import { cn } from '@/lib/utils';
 import { answer, destroy, index, update } from '@/routes/admin/questions';
+import { destroy as deleteEmail } from '@/routes/admin/questions/email';
 import type { AdminPagination, AdminQuestion, QuestionFilter } from '@/types';
 import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
@@ -18,7 +19,8 @@ import { useState } from 'react';
 /*
  * Questions from /ask. New ones land under "Pending"; answering one publishes both on the page
  * of its language, unless its asker wanted a private answer. An asker who left an address gets
- * the answer by email, once, and the address is removed. Editing corrects a question in place
+ * the answer by email, once, and the address is removed; when that email can't be sent, the
+ * question goes on waiting under "Pending". Editing corrects a question in place
  * (a typo, something too personal for the site).
  */
 
@@ -111,7 +113,9 @@ function AnswerForm({
               {errors.version
                 ? 'Replace the newer answer'
                 : question.answeredAt
-                  ? 'Save answer'
+                  ? question.email
+                    ? 'Save and send again'
+                    : 'Save answer'
                   : question.isPrivate
                     ? 'Send answer'
                     : 'Publish answer'}
@@ -180,17 +184,21 @@ function QuestionCard({
 }) {
   const [mode, setMode] = useState<'view' | 'answer' | 'edit'>('view');
   const pending = question.answeredAt === null;
+  // The answer is saved, but its email never left: The address would be gone otherwise.
+  const unsent = !pending && question.email !== null;
+  const waits = pending || unsent;
   const name = question.name ?? 'Anonymous';
 
   return (
-    <li className={cn('card p-gutter relative overflow-hidden', pending && 'ring-brand/40 ring-1')}>
-      {/* A pending question carries a bar in the brand color on its leading edge. */}
-      {pending && <span aria-hidden="true" className="bg-brand absolute inset-y-0 left-0 w-1" />}
+    <li className={cn('card p-gutter relative overflow-hidden', waits && 'ring-brand/40 ring-1')}>
+      {/* A waiting question carries a bar in the brand color on its leading edge. */}
+      {waits && <span aria-hidden="true" className="bg-brand absolute inset-y-0 left-0 w-1" />}
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{name}</span>
             <Badge variant={pending ? 'default' : 'outline'}>{pending ? 'Pending' : 'Answered'}</Badge>
+            {unsent && <Badge variant="destructive">Email not sent</Badge>}
             <Badge variant="outline">{LANGUAGES[question.locale]}</Badge>
             {question.isPrivate && (
               <Badge variant="outline">
@@ -254,11 +262,27 @@ function QuestionCard({
         </p>
       )}
 
-      {/* The answer is saved, but its email never left: The address would be gone otherwise. */}
-      {!pending && question.email && (
-        <p className="text-destructive mt-4 text-xs font-medium">
-          The email with the answer couldn't be sent. Save the answer again to retry.
-        </p>
+      {unsent && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="text-destructive text-xs font-medium">
+            The email with the answer couldn't be sent. Save the answer again to retry, or delete the address to give
+            up.
+          </p>
+          {/* Not beside an open answer form, which says where the answer goes. */}
+          {mode === 'view' && (
+            <ConfirmDelete
+              action={deleteEmail(question.id)}
+              title={`Delete ${question.email}?`}
+              description="The asker won't get the answer by email. This can't be undone."
+              confirmLabel="Delete address"
+              trigger={
+                <Button type="button" variant="outline" size="sm">
+                  Delete address
+                </Button>
+              }
+            />
+          )}
+        </div>
       )}
 
       {mode === 'view' && (

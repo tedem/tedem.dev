@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PostPreviewController;
 use App\Http\Controllers\Admin\QuestionController;
+use App\Http\Controllers\Admin\QuestionEmailController;
 use App\Http\Controllers\Admin\ReleaseSubscriberController;
 use App\Http\Controllers\Admin\Settings\ProfileController;
 use App\Http\Controllers\Admin\Settings\SecurityController;
@@ -73,6 +74,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
             Route::resource('questions', QuestionController::class)->only(['index', 'update', 'destroy']);
             Route::put('questions/{question}/answer', AnswerQuestionController::class)->name('questions.answer');
+            Route::delete('questions/{question}/email', [QuestionEmailController::class, 'destroy'])->name('questions.email.destroy');
 
             Route::get('workshop', [WorkshopController::class, 'index'])->name('workshop.index');
             Route::put('workshop/projects/{project}', [WorkshopController::class, 'update'])->name('workshop.update');
