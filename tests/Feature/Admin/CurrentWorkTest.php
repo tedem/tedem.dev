@@ -78,8 +78,9 @@ test('"Now" saved over a newer version is refused, unless it\'s meant', function
     $this->actingAs(User::factory()->admin()->create());
     $save = fn (string $title, array $extra = []) => $this->put(route('admin.current-work.update'), ['title' => $title, 'version' => EditVersion::NONE, ...$extra]);
 
-    $save('From the phone')->assertSessionHasNoErrors();
-    $save('From the phone')->assertSessionHasNoErrors();
+    $save('From the phone')->assertSessionHasNoErrors()->assertInertiaFlash('toast.type', 'success');
+    // Sent again, it changes nothing, and says so.
+    $save('From the phone')->assertSessionHasNoErrors()->assertInertiaFlash('toast.type', 'info');
     $save('From the desk')->assertSessionHasErrors('version');
     expect(CurrentWork::current()?->title)->toBe('From the phone');
 

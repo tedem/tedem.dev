@@ -37,19 +37,23 @@ final class CurrentWorkController extends Controller
             ],
         );
 
-        DB::transaction(function () use ($request, $attributes): void {
+        $changed = DB::transaction(function () use ($request, $attributes): bool {
             // Locked, so the second of two saves at the same moment sees the first.
             $current = CurrentWork::query()->lockForUpdate()->latest('id')->first();
             $work = ($current ?? new CurrentWork)->fill($attributes);
 
-            if ($work->isDirty()) {
-                EditVersion::check($request, CurrentWork::version($current));
+            if (! $work->isDirty()) {
+                return false;
             }
 
-            $work->save();
+            EditVersion::check($request, CurrentWork::version($current));
+
+            return $work->save();
         });
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('"Now" updated.')]);
+        Inertia::flash('toast', $changed
+            ? ['type' => 'success', 'message' => __('"Now" updated.')]
+            : ['type' => 'info', 'message' => __('Nothing has changed in "Now", so its date stays.')]);
 
         return back();
     }
