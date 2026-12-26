@@ -54,6 +54,13 @@ const SANS = [
   ...FALLBACKS.flatMap(({ pkg, subsets }) => subsets.map((subset) => familyOf(pkg, subset))),
 ].join(', ');
 
+/** The lead's box: its width and its lines' height, in px and ems. */
+const LEAD_WIDTH = 940;
+const LEAD_LEADING = 1.45;
+/** The lead's size on its own, and beside an aside. */
+const LEAD_SIZE = 26;
+const LEAD_SIZE_ASIDE = 22;
+
 const require = createRequire(import.meta.url);
 
 function familyOf(pkg, subset) {
@@ -232,23 +239,56 @@ export function titleSize(title) {
   return 48;
 }
 
-/** About two lines of the summary: satori can't clamp text set in more than one color. */
-const LEAD_CHARACTERS = 160;
+/** The box the lead is set in, without its limits. */
+function leadStyle(size) {
+  return {
+    width: LEAD_WIDTH,
+    fontSize: size,
+    fontWeight: 400,
+    lineHeight: LEAD_LEADING,
+    letterSpacing: '-0.01em',
+    display: 'block',
+  };
+}
 
-/** The text cut at a word before `limit` characters, with an ellipsis, if it's longer. */
-export function shorten(text, limit) {
-  if (text.length <= limit) return text;
-  const cut = text.slice(0, limit + 1).replace(/\s+\S*$/u, '');
+/** How many lines the lead takes: satori lays it out as it will on the card. */
+async function leadLines(text) {
+  const box = h('div', { ...leadStyle(LEAD_SIZE), fontFamily: SANS }, ...leadSpans(text));
+  const svg = await satori(box, { width: LEAD_WIDTH, fonts });
 
-  return `${cut.replace(/[\s,;:.…-]+$/u, '')}...`;
+  return Math.round(Number(/height="([\d.]+)"/.exec(svg)[1]) / (LEAD_SIZE * LEAD_LEADING));
+}
+
+/**
+ * The summary for a card without an aside, two lines at most: A longer one is cut after a
+ * word, with an ellipsis. Measured, since satori can't clamp text set in more than one color.
+ */
+export async function lead(text) {
+  if ((await leadLines(text)) <= 2) return leadSpans(text);
+
+  const words = text.split(/\s+/u);
+  const cut = (count) =>
+    `${words
+      .slice(0, count)
+      .join(' ')
+      .replace(/[\s,;:.…-]+$/u, '')}...`;
+  // The most words that fit: `low` always does, `high` never.
+  let low = 1;
+  let high = words.length;
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if ((await leadLines(cut(middle))) <= 2) low = middle;
+    else high = middle;
+  }
+
+  return leadSpans(cut(low));
 }
 
 /**
  * The summary's first sentence (or the part before a colon) in full color, the rest
  * muted, as the post page sets its lead (Lead in post.tsx).
  */
-export function lead(text) {
-  text = shorten(text, LEAD_CHARACTERS);
+function leadSpans(text) {
   const match = /^(.+?[.!?:…])\s+(\S.*)$/su.exec(text);
   if (!match) return [h('span', { color: FOREGROUND }, text)];
 
@@ -342,7 +382,7 @@ export function card({
   width = WIDTH,
   height = HEIGHT,
 }) {
-  const leadSize = aside ? 22 : 26;
+  const leadSize = aside ? LEAD_SIZE_ASIDE : LEAD_SIZE;
 
   return h(
     'div',
@@ -412,16 +452,12 @@ export function card({
         h(
           'div',
           {
+            ...leadStyle(leadSize),
+            width: aside ? '100%' : LEAD_WIDTH,
             marginTop: 20,
-            maxWidth: 940,
-            fontSize: leadSize,
-            fontWeight: 400,
-            lineHeight: 1.45,
-            letterSpacing: '-0.01em',
             color: MUTED,
-            display: 'block',
             // Cut at whole lines, even if a long word is left over.
-            maxHeight: leadSize * 1.45 * (aside ? 3 : 2),
+            maxHeight: leadSize * LEAD_LEADING * (aside ? 3 : 2),
             overflow: 'hidden',
           },
           ...summary,

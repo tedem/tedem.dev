@@ -31,7 +31,7 @@ await writeCard(
     ),
     title,
     titleSize: titleSize(title),
-    lead: lead(plainEmoji(post.description)),
+    lead: await lead(plainEmoji(post.description)),
     details,
   }),
   output,
