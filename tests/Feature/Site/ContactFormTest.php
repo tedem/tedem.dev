@@ -66,6 +66,13 @@ test('the message mail renders the sender and the text', function (): void {
     $mail->assertSeeInText('A site, please.');
 });
 
+test('the message arrives as it was written', function (): void {
+    $mail = new ContactMessage("Conan O'Brien", 'conan@example.com', 'web', 'It\'s "R&D" <soon>.', 'en');
+
+    // Nothing is escaped: It isn't HTML.
+    expect($mail->render())->toContain("Conan O'Brien")->toContain('It\'s "R&D" <soon>.');
+});
+
 test('the English form says which language the message came in', function (): void {
     Mail::fake();
 
