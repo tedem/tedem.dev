@@ -92,7 +92,7 @@ const en = {
   cookies: {
     region: 'Cookie consent',
     title: 'A few cookies, no tracking',
-    text: 'This site uses cookies to work and, if you allow it, to remember your theme. Visits are counted without cookies; no ads, nothing shared with third parties.',
+    text: 'This site uses cookies to work and, if you allow it, to remember your theme. Visits are counted without cookies; no ads, and your data is never sold.',
     noTracking: 'No tracking · No ads',
     acceptAll: 'Accept all',
     rejectAll: 'Reject all',

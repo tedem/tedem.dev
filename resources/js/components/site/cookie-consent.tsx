@@ -26,7 +26,7 @@ type Category = ConsentCategory | 'necessary';
 
 /** The cookies behind each category, shown so the visitor can check them in the browser. */
 const COOKIES: Record<Category, readonly string[]> = {
-  necessary: ['session', 'XSRF-TOKEN', 'cookie_consent'],
+  necessary: ['tedem-session', 'XSRF-TOKEN', 'cookie_consent'],
   // Keep in step with lib/preference-storage.ts and the privacy policy.
   preferences: ['appearance', 'sounds', 'terminal-theme', 'seen-statuses'],
 };
