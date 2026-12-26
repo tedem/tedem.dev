@@ -37,7 +37,7 @@ final class MarkdownRenderer
      * Part of the cache key for rendered posts (Post::html()): Bump it when the HTML this
      * class produces changes, so cached posts are rendered again.
      */
-    public const int VERSION = 4;
+    public const int VERSION = 5;
 
     /**
      * IDs that the post page itself uses: A heading "Comments" gets "comments-1". Those of the
@@ -111,8 +111,9 @@ final class MarkdownRenderer
         $environment->addExtension(new HeadingPermalinkExtension);
         // Before the permalinks (-100), which go on headings from h2.
         $environment->addEventListener(DocumentParsedEvent::class, $this->lowerTopHeadings(...));
+        // The "default" themes: The comments of the older ones are too faint to read.
         // Light colors inline, dark colors as --phiki-dark-* variables that app.css switches to.
-        $environment->addExtension(new PhikiExtension(['light' => Theme::GithubLight, 'dark' => Theme::GithubDark]));
+        $environment->addExtension(new PhikiExtension(['light' => Theme::GithubLightDefault, 'dark' => Theme::GithubDarkDefault]));
 
         return $this->converter = new MarkdownConverter($environment);
     }
