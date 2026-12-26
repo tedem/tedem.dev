@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Post;
 use App\Models\User;
+use App\Support\PostReads;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -142,6 +143,7 @@ test('old hashes are deleted', function (): void {
     DB::table('post_reads')->insert(['post_id' => $post->id, 'visitor' => str_repeat('a', 64), 'created_at' => now()->subDays(3)]);
 
     readPost($post);
+    resolve(PostReads::class)->prune();
 
     expect(DB::table('post_reads')->pluck('visitor')->all())->not->toContain(str_repeat('a', 64))
         ->and(DB::table('post_reads')->count())->toBe(1);

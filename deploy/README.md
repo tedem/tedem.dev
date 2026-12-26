@@ -54,7 +54,8 @@ Cloudflare is the first plan, not a requirement: nginx compresses with Brotli an
 HTTP/3 itself, so with the proxy turned off visitors reach the VM directly and lose nothing
 but Cloudflare's cache ([Turning the proxy off](#turning-the-proxy-off)).
 
-There is no queue worker and no scheduler: The site has no job that needs one. Mail goes out
+There is no queue worker and no scheduler: The one daily job, deleting what is out of date, runs
+after the first request of the day (`app/Support/DailyCleanup.php`). Mail goes out
 through Resend over SMTP, sent while the request runs: the contact form's messages and
 password resets ([Contact form and WhatsApp](#contact-form-and-whatsapp)).
 

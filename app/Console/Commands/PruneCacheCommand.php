@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Laravel deletes an expired entry of the database cache only when the same key is read again.
  * The form limits are kept there under visitors' IP addresses, and the privacy policy promises
- * that expired ones are gone with the next update of the site, so every deploy runs this.
+ * that expired ones are gone within a day, so this runs daily (App\Support\DailyCleanup) and on
+ * every deploy.
  */
 #[Description('Delete expired entries from the database cache')]
 #[Signature('cache:prune-expired')]

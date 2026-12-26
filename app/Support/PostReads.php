@@ -51,6 +51,12 @@ final class PostReads
         return true;
     }
 
+    /** Deletes the hashes that are no longer needed; every day (DailyCleanup). */
+    public function prune(): void
+    {
+        DB::table('post_reads')->where('created_at', '<', today()->subDays(self::KEEP_DAYS - 1))->delete();
+    }
+
     /** Bots, requests without a user agent, and the site's admins reading their own posts. */
     private function ignores(Request $request): bool
     {
@@ -65,20 +71,10 @@ final class PostReads
     }
 
     /**
-     * Today's random secret. The first read of a new day replaces yesterday's, and deletes
-     * the hashes that are no longer needed.
+     * Today's random secret. Yesterday's is deleted with the day's cleanup (DailyCleanup).
      */
     private function secret(): string
     {
-        return Cache::remember('post-reads.secret', now()->endOfDay(), function (): string {
-            $this->prune();
-
-            return bin2hex(random_bytes(32));
-        });
-    }
-
-    private function prune(): void
-    {
-        DB::table('post_reads')->where('created_at', '<', today()->subDays(self::KEEP_DAYS - 1))->delete();
+        return Cache::remember('post-reads.secret', now()->endOfDay(), fn (): string => bin2hex(random_bytes(32)));
     }
 }

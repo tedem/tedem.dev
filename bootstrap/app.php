@@ -6,6 +6,7 @@ use App\Exceptions\RenderErrorPage;
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\AddRobotsTag;
 use App\Http\Middleware\AddSecurityHeaders;
+use App\Http\Middleware\CleanUpDaily;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\KeepAdminPrivate;
@@ -55,6 +56,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Global, not web-only, so 404s for unknown URLs get the headers too.
         $middleware->append(AddSecurityHeaders::class);
+        $middleware->append(CleanUpDaily::class);
 
         $middleware->web(append: [
             NormalizeInput::class,
