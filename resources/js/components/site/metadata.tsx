@@ -10,6 +10,8 @@ import { Head, usePage } from '@inertiajs/react';
 type MetadataProps = {
   /** Page title without the site name; the title callback in app.tsx appends it. */
   title?: string;
+  /** The number of a list's page (/posts?page=2), an address of its own from the second on. */
+  page?: number;
   /** One or two sentences for search results and link previews. */
   description: string;
   /** Open Graph type: "profile" for /about, "article" for a post, "website" otherwise. */
@@ -46,6 +48,7 @@ const X_HANDLE = SOCIALS.find((social) => social.label === 'X')?.handle;
  */
 export default function Metadata({
   title: givenTitle,
+  page = 1,
   description,
   type = 'website',
   pageType = 'WebPage',
@@ -64,13 +67,14 @@ export default function Metadata({
 
   // The fixed pages exist in every language, so they list their translations. A post is
   // written in one language: Its `alternates` are the post lists (for the language
-  // switch), which aren't translations of it, so it gets no hreflang set.
-  const translations = pageType === 'BlogPosting' ? null : alternates;
+  // switch), which aren't translations of it, so it gets no hreflang set. Neither does a
+  // list's second page: The other language has other posts there.
+  const translations = pageType === 'BlogPosting' || page > 1 ? null : alternates;
   const otherLocales = (Object.keys(LOCALES) as Locale[]).filter((other) => other !== locale);
 
-  // The `url` prop is the path (with any query string); canonical drops the query.
+  // The `url` prop is the path (with any query string); canonical keeps only a list's page.
   const path = url.split(/[?#]/)[0];
-  const canonical = new URL(path, appUrl).toString();
+  const canonical = new URL(page > 1 ? `${path}?page=${page}` : path, appUrl).toString();
   // A title that is a sentence loses its period before the site's name; "..." stays.
   const title = givenTitle?.replace(/(?<!\.)\.$/, '');
   const fullTitle = title ? `${title} - ${name}` : name;

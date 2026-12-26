@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import type { PostListItem } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Rss, Search, X } from 'lucide-react';
-import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { type MouseEvent, type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 
 /*
  * /posts, laid out like laravel.com/blog without its cards: a large title, a row with the
@@ -239,6 +239,7 @@ function Pagination({
   from,
   to,
   total,
+  href,
   onPage,
 }: {
   page: number;
@@ -246,9 +247,33 @@ function Pagination({
   from: number;
   to: number;
   total: number;
+  /** The address of a page of the list, for search engines and new tabs; a plain click stays here. */
+  href: (page: number) => string;
   onPage: (page: number) => void;
 }) {
   const t = useMessages();
+
+  const link = (target: number) => ({
+    href: href(target),
+    onClick: (event: MouseEvent) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      onPage(target);
+    },
+  });
+
+  const previous = (
+    <>
+      <ChevronLeft data-icon="inline-start" aria-hidden="true" />
+      {t.posts.pagination.previous}
+    </>
+  );
+  const next = (
+    <>
+      {t.posts.pagination.next}
+      <ChevronRight data-icon="inline-end" aria-hidden="true" />
+    </>
+  );
 
   return (
     <nav
@@ -263,30 +288,26 @@ function Pagination({
       </p>
 
       <div className="flex flex-wrap items-center gap-1">
-        <Button type="button" variant="ghost" size="sm" disabled={page === 1} onClick={() => onPage(page - 1)}>
-          <ChevronLeft data-icon="inline-start" aria-hidden="true" />
-          {t.posts.pagination.previous}
+        <Button variant="ghost" size="sm" disabled={page === 1} asChild={page > 1}>
+          {page > 1 ? <a {...link(page - 1)}>{previous}</a> : previous}
         </Button>
         <ol className="flex items-center gap-1">
           {Array.from({ length: pages }, (_, index) => index + 1).map((number) => (
             <li key={number}>
-              <Button
-                type="button"
-                variant={number === page ? 'outline' : 'ghost'}
-                size="icon-sm"
-                onClick={() => onPage(number)}
-                aria-current={number === page ? 'page' : undefined}
-                aria-label={t.posts.pagination.page(number)}
-                className="tabular-nums"
-              >
-                {number}
+              <Button asChild variant={number === page ? 'outline' : 'ghost'} size="icon-sm" className="tabular-nums">
+                <a
+                  {...link(number)}
+                  aria-current={number === page ? 'page' : undefined}
+                  aria-label={t.posts.pagination.page(number)}
+                >
+                  {number}
+                </a>
               </Button>
             </li>
           ))}
         </ol>
-        <Button type="button" variant="ghost" size="sm" disabled={page === pages} onClick={() => onPage(page + 1)}>
-          {t.posts.pagination.next}
-          <ChevronRight data-icon="inline-end" aria-hidden="true" />
+        <Button variant="ghost" size="sm" disabled={page === pages} asChild={page < pages}>
+          {page < pages ? <a {...link(page + 1)}>{next}</a> : next}
         </Button>
       </div>
     </nav>
@@ -414,6 +435,9 @@ export default function PostsPage({ posts }: { posts: PostListItem[] }) {
     }
   }, [deferredQuery, order, current]);
 
+  // A page of the plain list is a page of its own; a search or the other order is only a view of it.
+  const ownPage = searching || order !== 'newest' ? 1 : current;
+
   const goTo = (next: number) => {
     setPage(next);
     list.current?.scrollIntoView({ block: 'start' });
@@ -421,7 +445,12 @@ export default function PostsPage({ posts }: { posts: PostListItem[] }) {
 
   return (
     <>
-      <Metadata title={t.nav.posts} description={t.posts.description} pageType="CollectionPage" />
+      <Metadata
+        title={ownPage > 1 ? `${t.nav.posts} · ${t.posts.pagination.page(ownPage)}` : t.nav.posts}
+        page={ownPage}
+        description={t.posts.description}
+        pageType="CollectionPage"
+      />
 
       <PageIntro title={t.posts.title} lead={t.posts.description} />
 
@@ -457,6 +486,7 @@ export default function PostsPage({ posts }: { posts: PostListItem[] }) {
                       from={(current - 1) * PAGE_SIZE + 1}
                       to={(current - 1) * PAGE_SIZE + shown.length}
                       total={results.length}
+                      href={(number) => listUrl(url.split(/[?#]/)[0], { query: deferredQuery, order, page: number })}
                       onPage={goTo}
                     />
                   </div>
