@@ -48,6 +48,12 @@ const FILTERS: { value: CommentFilter; label: string }[] = [
   { value: 'all', label: 'All' },
 ];
 
+const EMPTY: Record<CommentFilter, string> = {
+  pending: 'Nothing waiting for review.',
+  approved: 'No approved comments yet.',
+  all: 'No comments yet.',
+};
+
 function Filters({ filter, counts }: { filter: CommentFilter; counts: CommentsPageProps['counts'] }) {
   return (
     <FilterTabs
@@ -288,7 +294,7 @@ export default function CommentsIndex({ comments, pagination, filter, counts, ma
           {comments.length === 0 ? (
             <div className="border-border text-muted-foreground p-gutter flex flex-col items-center gap-2 rounded-2xl border border-dashed text-center text-sm md:p-8">
               <MessageSquare className="size-4" aria-hidden="true" />
-              {filter === 'pending' ? 'Nothing waiting for review.' : 'No comments yet.'}
+              {EMPTY[filter]}
             </div>
           ) : (
             <>

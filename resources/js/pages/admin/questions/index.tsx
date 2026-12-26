@@ -44,6 +44,12 @@ const FILTERS: { value: QuestionFilter; label: string }[] = [
 
 const LANGUAGES: Record<AdminQuestion['locale'], string> = { tr: 'Turkish', en: 'English' };
 
+const EMPTY: Record<QuestionFilter, string> = {
+  pending: 'Nothing waiting for an answer.',
+  answered: 'No answered questions yet.',
+  all: 'No questions yet.',
+};
+
 /** What saving the answer does, said before it's done. */
 function outcome({ isPrivate, email }: AdminQuestion) {
   if (isPrivate) return email ? 'Goes only to the asker by email.' : "Private: It isn't shown on the site.";
@@ -353,7 +359,7 @@ export default function QuestionsIndex({ questions, pagination, filter, counts, 
           {shown.length === 0 ? (
             <div className="border-border text-muted-foreground p-gutter flex flex-col items-center gap-2 rounded-2xl border border-dashed text-center text-sm md:p-8">
               <MessageCircleQuestion className="size-4" aria-hidden="true" />
-              {filter === 'pending' ? 'Nothing waiting for an answer.' : 'No questions yet.'}
+              {EMPTY[filter]}
             </div>
           ) : (
             <>
