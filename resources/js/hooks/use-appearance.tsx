@@ -36,12 +36,20 @@ const setCookie = (name: string, value: string, days = 365): void => {
  * current visit only.
  */
 const persist = (appearance: Appearance): void => {
-  localStorage.setItem('appearance', appearance);
+  try {
+    localStorage.setItem('appearance', appearance);
+  } catch {
+    // Storage is blocked or full: It still holds for this visit.
+  }
   setCookie('appearance', appearance);
 };
 
 const forget = (): void => {
-  localStorage.removeItem('appearance');
+  try {
+    localStorage.removeItem('appearance');
+  } catch {
+    // No storage: nothing to forget.
+  }
   setCookie('appearance', '', 0);
 };
 
@@ -50,7 +58,12 @@ const getStoredAppearance = (): Appearance => {
     return 'system';
   }
 
-  return (localStorage.getItem('appearance') as Appearance) || 'system';
+  try {
+    return (localStorage.getItem('appearance') as Appearance) || 'system';
+  } catch {
+    // This runs before anything is drawn, so an error here would leave the page dead.
+    return 'system';
+  }
 };
 
 const isDarkMode = (appearance: Appearance): boolean => {
