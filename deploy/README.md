@@ -839,8 +839,9 @@ database now and then: A backup that was never restored isn't known to work.
 
 ### Monitoring
 
-- **Uptime**: `https://tedem.dev/up` answers `200` when the app works. Add it
-  to an uptime monitor (UptimeRobot, Better Stack) that alerts you.
+- **Uptime**: `https://tedem.dev/up` answers `200` when the app works and its database
+  answers, and `500` when it doesn't. Add it to an uptime monitor (UptimeRobot, Better Stack)
+  that alerts you.
 - **Errors**: `storage/logs/laravel-*.log`; there is no error tracker.
 - **Certificate**: certbot renews 30 days before expiry; Let's Encrypt no longer mails, so
   the uptime monitor's certificate check is the alarm if renewals stop.

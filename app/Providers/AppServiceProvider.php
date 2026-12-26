@@ -7,9 +7,11 @@ namespace App\Providers;
 use App\Markdown\MarkdownRenderer;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -34,6 +36,9 @@ final class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // /up, which the uptime monitor asks, says "down" when the database is.
+        Event::listen(fn (DiagnosingHealth $event): array => DB::select('select 1'));
 
         // Only admins write and publish posts; registration can be open, so this isn't every user.
         Gate::define('manage-posts', fn (User $user): bool => $user->is_admin);
