@@ -3,7 +3,7 @@ import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
 import { Textarea } from '@/ui/textarea';
-import { formatPostDate, useLocale, useMessages, useRoutes } from '@/i18n';
+import { formatPostDate, type Locale, useLocale, useMessages, useRoutes } from '@/i18n';
 import { useLegalNames } from '@/i18n/legal/titles';
 import { cn } from '@/lib/utils';
 import type { PostComment } from '@/types';
@@ -39,10 +39,15 @@ type PostRef = { slug: string; publicId: string };
 const countAll = (comments: readonly PostComment[]) =>
   comments.reduce((total, comment) => total + 1 + comment.replies.length, 0);
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? '?').slice(0, 2);
-  return letters.toLocaleUpperCase();
+function initials(name: string, locale: Locale) {
+  // By character, not by code unit: Half of an emoji shows as a question mark.
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .map((part) => Array.from(part));
+  const letters = parts.length > 1 ? [parts[0][0], parts[parts.length - 1][0]] : parts[0].slice(0, 2);
+  // In Turkish, "i" becomes "İ".
+  return letters.join('').toLocaleUpperCase(locale) || '?';
 }
 
 /** http(s) addresses in a comment, up to the next space or angle bracket. */
@@ -130,6 +135,8 @@ function useNotice() {
 /* -------------------------------------------------------------------------- */
 
 function Avatar({ name, owner }: { name: string; owner: boolean }) {
+  const locale = useLocale();
+
   return (
     <span
       aria-hidden="true"
@@ -138,7 +145,7 @@ function Avatar({ name, owner }: { name: string; owner: boolean }) {
         owner ? 'border-foreground bg-foreground text-background' : 'border-border bg-muted text-muted-foreground',
       )}
     >
-      {initials(name)}
+      {initials(name, locale)}
     </span>
   );
 }
