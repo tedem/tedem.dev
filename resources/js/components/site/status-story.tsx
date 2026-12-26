@@ -1,4 +1,5 @@
 import BrandMark from '@/components/shared/brand-mark';
+import LinkedText from '@/components/shared/linked-text';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/dialog';
 import { mailtoWithSubject, WORDMARK } from '@/content/profile';
 import { type Locale, useLocale, useMessages } from '@/i18n';
@@ -290,7 +291,8 @@ export function StatusStory({
                   key={current.id}
                   className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 text-[min(1.5rem,5.2dvh,6.4vw)]/[1.3] font-medium tracking-[-0.03em] text-balance break-words whitespace-pre-line duration-500"
                 >
-                  {current.body}
+                  {/* Over the tap zones. */}
+                  <LinkedText text={current.body} newTab={t.common.opensInNewTab} className="relative z-10" />
                 </p>
               )}
             </div>

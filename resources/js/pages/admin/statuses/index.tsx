@@ -1,6 +1,7 @@
 import { ConfirmDelete } from '@/components/admin/confirm-dialog';
 import AdminPage from '@/components/admin/page';
 import Pager from '@/components/admin/pager';
+import LinkedText from '@/components/shared/linked-text';
 import { useDates } from '@/hooks/use-dates';
 import InputError from '@/components/shared/form/input-error';
 import { Badge } from '@/ui/badge';
@@ -258,7 +259,9 @@ export default function StatusesIndex({
               {statuses.map((status) => (
                 <li key={status.id} className={cn('p-gutter flex items-start gap-4', !status.isActive && 'opacity-60')}>
                   <div className="min-w-0 flex-1">
-                    <p className="text-base/6 break-words whitespace-pre-line">{status.body}</p>
+                    <p lang="tr" className="text-base/6 break-words whitespace-pre-line">
+                      <LinkedText text={status.body} newTab="(opens in a new tab)" />
+                    </p>
                     <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-xs">
                       {status.isActive ? (
                         // By the clock, which has gone on since the server drew it.
