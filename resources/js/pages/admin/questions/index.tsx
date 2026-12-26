@@ -3,6 +3,7 @@ import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
+import { selectClass } from '@/ui/select-class';
 import { cn } from '@/lib/utils';
 import { answer, destroy, index, update } from '@/routes/admin/questions';
 import { destroy as deleteEmail } from '@/routes/admin/questions/email';
@@ -22,7 +23,7 @@ import { useState } from 'react';
  * of its language, unless its asker wanted a private answer. An asker who left an address gets
  * the answer by email, once, and the address is removed; when that email can't be sent, the
  * question goes on waiting under "Pending". Editing corrects a question in place
- * (a typo, something too personal for the site).
+ * (a typo, something too personal for the site) or moves it to the other language's page.
  */
 
 type QuestionsPageProps = {
@@ -138,10 +139,23 @@ function EditForm({ question, maxLength, onDone }: { question: AdminQuestion; ma
     >
       {({ processing, errors }) => (
         <>
-          <div className="grid gap-2">
-            <Label htmlFor={id('name')}>Name (optional)</Label>
-            <Input id={id('name')} name="name" defaultValue={question.name ?? ''} maxLength={80} />
-            <InputError message={errors.name} />
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <Label htmlFor={id('name')}>Name (optional)</Label>
+              <Input id={id('name')} name="name" defaultValue={question.name ?? ''} maxLength={80} />
+              <InputError message={errors.name} />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor={id('locale')}>Language</Label>
+              <select id={id('locale')} name="locale" defaultValue={question.locale} className={selectClass}>
+                {Object.entries(LANGUAGES).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <InputError message={errors.locale} />
+            </div>
           </div>
           <div className="grid gap-2">
             <Label htmlFor={id('body')}>Question</Label>

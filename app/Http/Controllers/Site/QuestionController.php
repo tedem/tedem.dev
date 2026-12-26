@@ -22,8 +22,9 @@ use Inertia\Response;
 
 /**
  * /ask: visitors' questions, and the answers to them. A new question reaches only the admin
- * (Admin\QuestionController), told by an email that it's there, and shows here once it's answered, in the language it was asked
- * in, or never, when its asker wants the answer by email alone.
+ * (Admin\QuestionController), told by an email that it's there, and shows here once it's
+ * answered, in the language it was asked in unless the owner moved it to the other one, or
+ * never, when its asker wants the answer by email alone.
  *
  * Spam is kept out the way comments keep it out (CommentController): a honeypot field, a few
  * questions per IP a minute and a day, refused as an error on the `form` key, and nothing

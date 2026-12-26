@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Models\Question;
 use App\Support\Pages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -71,15 +73,19 @@ final class QuestionController extends Controller
     }
 
     /**
-     * Corrects a question: a typo, or something personal that shouldn't be on the site. What
-     * its asker chose (private or not, the address) stays theirs.
+     * Corrects a question: a typo, something personal that shouldn't be on the site, or the
+     * language, when it was asked on the other one's page. What its asker chose (private or not,
+     * the address) stays theirs.
      */
     public function update(Request $request, Question $question): RedirectResponse
     {
-        $question->update($request->validate([
+        $validated = $request->validate([
             'name' => ['nullable', 'string', 'max:80'],
             'body' => ['required', 'string', 'min:'.Question::MIN_LENGTH, 'max:'.Question::MAX_LENGTH],
-        ], [], ['body' => 'question']));
+            'locale' => ['required', Rule::enum(Locale::class)],
+        ], [], ['body' => 'question']);
+
+        $question->fill($validated)->forceFill(['locale' => $validated['locale']])->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Question updated.')]);
 

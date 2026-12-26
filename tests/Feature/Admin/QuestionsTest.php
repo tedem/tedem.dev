@@ -199,7 +199,7 @@ test('admins can correct a question without publishing a private one', function 
     $question = Question::factory()->private()->create(['name' => 'Ada Lovelace']);
 
     $this->actingAs(User::factory()->admin()->create())
-        ->patch(route('admin.questions.update', $question), ['name' => '', 'body' => 'A shorter one?', 'is_private' => false])
+        ->patch(route('admin.questions.update', $question), ['name' => '', 'body' => 'A shorter one?', 'locale' => 'tr', 'is_private' => false])
         ->assertRedirect()
         ->assertSessionHasNoErrors();
 
@@ -214,6 +214,17 @@ test('admins can delete a question', function (): void {
         ->assertRedirect();
 
     expect(Question::query()->count())->toBe(0);
+});
+
+test("a question asked on the wrong language's page can be moved", function (): void {
+    $question = Question::factory()->answered()->create(['body' => 'How do you learn?']);
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->patch(route('admin.questions.update', $question), ['body' => $question->body, 'locale' => 'de'])->assertSessionHasErrors('locale');
+    $this->patch(route('admin.questions.update', $question), ['body' => $question->body, 'locale' => 'en'])->assertSessionHasNoErrors();
+
+    $this->get(route('ask'))->assertInertia(fn (Assert $page): Assert => $page->has('questions', 0));
+    $this->get(route('en.ask'))->assertInertia(fn (Assert $page): Assert => $page->has('questions', 1));
 });
 
 test('errors name the fields as the admin labels them', function (string $method, string $route, array $data, string $field, string $message): void {
