@@ -273,13 +273,13 @@ function PinnedPost({ look }: { look: PlatformLook }) {
         <p
           className={cn(
             'text-base/6 text-pretty transition-[opacity,filter] duration-500',
-            !typed && 'opacity-0 blur-[2px]',
+            !typed && 'opacity-0 blur-[2px] noscript:opacity-100 noscript:blur-none',
           )}
         >
           {copy.text}
         </p>
         {!typed && (
-          <span className="absolute top-0 left-0">
+          <span className="absolute top-0 left-0 noscript:hidden">
             <Typing />
           </span>
         )}
