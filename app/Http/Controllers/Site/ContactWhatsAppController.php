@@ -24,8 +24,8 @@ final class ContactWhatsAppController extends Controller
         abort_if(in_array($number, [null, ''], true), 404);
 
         $text = Locale::current() === Locale::Turkish
-            ? 'Merhaba Medet, bir proje hakkında yazıyorum.'
-            : "Hi Medet, I'm writing about a project.";
+            ? 'Merhaba Medet, sana kısa bir sorum var.'
+            : 'Hi Medet, I have a short question for you.';
 
         return Inertia::location("https://wa.me/{$number}?text=".rawurlencode($text));
     }

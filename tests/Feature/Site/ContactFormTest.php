@@ -216,7 +216,7 @@ test('the WhatsApp button is answered with the wa.me link', function (): void {
 
     $this->post(route('contact.whatsapp'), [], ['X-Inertia' => 'true'])
         ->assertStatus(409)
-        ->assertHeader('X-Inertia-Location', 'https://wa.me/905551234567?text='.rawurlencode('Merhaba Medet, bir proje hakkında yazıyorum.'));
+        ->assertHeader('X-Inertia-Location', 'https://wa.me/905551234567?text='.rawurlencode('Merhaba Medet, sana kısa bir sorum var.'));
 });
 
 test("the WhatsApp link can't be fetched with a plain visit", function (): void {
