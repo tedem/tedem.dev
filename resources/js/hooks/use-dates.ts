@@ -7,19 +7,12 @@ import { usePage } from '@inertiajs/react';
 export function useDates() {
   const { timezone: timeZone } = usePage().props.time;
   const day = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone });
-  const moment = new Intl.DateTimeFormat('en-US', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone,
-  });
+  const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone });
 
   return {
     /** "December 27, 2026" */
     formatDay: (iso: string) => day.format(new Date(iso)),
-    /** "December 27, 2026 at 3:30 PM" */
-    formatMoment: (iso: string) => moment.format(new Date(iso)),
+    /** "December 27, 2026, at 3:30 PM" */
+    formatMoment: (iso: string) => `${day.format(new Date(iso))}, at ${time.format(new Date(iso))}`,
   };
 }
