@@ -185,7 +185,7 @@ function CommentItem({
 
         <div className="min-w-0 flex-1">
           <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h3 id={`comment-${comment.id}-author`} className="font-medium">
+            <h3 id={`comment-${comment.id}-author`} className="min-w-0 font-medium wrap-anywhere">
               {comment.name}
             </h3>
             {comment.isOwner && (

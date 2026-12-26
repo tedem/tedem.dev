@@ -137,7 +137,7 @@ function Sent({ name, height, onAgain }: { name: string; height: number; onAgain
         <p
           className={cn(
             rise,
-            'text-[min(2rem,9.5vw)]/tight font-medium tracking-[-0.035em] text-balance delay-500 md:text-[2.5rem]/tight',
+            'text-[min(2rem,9.5vw)]/tight font-medium tracking-[-0.035em] text-balance wrap-anywhere delay-500 md:text-[2.5rem]/tight',
           )}
         >
           {copy.sentThanks(name)}

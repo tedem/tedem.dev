@@ -90,7 +90,7 @@ function Sent({ note, height, onAgain }: { note: SentNote; height: number; onAga
       style={{ '--height': `${height}px` } as React.CSSProperties}
       className="flex scroll-mt-28 flex-col items-start justify-center gap-4 lg:min-h-(--height)"
     >
-      <h2 ref={title} tabIndex={-1} className={cn(rise, sectionTitle, 'outline-none')}>
+      <h2 ref={title} tabIndex={-1} className={cn(rise, sectionTitle, 'wrap-anywhere outline-none')}>
         {copy.title(note.name)}
       </h2>
       <p className={cn(rise, 'text-muted-foreground text-lead max-w-md text-pretty delay-150')}>
