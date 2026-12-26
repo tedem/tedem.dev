@@ -217,7 +217,9 @@ function QuestionCard({
       {mode === 'edit' ? (
         <EditForm question={question} onDone={() => setMode('view')} />
       ) : (
-        <p className="mt-4 text-base leading-6 font-medium break-words whitespace-pre-line">{question.body}</p>
+        <p dir="auto" className="mt-4 text-base leading-6 font-medium break-words whitespace-pre-line">
+          {question.body}
+        </p>
       )}
 
       {mode === 'answer' && (

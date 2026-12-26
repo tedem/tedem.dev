@@ -185,7 +185,7 @@ function CommentItem({
 
         <div className="min-w-0 flex-1">
           <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h3 id={`comment-${comment.id}-author`} className="min-w-0 font-medium wrap-anywhere">
+            <h3 id={`comment-${comment.id}-author`} dir="auto" className="min-w-0 font-medium wrap-anywhere">
               {comment.name}
             </h3>
             {comment.isOwner && (
@@ -202,7 +202,7 @@ function CommentItem({
             </a>
           </header>
 
-          <p className="text-foreground/90 mt-2 leading-7 break-words whitespace-pre-line">
+          <p dir="auto" className="text-foreground/90 mt-2 leading-7 break-words whitespace-pre-line">
             <Linkified text={comment.body} />
           </p>
 
@@ -507,6 +507,7 @@ function CommentForm({
           ref={field}
           id={`${id}-body`}
           name="body"
+          dir="auto"
           required
           rows={parent ? 3 : 5}
           minLength={2}

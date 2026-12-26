@@ -31,7 +31,7 @@ function Byline({ question }: { question: AnsweredQuestion }) {
 
   return (
     <>
-      <span className="break-words">{question.name ?? t.ask.anonymous}</span> ·{' '}
+      <bdi className="wrap-anywhere">{question.name ?? t.ask.anonymous}</bdi> ·{' '}
       <time dateTime={question.answeredAt}>{formatPostDate(question.answeredAt, locale)}</time>
     </>
   );
@@ -39,7 +39,7 @@ function Byline({ question }: { question: AnsweredQuestion }) {
 
 function Answer({ text }: { text: string }) {
   return (
-    <p className="text-base/7 break-words whitespace-pre-line">
+    <p dir="auto" className="text-base/7 break-words whitespace-pre-line">
       <Linkified text={text} rel="noopener noreferrer" />
     </p>
   );
@@ -55,7 +55,9 @@ function AnswerCard({ question }: { question: AnsweredQuestion }) {
       <div className="flex items-start gap-4">
         <NoteMark color={question.color} className="size-10 shrink-0" />
         <div className="min-w-0">
-          <h3 className="text-xl/7 font-medium tracking-[-0.02em] break-words whitespace-pre-line">{question.body}</h3>
+          <h3 dir="auto" className="text-xl/7 font-medium tracking-[-0.02em] break-words whitespace-pre-line">
+            {question.body}
+          </h3>
           <p className="text-muted-foreground mt-2 text-xs font-medium">
             <Byline question={question} />
           </p>
@@ -148,7 +150,10 @@ export function PulledNote({
             >
               <div>
                 <NoteMark color={question.color} className="size-10" />
-                <DialogTitle className="mt-4 max-h-[30dvh] overflow-y-auto text-2xl/8 tracking-[-0.03em] break-words whitespace-pre-line">
+                <DialogTitle
+                  dir="auto"
+                  className="mt-4 max-h-[30dvh] overflow-y-auto text-2xl/8 tracking-[-0.03em] break-words whitespace-pre-line"
+                >
                   {question.body}
                 </DialogTitle>
                 <DialogDescription className="mt-3 text-xs font-medium">

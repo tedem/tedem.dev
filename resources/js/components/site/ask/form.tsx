@@ -300,6 +300,7 @@ export function AskForm({
               ref={field}
               id={`${id}-body`}
               name="body"
+              dir="auto"
               required
               rows={3}
               minLength={MIN_LENGTH}

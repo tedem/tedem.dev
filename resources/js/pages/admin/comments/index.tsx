@@ -221,7 +221,9 @@ function CommentCard({ comment }: { comment: AdminComment }) {
       {mode === 'edit' ? (
         <EditForm comment={comment} onDone={() => setMode('view')} />
       ) : (
-        <p className="mt-4 text-sm leading-6 break-words whitespace-pre-line">{comment.body}</p>
+        <p dir="auto" className="mt-4 text-sm leading-6 break-words whitespace-pre-line">
+          {comment.body}
+        </p>
       )}
 
       {mode === 'reply' && <ReplyForm comment={comment} onDone={() => setMode('view')} />}

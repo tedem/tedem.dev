@@ -528,6 +528,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
               ref={message}
               id={`${id}-message`}
               name="message"
+              dir="auto"
               required
               rows={6}
               minLength={MIN_LENGTH}
