@@ -3,11 +3,12 @@ import { StatusDot } from '@/components/site/status-dot';
 import { cell, CellLabel, Cells, HomeSection } from '@/components/site/home/section';
 import { Button } from '@/ui/button';
 import { cn } from '@/lib/utils';
-import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Copy } from 'lucide-react';
 import { SocialGlow } from '@/components/site/social-glow';
-import { EMAIL, MAILTO, mailtoWithSubject, SOCIALS, type SocialLink } from '@/content/profile';
+import { EMAIL, MAILTO, SOCIALS, type SocialLink } from '@/content/profile';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
-import { useMessages } from '@/i18n';
+import { useMessages, useRoutes } from '@/i18n';
+import { Link } from '@inertiajs/react';
 
 const focusRing =
   'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
@@ -27,6 +28,7 @@ function EmailCard() {
   const { status, copy } = useCopyToClipboard();
   const copied = status === 'copied';
   const t = useMessages();
+  const routes = useRoutes();
 
   return (
     <div
@@ -57,10 +59,11 @@ function EmailCard() {
 
       <div className="flex shrink-0 flex-wrap gap-2">
         <Button size="lg" asChild>
-          <a href={mailtoWithSubject(t.contact.emailSubject)}>
-            <Mail data-icon="inline-start" aria-hidden="true" />
+          {/* To the form, like the button of the same name in the header. The address itself opens the mail app. */}
+          <Link prefetch href={routes.contact().url}>
             {t.contact.getInTouch}
-          </a>
+            <ArrowRight data-icon="inline-end" aria-hidden="true" />
+          </Link>
         </Button>
         <Button size="lg" variant="outline" type="button" onClick={() => copy(EMAIL, t.contact.copyError)}>
           {copied ? (
