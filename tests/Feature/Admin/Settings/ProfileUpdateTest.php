@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use App\Mail\EmailAddressChanged;
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 
 test('profile page is displayed', function (): void {
     $user = User::factory()->create();
@@ -108,7 +110,8 @@ test("a mail that can't be sent doesn't undo the new address", function (): void
             'email' => 'new@example.com',
             'current_password' => 'password',
         ])
-        ->assertRedirect(route('admin.profile.edit'));
+        ->assertRedirect(route('admin.profile.edit'))
+        ->assertInertiaFlash('toast.type', 'warning');
 
     expect($user->fresh()->email)->toBe('new@example.com');
 });
@@ -180,4 +183,16 @@ test('correct password must be provided to delete account', function (): void {
         ->assertRedirect(route('admin.profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('the new address gets a link to verify it', function (): void {
+    Notification::fake();
+    $user = User::factory()->create();
+    $save = fn (string $email) => $this->actingAs($user)->patch(route('admin.profile.update'), ['name' => 'Ada', 'email' => $email, 'current_password' => 'password']);
+
+    $save($user->email);
+    Notification::assertNothingSent();
+
+    $save('new@example.com')->assertInertiaFlash('toast.type', 'success');
+    Notification::assertSentTo($user, VerifyEmail::class);
 });

@@ -15,6 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -34,7 +35,8 @@ final class ProfileController extends Controller
     /**
      * Update the user's profile information. Another email address is another way into the
      * account (password resets go there), so it takes the password (ProfileUpdateRequest), and
-     * the old address is told.
+     * the old address is told. The new one gets a link to verify it: Until then, only this page
+     * of the admin opens.
      */
     public function update(ProfileUpdateRequest $request, #[CurrentUser] User $user): RedirectResponse
     {
@@ -48,12 +50,22 @@ final class ProfileController extends Controller
 
         $user->save();
 
+        $toast = ['type' => 'success', 'message' => __('Profile updated.')];
+
         if ($emailChanged) {
-            // The address is saved by now, whether this gets through or not.
-            rescue(fn () => Mail::to($previous)->send(new EmailAddressChanged($user->email)));
+            // The address is saved by now, whether these get through or not. The page waits only for
+            // the one it tells about.
+            defer(fn () => Mail::to($previous)->send(new EmailAddressChanged($user->email)));
+
+            try {
+                $user->sendEmailVerificationNotification();
+                $toast['message'] = __('Profile updated. Open the link in the email to your new address to verify it.');
+            } catch (ValidationException) {
+                $toast = ['type' => 'warning', 'message' => __("Profile updated, but the email to verify your new address couldn't be sent. Send it again from this page.")];
+            }
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
+        Inertia::flash('toast', $toast);
 
         return to_route('admin.profile.edit');
     }

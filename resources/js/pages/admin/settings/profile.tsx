@@ -91,7 +91,8 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                   />
 
                   <p id="current-password-hint" className="text-muted-foreground text-xs">
-                    Another email address takes your password. The old address gets an email about it.
+                    Another email address takes your password. The old address gets an email about it, and the new one a
+                    link to verify it. Until you open that, the rest of the admin stays closed.
                   </p>
                   <InputError message={errors.current_password} />
                 </div>

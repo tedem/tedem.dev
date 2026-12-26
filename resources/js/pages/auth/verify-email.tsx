@@ -14,7 +14,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
 
       {status === 'verification-link-sent' && (
         <div className="text-center text-sm font-medium text-green-600">
-          A new verification link has been sent to the email address you provided during registration.
+          A new verification link has been sent to your email address.
         </div>
       )}
 
@@ -39,5 +39,5 @@ export default function VerifyEmail({ status }: { status?: string }) {
 
 VerifyEmail.layout = {
   title: 'Email verification',
-  description: 'Please verify your email address by clicking on the link we just emailed to you.',
+  description: "Open the link in the verification email. If it hasn't arrived, send it again.",
 };
