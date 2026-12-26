@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\RunsDeploySteps;
+use Dotenv\Dotenv;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -27,15 +28,23 @@ final class DeployInstallCommand extends Command
             return self::FAILURE;
         }
 
-        if (! file_exists(base_path('.env'))) {
+        if (! file_exists(app()->environmentFilePath())) {
             $this->components->error('No .env file. Copy deploy/.env.production.example to .env and fill it in first.');
 
             return self::FAILURE;
         }
 
         try {
-            if (blank(config('app.key'))) {
+            // First: A config cached earlier may hold another key than .env, or none.
+            $this->step('Clearing cached config', ['php', 'artisan', 'config:clear']);
+
+            if (! $this->hasAppKey()) {
                 $this->step('Generating the application key', ['php', 'artisan', 'key:generate', '--force']);
+
+                // It ends without an error when it finds no line to fill in.
+                if (! $this->hasAppKey()) {
+                    throw new RuntimeException('No APP_KEY line in .env: Add "APP_KEY=" to it and run this again.');
+                }
             }
 
             $this->step('Linking public storage', ['php', 'artisan', 'storage:link']);
@@ -50,5 +59,15 @@ final class DeployInstallCommand extends Command
         $this->components->success('Installed. Later versions go out with deploy:update.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Asks the file and not the config, which has what was in it when this command started.
+     *
+     * @phpstan-impure A step may have written the key since the last call.
+     */
+    private function hasAppKey(): bool
+    {
+        return filled(Dotenv::parse((string) file_get_contents(app()->environmentFilePath()))['APP_KEY'] ?? null);
     }
 }

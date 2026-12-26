@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 
 /*
@@ -18,6 +19,21 @@ use Illuminate\Support\Facades\Process;
 beforeEach(function (): void {
     Process::preventStrayProcesses();
 });
+
+afterEach(function (): void {
+    File::deleteDirectory(storage_path('framework/testing/deploy'));
+});
+
+/** Has the app read its .env from a folder of the tests, and returns the file's path. */
+function useEnvironmentFile(string $content): string
+{
+    $folder = storage_path('framework/testing/deploy');
+    File::ensureDirectoryExists($folder);
+    File::put($folder.'/.env', $content);
+    app()->useEnvironmentPath($folder)->loadEnvironmentFrom('.env');
+
+    return $folder.'/.env';
+}
 
 /**
  * Fakes every process and records each command line ("npm run build:ssr") in order. The
@@ -116,9 +132,11 @@ test('another branch can be deployed', function (): void {
         ->toContain('git reset --hard origin/release');
 });
 
-test('install links storage, builds, and migrates without generating a key that exists', function (): void {
+test('install links storage and builds without generating a key that exists', function (): void {
     fakeProcesses();
-    config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
+    // What an earlier try cached doesn't count.
+    config(['app.key' => '']);
+    useEnvironmentFile("APP_NAME=tedem\nAPP_KEY=base64:abc=\n");
 
     $this->artisan('deploy:install')->assertSuccessful();
 
@@ -143,12 +161,31 @@ test("a deploy leaves the app's own cache alone", function (): void {
 });
 
 test('install generates the app key when there is none', function (): void {
-    fakeProcesses();
-    config(['app.key' => '']);
+    $file = useEnvironmentFile("APP_KEY=\n");
+    $inherited = [];
+    Process::fake(function (PendingProcess $process) use ($file, &$inherited) {
+        $inherited[] = $process->environment['APP_KEY'] ?? 'inherited';
+
+        if (in_array('key:generate', (array) $process->command, true)) {
+            File::put($file, "APP_KEY=base64:abc=\n");
+        }
+
+        return Process::result();
+    });
 
     $this->artisan('deploy:install')->assertSuccessful();
 
-    expect(ranCommands()[0])->toBe('php artisan key:generate --force');
+    // None of them gets the empty key this process started with.
+    expect(array_unique($inherited))->toBe([false]);
+});
+
+test('install stops when .env has no line for the key', function (): void {
+    fakeProcesses();
+    useEnvironmentFile("APP_NAME=tedem\n");
+
+    $this->artisan('deploy:install')->expectsOutputToContain('No APP_KEY line in .env')->assertFailed();
+
+    expect(ranCommands())->not->toContain('npm run build:ssr');
 });
 
 test('deploy commands refuse to run on a development machine', function (string $command): void {

@@ -72,6 +72,9 @@ trait RunsDeploySteps
         $this->components->info($title);
 
         $result = Process::path(base_path())
+            // A process inherits what this one read from .env, and that wins over the file. Before
+            // the first key is made that's an empty one, which `optimize` would then cache.
+            ->env(['APP_KEY' => false])
             ->timeout(self::STEP_TIMEOUT)
             ->run($command, function (string $type, string $output): void {
                 $this->output->write($output);
