@@ -411,7 +411,7 @@ const tr: Messages = {
     activity: {
       eyebrow: 'GitHub',
       title: 'Son bir yılda yazdığım kod.',
-      description: 'Her kare bir gün: ne kadar koyuysa o gün o kadar çok katkı.',
+      description: 'Her kare bir gün: Ne kadar belirginse o gün o kadar çok katkı var.',
     },
   },
 

@@ -420,7 +420,7 @@ const en = {
     activity: {
       eyebrow: 'GitHub',
       title: 'The code I wrote in the last year.',
-      description: 'Each square is a day: The darker it is, the more I contributed that day.',
+      description: 'Each square is a day: The more it stands out, the more I contributed that day.',
     },
   },
 
