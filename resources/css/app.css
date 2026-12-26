@@ -973,6 +973,52 @@ html.dark:has(.admin-root) {
 }
 
 /*
+ * With forced colors, such as Windows' contrast themes, the browser leaves out shadows and
+ * backgrounds, and with them the rings and fills that show the focus and what is selected. Both are
+ * outlines here, one outside and one inside, so an element can have the two at once.
+ */
+@media (forced-colors: active) {
+  :is(
+    :is(a, button)[aria-current]:not([aria-current='false']),
+    [aria-pressed='true'],
+    [data-state='active'],
+    [data-state='on'],
+    .sr-only:checked + *
+  ) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  :is(
+    :focus-visible,
+    .sr-only:focus-visible + *,
+    .split-range:focus-visible + * > span,
+    [data-slot='otp-field-slot'][data-active='true']
+  ) {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+
+    /* Those that fill a box which cuts off what is around them. */
+    &[class*='ring-inset'] {
+      outline-offset: -3px;
+    }
+
+    &:is([aria-current], [aria-pressed='true'], [data-state='active'], [data-state='on'], .sr-only:checked + *) {
+      outline: 8px double Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  :is(main, section)[tabindex='-1']:focus-visible {
+    outline: none;
+  }
+
+  [data-slot='switch-thumb'] {
+    background-color: ButtonText;
+  }
+}
+
+/*
  * While the post editor's floating Save bar shows (post-form.tsx, below xl), the page keeps
  * its height free: The line being typed and a focused field stop above it, and so do toasts.
  */

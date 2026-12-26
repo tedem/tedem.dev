@@ -223,6 +223,7 @@ function PostRow({ post, query }: { post: PostListItem; query: string }) {
         className={cn(
           'group hover:bg-foreground/[0.03] px-gutter grid grid-cols-1 gap-x-8 gap-y-1 py-4 transition-colors md:grid-cols-[9rem_minmax(0,1fr)_8rem_4rem_1rem] md:items-center md:px-8',
           focusRing,
+          'focus-visible:ring-offset-0 focus-visible:ring-inset',
         )}
       >
         <span className={detail}>

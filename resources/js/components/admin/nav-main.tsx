@@ -23,7 +23,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
                 // The badge is hidden in the collapsed (icon) sidebar, so the tooltip carries the count.
                 tooltip={{ children: badge ? `${item.title} (${badge.count} ${badge.label})` : item.title }}
               >
-                <Link href={item.href} prefetch>
+                <Link href={item.href} prefetch aria-current={active ? 'page' : undefined}>
                   {item.icon && <item.icon />}
                   <span>{item.title}</span>
                   {badge && <span className="sr-only">{`(${badge.count} ${badge.label})`}</span>}
