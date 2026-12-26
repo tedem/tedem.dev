@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\Locale;
 use App\Markdown\MarkdownRenderer;
 
 /*
@@ -63,4 +64,11 @@ test('a top heading is one step lower, as the title is the only h1', function ()
         ->toContain('<h2 id="alt-başlık">')
         ->toContain('href="#kurulum" class="heading-permalink"')
         ->not->toContain('<h1');
+});
+
+test("the link on a heading is named in the post's language", function (): void {
+    $renderer = new MarkdownRenderer;
+
+    expect($renderer->render('## A', Locale::Turkish))->toContain('title="Bu bölümün bağlantısı"')
+        ->and($renderer->render('## A'))->toContain('title="Link to this section"');
 });

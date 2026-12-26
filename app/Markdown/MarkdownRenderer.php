@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Markdown;
 
+use App\Enums\Locale;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
@@ -37,7 +38,7 @@ final class MarkdownRenderer
      * Part of the cache key for rendered posts (Post::html()): Bump it when the HTML this
      * class produces changes, so cached posts are rendered again.
      */
-    public const int VERSION = 5;
+    public const int VERSION = 6;
 
     /**
      * IDs that the post page itself uses: A heading "Comments" gets "comments-1". Those of the
@@ -48,24 +49,30 @@ final class MarkdownRenderer
         'post-title', 'rail-reading', 'sidebar-author', 'sidebar-outline', 'sidebar-share', 'sidebar-subscribe', 'top',
     ];
 
-    private ?MarkdownConverter $converter = null;
+    /** The tooltip of the "#" link on a heading. */
+    private const array PERMALINK_TITLES = ['tr' => 'Bu bölümün bağlantısı', 'en' => 'Link to this section'];
+
+    /** @var array<string, MarkdownConverter> By language. */
+    private array $converters = [];
 
     /**
      * @param  list<non-empty-string>  $internalHosts  The site's own hosts: Links to them aren't external.
      */
     public function __construct(private readonly array $internalHosts = []) {}
 
-    public function render(string $markdown): string
+    /** The language is the post's; the editor's preview is in English, like the rest of the admin. */
+    public function render(string $markdown, Locale $language = Locale::English): string
     {
-        return $this->converter()->convert($markdown)->getContent();
+        return $this->converter($language)->convert($markdown)->getContent();
     }
 
-    private function converter(): MarkdownConverter
+    private function converter(Locale $language): MarkdownConverter
     {
-        if ($this->converter instanceof MarkdownConverter) {
-            return $this->converter;
-        }
+        return $this->converters[$language->value] ??= $this->newConverter($language);
+    }
 
+    private function newConverter(Locale $language): MarkdownConverter
+    {
         $environment = new Environment([
             'html_input' => 'allow',
             'allow_unsafe_links' => false,
@@ -99,7 +106,7 @@ final class MarkdownRenderer
                 'insert' => 'after',
                 // Drawn by app.css, so that it isn't copied along with the heading.
                 'symbol' => '',
-                'title' => 'Link to this section',
+                'title' => self::PERMALINK_TITLES[$language->value],
                 'min_heading_level' => 2,
             ],
         ]);
@@ -115,7 +122,7 @@ final class MarkdownRenderer
         // Light colors inline, dark colors as --phiki-dark-* variables that app.css switches to.
         $environment->addExtension(new PhikiExtension(['light' => Theme::GithubLightDefault, 'dark' => Theme::GithubDarkDefault]));
 
-        return $this->converter = new MarkdownConverter($environment);
+        return new MarkdownConverter($environment);
     }
 
     private function lowerTopHeadings(DocumentParsedEvent $event): void
