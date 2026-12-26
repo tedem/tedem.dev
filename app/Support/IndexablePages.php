@@ -33,7 +33,8 @@ final class IndexablePages
 
     /**
      * Every indexable route: the fixed pages plus the post pages, whose URLs the sitemap
-     * builds itself (one per published post).
+     * builds itself (one per published post), and the posts' share images, which their
+     * structured data offers to search engines.
      *
      * @return list<string>
      */
@@ -41,6 +42,6 @@ final class IndexablePages
     {
         $posts = array_map(fn (Locale $locale): string => $locale->route('posts.show'), Locale::cases());
 
-        return [...self::pages(), ...$posts];
+        return [...self::pages(), ...$posts, 'posts.image'];
     }
 }
