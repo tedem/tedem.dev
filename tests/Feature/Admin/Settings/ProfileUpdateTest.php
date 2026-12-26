@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Mail\EmailAddressChanged;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 
@@ -76,6 +77,41 @@ test('another email address takes the password', function (?string $password): v
     expect($user->fresh()->email)->toBe($user->email);
     Mail::assertNothingOutgoing();
 })->with([null, 'wrong-password']);
+
+test('the old address is told about the new one', function (): void {
+    Mail::fake();
+    $user = User::factory()->create(['email' => 'old@example.com']);
+
+    $this->actingAs($user)->patch(route('admin.profile.update'), [
+        'name' => $user->name,
+        'email' => 'new@example.com',
+        'current_password' => 'password',
+    ]);
+
+    Mail::assertQueued(EmailAddressChanged::class, fn (EmailAddressChanged $mail): bool => $mail->hasTo('old@example.com')
+        && str_contains($mail->render(), 'new@example.com'));
+});
+
+test("a mail that can't be sent doesn't undo the new address", function (): void {
+    config([
+        'queue.default' => 'sync',
+        'mail.default' => 'smtp',
+        'mail.mailers.smtp.host' => '127.0.0.1',
+        'mail.mailers.smtp.port' => 1,
+        'mail.mailers.smtp.timeout' => 1,
+    ]);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patch(route('admin.profile.update'), [
+            'name' => $user->name,
+            'email' => 'new@example.com',
+            'current_password' => 'password',
+        ])
+        ->assertRedirect(route('admin.profile.edit'));
+
+    expect($user->fresh()->email)->toBe('new@example.com');
+});
 
 test('email must be unique regardless of case', function (): void {
     User::factory()->create(['email' => 'taken@example.com']);

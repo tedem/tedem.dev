@@ -90,7 +90,7 @@ export default function Profile({ mustVerifyEmail, status }: { mustVerifyEmail: 
                   />
 
                   <p id="current-password-hint" className="text-muted-foreground text-xs">
-                    Another email address takes your password.
+                    Another email address takes your password. The old address gets an email about it.
                   </p>
                   <InputError message={errors.current_password} />
                 </div>
