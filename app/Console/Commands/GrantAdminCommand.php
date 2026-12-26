@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 
 /**
  * Granting also marks the email address as verified: Whoever can run this on the server
@@ -23,7 +24,13 @@ final class GrantAdminCommand extends Command
     public function handle(): int
     {
         $email = (string) $this->argument('email');
-        $user = User::query()->where('email', $email)->first();
+        $address = Str::lower($email);
+
+        // Of two that differ only in case, the lowercase one is the account that can sign in.
+        $user = User::query()
+            ->whereRaw('lower(email) = ?', [$address])
+            ->orderByRaw('case when email = ? then 0 else 1 end', [$address])
+            ->first();
 
         if (! $user instanceof User) {
             $this->components->error("No account with the email [{$email}].");
@@ -36,7 +43,7 @@ final class GrantAdminCommand extends Command
 
         if ($user->is_admin && ! $user->hasVerifiedEmail()) {
             $user->markEmailAsVerified();
-            $this->components->info("Marked {$email} as verified.");
+            $this->components->info("Marked {$user->email} as verified.");
         }
 
         $this->components->success($user->is_admin
