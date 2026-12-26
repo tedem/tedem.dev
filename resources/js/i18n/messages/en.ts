@@ -781,6 +781,7 @@ const en = {
         topic: 'Pick a topic.',
         message: (min: number, max: number) =>
           `Your message needs ${min} to ${max.toLocaleString('en-US')} characters.`,
+        started: 'Finish the line you started.',
         throttled: 'That was a little fast. Could you try again a little later?',
         failed: (email: string) => `Your message couldn't be sent just now. Could you write to ${email} directly?`,
         /** No answer from the server, then one that wasn't expected. */

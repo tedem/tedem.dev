@@ -46,10 +46,25 @@ const MAX_LENGTH = 5000;
 /** Close to what the server accepts; it has the last word. */
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** Something was written, but not yet what the server takes. Empty fields wait for sending. */
-function isUnfinished(field: 'email' | 'message', value: string) {
+function isUnfinished(field: 'email' | 'message', value: string, starters: readonly Starter[]) {
   const text = value.trim();
 
-  return text !== '' && (field === 'email' ? !EMAIL_SHAPE.test(text) : text.length < MIN_LENGTH);
+  return (
+    text !== '' &&
+    (field === 'email' ? !EMAIL_SHAPE.test(text) : text.length < MIN_LENGTH || isOnlyStarted(text, starters))
+  );
+}
+
+type Starter = { line: string };
+
+/** Lines were begun with the buttons under the message, and nothing was added to them. */
+function isOnlyStarted(value: string, starters: readonly Starter[]) {
+  const lines = value.split('\n').map((line) => line.trim());
+
+  return (
+    lines.some((line) => line !== '') &&
+    lines.every((line) => line === '' || starters.some((starter) => starter.line.trim() === line))
+  );
 }
 
 /**
@@ -199,7 +214,12 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
     topic: form.errors.topic && copy.errors.topic,
     name: form.errors.name && copy.errors.name,
     email: form.errors.email || unfinished.email ? copy.errors.email : undefined,
-    message: form.errors.message || unfinished.message ? copy.errors.message(MIN_LENGTH, MAX_LENGTH) : undefined,
+    message:
+      form.errors.message || unfinished.message
+        ? isOnlyStarted(form.data.message, copy.starters)
+          ? copy.errors.started
+          : copy.errors.message(MIN_LENGTH, MAX_LENGTH)
+        : undefined,
     form: trouble
       ? trouble === 'unreachable'
         ? copy.errors.unreachable
@@ -216,7 +236,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
     topic !== '',
     name.trim() !== '',
     EMAIL_SHAPE.test(email.trim()),
-    text.trim().length >= MIN_LENGTH && text.length <= MAX_LENGTH,
+    text.trim().length >= MIN_LENGTH && text.length <= MAX_LENGTH && !isOnlyStarted(text, copy.starters),
   ];
   const left = done.filter((part) => !part).length;
   const ready = left === 0;
@@ -262,8 +282,32 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
     return false;
   };
 
+  /** Shows what's wrong in the fields and leads to the first of them. */
+  const refuse = () => {
+    setTrouble(null);
+    setUnfinished({
+      email: isUnfinished('email', email, copy.starters),
+      message: isUnfinished('message', text, copy.starters),
+    });
+    setRefusals((count) => count + 1);
+    // Once the errors are on the page: the first field that needs another look.
+    requestAnimationFrame(() =>
+      letter.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus({ preventScroll: false }),
+    );
+  };
+
   const send = () => {
     if (form.processing) return;
+
+    // The server can't tell a line that was only begun from a message, so it's refused here.
+    if (isOnlyStarted(text, copy.starters)) {
+      if (topic === '') form.setError('topic', 'required');
+      if (name.trim() === '') form.setError('name', 'required');
+      if (email.trim() === '') form.setError('email', 'required');
+      refuse();
+      return;
+    }
+
     form.post(routes.contactStore().url, {
       preserveScroll: true,
       onSuccess: () => {
@@ -274,15 +318,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
       },
       onNetworkError: () => fail('unreachable'),
       onHttpException: () => fail('unexpected'),
-      onError: () => {
-        setTrouble(null);
-        setUnfinished({ email: isUnfinished('email', email), message: isUnfinished('message', text) });
-        setRefusals((count) => count + 1);
-        // Once the errors are on the page: the first field that needs another look.
-        requestAnimationFrame(() =>
-          letter.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus({ preventScroll: false }),
-        );
-      },
+      onError: refuse,
     });
   };
 
@@ -295,14 +331,14 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
   const write = (field: 'topic' | 'name' | 'email' | 'message', value: string) => {
     form.setData(field, value);
     form.clearErrors(field);
-    if ((field === 'email' || field === 'message') && !isUnfinished(field, value)) {
+    if ((field === 'email' || field === 'message') && !isUnfinished(field, value, copy.starters)) {
       setUnfinished((fields) => ({ ...fields, [field]: false }));
     }
   };
 
   /** Looks at a field as the visitor leaves it, never while it's being typed. */
   const leave = (field: 'email' | 'message', value: string) => {
-    if (isUnfinished(field, value)) setUnfinished((fields) => ({ ...fields, [field]: true }));
+    if (isUnfinished(field, value, copy.starters)) setUnfinished((fields) => ({ ...fields, [field]: true }));
   };
 
   /** Starts a line of the message, for those who don't know where to begin. */

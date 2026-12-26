@@ -772,6 +772,7 @@ const tr: Messages = {
         topic: 'Bir konu seç.',
         message: (min: number, max: number) =>
           `Mesajın ${min} ile ${max.toLocaleString('tr-TR')} karakter arasında olmalı.`,
+        started: 'Başladığın cümleyi tamamla.',
         throttled: 'Biraz hızlı gittin. Bir süre sonra tekrar dener misin?',
         failed: (email: string) => `Mesajın şu an gönderilemedi. ${email} adresine doğrudan yazar mısın?`,
         /** No answer from the server, then one that wasn't expected. */
