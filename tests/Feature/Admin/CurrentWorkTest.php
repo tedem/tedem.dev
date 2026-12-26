@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\CurrentWork;
 use App\Models\User;
+use App\Support\EditVersion;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /*
@@ -38,6 +39,7 @@ test('saving replaces "Now" and trims it', function (): void {
 
     $this->actingAs($admin)
         ->put(route('admin.current-work.update'), [
+            'version' => CurrentWork::version(CurrentWork::current()),
             'title' => '  talep.app  ',
             'description_tr' => '  Talep yönetimi ',
             'description_en' => '',
@@ -46,7 +48,7 @@ test('saving replaces "Now" and trims it', function (): void {
         ->assertRedirect();
 
     $this->actingAs($admin)
-        ->put(route('admin.current-work.update'), ['title' => 'Settiny'])
+        ->put(route('admin.current-work.update'), ['title' => 'Settiny', 'version' => CurrentWork::version(CurrentWork::current())])
         ->assertRedirect();
 
     $work = CurrentWork::query()->sole();
@@ -59,6 +61,7 @@ test('saving replaces "Now" and trims it', function (): void {
 test('the first save trims and keeps empty fields empty', function (): void {
     $this->actingAs(User::factory()->admin()->create())
         ->put(route('admin.current-work.update'), [
+            'version' => CurrentWork::version(CurrentWork::current()),
             'title' => '  talep.app  ',
             'description_tr' => '  Talep yönetimi ',
             'description_en' => '',
@@ -69,6 +72,19 @@ test('the first save trims and keeps empty fields empty', function (): void {
     expect($work->title)->toBe('talep.app')
         ->and($work->description_tr)->toBe('Talep yönetimi')
         ->and($work->description_en)->toBeNull();
+});
+
+test('"Now" saved over a newer version is refused, unless it\'s meant', function (): void {
+    $this->actingAs(User::factory()->admin()->create());
+    $save = fn (string $title, array $extra = []) => $this->put(route('admin.current-work.update'), ['title' => $title, 'version' => EditVersion::NONE, ...$extra]);
+
+    $save('From the phone')->assertSessionHasNoErrors();
+    $save('From the phone')->assertSessionHasNoErrors();
+    $save('From the desk')->assertSessionHasErrors('version');
+    expect(CurrentWork::current()?->title)->toBe('From the phone');
+
+    $save('From the desk', ['overwrite' => '1'])->assertSessionHasNoErrors();
+    expect(CurrentWork::current()?->title)->toBe('From the desk');
 });
 
 test('"Now" needs a title and an HTTPS link', function (array $data, string $field): void {

@@ -8,10 +8,12 @@ use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PostRequest;
 use App\Models\Post;
+use App\Support\EditVersion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -84,6 +86,7 @@ final class PostController extends Controller
                 // The value a datetime-local input expects, in the app's time zone.
                 'publishedAt' => $post->published_at?->setTimezone(config('app.timezone'))->format('Y-m-d\TH:i'),
                 'status' => $this->status($post),
+                'version' => $post->editVersion(),
                 'url' => $post->isPublished() ? $post->url() : null,
             ],
         ]);
@@ -91,7 +94,18 @@ final class PostController extends Controller
 
     public function update(PostRequest $request, Post $post): RedirectResponse
     {
-        $post->update($request->validated());
+        DB::transaction(function () use ($request, $post): void {
+            // Locked, so the second of two saves at the same moment sees the first.
+            $current = Post::query()->lockForUpdate()->findOrFail($post->id);
+
+            $current->fill($request->validated());
+
+            if ($current->isDirty()) {
+                EditVersion::check($request, $current->editVersion());
+            }
+
+            $current->save();
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Post saved.')]);
 

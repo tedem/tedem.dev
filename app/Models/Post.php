@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\Locale;
 use App\Markdown\MarkdownRenderer;
+use App\Support\EditVersion;
 use Carbon\CarbonImmutable;
 use Database\Factories\PostFactory;
 use Dom\HTMLDocument;
@@ -83,6 +84,12 @@ final class Post extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class);
+    }
+
+    /** What the editor was opened with, for EditVersion. */
+    public function editVersion(): string
+    {
+        return EditVersion::of($this, ['locale', 'title', 'slug', 'description', 'body', 'published_at']);
     }
 
     public function isPublished(): bool

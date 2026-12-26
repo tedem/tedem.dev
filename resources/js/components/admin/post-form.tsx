@@ -230,7 +230,7 @@ function useAutoGrow(textarea: RefObject<HTMLTextAreaElement | null>, value: str
  * Keeps unsaved text on this device (lib/post-draft.ts) a moment after each change and as the
  * page goes away, and drops it once it's saved or taken back. Returns a way to drop it early.
  */
-function useKeptDraft(id: number | undefined, fields: PostFields, dirty: boolean) {
+function useKeptDraft(id: number | undefined, fields: PostFields, version: string | null, dirty: boolean) {
   /** Writes what isn't kept yet. */
   const pending = useRef<(() => void) | null>(null);
   /** Whether a kept draft would be this form's; one from before may still wait for an answer. */
@@ -247,13 +247,13 @@ function useKeptDraft(id: number | undefined, fields: PostFields, dirty: boolean
     own.current = true;
     const keep = () => {
       pending.current = null;
-      keepDraft(id, { fields, keptAt: Date.now() });
+      keepDraft(id, { fields, version, keptAt: Date.now() });
     };
     pending.current = keep;
     const timer = setTimeout(keep, 500);
 
     return () => clearTimeout(timer);
-  }, [id, fields, dirty]);
+  }, [id, fields, version, dirty]);
 
   // Another tab with the same post dropped the draft as it saved, but it's this text's too now.
   useEffect(() => {
@@ -261,13 +261,13 @@ function useKeptDraft(id: number | undefined, fields: PostFields, dirty: boolean
 
     const keepAgain = (event: StorageEvent) => {
       if (event.key === draftKey(id) && event.newValue === null) {
-        keepDraft(id, { fields, keptAt: Date.now() });
+        keepDraft(id, { fields, version, keptAt: Date.now() });
       }
     };
     window.addEventListener('storage', keepAgain);
 
     return () => window.removeEventListener('storage', keepAgain);
-  }, [id, fields, dirty]);
+  }, [id, fields, version, dirty]);
 
   useEffect(() => {
     const flush = () => pending.current?.();
@@ -627,15 +627,19 @@ export default function PostForm({ post }: { post?: EditablePost }) {
   const [fields, setFields] = useState(() => fieldsOf(post));
   /** What the server has, as far as this form knows. */
   const [saved, setSaved] = useState(fields);
+  /** The post as this text knows it; the server refuses a save over a newer one. */
+  const [version, setVersion] = useState(post?.version ?? null);
   /** Text kept from last time, until it's restored or discarded. */
   const [draft, setDraft] = useState<PostDraft | null>(null);
+  const [conflict, setConflict] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   const sent = useRef(fields);
+  const overwrite = useRef(false);
 
   const { title, slug, description, body, publishedAt, locale } = fields;
   const set = (change: Partial<PostFields>) => setFields((current) => ({ ...current, ...change }));
   const dirty = !sameFields(fields, saved);
-  const discard = useKeptDraft(post?.id, fields, dirty);
+  const discard = useKeptDraft(post?.id, fields, version, dirty);
 
   // After the first render, which the server draws too and knows no draft.
   useEffect(() => {
@@ -679,10 +683,11 @@ export default function PostForm({ post }: { post?: EditablePost }) {
     // A new post goes on in the editor of its own page.
     if (!post) return discard();
 
-    const { slug: given } = page.props.post as EditablePost;
+    const { slug: given, version: current } = page.props.post as EditablePost;
     // An empty slug came back filled in.
     setFields((now) => (now.slug === sent.current.slug ? { ...now, slug: given } : now));
     setSaved({ ...sent.current, slug: given });
+    setVersion(current);
   };
 
   return (
@@ -690,12 +695,14 @@ export default function PostForm({ post }: { post?: EditablePost }) {
       {...action}
       // Signed out, the server says so instead of leading away from here (bootstrap/app.php).
       headers={{ 'X-Stay-On-Page': 'true' }}
+      transform={(data) => ({ ...data, version, overwrite: overwrite.current })}
       options={{ preserveScroll: true }}
       onStart={() => {
         sent.current = fields;
         setFailure(null);
       }}
       onSuccess={onSaved}
+      onError={(errors) => setConflict('version' in errors)}
       // False keeps Inertia from showing the answer in place of the editor.
       onHttpException={({ status }) => {
         setFailure(failureFor(status));
@@ -705,15 +712,16 @@ export default function PostForm({ post }: { post?: EditablePost }) {
         setFailure('unreachable');
         return false;
       }}
+      onFinish={() => (overwrite.current = false)}
       className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8"
     >
-      {({ processing, errors }) => {
+      {({ processing, errors, submit }) => {
         // The first save leads to another page, where nothing typed meanwhile would arrive.
         const readOnly = !post && processing;
         const trouble = failure ? (
           <FailureText failure={failure} />
         ) : (
-          Object.keys(errors).length > 0 && 'Not saved. Check the marked fields.'
+          (errors.version ?? (Object.keys(errors).length > 0 && 'Not saved. Check the marked fields.'))
         );
 
         return (
@@ -726,6 +734,7 @@ export default function PostForm({ post }: { post?: EditablePost }) {
               onOpenChange={() => {
                 if (!draft) return;
                 setFields(draft.fields);
+                setVersion(draft.version);
                 setDraft(null);
               }}
               title="Restore your unsaved text?"
@@ -735,6 +744,25 @@ export default function PostForm({ post }: { post?: EditablePost }) {
               onConfirm={() => {
                 dropDraft(post?.id);
                 setDraft(null);
+              }}
+            />
+
+            <ConfirmDialog
+              open={conflict}
+              onOpenChange={setConflict}
+              title="Replace the newer version?"
+              description={
+                <>
+                  <p>This post was saved in another tab or on another device after you opened it here.</p>
+                  <p>Replacing it with your text loses what was changed there. {saving.effect}</p>
+                </>
+              }
+              confirmLabel="Replace it"
+              cancelLabel="Keep editing"
+              onConfirm={() => {
+                setConflict(false);
+                overwrite.current = true;
+                submit();
               }}
             />
 

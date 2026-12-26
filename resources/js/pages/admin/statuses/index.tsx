@@ -51,6 +51,10 @@ function CurrentWorkForm({
   currentWork: AdminCurrentWork | null;
   limits: { title: number; description: number };
 }) {
+  // Counts this page's own saves and clearings: Each starts the form over with what is saved. A
+  // change from somewhere else doesn't, or it would take along what is being written here.
+  const [round, setRound] = useState(0);
+
   return (
     <section className="card p-gutter flex max-w-2xl flex-col gap-6">
       <div className="flex items-start justify-between gap-4">
@@ -76,6 +80,7 @@ function CurrentWorkForm({
             title={`Clear "${currentWork.title}"?`}
             description="The card leaves the welcome pages at once, and its texts are deleted for good. This can't be undone."
             confirmLabel="Clear Now"
+            onDeleted={() => setRound((count) => count + 1)}
             trigger={
               <Button type="button" variant="ghost" size="sm">
                 <Eraser data-icon="inline-start" aria-hidden="true" />
@@ -86,69 +91,95 @@ function CurrentWorkForm({
         )}
       </div>
 
-      {/* Keyed on the saved version so clearing empties the fields. */}
-      <Form
-        key={currentWork?.updatedAt ?? 'empty'}
-        {...updateCurrentWork.form()}
-        options={{ preserveScroll: true }}
-        className="flex flex-col gap-6"
-      >
-        {({ processing, errors }) => (
-          <>
-            <div className="grid gap-2">
-              <Label htmlFor="now-title">Project</Label>
-              <Input
-                id="now-title"
-                name="title"
-                required
-                maxLength={limits.title}
-                defaultValue={currentWork?.title ?? ''}
-                placeholder="talep.app"
-              />
-              <InputError message={errors.title} />
-            </div>
-            <div className="grid gap-6 sm:grid-cols-2">
-              <div className="grid gap-2">
-                <Label htmlFor="now-description-tr">Description (Turkish)</Label>
-                <Textarea
-                  id="now-description-tr"
-                  name="description_tr"
-                  rows={2}
-                  maxLength={limits.description}
-                  defaultValue={currentWork?.descriptionTr ?? ''}
-                  className="resize-none"
-                />
-                <InputError message={errors.description_tr} />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="now-description-en">Description (English)</Label>
-                <Textarea
-                  id="now-description-en"
-                  name="description_en"
-                  rows={2}
-                  maxLength={limits.description}
-                  defaultValue={currentWork?.descriptionEn ?? ''}
-                  className="resize-none"
-                />
-                <InputError message={errors.description_en} />
-              </div>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="now-url">Link (optional)</Label>
-              <Input id="now-url" name="url" type="url" defaultValue={currentWork?.url ?? ''} placeholder="https://" />
-              <InputError message={errors.url} />
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <p className="text-muted-foreground text-xs">One description fills in for the other when it's empty.</p>
-              <Button type="submit" disabled={processing}>
-                <Save data-icon="inline-start" aria-hidden="true" />
-                Save
-              </Button>
-            </div>
-          </>
-        )}
-      </Form>
+      <CurrentWorkFields
+        key={round}
+        currentWork={currentWork}
+        limits={limits}
+        onSaved={() => setRound((count) => count + 1)}
+      />
     </section>
+  );
+}
+
+function CurrentWorkFields({
+  currentWork: current,
+  limits,
+  onSaved,
+}: {
+  currentWork: AdminCurrentWork | null;
+  limits: { title: number; description: number };
+  onSaved: () => void;
+}) {
+  // As it was when the form opened: The server refuses a save over a newer one.
+  const [currentWork] = useState(current);
+
+  return (
+    <Form
+      {...updateCurrentWork.form()}
+      options={{ preserveScroll: true }}
+      onSuccess={onSaved}
+      className="flex flex-col gap-6"
+    >
+      {({ processing, errors }) => (
+        <>
+          {/* "none" is EditVersion::NONE. */}
+          <input type="hidden" name="version" value={currentWork?.version ?? 'none'} />
+          {/* Refused once for a newer version, a second try replaces it. */}
+          {errors.version && <input type="hidden" name="overwrite" value="1" />}
+          <div className="grid gap-2">
+            <Label htmlFor="now-title">Project</Label>
+            <Input
+              id="now-title"
+              name="title"
+              required
+              maxLength={limits.title}
+              defaultValue={currentWork?.title ?? ''}
+              placeholder="talep.app"
+            />
+            <InputError message={errors.title} />
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <Label htmlFor="now-description-tr">Description (Turkish)</Label>
+              <Textarea
+                id="now-description-tr"
+                name="description_tr"
+                rows={2}
+                maxLength={limits.description}
+                defaultValue={currentWork?.descriptionTr ?? ''}
+                className="resize-none"
+              />
+              <InputError message={errors.description_tr} />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="now-description-en">Description (English)</Label>
+              <Textarea
+                id="now-description-en"
+                name="description_en"
+                rows={2}
+                maxLength={limits.description}
+                defaultValue={currentWork?.descriptionEn ?? ''}
+                className="resize-none"
+              />
+              <InputError message={errors.description_en} />
+            </div>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="now-url">Link (optional)</Label>
+            <Input id="now-url" name="url" type="url" defaultValue={currentWork?.url ?? ''} placeholder="https://" />
+            <InputError message={errors.url} />
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-muted-foreground text-xs">One description fills in for the other when it's empty.</p>
+            <Button type="submit" disabled={processing}>
+              <Save data-icon="inline-start" aria-hidden="true" />
+              {errors.version ? 'Replace the newer version' : 'Save'}
+            </Button>
+          </div>
+          <InputError message={errors.version} />
+        </>
+      )}
+    </Form>
   );
 }
 

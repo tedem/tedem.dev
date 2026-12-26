@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\Locale;
+use App\Support\EditVersion;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -37,6 +38,12 @@ final class CurrentWork extends Model
         return self::query()->latest('id')->first();
     }
 
+    /** What the edit form was opened with, for EditVersion; also when there is none. */
+    public static function version(?self $current): string
+    {
+        return EditVersion::of($current, ['title', 'description_tr', 'description_en', 'url']);
+    }
+
     /**
      * What a page in the given language shows; the Turkish description stands in for a
      * missing English one, and the other way round.
@@ -61,7 +68,7 @@ final class CurrentWork extends Model
     /**
      * What the admin edits.
      *
-     * @return array{title: string, descriptionTr: string|null, descriptionEn: string|null, url: string|null, updatedAt: string|null}
+     * @return array{title: string, descriptionTr: string|null, descriptionEn: string|null, url: string|null, updatedAt: string|null, version: string}
      */
     public function toAdmin(): array
     {
@@ -71,6 +78,7 @@ final class CurrentWork extends Model
             'descriptionEn' => $this->description_en,
             'url' => $this->url,
             'updatedAt' => $this->updated_at?->toIso8601String(),
+            'version' => self::version($this),
         ];
     }
 }

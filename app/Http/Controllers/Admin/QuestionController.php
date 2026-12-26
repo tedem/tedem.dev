@@ -56,6 +56,7 @@ final class QuestionController extends Controller
                 'createdAt' => $question->created_at?->toIso8601String(),
                 'answeredAt' => $question->answered_at?->toIso8601String(),
                 'url' => $question->url(),
+                'answerVersion' => $question->answerVersion(),
             ]),
             'pagination' => $this->pagination($questions),
             'filter' => $filter,
