@@ -44,6 +44,8 @@ type SchemaInput = {
   title: string;
   description: string;
   pageType: PageType;
+  /** Whether the page is about the owner: the home page and /contact, for example. */
+  aboutOwner?: boolean;
   /** Required for a BlogPosting. */
   article?: ArticleDates;
   /** The products a page lists (/projects): Each becomes a node, the page an ItemList of them. */
@@ -60,6 +62,7 @@ export function buildSchema({
   title,
   description,
   pageType,
+  aboutOwner = false,
   article,
   products = [],
 }: SchemaInput) {
@@ -99,8 +102,8 @@ export function buildSchema({
     description,
     inLanguage: language,
     isPartOf: { '@id': websiteId },
-    // A profile page is about the person; every other page only names them in `about`.
-    ...(pageType === 'ProfilePage' ? { mainEntity: { '@id': personId } } : { about: { '@id': personId } }),
+    ...(pageType === 'ProfilePage' ? { mainEntity: { '@id': personId } } : {}),
+    ...(aboutOwner ? { about: { '@id': personId } } : {}),
     // A post is an article in its own right: headline, dates, and author.
     ...(pageType === 'BlogPosting' && article
       ? {

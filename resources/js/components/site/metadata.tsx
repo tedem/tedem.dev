@@ -85,6 +85,7 @@ export default function Metadata({
     title: pageType === 'BlogPosting' && givenTitle ? givenTitle : fullTitle,
     description,
     pageType,
+    aboutOwner: pageType === 'ContactPage' || path === routes.home().url,
     article,
     products: products.map((product) => ({
       key: product.key,
