@@ -672,8 +672,10 @@ It:
 1. fetches `main` from GitHub (the site stays up if this fails)
 2. puts the site into maintenance mode (a static page, `resources/views/maintenance.blade.php`)
 3. checks out the new commit
-4. runs `composer install`, `npm ci`, the migrations, `optimize:clear` (which empties the
-   cache, the GitHub list among it), the client and SSR builds, and `optimize`
+4. runs `composer install`, `npm ci`, the migrations, `optimize:clear --except=cache` (what
+   the app itself cached stays, the GitHub list among it), `cache:prune-expired` (deletes the
+   form limits that are over, with their IP addresses, as the privacy policy says), the client
+   and SSR builds, and `optimize`
 5. restarts the SSR server and brings the site back up
 
 If a step after 2 fails, the site stays in maintenance mode instead of serving half-updated
@@ -727,8 +729,7 @@ server (`app/Support/GitHubRepositories.php`). Visitors' browsers never talk to 
 The list is cached: For an hour it's served as is, and after that it's still served while a
 new copy is fetched once the response has gone out, so visitors don't wait on GitHub. If
 GitHub can't be reached, the last list it returned is shown, and a warning goes to the log.
-Every `deploy:update` empties the cache, so the list is fetched again on the first visit
-after a deploy.
+A deploy leaves the list alone.
 
 Each repository comes with its social preview image (on GitHub: the repository's **Settings →
 General → Social preview**), copied to `storage/app/og/repositories/` when the list is

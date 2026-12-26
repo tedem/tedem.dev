@@ -91,15 +91,15 @@ final class Post extends Model
     }
 
     /**
-     * The body rendered to HTML. Cached per version of the post, since code highlighting
-     * makes rendering the slowest part of showing a post.
+     * The body rendered to HTML. Cached by its text, since code highlighting makes rendering
+     * the slowest part of showing a post. For a month, so that what an edit left behind goes
+     * too: Deploys delete only what has expired.
      */
     public function html(): string
     {
-        $version = $this->updated_at?->getTimestamp() ?? 0;
-
-        return Cache::rememberForever(
-            'posts.'.$this->id.'.html.'.MarkdownRenderer::VERSION.'.'.$version,
+        return Cache::remember(
+            'posts.'.$this->id.'.html.'.MarkdownRenderer::VERSION.'.'.hash('xxh128', $this->body),
+            now()->addDays(30),
             fn (): string => resolve(MarkdownRenderer::class)->render($this->body),
         );
     }
