@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import type { PostComment } from '@/types';
 import { useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, BadgeCheck, CornerDownRight, MessageSquare, Send } from 'lucide-react';
-import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { Fragment, type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 
 /*
  * Comments under a post: the approved ones (replies one level deep), then a form. New
@@ -146,12 +146,14 @@ function CommentItem({
   post,
   replyingTo,
   onReply,
+  onDraft,
 }: {
   comment: PostComment;
   post: PostRef;
   /** Id of the comment whose reply form is open, if any. */
   replyingTo?: number | null;
   onReply?: (id: number | null) => void;
+  onDraft?: (draft: Draft) => void;
 }) {
   const locale = useLocale();
   const t = useMessages();
@@ -211,7 +213,13 @@ function CommentItem({
           ))}
 
           {open && (
-            <CommentForm post={post} parent={comment} onCancel={() => onReply(null)} onSent={() => onReply(null)} />
+            <CommentForm
+              post={post}
+              parent={comment}
+              onDraft={onDraft}
+              onCancel={() => onReply(null)}
+              onSent={() => onReply(null)}
+            />
           )}
         </div>
       )}
@@ -233,7 +241,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
-function Sent({ action, onAction }: { action: string; onAction: () => void }) {
+function Sent({ action, onAction, note }: { action: string; onAction: () => void; note?: string }) {
   const t = useMessages();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -253,6 +261,7 @@ function Sent({ action, onAction }: { action: string; onAction: () => void }) {
         {t.comments.sent.title}
       </p>
       <p className="text-muted-foreground mt-2 text-sm leading-6">{t.comments.sent.text}</p>
+      {note && <p className="mt-4 max-w-prose text-sm leading-6">{note}</p>}
       <Button type="button" variant="outline" size="sm" onClick={onAction} className="mt-6">
         {action}
         <ArrowRight data-icon="inline-end" aria-hidden="true" />
@@ -261,10 +270,15 @@ function Sent({ action, onAction }: { action: string; onAction: () => void }) {
   );
 }
 
+/** What was written in a reply, for the form under the comments if there's nothing left to reply to. */
+type Draft = { author_name: string; author_email: string; body: string };
+
 function CommentForm({
   post,
   parent,
   restores = true,
+  orphan,
+  onDraft,
   onCancel,
   onSent,
 }: {
@@ -273,6 +287,10 @@ function CommentForm({
   parent?: PostComment;
   /** False when what the page brought back (use-early-form.ts) belongs to a reply. */
   restores?: boolean;
+  /** A reply whose comment is gone, to go on with here. */
+  orphan?: Draft | null;
+  /** Hears of every change. */
+  onDraft?: (draft: Draft) => void;
   onCancel?: () => void;
   onSent?: () => void;
 }) {
@@ -293,6 +311,7 @@ function CommentForm({
 
   // The server doesn't see the part after "#"; with it, each form on the page has its own action.
   const action = routes.comment(post).url + (parent ? `#comment-${parent.id}` : '');
+  const field = useRef<HTMLTextAreaElement>(null);
 
   const early = useEarlyForm(
     'comment',
@@ -309,6 +328,28 @@ function CommentForm({
     restores,
   );
   const [sent, setSent] = useState(early.sent !== null);
+
+  const { author_name, author_email, body } = form.data;
+  useEffect(() => {
+    onDraft?.({ author_name, author_email, body });
+  }, [onDraft, author_name, author_email, body]);
+
+  // Not over a comment that's on its way, nor in place of the thanks for it.
+  const waits = sent || form.processing;
+  const [taken, setTaken] = useState<Draft | null>(null);
+  useEffect(() => {
+    if (!orphan || waits || taken === orphan) return;
+    setTaken(orphan);
+    form.setData((data) => ({
+      ...data,
+      author_name: data.author_name || orphan.author_name,
+      author_email: data.author_email || orphan.author_email,
+      body: data.body.trim() === '' ? orphan.body : `${data.body.trimEnd()}\n\n${orphan.body}`,
+    }));
+    form.setError('parent_id', 'gone');
+    requestAnimationFrame(() => field.current?.focus());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each reply that lost its comment
+  }, [orphan, taken, waits]);
 
   // The server's messages aren't localized; every error is worded here instead.
   const errors = {
@@ -347,7 +388,11 @@ function CommentForm({
     return parent && onSent ? (
       <Sent action={t.comments.sent.close} onAction={onSent} />
     ) : (
-      <Sent action={t.comments.sent.again} onAction={() => setSent(false)} />
+      <Sent
+        action={t.comments.sent.again}
+        onAction={() => setSent(false)}
+        note={orphan && taken !== orphan ? t.comments.errors.parent : undefined}
+      />
     );
   }
 
@@ -441,6 +486,7 @@ function CommentForm({
           </span>
         </div>
         <Textarea
+          ref={field}
           id={`${id}-body`}
           name="body"
           required
@@ -498,7 +544,19 @@ export default function Comments({ comments, post }: { comments: PostComment[]; 
     hydrated ? null : (comments.find(({ id }) => String(id) === typed?.parent_id)?.id ?? null),
   );
   const [replyingTo, setReplyingTo] = useState(restored);
+  const draft = useRef<Draft | null>(null);
+  const [orphan, setOrphan] = useState<Draft | null>(null);
+  const keepDraft = useCallback((next: Draft) => {
+    draft.current = next;
+  }, []);
   const total = countAll(comments);
+
+  // The comment was deleted while the reply was being written, and its form went with it.
+  useEffect(() => {
+    if (replyingTo === null || comments.some(({ id }) => id === replyingTo)) return;
+    setReplyingTo(null);
+    if (draft.current?.body.trim()) setOrphan(draft.current);
+  }, [comments, replyingTo]);
 
   return (
     <section id="comments" aria-labelledby="comments-title" className="scroll-mt-24">
@@ -523,14 +581,20 @@ export default function Comments({ comments, post }: { comments: PostComment[]; 
         <ol className="divide-border border-border mt-8 divide-y border-y">
           {comments.map((comment) => (
             <li key={comment.id} className="py-8">
-              <CommentItem comment={comment} post={post} replyingTo={replyingTo} onReply={setReplyingTo} />
+              <CommentItem
+                comment={comment}
+                post={post}
+                replyingTo={replyingTo}
+                onReply={setReplyingTo}
+                onDraft={keepDraft}
+              />
             </li>
           ))}
         </ol>
       )}
 
       <div className="border-border bg-muted/40 p-gutter relative mt-12 rounded-xl border md:p-8 dark:bg-white/[0.02]">
-        <CommentForm post={post} restores={restored === null} />
+        <CommentForm post={post} restores={restored === null} orphan={orphan} />
       </div>
     </section>
   );

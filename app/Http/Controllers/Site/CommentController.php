@@ -49,29 +49,34 @@ final class CommentController extends Controller
         if ($request->filled(self::HONEYPOT)) {
             Log::warning('Comment dropped by the honeypot.', ['post' => $post->id, 'ip' => $request->ip()]);
 
-            return $this->thank($request, 'comment');
+            return $this->thank($request, 'comment', to: $post->url());
         }
 
-        $validated = $request->validate([
-            'author_name' => ['required', 'string', 'max:80'],
-            'author_email' => ['required', 'string', 'email', 'max:255'],
-            'body' => ['required', 'string', 'min:2', 'max:'.Comment::MAX_LENGTH],
-            // Replies go one level deep, to an approved comment on the same post.
-            'parent_id' => [
-                'nullable',
-                'integer',
-                Rule::exists('comments', 'id')
-                    ->where('post_id', $post->id)
-                    ->whereNull('parent_id')
-                    ->whereNotNull('approved_at'),
-            ],
-        ]);
+        try {
+            $validated = $request->validate([
+                'author_name' => ['required', 'string', 'max:80'],
+                'author_email' => ['required', 'string', 'email', 'max:255'],
+                'body' => ['required', 'string', 'min:2', 'max:'.Comment::MAX_LENGTH],
+                // Replies go one level deep, to an approved comment on the same post.
+                'parent_id' => [
+                    'nullable',
+                    'integer',
+                    Rule::exists('comments', 'id')
+                        ->where('post_id', $post->id)
+                        ->whereNull('parent_id')
+                        ->whereNotNull('approved_at'),
+                ],
+            ]);
 
-        $this->throttle($request);
+            $this->throttle($request);
+        } catch (ValidationException $validationException) {
+            // Not back(): On an address the post had before, a redirect would follow and lose the errors.
+            throw $validationException->redirectTo($post->url());
+        }
 
         $post->comments()->create($validated);
 
-        return $this->thank($request, 'comment');
+        return $this->thank($request, 'comment', to: $post->url());
     }
 
     /**

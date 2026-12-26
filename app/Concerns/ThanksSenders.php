@@ -20,8 +20,9 @@ trait ThanksSenders
     /**
      * @param  string  $form  the form's name in use-early-form.ts
      * @param  list<string>  $fields  what the thanks mention
+     * @param  string|null  $to  where the form is, when that isn't simply the page before
      */
-    private function thank(Request $request, string $form, array $fields = []): RedirectResponse
+    private function thank(Request $request, string $form, array $fields = [], ?string $to = null): RedirectResponse
     {
         // From the request, as a bot is thanked too, whatever it sent.
         $mentioned = FormInput::texts($request->only($fields));
@@ -31,6 +32,6 @@ trait ThanksSenders
             'form' => $form,
         ]);
 
-        return back();
+        return $to === null ? back() : redirect()->to($to);
     }
 }

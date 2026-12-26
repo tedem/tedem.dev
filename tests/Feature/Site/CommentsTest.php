@@ -40,6 +40,20 @@ test('a new comment waits for approval', function (): void {
         ->and($comment->isFromOwner())->toBeFalse();
 });
 
+test('the answer leads to where the post is now, so a refusal is not lost', function (): void {
+    $post = Post::factory()->create(['slug' => 'before']);
+    $before = $post->url();
+    $action = commentUrl($post);
+    $post->update(['slug' => 'after']);
+
+    $this->from($before)->post($action, validComment(['body' => '']))
+        ->assertRedirect($post->url())
+        ->assertSessionHasErrors('body');
+    $this->from($before)->post($action, validComment())
+        ->assertRedirect($post->url())
+        ->assertSessionHasNoErrors();
+});
+
 test('a refused reply comes back with the comment it was for', function (): void {
     $comment = Comment::factory()->create();
 

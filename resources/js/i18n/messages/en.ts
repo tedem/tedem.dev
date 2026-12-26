@@ -697,7 +697,8 @@ const en = {
       name: 'Enter your name (up to 80 characters).',
       email: 'Enter a valid email address.',
       body: (max: number) => `Write a comment of 2 to ${max.toLocaleString('en-US')} characters.`,
-      parent: 'That comment can no longer be replied to.',
+      parent:
+        'The comment you replied to is no longer here. What you wrote is still in the form; you can send it as a comment of its own.',
       throttled: "That's a lot of comments in a short time. Please try again a little later.",
       unreachable: "The site couldn't be reached. What you wrote is still here; check your connection and try again.",
       unexpected: "Your comment couldn't be sent. What you wrote is still here; try again in a little while.",

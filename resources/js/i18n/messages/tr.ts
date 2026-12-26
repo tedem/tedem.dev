@@ -688,7 +688,8 @@ const tr: Messages = {
       name: 'Adını yaz (en fazla 80 karakter).',
       email: 'Geçerli bir e-posta adresi yaz.',
       body: (max: number) => `2 ile ${max.toLocaleString('tr-TR')} karakter arasında bir yorum yaz.`,
-      parent: 'Bu yoruma artık yanıt verilemiyor.',
+      parent:
+        'Yanıtladığın yorum artık burada değil. Yazdıkların duruyor; istersen ayrı bir yorum olarak gönderebilirsin.',
       throttled: 'Biraz hızlı gittin. Bir süre sonra tekrar dener misin?',
       unreachable: 'Siteye ulaşılamadı. Yazdıkların duruyor; bağlantını kontrol edip tekrar dene.',
       unexpected: 'Yorumun gönderilemedi. Yazdıkların duruyor; biraz sonra tekrar dene.',
