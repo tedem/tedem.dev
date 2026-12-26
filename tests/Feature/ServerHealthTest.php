@@ -6,8 +6,11 @@ use App\Support\ServerCertificate;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Ssr\SsrErrorType;
 use Inertia\Ssr\SsrRenderFailed;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
+use Symfony\Component\Mailer\Transport\Smtp\Stream\SocketStream;
 
 /**
  * A server on this machine that shows a certificate for tedem.dev, valid for the given number of
@@ -94,4 +97,13 @@ test('a page that is not rendered on the server is logged once', function (): vo
 
 test('a page waits for the SSR server only briefly', function (): void {
     expect(config('inertia.ssr.timeout'))->toBeGreaterThan(0)->toBeLessThan(10);
+});
+
+test('sending an email gives up on a silent server long before nginx gives up on the page', function (): void {
+    $transport = Mail::mailer('smtp')->getSymfonyTransport();
+    assert($transport instanceof EsmtpTransport);
+    $stream = $transport->getStream();
+    assert($stream instanceof SocketStream);
+
+    expect($stream->getTimeout())->toBeLessThan(60 / 4);
 });
