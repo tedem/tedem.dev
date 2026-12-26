@@ -28,7 +28,12 @@ final class AnnounceReleaseController extends Controller
 
     public function __invoke(Project $project): RedirectResponse
     {
-        abort_unless(ProjectStage::current()[$project->value] === Stage::Live, 409);
+        // The page was open while the stage changed elsewhere.
+        if (ProjectStage::current()[$project->value] !== Stage::Live) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __("This project isn't out yet.")]);
+
+            return back();
+        }
 
         $sent = 0;
 

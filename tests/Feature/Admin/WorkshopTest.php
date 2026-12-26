@@ -82,7 +82,9 @@ test('a project that is not out cannot be announced', function (): void {
     Mail::fake();
     ReleaseSubscriber::factory()->create();
 
-    $this->actingAs(User::factory()->admin()->create())->post(route('admin.workshop.announce', 'verim'))->assertConflict();
+    $this->actingAs(User::factory()->admin()->create())->post(route('admin.workshop.announce', 'verim'))
+        ->assertRedirect()
+        ->assertInertiaFlash('toast.type', 'error');
 
     Mail::assertNothingOutgoing();
     expect(ReleaseSubscriber::query()->count())->toBe(1);
