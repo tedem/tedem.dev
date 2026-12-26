@@ -108,7 +108,10 @@
 @utility glass {
   background-color: color-mix(in oklab, var(--background) var(--glass-fill, 62%), transparent);
   border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  /* The first two are Tailwind's focus ring, which this would replace otherwise. */
   box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
     inset 0 1px 0 rgb(255 255 255 / 0.55),
     0 10px 30px -14px rgb(0 0 0 / 0.3);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -118,6 +121,8 @@
     background-color: color-mix(in oklab, var(--background) var(--glass-fill, 55%), transparent);
     border-color: rgb(255 255 255 / 0.12);
     box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
       inset 0 1px 0 rgb(255 255 255 / 0.12),
       0 10px 30px -10px rgb(0 0 0 / 0.65);
   }
@@ -427,14 +432,20 @@
   }
 
   & [data-slot='button'] {
-    box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.35);
+    box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      0 10px 24px -8px rgb(0 0 0 / 0.35);
   }
 
   @variant dark {
     --shelf: var(--background);
 
     & [data-slot='button'] {
-      box-shadow: 0 12px 28px -8px rgb(0 0 0 / 0.8);
+      box-shadow:
+        var(--tw-ring-offset-shadow, 0 0 #0000),
+        var(--tw-ring-shadow, 0 0 #0000),
+        0 12px 28px -8px rgb(0 0 0 / 0.8);
     }
   }
 
@@ -769,7 +780,19 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
+  }
+
+  /* The focus of whatever doesn't draw its own. */
+  :focus-visible {
+    outline-width: 2px;
+    outline-style: solid;
+    outline-offset: 2px;
+  }
+
+  /* Only a script puts the focus there, to go on from: a page's content, a section a link leads to. */
+  [tabindex='-1']:focus-visible {
+    outline: none;
   }
 
   body {
@@ -2092,6 +2115,8 @@ html.dark:has(.admin-root) {
 @utility letter-send {
   background: linear-gradient(100deg, var(--tint-deep), color-mix(in oklab, var(--tint-deep) 70%, var(--tint)));
   box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
     inset 0 1px 0 rgb(255 255 255 / 0.3),
     0 14px 34px -14px var(--tint);
 
@@ -2107,6 +2132,8 @@ html.dark:has(.admin-root) {
 
   &[data-ready] {
     box-shadow:
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
       inset 0 1px 0 rgb(255 255 255 / 0.35),
       0 0 0 4px color-mix(in oklab, var(--tint) 25%, transparent),
       0 18px 44px -10px var(--tint);

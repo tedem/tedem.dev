@@ -482,7 +482,7 @@ function BodyEditor({
       <div
         className={cn(
           'border-input bg-surface flex flex-col rounded-2xl border shadow-xs transition-[color,box-shadow]',
-          'has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-ring/50 has-[textarea:focus-visible]:ring-[3px]',
+          'has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-ring has-[textarea:focus-visible]:ring-2',
           error && 'border-destructive',
         )}
       >

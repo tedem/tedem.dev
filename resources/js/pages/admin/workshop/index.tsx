@@ -41,7 +41,7 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
 });
 
 const select =
-  'border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-3 pointer-coarse:text-base';
+  'border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-2 pointer-coarse:text-base';
 
 function ProjectRow({ project }: { project: AdminWorkshopProject }) {
   const { key, name, stage, subscribers } = project;
