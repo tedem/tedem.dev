@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -82,3 +84,34 @@ test('a missing post keeps the language of its route', function (): void {
         ->assertNotFound()
         ->assertInertia(fn (Assert $page): Assert => $page->where('locale', 'tr'));
 });
+
+/** Points the site to a database that isn't there, as in an outage. */
+function withoutDatabase(Closure $test): void
+{
+    $default = DB::getDefaultConnection();
+    config([
+        'app.debug' => false,
+        'database.connections.gone' => ['driver' => 'sqlite', 'database' => '/nowhere/database.sqlite', 'prefix' => ''],
+        'database.default' => 'gone',
+        'session.driver' => 'database',
+    ]);
+
+    try {
+        $test();
+    } finally {
+        // The test's own transaction is rolled back on the connection it began on.
+        config(['database.default' => $default]);
+    }
+}
+
+test('without a database, a page that needs none says so, and the log gets one error', function (string $url): void {
+    Exceptions::fake();
+
+    withoutDatabase(fn () => $this->get($url)
+        ->assertInternalServerError()
+        ->assertSee('Bir şeyler ters gitti.')
+        ->assertSee('Something went wrong.')
+        ->assertDontSee('SQLSTATE'));
+
+    Exceptions::assertReportedCount(1);
+})->with(['/', '/posts', '/en/missing-page']);

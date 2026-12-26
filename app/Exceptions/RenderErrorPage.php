@@ -8,6 +8,7 @@ use App\Enums\Locale;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use PDOException;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
@@ -15,6 +16,10 @@ use Throwable;
  * Renders 403, 404, 500, and 503 responses with the site's own error page instead of
  * Laravel's plain one. With APP_DEBUG on, server errors keep Laravel's debug screen so
  * the stack trace stays visible; JSON requests always keep their JSON body.
+ *
+ * The error page needs the database too (the signed-in user, the statuses). When that is what's
+ * broken, a page that needs nothing stands in: An exception from here would start the whole
+ * thing again in every middleware around the request, and end in a blank page.
  */
 final class RenderErrorPage
 {
@@ -30,6 +35,24 @@ final class RenderErrorPage
             return $response;
         }
 
+        try {
+            return $this->page($status, $request);
+        } catch (Throwable $throwable) {
+            if (config('app.debug')) {
+                throw $throwable;
+            }
+
+            // Once is enough: The database being down is in the log already when that led here.
+            if (! $throwable instanceof PDOException || ! $exception instanceof PDOException) {
+                report($throwable);
+            }
+
+            return response()->view('unavailable', status: max($status, 500));
+        }
+    }
+
+    private function page(int $status, Request $request): Response
+    {
         // Unknown URLs fail before any route middleware runs: SetLocale never set the
         // language, so it comes from the path (/en/... is English), and the shared props
         // (site name, app URL, time) that the layout and page need are added here. So is the
