@@ -897,6 +897,7 @@ const en = {
       cheer: {
         empty: 'Take your time.',
         started: 'Good start, keep going.',
+        email: 'All it needs now is a valid email address.',
         ready: 'Ready. You can send it just as it is.',
       },
       name: 'Your name (optional)',

@@ -156,7 +156,10 @@ export function AskForm({
   );
 
   const { body, name, email, is_private: isPrivate } = form.data;
-  const ready = body.trim().length >= MIN_LENGTH;
+  const written = body.trim().length >= MIN_LENGTH;
+  // A private answer needs the address, and one that's there has to be right.
+  const reachable = email.trim() === '' ? !isPrivate : EMAIL_SHAPE.test(email.trim());
+  const ready = written && reachable;
   // Nothing on the paper yet, or an idea nobody has touched: Another may take its place.
   const free = body.trim() === '' || copy.ideas.includes(body);
 
@@ -253,7 +256,7 @@ export function AskForm({
 
   return (
     <>
-      <LetterLight progress={ready ? 1 : Math.min(1, body.trim().length / 40)} />
+      <LetterLight progress={ready ? 1 : Math.min(0.9, body.trim().length / 40)} />
       <form
         ref={paper}
         onSubmit={submit}
@@ -456,7 +459,13 @@ export function AskForm({
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm font-medium">
-              {ready ? copy.cheer.ready : body.trim() === '' ? copy.cheer.empty : copy.cheer.started}
+              {ready
+                ? copy.cheer.ready
+                : written
+                  ? copy.cheer.email
+                  : body.trim() === ''
+                    ? copy.cheer.empty
+                    : copy.cheer.started}
             </p>
             <button
               type="submit"

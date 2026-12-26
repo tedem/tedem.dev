@@ -882,6 +882,7 @@ const tr: Messages = {
       cheer: {
         empty: 'Acele yok.',
         started: 'Güzel gidiyor, devam et.',
+        email: 'Bir de geçerli bir e-posta adresi gerek.',
         ready: 'Hazır. Olduğu gibi gönderebilirsin.',
       },
       name: 'Adın (isteğe bağlı)',
