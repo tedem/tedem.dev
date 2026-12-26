@@ -298,7 +298,7 @@ What is missing:
 - **No UDP 443 rule**: the `gcloud` command of [1.1](#11-create-the-vm)
 - **13714 taken**: Another site already uses Inertia's default port. Give tedem.dev the next
   free one in `config/inertia.php` (`ssr.url`) and in `vite.config.ts`
-  (`inertia({ ssr: { port: 13716, host: '127.0.0.1' } })`, as settiny.com does), and update the tables above, before Part 2.
+  (`port` under `ssr`; `host` stays `127.0.0.1`), and update the tables above, before Part 2.
 
 Deploy one site at a time: Two builds at once can run the server out of memory.
 

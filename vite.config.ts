@@ -11,7 +11,9 @@ export default defineConfig({
       input: ['resources/css/app.css', 'resources/js/app.tsx'],
       refresh: true,
     }),
-    inertia(),
+    // Only this machine may ask the SSR server for anything: By default it listens on every
+    // network interface, and its /shutdown takes no password. The port is Inertia's own.
+    inertia({ ssr: { host: '127.0.0.1', port: 13714 } }),
     react({ compiler: true }),
     tailwindcss(),
     wayfinder({
