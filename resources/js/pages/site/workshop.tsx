@@ -64,9 +64,10 @@ export default function WorkshopPage({ stages, notes }: { stages: Stages; notes:
   const t = useMessages();
   const copy = t.workshop;
   const upcoming = FEATURED_PROJECTS.map(({ key }) => key).filter((key) => stages[key] !== 'live');
-  const [picked, setPicked] = useState<FeaturedProjectKey | null>(null);
+  const [picked, setPicked] = useState<FeaturedProjectKey | null>(upcoming.at(0) ?? null);
   const field = useRef<HTMLInputElement>(null);
-  const project = picked && upcoming.includes(picked) ? picked : upcoming.at(0);
+  // One that went live in the meantime isn't replaced by another: The address would go on its list.
+  const project = picked && upcoming.includes(picked) ? picked : null;
 
   /** From a project on the road to the form under it, with that project chosen. */
   const pick = (key: FeaturedProjectKey) => {
@@ -86,8 +87,10 @@ export default function WorkshopPage({ stages, notes }: { stages: Stages; notes:
       <div className={cn('grid gap-3 md:gap-4', GUTTER, PAGE_BOTTOM)}>
         <Road stages={stages} onPick={pick} />
         <div className="grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <Journal notes={notes} wide={project === undefined} />
-          {project && <ReleaseForm ref={field} upcoming={upcoming} project={project} onProject={setPicked} />}
+          <Journal notes={notes} wide={upcoming.length === 0} />
+          {upcoming.length > 0 && (
+            <ReleaseForm ref={field} upcoming={upcoming} project={project} onProject={setPicked} />
+          )}
         </div>
       </div>
     </>

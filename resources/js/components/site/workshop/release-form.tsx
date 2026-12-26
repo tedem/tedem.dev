@@ -52,8 +52,9 @@ export function ReleaseForm({
 }: {
   /** The projects that aren't out yet; never empty. */
   upcoming: readonly FeaturedProjectKey[];
-  project: FeaturedProjectKey;
-  onProject: (project: FeaturedProjectKey) => void;
+  /** Null once the picked one is out: Another is the visitor's to choose. */
+  project: FeaturedProjectKey | null;
+  onProject: (project: FeaturedProjectKey | null) => void;
   /** The email field, for the projects on the road to lead to. */
   ref: Ref<HTMLInputElement>;
 }) {
@@ -67,7 +68,7 @@ export function ReleaseForm({
   const form = useForm<{ email: string; [HONEYPOT]: string }>({ email: '', [HONEYPOT]: '' });
 
   const projects = FEATURED_PROJECTS.filter(({ key }) => upcoming.includes(key));
-  const nameOf = (picked: string | undefined) => projects.find(({ key }) => key === picked)?.name ?? '';
+  const nameOf = (picked: string | null | undefined) => projects.find(({ key }) => key === picked)?.name ?? '';
 
   const answer = ({ confirmed }: Flash) =>
     confirmed === undefined ? null : confirmed ? copy.confirmed(nameOf(confirmed)) : copy.expired;
@@ -75,8 +76,7 @@ export function ReleaseForm({
   const early = useEarlyForm('release', routes.workshopStore().url, (typed, errors) => {
     form.setData('email', typed.email ?? '');
     form.setError(errors as Partial<typeof form.errors>);
-    const picked = projects.find(({ key }) => key === typed.project);
-    if (picked) onProject(picked.key);
+    if (typed.project) onProject(projects.find(({ key }) => key === typed.project)?.key ?? null);
   });
   /**
    * Back from the link in the email (Site\ConfirmReleaseController): first the project to confirm,

@@ -859,7 +859,7 @@ const en = {
       notice: "Your address isn't used for anything else. Details are in the {privacy}.",
       errors: {
         email: 'Enter a valid email address.',
-        project: 'This project no longer has a list. Reload the page and try again.',
+        project: 'The project you picked no longer has a list. You can pick another one.',
         throttled: 'That was a little fast. Could you try again in a while?',
         unreachable: "The site couldn't be reached. Check your connection and try again.",
         unexpected: "Your address didn't arrive. Try again in a moment.",
