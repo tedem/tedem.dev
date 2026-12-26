@@ -1,4 +1,5 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { useEffect } from 'react';
 import { CircleDashed, FileText, LayoutGrid, MessageCircleQuestion, MessageSquare, Route } from 'lucide-react';
 import AppLogo from '@/components/admin/logo';
 import { NavMain } from '@/components/admin/nav-main';
@@ -11,6 +12,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from '@/ui/sidebar';
 import { dashboard } from '@/routes/admin';
 import { index as commentsIndex } from '@/routes/admin/comments';
@@ -29,6 +31,18 @@ const workshopItem: NavItem = { title: 'Workshop', href: workshopIndex(), icon: 
 
 export function AdminSidebar() {
   const { auth, pendingComments, pendingQuestions } = usePage().props;
+  const { setOpenMobile } = useSidebar();
+
+  // On a phone the menu lies over the page: It makes room for the one that was picked.
+  // Picking the page that's already there is no navigation, only a success.
+  useEffect(() => {
+    const removers = [
+      router.on('navigate', () => setOpenMobile(false)),
+      router.on('success', () => setOpenMobile(false)),
+    ];
+
+    return () => removers.forEach((remove) => remove());
+  }, [setOpenMobile]);
 
   const commentsItem: NavItem = {
     title: 'Comments',
