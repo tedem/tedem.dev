@@ -516,6 +516,7 @@ export function Terminal() {
   };
 
   // "Try Aven": Its command runs once the screen is there, in the folder set with it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- run() is new each time, and it stops at once without a command
   useEffect(() => {
     if (!open || queued === null) return;
     setQueued(null);
@@ -722,6 +723,8 @@ export function Terminal() {
           </div>
           <DialogDescription className="sr-only">{t.terminal.welcome}</DialogDescription>
 
+          {/* A click anywhere goes to the line, which the keyboard is on from the start. */}
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
           <div
             ref={screen}
             onClick={() => input.current?.focus()}

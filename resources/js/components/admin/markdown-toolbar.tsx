@@ -253,6 +253,8 @@ export function MarkdownToolbar({
   let index = -1;
 
   return (
+    // One of its buttons is in the tab order, not the toolbar itself.
+    // eslint-disable-next-line jsx-a11y/interactive-supports-focus
     <div
       ref={scroller}
       role="toolbar"

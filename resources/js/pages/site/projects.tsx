@@ -98,6 +98,7 @@ function JumpRow() {
   return (
     <nav aria-label={t.projects.jump}>
       {/* The padding above and below leaves room for the glass's shadow, which the box would cut off. */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- it hears of its links' focus */}
       <ul
         ref={row}
         role="list"
