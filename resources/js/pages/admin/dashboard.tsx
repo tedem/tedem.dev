@@ -127,10 +127,16 @@ function Overview({ overview }: { overview: Overview }) {
             label="Published posts"
             value={published}
             hint={scheduled > 0 ? `${scheduled} more scheduled` : 'Live on the site'}
-            href={postsIndex()}
+            href={postsIndex({ query: { status: 'published' } })}
             icon={FileText}
           />
-          <Stat label="Drafts" value={drafts} hint="Not published yet" href={postsIndex()} icon={FilePen} />
+          <Stat
+            label="Drafts"
+            value={drafts}
+            hint="Not published yet"
+            href={postsIndex({ query: { status: 'draft' } })}
+            icon={FilePen}
+          />
           <Stat label="Reads" value={reads} hint="Across all posts, once a day per reader" icon={Eye} />
         </ul>
       </section>
