@@ -70,7 +70,7 @@ test('an entry carries the post in full', function (): void {
         ->and((string) $entry->summary)->toBe($post->description)
         ->and((string) $entry->published)->toBe(atom('2026-11-20 09:00:00'))
         ->and((string) $entry->content['type'])->toBe('html')
-        ->and((string) $entry->content)->toBe($post->html());
+        ->and((string) $entry->content)->toBe("<h2 id=\"setup\">Setup</h2>\n<p>Install <it> &amp; go.</p>\n");
 });
 
 test('an entry stays the same one when the post gets another date', function (): void {

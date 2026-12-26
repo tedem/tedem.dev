@@ -90,10 +90,19 @@ final class FeedController extends Controller
         $xml->startElement('content');
         $xml->writeAttribute('type', 'html');
         $xml->writeAttribute('xml:base', $post->url());
-        $xml->text($post->html());
+        $xml->text($this->content($post));
         $xml->endElement();
 
         $xml->endElement();
+    }
+
+    /**
+     * The post without the links on its headings: The "#" they show is drawn by the site's own
+     * styles, so a reader would have links there without a text.
+     */
+    private function content(Post $post): string
+    {
+        return (string) preg_replace('~<a [^>]*class="heading-permalink"[^>]*></a>~', '', $post->html());
     }
 
     /**
