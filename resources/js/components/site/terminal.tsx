@@ -536,7 +536,11 @@ export function Terminal() {
     }
 
     if (event.key === 'Tab') {
+      // Back to the window's buttons, and on from an empty line, as anywhere else.
+      if (event.shiftKey || !value.trim()) return;
       event.preventDefault();
+      // The dialog moves the focus on at Tab, even when the key is taken.
+      event.stopPropagation();
       const [word, ...others] = value.trimStart().split(' ');
       if (word === 'p' && others.length === 1) {
         const name = Object.keys(TERMINAL_FOLDERS).find((candidate) => candidate.startsWith(others[0].toLowerCase()));
