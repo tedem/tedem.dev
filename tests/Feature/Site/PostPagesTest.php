@@ -74,6 +74,14 @@ test('browsers ask again for an old address, so a post can take one back', funct
     $this->get($first)->assertOk();
 });
 
+test('the reading time counts the words a reader sees, not the signs of the HTML', function (): void {
+    // 200 words are a minute; each quotation mark and ">" is an entity in the HTML.
+    $post = Post::factory()->create(['body' => str_repeat('"a" > ', 200)]);
+
+    expect($post->readingMinutes())->toBe(1)
+        ->and($post->stats()['words'])->toBe(200);
+});
+
 test('renaming a post keeps its old link working', function (): void {
     $post = Post::factory()->create(['slug' => 'merhaba-dunya']);
     $oldUrl = $post->url();

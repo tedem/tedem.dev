@@ -171,7 +171,10 @@ final class Post extends Model
 
     public function readingMinutes(): int
     {
-        return max(1, (int) ceil($this->countWords(strip_tags($this->html())) / self::WORDS_PER_MINUTE));
+        // The words a reader sees, as in stats(): "&quot;" and "&gt;" are signs, not words.
+        $text = html_entity_decode(strip_tags($this->html()), ENT_QUOTES | ENT_HTML5);
+
+        return max(1, (int) ceil($this->countWords($text) / self::WORDS_PER_MINUTE));
     }
 
     /**
