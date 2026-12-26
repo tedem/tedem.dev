@@ -241,7 +241,6 @@ function Day() {
           <button
             type="button"
             onClick={toggle}
-            aria-pressed={mine}
             aria-label={mine ? t.time.showOwner(city) : t.time.showMine}
             title={mine ? t.time.showOwner(city) : t.time.showMine}
             className="focus-visible:ring-ring focus-visible:ring-offset-background cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-offset-4"

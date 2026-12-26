@@ -307,15 +307,21 @@ function PinnedPost({ look }: { look: PlatformLook }) {
                 )}
                 aria-hidden="true"
               />
-              <span className={cn(liked ? 'text-(--accent-ink)' : 'sr-only')}>
-                {liked ? copy.thanks : look.like === 'star' ? copy.star : copy.like}
-              </span>
+              <span className="sr-only">{look.like === 'star' ? copy.star : copy.like}</span>
+              {liked && (
+                <span aria-hidden="true" className="text-(--accent-ink)">
+                  {copy.thanks}
+                </span>
+              )}
             </button>
           ) : (
             <Action key={index} className="size-5" aria-hidden="true" />
           ),
         )}
       </div>
+      <p role="status" className="sr-only">
+        {liked && copy.thanks}
+      </p>
     </article>
   );
 }

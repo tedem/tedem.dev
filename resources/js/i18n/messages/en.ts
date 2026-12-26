@@ -607,7 +607,7 @@ const en = {
       finished: 'All done. Thanks for reading.',
     },
     pagination: {
-      label: 'Pages',
+      label: 'Pages of posts',
       of: 'of',
       previous: 'Previous',
       next: 'Next',

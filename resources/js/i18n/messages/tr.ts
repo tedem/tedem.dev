@@ -601,7 +601,7 @@ const tr: Messages = {
       finished: 'Bitirdin. Okuduğun için teşekkürler.',
     },
     pagination: {
-      label: 'Sayfalar',
+      label: 'Yazı sayfaları',
       of: '/',
       previous: 'Önceki',
       next: 'Sonraki',

@@ -703,10 +703,14 @@ export function Terminal() {
               ))}
             </div>
 
-            <DialogTitle className="pointer-events-none flex min-w-0 items-center gap-1.5 font-sans text-[13px]/none font-semibold text-(color:--term-title)">
+            <DialogTitle className="sr-only">{t.terminal.title}</DialogTitle>
+            <p
+              aria-hidden="true"
+              className="pointer-events-none flex min-w-0 items-center gap-1.5 font-sans text-[13px]/none font-semibold text-(color:--term-title)"
+            >
               <Folder className="size-3.5 shrink-0 fill-[#6cbdf0] text-[#6cbdf0]" aria-hidden="true" />
               <span className="truncate">{TERMINAL_FOLDERS[folder].name} — -zsh — 80×24</span>
-            </DialogTitle>
+            </p>
 
             <button
               type="button"
