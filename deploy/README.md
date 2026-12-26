@@ -783,7 +783,8 @@ fetched." on every refresh. Generate a new token and repeat the steps, or empty
 The form on `/contact` mails each message to `CONTACT_RECIPIENT` (`MAIL_FROM_ADDRESS` when
 empty), with the sender as `Reply-To`, so replying answers them. Nothing is stored: A message
 that can't be sent is reported to the log, and the visitor is asked to email instead. Spam is
-kept out with a hidden honeypot field and a limit of two messages a minute and five a day per IP.
+kept out with a hidden honeypot field and a limit of two messages a minute and
+five a day per IP address; with IPv6, per /64 network, since one connection has a whole one.
 
 To set up mail:
 

@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Support\ClientNetwork;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -91,7 +92,7 @@ final class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by($request->session()->get('login.id')));
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.ClientNetwork::of($request));
 
             return Limit::perMinute(5)->by($throttleKey);
         });
@@ -99,16 +100,16 @@ final class FortifyServiceProvider extends ServiceProvider
         // When registration is open, bots are slowed per IP: a burst limit and an hourly cap.
         // The keys differ because limits that share a key share one counter.
         RateLimiter::for('register', fn (Request $request): array => [
-            Limit::perMinute(5)->by('minute|'.$request->ip()),
-            Limit::perHour(20)->by('hour|'.$request->ip()),
+            Limit::perMinute(5)->by('minute|'.ClientNetwork::of($request)),
+            Limit::perHour(20)->by('hour|'.ClientNetwork::of($request)),
         ]);
 
         // The password broker already waits between links for one address; this caps how
         // many addresses one IP can try.
-        RateLimiter::for('password-reset', fn (Request $request): Limit => Limit::perMinute(5)->by($request->ip()));
+        RateLimiter::for('password-reset', fn (Request $request): Limit => Limit::perMinute(5)->by(ClientNetwork::of($request)));
 
         RateLimiter::for('passkeys', fn (Request $request) => Limit::perMinute(10)->by(
-            ($request->input('credential.id') ?: $request->session()->getId()).'|'.$request->ip(),
+            ($request->input('credential.id') ?: $request->session()->getId()).'|'.ClientNetwork::of($request),
         ));
     }
 }

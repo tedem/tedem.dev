@@ -8,6 +8,7 @@ use App\Enums\Locale;
 use App\Enums\WelcomePlatform;
 use App\Http\Controllers\Controller;
 use App\Mail\ContactMessage;
+use App\Support\ClientNetwork;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -91,18 +92,20 @@ final class ContactController extends Controller
     }
 
     /**
-     * Counts this message against the sender's IP, or refuses it once a limit is reached.
+     * Counts this message against its sender (ClientNetwork), or refuses it once a limit is reached.
      */
     private function throttle(Request $request): void
     {
+        $sender = ClientNetwork::of($request);
+
         foreach (self::LIMITS as $window => [$max]) {
-            if (RateLimiter::tooManyAttempts("contact|{$window}|{$request->ip()}", $max)) {
+            if (RateLimiter::tooManyAttempts("contact|{$window}|{$sender}", $max)) {
                 throw ValidationException::withMessages(['form' => 'throttled']);
             }
         }
 
         foreach (self::LIMITS as $window => [, $seconds]) {
-            RateLimiter::hit("contact|{$window}|{$request->ip()}", $seconds);
+            RateLimiter::hit("contact|{$window}|{$sender}", $seconds);
         }
     }
 }

@@ -73,6 +73,23 @@ test('the message arrives as it was written', function (): void {
     expect($mail->render())->toContain("Conan O'Brien")->toContain('It\'s "R&D" <soon>.');
 });
 
+test('senders are counted by their network, so another IPv6 address in it is no way around the limit', function (): void {
+    Mail::fake();
+
+    foreach (['2001:db8:1:2::1', '2001:db8:1:2::2'] as $address) {
+        $this->withServerVariables(['REMOTE_ADDR' => $address])
+            ->post(route('contact.store'), validMessage())
+            ->assertSessionHasNoErrors();
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:2:aaaa::3'])
+        ->post(route('contact.store'), validMessage())
+        ->assertSessionHasErrors('form');
+    $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:3::1'])
+        ->post(route('contact.store'), validMessage())
+        ->assertSessionHasNoErrors();
+});
+
 test('the English form says which language the message came in', function (): void {
     Mail::fake();
 
