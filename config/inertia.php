@@ -20,6 +20,9 @@ return [
     'ssr' => [
         'enabled' => true,
         'url' => 'http://127.0.0.1:13714',
+        // Seconds. Without it, a server that hangs would hold up every page for 30; after it, the
+        // page goes out without its content, which the browser then draws.
+        'timeout' => 3,
         // 'bundle' => base_path('bootstrap/ssr/ssr.mjs'),
 
     ],
