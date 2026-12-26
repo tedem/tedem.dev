@@ -63,8 +63,26 @@ function isUrl(text: string) {
   }
 }
 
-/** Punctuation that ends a sentence rather than the address before it, as in "see https://x.dev." */
-const TRAILING_PUNCTUATION = /[.,;:!?'")\]}]+$/u;
+const BRACKETS: Record<string, string> = { ')': '(', ']': '[', '}': '{' };
+
+/**
+ * An address without the punctuation of the sentence around it, as in "(see https://x.dev)." A
+ * closing bracket stays when its other half is in the address, as in Wikipedia's.
+ */
+function trimAddress(address: string) {
+  let end = address.length;
+
+  while (end > 0) {
+    const last = address[end - 1];
+    const rest = address.slice(0, end);
+    const isPaired = last in BRACKETS && rest.split(last).length <= rest.split(BRACKETS[last]).length;
+
+    if (isPaired || !/[.,;:!?'")\]}]/u.test(last)) break;
+    end--;
+  }
+
+  return address.slice(0, end);
+}
 
 /** Reader-written links: not endorsed (ugc, nofollow), and the new tab can't reach back. */
 const UGC_REL = 'ugc nofollow noopener noreferrer';
@@ -75,7 +93,7 @@ export function Linkified({ text, rel = UGC_REL }: { text: string; rel?: string 
   let last = 0;
 
   for (const match of text.matchAll(URL_PATTERN)) {
-    const url = match[0].replace(TRAILING_PUNCTUATION, '');
+    const url = trimAddress(match[0]);
     const start = match.index;
 
     if (!isUrl(url)) {
