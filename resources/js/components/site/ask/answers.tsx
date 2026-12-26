@@ -8,8 +8,9 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/dial
 import { formatPostDate, useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { AnsweredQuestion } from '@/types';
+import { router } from '@inertiajs/react';
 import { ArrowDown, Shuffle } from 'lucide-react';
-import { type RefObject, useEffect, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /*
  * The answered questions on /ask: a list, newest first, and one of them as the note pulled out
@@ -19,6 +20,9 @@ import { type RefObject, useEffect, useState } from 'react';
 
 /** How many are on the page before the rest are asked for. */
 const SHOWN = 8;
+
+/** What the browser's history keeps of the list, for the way back to it. */
+const REMEMBER = 'all-answers';
 
 /** A wash of the note's color from the corner, as in the home page's cards. */
 const wash =
@@ -73,11 +77,31 @@ function AnswerCard({ question }: { question: AnsweredQuestion }) {
 export function Answers({ questions }: { questions: readonly AnsweredQuestion[] }) {
   const copy = useMessages().ask.answers;
   const [all, setAll] = useState(false);
+  const restored = useRef(false);
   const shown = all ? questions : questions.slice(0, SHOWN);
   const left = questions.length - shown.length;
 
-  // A link from the answer's email may point at one that isn't on the page yet.
+  // Back from another page, the list is as long as it was before Inertia looks for the place it
+  // was read at. Not as the first state: The server's page never has the whole list.
+  useLayoutEffect(() => {
+    if (router.restore(REMEMBER) !== true) return;
+    restored.current = true;
+    setAll(true);
+  }, []);
+
+  // Once more when Inertia has the first page ready: It drops what was noted before that.
   useEffect(() => {
+    if (!all) return;
+    const note = () => router.remember(true, REMEMBER);
+    note();
+
+    return router.on('navigate', note);
+  }, [all]);
+
+  // A link from the answer's email may point at one that isn't on the page yet. On the way back,
+  // the reader has been there already.
+  useEffect(() => {
+    if (restored.current) return;
     const target = window.location.hash.slice(1);
     const index = questions.findIndex(({ id }) => `question-${id}` === target);
     if (index < SHOWN) return;
