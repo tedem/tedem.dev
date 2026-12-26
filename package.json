@@ -58,5 +58,8 @@
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000"
+  },
+  "engines": {
+    "node": "^22.22.1 || ^24.11.0 || >=26.0.0"
   }
 }
