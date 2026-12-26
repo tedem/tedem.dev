@@ -30,7 +30,7 @@ final class PostImage
     /** Seconds the renderer may take; it's about half a second. */
     private const int TIMEOUT = 30;
 
-    /** The renderer's own version: a hash of the script and its card, so a new design means new images. */
+    /** The renderer's own code, the script and its card, so a new design means new images. */
     private ?string $design = null;
 
     /**
@@ -50,14 +50,15 @@ final class PostImage
     }
 
     /**
-     * Changes whenever the post is saved or the design changes: part of the file name and
-     * of the image URL, so neither this server nor a link preview keeps an outdated image.
+     * Changes whenever the post is saved, or the design or what the image says changes: part of
+     * the file name and of the image URL, so neither this server nor a link preview keeps an
+     * outdated image.
      */
     public function version(Post $post): string
     {
-        $this->design ??= mb_substr(hash('xxh128', File::get(base_path(self::SCRIPT)).File::get(base_path(self::CARD))), 0, 8);
+        $this->design ??= File::get(base_path(self::SCRIPT)).File::get(base_path(self::CARD));
 
-        return ($post->updated_at?->getTimestamp() ?? 0).'-'.$this->design;
+        return ($post->updated_at?->getTimestamp() ?? 0).'-'.mb_substr(hash('xxh128', $this->design.$this->input($post)), 0, 8);
     }
 
     private function path(Post $post): string
@@ -71,7 +72,7 @@ final class PostImage
 
         $result = Process::path(base_path())
             ->timeout(self::TIMEOUT)
-            ->input(json_encode($this->text($post), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE))
+            ->input($this->input($post))
             ->run(['node', self::SCRIPT, $path]);
 
         if ($result->failed() || ! File::exists($path)) {
@@ -84,6 +85,11 @@ final class PostImage
                 File::delete($old);
             }
         }
+    }
+
+    private function input(Post $post): string
+    {
+        return json_encode($this->text($post), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     }
 
     /**

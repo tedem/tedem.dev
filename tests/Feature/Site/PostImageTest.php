@@ -120,7 +120,28 @@ test('the version changes with the post and with the design', function (): void 
 
     expect($version)->toMatch('/^\d+-[0-9a-f]{8}$/')
         ->toStartWith($post->updated_at->getTimestamp().'-')
-        ->toEndWith(mb_substr(hash('xxh128', File::get(base_path('resources/og/post-image.mjs')).File::get(base_path('resources/og/card.mjs'))), 0, 8));
+        ->toBe(resolve(PostImage::class)->version($post));
+
+    // The design: The scripts are read from a copy, one of them changed.
+    $copy = $this->storage.'/copy';
+    File::ensureDirectoryExists("{$copy}/resources/og");
+    File::copy(base_path('resources/og/card.mjs'), "{$copy}/resources/og/card.mjs");
+    File::put("{$copy}/resources/og/post-image.mjs", 'another design');
+    $base = base_path();
+    $this->app->setBasePath($copy);
+    $redesigned = (new PostImage)->version($post);
+    $this->app->setBasePath($base);
+
+    expect($redesigned)->not->toBe($version);
+});
+
+test('the version changes with what the image says', function (): void {
+    $post = Post::factory()->create();
+    $version = resolve(PostImage::class)->version($post);
+
+    config(['app.owner' => 'Someone Else']);
+
+    expect(resolve(PostImage::class)->version($post))->not->toBe($version);
 });
 
 test('drafts and scheduled posts have no image', function (): void {
