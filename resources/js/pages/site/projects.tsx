@@ -9,6 +9,7 @@ import { FiberCable } from '@/components/site/projects/fiber-cable';
 import { SoloCheck } from '@/components/site/projects/solo-check';
 import SectionHeader from '@/components/site/section-header';
 import { Button } from '@/ui/button';
+import { mailtoWithSubject } from '@/content/profile';
 import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
 import { formatPostDate, useLocale, useMessages, useStoryUrl, useRoutes } from '@/i18n';
 import { Link } from '@inertiajs/react';
@@ -16,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { GitHubActivity } from '@/components/site/github-activity';
 import type { GitHubContributions, GitHubRepository } from '@/types';
 import { GitHub } from '@/components/shared/icons/brands';
-import { ArrowRight, ArrowUpRight, Download, ShoppingBag, SquareTerminal, Star } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Download, Mail, ShoppingBag, SquareTerminal, Star } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 /*
@@ -324,6 +325,17 @@ function Product({ project }: { project: FeaturedProject }) {
                           </a>
                         </Button>
                       ))}
+                      {project.siblings?.map(
+                        ({ platform, ask }) =>
+                          ask && (
+                            <Button key={platform} variant="outline" asChild>
+                              <a href={mailtoWithSubject(ask)}>
+                                <Mail data-icon="inline-start" aria-hidden="true" />
+                                {t.projects.askForPro(platform)}
+                              </a>
+                            </Button>
+                          ),
+                      )}
                     </div>
                   )}
                 </div>

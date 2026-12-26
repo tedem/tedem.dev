@@ -278,6 +278,8 @@ const en = {
     /** A button to the same product for other software ("Flarum 2 version"). */
     siblingOf: (platform: string) => `${platform} version`,
     buy: (edition: string, platform?: string) => (platform ? `Buy ${edition} for ${platform}` : `Buy ${edition}`),
+    /** The button to the email that asks for an edition without a checkout. */
+    askForPro: (platform: string) => `Ask for Pro for ${platform}`,
     download: 'Download',
     downloadSoon: 'Not out yet',
     visitSoon: 'Not open yet',

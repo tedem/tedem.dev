@@ -271,6 +271,8 @@ const tr: Messages = {
     onMarketplace: "VS Code'a kur",
     buy: (edition: string, platform?: string) =>
       platform ? `${platform} için ${edition} satın al` : `${edition} satın al`,
+    /** The button to the email that asks for an edition without a checkout. */
+    askForPro: (platform: string) => `${platform} için Pro iste`,
     download: 'İndir',
     downloadSoon: 'Henüz çıkmadı',
     /** A button to the same product for other software ("Flarum 2 sürümü"). */

@@ -70,8 +70,9 @@ export type FeaturedProject = {
   /**
    * The same product made for other software, each with its own page: a theme kept for a
    * second forum, say. Shown beside the main one, "soon" until it's out.
+   * `ask` is the subject of an email that asks for its paid edition, which has no checkout.
    */
-  siblings?: readonly { platform: string; url: string; status?: 'live' | 'soon' }[];
+  siblings?: readonly { platform: string; url: string; status?: 'live' | 'soon'; ask?: string }[];
   /** A path on the site worth a second button ("Browse players"). */
   browsePath?: string;
   /**
@@ -119,7 +120,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     icon: alpineIcon,
     version: '3.0',
     platform: 'MyBB, Flarum',
-    // Pro and Pro Max are the MyBB theme's; Flarum's Pro has no checkout yet.
+    // Pro and Pro Max are the MyBB theme's; Flarum's Pro has no checkout yet and is asked for by email.
     editions: [
       {
         name: 'Pro',
@@ -132,7 +133,8 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
         url: 'https://buy.polar.sh/polar_cl_UibZ1T1KA6r3xSaYGVFu0gDdXhMqPlfIGfU8v0qUfH3',
       },
     ],
-    siblings: [{ platform: 'Flarum 2', url: 'https://github.com/tedem/flarum-alpine' }],
+    // The same subject as on the theme's showcase page (public/showcase/alpine/flarum).
+    siblings: [{ platform: 'Flarum 2', url: 'https://github.com/tedem/flarum-alpine', ask: 'Alpine Pro for Flarum' }],
   },
   {
     key: 'verim',

@@ -18,10 +18,12 @@ import {
   type Tone,
 } from '@/components/site/product-story';
 import { AlpineSplit } from '@/components/site/projects/alpine-split';
+import { mailtoWithSubject } from '@/content/profile';
 import { FEATURED_PROJECTS } from '@/content/projects';
 import { useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { Button } from '@/ui/button';
+import { ArrowUpRight, Check, Mail } from 'lucide-react';
 
 /*
  * /projects/alpine: Alpine's story, built like Settiny's (components/site/product-story.tsx).
@@ -188,6 +190,24 @@ function FlarumButton({ variant }: { variant?: 'outline' }) {
   );
 }
 
+/** Pro for Flarum has no checkout: The button starts the email that asks for it. */
+function AskForPro() {
+  const t = useMessages();
+
+  if (!FLARUM?.ask) {
+    return null;
+  }
+
+  return (
+    <Button variant="outline" size="lg" className="max-sm:h-12" asChild>
+      <a href={mailtoWithSubject(FLARUM.ask)}>
+        <Mail data-icon="inline-start" aria-hidden="true" />
+        {t.projects.askForPro(FLARUM.platform)}
+      </a>
+    </Button>
+  );
+}
+
 /** Alpine for Flarum 2: the same theme on a second forum, its screens and editions. */
 function Flarum() {
   const copy = useMessages().productPages.alpine.flarum;
@@ -228,11 +248,7 @@ function Flarum() {
                   </li>
                 ))}
               </ul>
-              {index === 0 && (
-                <div className="mt-auto">
-                  <FlarumButton variant="outline" />
-                </div>
-              )}
+              <div className="mt-auto">{index === 0 ? <FlarumButton variant="outline" /> : <AskForPro />}</div>
             </li>
           ))}
         </ul>
