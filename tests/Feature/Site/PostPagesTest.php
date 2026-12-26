@@ -47,6 +47,16 @@ test('a post page shows rendered Markdown and its neighbors', function (): void 
             ->where('newer.slug', $newer->slug));
 });
 
+test('a post that was edited shows its new text', function (): void {
+    $post = Post::factory()->create(['body' => 'The first text.']);
+    $this->get($post->url())->assertInertia(fn (Assert $page): Assert => $page->where('post.html', fn (string $html): bool => str_contains($html, 'The first text.')));
+
+    $post->update(['body' => 'The second text.']);
+
+    $this->get($post->url())->assertInertia(fn (Assert $page): Assert => $page
+        ->where('post.html', fn (string $html): bool => str_contains($html, 'The second text.') && ! str_contains($html, 'The first text.')));
+});
+
 test("drafts and scheduled posts aren't found", function (): void {
     $draft = Post::factory()->draft()->create();
     $scheduled = Post::factory()->scheduled()->create();

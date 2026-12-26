@@ -169,6 +169,16 @@ test('user can delete their account', function (): void {
     expect($user->fresh())->toBeNull();
 });
 
+test('deleting the account ends the session', function (): void {
+    $this->actingAs(User::factory()->create())->withSession(['left' => 'behind'])->get(route('admin.profile.edit'));
+    [$id, $token] = [session()->getId(), session()->token()];
+
+    $this->delete(route('admin.profile.destroy'), ['password' => 'password'])->assertSessionMissing('left');
+
+    expect(session()->getId())->not->toBe($id)
+        ->and(session()->token())->not->toBe($token);
+});
+
 test('correct password must be provided to delete account', function (): void {
     $user = User::factory()->create();
 

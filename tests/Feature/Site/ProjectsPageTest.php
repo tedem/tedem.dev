@@ -234,6 +234,19 @@ test('when GitHub is down, the last list it returned is shown', function (): voi
         ->assertInertia(fn (Assert $page): Assert => $page->where('repositories.0.name', 'remembered'));
 });
 
+test('the last list GitHub returned is kept for when it is down', function (): void {
+    Http::fake([
+        'https://github.com/*' => Http::response(''),
+        'api.github.com/*' => Http::sequence([Http::response([githubRepository('limon')])])->whenEmpty(Http::response(status: 503)),
+    ]);
+    $first = fn () => $this->get(route('projects'))->inertiaProps('repositories.0.name');
+
+    expect($first())->toBe('limon');
+
+    forgetRepositories();
+    expect($first())->toBe('limon');
+});
+
 test('the page still opens when GitHub has never answered', function (): void {
     Http::fake(['api.github.com/*' => Http::failedConnection()]);
 

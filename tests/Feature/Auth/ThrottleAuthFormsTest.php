@@ -66,6 +66,19 @@ test('new passwords allow five attempts a minute per IP', function (): void {
     $this->post(route('password.update'))->assertTooManyRequests();
 });
 
+test('a passkey allows 10 attempts a minute per IP', function (): void {
+    $try = fn (string $id, string $address = '203.0.113.8') => $this->withServerVariables(['REMOTE_ADDR' => $address])
+        ->postJson(route('passkey.login'), ['credential' => ['id' => $id]]);
+
+    foreach (range(1, 10) as $attempt) {
+        expect($try('one')->status())->not->toBe(429);
+    }
+
+    $try('one')->assertTooManyRequests();
+    expect($try('another')->status())->not->toBe(429)
+        ->and($try('one', '203.0.113.9')->status())->not->toBe(429);
+});
+
 test('asking for the password again allows six attempts a minute by account', function (): void {
     $this->actingAs(User::factory()->create());
 

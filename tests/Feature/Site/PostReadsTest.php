@@ -110,6 +110,15 @@ test('no IP address or browser is stored, only a hash', function (): void {
         ->toBe(['id', 'post_id', 'visitor', 'created_at']);
 });
 
+test("the hashes don't tell that one reader read two posts", function (): void {
+    [$first, $second] = Post::factory()->count(2)->create();
+
+    readPost($first);
+    readPost($second);
+
+    expect(DB::table('post_reads')->distinct()->count('visitor'))->toBe(2);
+});
+
 test('the same reader gets an unrelated hash the next day', function (): void {
     $post = Post::factory()->create();
 
