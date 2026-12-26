@@ -33,7 +33,7 @@ final class DeployUpdateCommand extends Command
             return self::FAILURE;
         }
 
-        if (! file_exists(base_path('.env'))) {
+        if (! file_exists(app()->environmentFilePath())) {
             $this->components->error('No .env file. Set the application up with deploy:install first.');
 
             return self::FAILURE;
