@@ -44,7 +44,7 @@ function Intro() {
       <p className="chip glass min-h-8">
         <StatusDot />
         {t.contact.availability}
-        <span className="text-muted-foreground font-normal">· {t.contact.replyWithin}</span>
+        <span className="text-muted-foreground font-normal">· {t.contact.replyChip}</span>
       </p>
     </PageIntro>
   );

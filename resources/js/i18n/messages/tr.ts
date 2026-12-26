@@ -166,7 +166,8 @@ const tr: Messages = {
     asleepWeekend: 'Uyuyorum; mesajını pazartesi okurum',
     weekend: 'Hafta sonu; yazarsan pazartesi dönerim',
     awayFromDesk: 'Mesai dışındayım; yazarsan ilk iş dönerim',
-    workingHours: (start, end, city) => `Hafta içi genellikle ${city} saatiyle ${start}-${end} arası çalışıyorum.`,
+    workingHours: (start, end, city) =>
+      `Hafta içi genellikle ${city} saatiyle ${start}-${end} arası çalışıyor, mesajlara 24 saat içinde yanıt veriyorum.`,
     range: (start, end) => `${start}-${end}`,
     weekdays: (city) => `Hafta içi, ${city} saatiyle`,
   },
@@ -730,7 +731,7 @@ const tr: Messages = {
     availabilityAsleep: 'Şu an uyuyorum, mesajın sabah ilk iş okunur',
     availabilityAsleepWeekend: 'Şu an uyuyorum, mesajın pazartesi ilk iş okunur',
     availabilityWeekend: 'Hafta sonu; mesajın pazartesi ilk iş okunur',
-    replyTime: 'Genellikle 24 saat içinde yanıt veririm.',
+    replyTime: 'Hafta içi genellikle 24 saat içinde yanıt veririm.',
     emailSubject: 'Proje talebi',
     getInTouch: 'Bana yaz',
     copyEmail: 'E-postayı kopyala',
@@ -740,7 +741,8 @@ const tr: Messages = {
     copyError: 'E-posta adresi kopyalanamadı. Bunun yerine e-posta bağlantısını kullanabilirsin.',
     startEmail: 'E-posta gönder',
     replyTimeLabel: 'Yanıt süresi',
-    replyWithin: '24 saat',
+    replyWithin: 'Genellikle 24 saat',
+    replyChip: 'Genellikle 24 saatte yanıt',
     workingHoursLabel: 'Çalışma saatleri',
     /** The form on /contact (components/site/contact-form.tsx). */
     form: {
@@ -766,7 +768,7 @@ const tr: Messages = {
       submit: 'Gönder',
       sending: 'Gönderiliyor...',
       sentTitle: 'Mesajın ulaştı.',
-      sentText: 'Genellikle 24 saat içinde e-postana yanıt veririm.',
+      sentText: 'Hafta içi genellikle 24 saat içinde e-postayla yanıt veririm.',
       again: 'Yeni bir mesaj yaz',
       sentThanks: (name: string) => (name ? `Teşekkürler, ${name}!` : 'Teşekkürler!'),
       ready: 'Hazır, gönderebilirsin',
@@ -809,7 +811,10 @@ const tr: Messages = {
       processDescription: 'Bir e-postayla başlar; gerisini birlikte netleştiririz.',
       steps: [
         { title: 'Yaz', text: 'Projeni, hedefini ve aklındaki takvimi birkaç cümleyle anlat.' },
-        { title: 'Konuşalım', text: '24 saat içinde dönerim; gerekirse kısa bir görüşme ayarlarız.' },
+        {
+          title: 'Konuşalım',
+          text: 'Hafta içi genellikle 24 saat içinde dönerim; gerekirse kısa bir görüşme ayarlarız.',
+        },
         { title: 'Başlayalım', text: 'Kapsam ve takvim netleşince işe koyulurum, her adımda haberin olur.' },
       ],
       elsewhereEyebrow: 'Hesaplar',

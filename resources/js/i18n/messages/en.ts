@@ -181,7 +181,7 @@ const en = {
     atDesk: 'Probably at my desk',
     awayFromDesk: 'Off the clock; write and I reply first thing',
     workingHours: (start: string, end: string, city: string) =>
-      `I usually work ${start} to ${end} ${city} time, on weekdays.`,
+      `On weekdays, I usually work ${start} to ${end} ${city} time and reply within 24 hours.`,
     range: (start: string, end: string) => `${start} to ${end}`,
     weekdays: (city: string) => `Weekdays, ${city} time`,
   },
@@ -739,7 +739,7 @@ const en = {
     availabilityAsleepWeekend: 'Asleep right now, your message is the first thing I read on Monday',
     availabilityWeekend: "It's the weekend; your message is the first thing I read on Monday",
     availability: 'Available for new projects',
-    replyTime: 'I usually reply within 24 hours.',
+    replyTime: 'On weekdays, I usually reply within 24 hours.',
     emailSubject: 'Project inquiry',
     getInTouch: 'Get in touch',
     copyEmail: 'Copy email',
@@ -749,7 +749,9 @@ const en = {
     copyError: "Couldn't copy the email address. Use the email link instead.",
     startEmail: 'Start an email',
     replyTimeLabel: 'Reply time',
-    replyWithin: '24 hours',
+    replyWithin: 'Usually 24 hours',
+    /** The same without a label beside it, in the chip on /contact. */
+    replyChip: 'Reply in ~24 hours',
     workingHoursLabel: 'Working hours',
     /** The form on /contact (components/site/contact-form.tsx). */
     form: {
@@ -775,7 +777,7 @@ const en = {
       submit: 'Send',
       sending: 'Sending...',
       sentTitle: 'Your message is in.',
-      sentText: 'I usually reply to your email within 24 hours.',
+      sentText: 'On weekdays, I usually reply by email within 24 hours.',
       again: 'Write another message',
       sentThanks: (name: string) => (name ? `Thank you, ${name}!` : 'Thank you!'),
       ready: 'Ready to send',
@@ -821,7 +823,7 @@ const en = {
           title: 'Write',
           text: 'Tell me about the project, the goal, and the timeline you have in mind, in a few sentences.',
         },
-        { title: 'Talk', text: 'I reply within 24 hours; if it helps, we set up a short call.' },
+        { title: 'Talk', text: 'On weekdays, I usually reply within 24 hours; if it helps, we set up a short call.' },
         {
           title: 'Start',
           text: 'Once scope and timeline are clear, I get to work, and you hear from me at every step.',
