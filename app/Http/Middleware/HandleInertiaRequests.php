@@ -68,6 +68,9 @@ final class HandleInertiaRequests extends Middleware
                 ? []
                 : Status::query()->active()->get()->map(fn (Status $status): array => $status->toPublic())->all(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            // What was typed into a form that the browser sent itself and the server refused, so it
+            // isn't lost (use-early-form.ts); null otherwise, and outside the site.
+            'typed' => fn (): ?array => $this->typed($request),
             // Lazy: The site routes set the language in SetLocale, which runs after this middleware.
             'locale' => fn (): string => Locale::current()->value,
             // The current page in each language, for the language switcher; null outside the site.
@@ -79,6 +82,18 @@ final class HandleInertiaRequests extends Middleware
                 'offset' => now()->utcOffset(),
             ],
         ];
+    }
+
+    /**
+     * @return array<string, string>|null
+     */
+    private function typed(Request $request): ?array
+    {
+        if ($request->inertia() || ! $request->hasSession() || $this->alternates($request) === null) {
+            return null;
+        }
+
+        return array_filter((array) $request->session()->getOldInput(), is_string(...)) ?: null;
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Site;
 
+use App\Concerns\ThanksSenders;
 use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Models\ProjectStage;
@@ -30,6 +31,8 @@ use Inertia\Response;
  */
 final class WorkshopController extends Controller
 {
+    use ThanksSenders;
+
     /** Same meaningless name as the comment form's, for the same reason (see CommentController). */
     public const string HONEYPOT = 'hp_field';
 
@@ -61,7 +64,7 @@ final class WorkshopController extends Controller
         if ($request->filled(self::HONEYPOT)) {
             Log::warning('Release subscription dropped by the honeypot.', ['ip' => $request->ip()]);
 
-            return back();
+            return $this->thank($request, 'release', ['project']);
         }
 
         $validated = $request->validate([
@@ -77,7 +80,7 @@ final class WorkshopController extends Controller
             ['locale' => Locale::current()],
         );
 
-        return back();
+        return $this->thank($request, 'release', ['project']);
     }
 
     /**

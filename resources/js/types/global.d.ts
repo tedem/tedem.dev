@@ -24,6 +24,8 @@ declare module '@inertiajs/core' {
       /** The owner's statuses still up, oldest first (the header logo's story); empty in the admin. */
       statuses: SiteStatus[];
       sidebarOpen: boolean;
+      /** What was typed into a form the browser sent itself, when it was refused (use-early-form.ts). */
+      typed: Record<string, string> | null;
       /** Language of the current page; admin and auth pages are always "en". */
       locale: Locale;
       /** The current page in each language, or null when it has no translated twin (admin, auth). */

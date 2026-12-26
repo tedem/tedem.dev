@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Site;
 
+use App\Concerns\ThanksSenders;
 use App\Enums\Locale;
 use App\Enums\WelcomePlatform;
 use App\Http\Controllers\Controller;
@@ -29,6 +30,8 @@ use Throwable;
  */
 final class ContactController extends Controller
 {
+    use ThanksSenders;
+
     /** Keep in step with resources/js/pages/site/contact.tsx. */
     public const array TOPICS = ['web', 'mobile', 'game', 'desktop', 'cad', 'other'];
 
@@ -56,7 +59,7 @@ final class ContactController extends Controller
         if ($request->filled(self::HONEYPOT)) {
             Log::warning('Contact message dropped by the honeypot.', ['ip' => $request->ip()]);
 
-            return back();
+            return $this->thank($request, 'contact', ['name', 'topic']);
         }
 
         $validated = $request->validate([
@@ -88,7 +91,7 @@ final class ContactController extends Controller
             throw ValidationException::withMessages(['form' => 'failed']);
         }
 
-        return back();
+        return $this->thank($request, 'contact', ['name', 'topic']);
     }
 
     /**

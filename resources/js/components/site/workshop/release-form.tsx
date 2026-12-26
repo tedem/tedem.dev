@@ -1,5 +1,6 @@
 import { cell } from '@/components/site/cells';
 import { FEATURED_PROJECTS, type FeaturedProjectKey } from '@/content/projects';
+import { useEarlyForm } from '@/hooks/use-early-form';
 import { useMessages, useRoutes } from '@/i18n';
 import { useLegalNames } from '@/i18n/legal/titles';
 import { launchConfetti } from '@/lib/confetti';
@@ -54,7 +55,6 @@ export function ReleaseForm({
   const copy = useMessages().workshop.form;
   const routes = useRoutes();
   const id = useId();
-  const [sent, setSent] = useState<string | null>(null);
   const [trouble, setTrouble] = useState<'unreachable' | 'unexpected' | null>(null);
   const [refusals, setRefusals] = useState(0);
   const root = useRef<HTMLFormElement>(null);
@@ -62,6 +62,16 @@ export function ReleaseForm({
   const form = useForm<{ email: string; [HONEYPOT]: string }>({ email: '', [HONEYPOT]: '' });
 
   const projects = FEATURED_PROJECTS.filter(({ key }) => upcoming.includes(key));
+  const nameOf = (picked: string | undefined) => projects.find(({ key }) => key === picked)?.name ?? '';
+
+  const early = useEarlyForm('release', routes.workshopStore().url, (typed, errors) => {
+    form.setData('email', typed.email ?? '');
+    form.setError(errors as Partial<typeof form.errors>);
+    const picked = projects.find(({ key }) => key === typed.project);
+    if (picked) onProject(picked.key);
+  });
+  /** The name of the project someone just asked to hear about. */
+  const [sent, setSent] = useState(early.sent && nameOf(early.sent.project));
 
   // The server's messages aren't localized; every error is worded here instead.
   const refused = form.errors as Record<string, string | undefined>;
@@ -74,7 +84,10 @@ export function ReleaseForm({
         : refused.email && copy.errors.email;
 
   useEffect(() => {
-    if (sent) thanks.current?.focus({ preventScroll: true });
+    if (!sent) return;
+    thanks.current?.focus({ preventScroll: true });
+    // Out of sight when the page opened anew with it (use-early-form.ts).
+    thanks.current?.scrollIntoView({ block: 'nearest' });
   }, [sent]);
 
   /** Says what went wrong on the way. False keeps Inertia from showing the answer itself. */
@@ -94,7 +107,7 @@ export function ReleaseForm({
       preserveScroll: true,
       onSuccess: () => {
         form.reset();
-        setSent(projects.find(({ key }) => key === project)?.name ?? '');
+        setSent(nameOf(project));
         playSound('pop');
         launchConfetti();
       },
@@ -129,7 +142,14 @@ export function ReleaseForm({
       </h2>
       <p className="mt-3 text-sm/6 text-pretty text-white/70">{copy.text}</p>
 
-      <form ref={root} onSubmit={submit} noValidate className="mt-6 flex flex-1 flex-col gap-6">
+      <form
+        ref={root}
+        onSubmit={submit}
+        method="post"
+        action={routes.workshopStore().url}
+        noValidate={early.hydrated}
+        className="mt-6 flex flex-1 flex-col gap-6"
+      >
         {/* Honeypot: off-screen, out of the tab order, and opted out of autofill, so only bots fill it in. */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
           <label htmlFor={`${id}-${HONEYPOT}`}>Leave this field empty</label>

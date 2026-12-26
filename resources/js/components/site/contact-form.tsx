@@ -15,6 +15,7 @@ import {
 } from '@/components/site/contact-letter';
 import { Button } from '@/ui/button';
 import { EMAIL } from '@/content/profile';
+import { useEarlyForm } from '@/hooks/use-early-form';
 import { useMessages, useRoutes } from '@/i18n';
 import { useLegalNames } from '@/i18n/legal/titles';
 import { launchConfetti } from '@/lib/confetti';
@@ -141,6 +142,8 @@ function Sent({ name, height, onAgain }: { name: string; height: number; onAgain
   );
 }
 
+const asTopic = (value: string | undefined): Topic | '' => TOPICS.find((topic) => topic === value) ?? '';
+
 /** `source`: the platform a welcome page's visitor came from (pages/site/welcome.tsx), sent along. The
  * card it stands in must be positioned, isolated, and clip, as its light fills it (`letterCard`);
  * `children` are what the letter opens with, beside the stamp. */
@@ -149,8 +152,6 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
   const copy = t.contact.form;
   const routes = useRoutes();
   const id = useId();
-  const [stage, setStage] = useState<'writing' | 'folding' | 'sent'>('writing');
-  const [sent, setSent] = useState<{ name: string; topic: Topic | '' }>({ name: '', topic: '' });
   const [height, setHeight] = useState(0);
   const [refusals, setRefusals] = useState(0);
   // Fields left with something in them that isn't right yet; said so until it is.
@@ -176,6 +177,22 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
     email: '',
     message: '',
     [HONEYPOT]: '',
+  });
+
+  const early = useEarlyForm('contact', routes.contactStore().url, (typed, errors) => {
+    form.setData((data) => ({
+      ...data,
+      topic: asTopic(typed.topic),
+      name: typed.name ?? '',
+      email: typed.email ?? '',
+      message: typed.message ?? '',
+    }));
+    form.setError(errors as Partial<typeof form.errors>);
+  });
+  const [stage, setStage] = useState<'writing' | 'folding' | 'sent'>(early.sent ? 'sent' : 'writing');
+  const [sent, setSent] = useState<{ name: string; topic: Topic | '' }>({
+    name: early.sent?.name ?? '',
+    topic: asTopic(early.sent?.topic),
   });
 
   // The server's messages aren't localized; every error is worded here instead.
@@ -322,8 +339,10 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
       <form
         ref={letter}
         onSubmit={submit}
+        method="post"
+        action={routes.contactStore().url}
         aria-label={copy.title}
-        noValidate
+        noValidate={early.hydrated}
         inert={stage === 'folding'}
         className={cn(
           'flex flex-col gap-6',
@@ -336,6 +355,8 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
             <Stamp topic={topic} ready={ready} />
           </div>
         )}
+
+        {source && <input type="hidden" name="source" value={source} />}
 
         {/* Honeypot: off-screen, out of the tab order, and opted out of autofill, so only bots fill it in. */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -371,6 +392,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
                       type="radio"
                       name="topic"
                       value={option}
+                      required
                       checked={topic === option}
                       onChange={() => {
                         write('topic', option);
@@ -473,6 +495,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
               name="message"
               required
               rows={6}
+              minLength={MIN_LENGTH}
               maxLength={MAX_LENGTH}
               placeholder={copy.messagePlaceholder}
               value={text}
