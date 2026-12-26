@@ -125,6 +125,10 @@ final class FortifyServiceProvider extends ServiceProvider
         // The password broker already waits between links for one address; this caps how
         // many addresses one IP can try.
         RateLimiter::for('password-reset', fn (Request $request): Limit => Limit::perMinute(5)->by(ClientNetwork::of($request)));
+        RateLimiter::for('new-password', fn (Request $request): Limit => Limit::perMinute(5)->by(ClientNetwork::of($request)));
+
+        // By account: A stolen session can try from anywhere.
+        RateLimiter::for('password-confirmation', fn (Request $request): Limit => Limit::perMinute(6)->by((string) $request->user()?->id));
 
         RateLimiter::for('passkeys', function (Request $request) {
             $credential = $request->input('credential.id');
