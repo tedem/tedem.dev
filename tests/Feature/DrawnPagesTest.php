@@ -1,0 +1,172 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\Locale;
+use App\Enums\Project;
+use App\Enums\Stage;
+use App\Enums\WelcomePlatform;
+use App\Models\Comment;
+use App\Models\CurrentWork;
+use App\Models\Post;
+use App\Models\ProjectStage;
+use App\Models\Question;
+use App\Models\ReleaseSubscriber;
+use App\Models\Status;
+use App\Models\User;
+use App\Models\WorkshopNote;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Testing\TestResponse;
+
+/*
+ * The other tests stop at what Laravel hands to a page. This one draws every page from it, as the
+ * server does for a visit (tests/Support/draw-pages.mjs), so one that throws is noticed. What only
+ * happens in a browser, such as effects and clicks, stays unchecked.
+ */
+
+/**
+ * Draws what the responses hand to their pages.
+ *
+ * @param  array<string, TestResponse>  $responses
+ * @return list<string> what went wrong, each with its page's name
+ */
+function drawingErrors(array $responses): array
+{
+    $pages = collect($responses)->map(fn (TestResponse $response, string $name): array => [
+        'name' => $name,
+        'page' => $response->viewData('page'),
+    ])->values();
+
+    $output = Process::path(base_path())
+        ->input($pages->toJson(JSON_THROW_ON_ERROR))
+        ->run(['node', 'tests/Support/draw-pages.mjs'])
+        ->throw()
+        ->output();
+
+    return collect(json_decode($output, true, flags: JSON_THROW_ON_ERROR))
+        ->flatMap(fn (array $drawn): array => array_map(
+            fn (string $error): string => "{$drawn['name']}: {$error}",
+            str_contains((string) $drawn['body'], '<h1') ? $drawn['errors'] : [...$drawn['errors'], 'No heading.'],
+        ))
+        ->values()
+        ->all();
+}
+
+/** The site's pages and the error page, in both languages. */
+function sitePages(string $state): array
+{
+    $responses = [];
+
+    foreach (Locale::cases() as $locale) {
+        $responses["error {$locale->value} {$state}"] = test()->get($locale->prefix().'/no-such-page');
+
+        foreach (['home', 'about', 'projects', 'projects.settiny', 'projects.alpine', 'posts', 'workshop', 'ask', 'contact', 'terms', 'privacy'] as $name) {
+            $responses["{$name} {$locale->value} {$state}"] = test()->get(route($locale->route($name)));
+        }
+
+        foreach (WelcomePlatform::cases() as $platform) {
+            $responses["{$platform->value} {$locale->value} {$state}"] = test()->get(route($locale->route('welcome'), $platform->value));
+        }
+    }
+
+    return $responses;
+}
+
+/** The admin's pages, without the form of a post, which needs one. */
+function adminPages(string $state): array
+{
+    return collect([
+        'dashboard', 'posts.index', 'posts.create', 'statuses.index', 'comments.index', 'questions.index', 'workshop.index',
+        'profile.edit', 'security.edit', 'appearance.edit',
+    ])->mapWithKeys(fn (string $name): array => ["admin.{$name} {$state}" => test()->get(route("admin.{$name}"))])->all();
+}
+
+/** What GitHub answers: nothing at first, then a few repositories and a calendar. */
+function fakeGitHub(): void
+{
+    $repository = fn (string $name): array => [
+        'name' => $name, 'description' => 'Rules for commits.', 'html_url' => "https://github.com/tedem/{$name}", 'homepage' => null,
+        'language' => 'JavaScript', 'stargazers_count' => 3, 'pushed_at' => '2026-12-01T00:00:00Z', 'fork' => false, 'archived' => false, 'private' => false,
+    ];
+    $days = [
+        ['date' => '2026-12-01', 'contributionCount' => 0, 'contributionLevel' => 'NONE'],
+        ['date' => '2026-12-02', 'contributionCount' => 4, 'contributionLevel' => 'SECOND_QUARTILE'],
+    ];
+
+    Http::fake([
+        'https://github.com/*' => Http::response(''),
+        'api.github.com/graphql' => Http::response(['data' => ['user' => ['contributionsCollection' => ['contributionCalendar' => [
+            'totalContributions' => 4, 'weeks' => [['contributionDays' => $days]],
+        ]]]]]),
+        'api.github.com/*' => Http::sequence([Http::response([])])
+            ->whenEmpty(Http::response(array_map($repository, ['one', 'two', 'three', 'four']))),
+    ]);
+}
+
+test('every page can be drawn, with and without content', function (): void {
+    fakeGitHub();
+    config(['services.github.token' => null, 'contact.whatsapp' => null]);
+    $admin = User::factory()->admin()->create();
+    $confirmed = ['auth.password_confirmed_at' => time()];
+
+    $responses = sitePages('empty');
+    $this->actingAs($admin)->withSession($confirmed);
+    $responses += adminPages('empty');
+
+    Cache::flush();
+    config(['services.github.token' => 'token', 'contact.whatsapp' => '905551234567']);
+    $admin->forceFill(User::factory()->withTwoFactor()->raw(['name' => $admin->name, 'email' => $admin->email]))->save();
+    $admin->passkeys()->forceCreate(['user_id' => $admin->id, 'name' => 'Mac', 'credential_id' => 'abc', 'credential' => []]);
+    Post::factory()->create(['published_at' => now()->subDays(2)]);
+    $post = Post::factory()->create(['body' => "## One\n\nText with `code`.\n\n```php\necho 1;\n```\n\n### Two\n\n- a\n- b"]);
+    Post::factory()->create(['published_at' => now()->subHour()]);
+    $english = Post::factory()->english()->create();
+    $draft = Post::factory()->draft()->create();
+    Comment::factory()->replyTo(Comment::factory()->for($post)->create())->create();
+    Comment::factory()->for($post)->pending()->create();
+    Question::factory()->create();
+    Question::factory()->private()->create();
+    Question::factory()->answered()->create();
+    Question::factory()->answered()->inEnglish()->create();
+    Status::factory()->create();
+    CurrentWork::query()->create(['title' => 'A new site', 'description_tr' => 'Yeni site', 'url' => 'https://example.com']);
+    ProjectStage::query()->create(['project' => Project::Verim, 'stage' => Stage::Live]);
+    ReleaseSubscriber::factory()->create();
+    WorkshopNote::factory()->create();
+
+    $responses += adminPages('full');
+    $responses += [
+        'edit a post' => $this->get(route('admin.posts.edit', $post)),
+        'edit a draft' => $this->get(route('admin.posts.edit', $draft)),
+        'confirm-password' => $this->get(route('password.confirm')),
+        'verify-email' => $this->actingAs(User::factory()->unverified()->create())->get(route('verification.notice')),
+    ];
+
+    auth()->logout();
+    $this->flushSession();
+
+    $responses += sitePages('full');
+    $responses += [
+        'post' => $this->get($post->url()),
+        'post in English' => $this->get($english->url()),
+        'login' => $this->get(route('login')),
+        'register' => $this->get(route('register')),
+        'forgot-password' => $this->get(route('password.request')),
+        'reset-password' => $this->get(route('password.reset', ['token' => 'token', 'email' => 'ada@example.com'])),
+        'two-factor-challenge' => $this->withSession(['login.id' => User::factory()->withTwoFactor()->create()->id])->get(route('two-factor.login')),
+    ];
+
+    // A new page has to be added here too.
+    $components = collect(File::allFiles(resource_path('js/pages')))
+        ->map(fn (SplFileInfo $file): string => str_replace([resource_path('js/pages/'), '.tsx'], '', $file->getPathname()));
+
+    expect(collect($responses)->map(fn (TestResponse $response): string => $response->viewData('page')['component'])->unique()->sort()->values()->all())
+        ->toBe($components->sort()->values()->all());
+
+    $errors = drawingErrors($responses);
+
+    expect($errors)->toBeEmpty(implode("\n", $errors));
+});
