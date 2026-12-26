@@ -2,7 +2,7 @@ import { groupItem, groupRow } from '@/components/site/home/group';
 import { ProductPicture } from '@/components/site/home/product-picture';
 import { ProductStatus } from '@/components/site/project-cells';
 import { type FeaturedProject, projectUrl } from '@/content/projects';
-import { useLocale, useMessages, useStoryUrl } from '@/i18n';
+import { useLocale, useMessages, useRoutes, useStoryUrl } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import { AppWindow, ArrowRight, ArrowUpRight, ChevronRight, Globe, Package, Palette } from 'lucide-react';
@@ -10,11 +10,12 @@ import { AppWindow, ArrowRight, ArrowUpRight, ChevronRight, Globe, Package, Pale
 const KIND_ICONS = { website: Globe, app: AppWindow, theme: Palette, package: Package };
 
 /**
- * One product, as one link: to its story when it has one, otherwise to its own site. On a
- * phone a row (icon, name, one sentence, arrow); from md a card under a drawing of what it does,
- * that also says which kind it is and what it runs on. `className` places the card in the grid;
- * `wide` is for one that may span columns: Its drawing stands beside the text, where there is
- * room for both (`@xl`). `wait` holds the drawing back a moment, in ms.
+ * One product, as one link: to its story when it has one, otherwise to its own site, or to the
+ * workshop while that isn't open yet. On a phone a row (icon, name, one sentence, arrow); from
+ * md a card under a drawing of what it does, that also says which kind it is and what it runs
+ * on. `className` places the card in the grid; `wide` is for one that may span columns: Its
+ * drawing stands beside the text, where there is room for both (`@xl`). `wait` holds the
+ * drawing back a moment, in ms.
  */
 export function ProductItem({
   project,
@@ -30,22 +31,21 @@ export function ProductItem({
   const t = useMessages();
   const locale = useLocale();
   const story = useStoryUrl(project.key);
-  // An app links to its repository even before its release; a site that isn't open yet has
-  // nothing to link to.
-  const linked = story !== null || project.kind === 'app' || project.status !== 'soon';
+  const routes = useRoutes();
   const soon = project.status === 'soon';
+  // An app links to its repository even before its release.
+  const inside = story ?? (soon && project.kind !== 'app' ? routes.workshop().url : null);
   const kind = project.kind ?? 'website';
   const KindIcon = KIND_ICONS[kind];
-  const Arrow = story ? ArrowRight : ArrowUpRight;
-  const RowArrow = story ? ChevronRight : ArrowUpRight;
+  const Arrow = inside ? ArrowRight : ArrowUpRight;
+  const RowArrow = inside ? ChevronRight : ArrowUpRight;
 
   // From md the text starts 8px under the drawing, which is 10rem high (product-picture.tsx).
   const layout = cn(
     groupRow,
     'group h-full md:grid-cols-[2rem_minmax(0,1fr)] md:grid-rows-[auto_auto_1fr] md:content-start md:gap-y-2 md:pt-[calc(10rem+0.5rem)]',
     wide && 'md:@xl:pt-8 md:@xl:pl-[calc(50%+1rem)]',
-    linked &&
-      'hover:bg-foreground/[0.03] focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset max-md:group-first/item:rounded-t-2xl max-md:group-last/item:rounded-b-2xl md:rounded-2xl',
+    'hover:bg-foreground/[0.03] focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset max-md:group-first/item:rounded-t-2xl max-md:group-last/item:rounded-b-2xl md:rounded-2xl',
   );
 
   const content = (
@@ -73,7 +73,7 @@ export function ProductItem({
       <span className="text-muted-foreground text-sm/5 text-pretty max-md:col-start-2 max-md:mt-0.5 md:col-span-full md:text-sm/6 max-md:@max-3xs:col-span-full max-md:@max-3xs:mt-2">
         {t.projects.items[project.key].short}
       </span>
-      {linked && !story && <span className="sr-only">{t.common.opensInNewTab}</span>}
+      {!inside && <span className="sr-only">{t.common.opensInNewTab}</span>}
 
       {/* On a phone its parts sit in the row itself: "Coming soon" under the text, the arrow at the end. */}
       <span className="col-span-full flex min-h-12 items-center justify-between gap-3 self-end pt-4 text-xs font-medium max-md:contents">
@@ -89,15 +89,13 @@ export function ProductItem({
             {project.platform ?? project.host}
           </span>
         </span>
-        {linked && (
-          <span
-            aria-hidden="true"
-            className="text-subtle md:glass md:group-hover:bg-foreground md:group-hover:text-background flex shrink-0 items-center justify-center transition-colors max-md:col-start-3 max-md:row-[1/span_3] md:size-8 md:rounded-full max-md:@max-3xs:row-[1]"
-          >
-            <RowArrow className="size-4 md:hidden" />
-            <Arrow className="size-4 max-md:hidden" />
-          </span>
-        )}
+        <span
+          aria-hidden="true"
+          className="text-subtle md:glass md:group-hover:bg-foreground md:group-hover:text-background flex shrink-0 items-center justify-center transition-colors max-md:col-start-3 max-md:row-[1/span_3] md:size-8 md:rounded-full max-md:@max-3xs:row-[1]"
+        >
+          <RowArrow className="size-4 md:hidden" />
+          <Arrow className="size-4 max-md:hidden" />
+        </span>
       </span>
     </>
   );
@@ -107,21 +105,19 @@ export function ProductItem({
       className={cn(
         groupItem,
         'group/item break-inside-avoid transition-[translate]',
-        linked && 'md:motion-safe:hover:-translate-y-0.5',
+        'md:motion-safe:hover:-translate-y-0.5',
         className,
       )}
     >
       <ProductPicture product={project.key} beside={wide} wait={wait} />
-      {story ? (
-        <Link prefetch href={story} className={layout}>
+      {inside ? (
+        <Link prefetch href={inside} className={layout}>
           {content}
         </Link>
-      ) : linked ? (
+      ) : (
         <a href={projectUrl(project, locale)} target="_blank" rel="noopener noreferrer" className={layout}>
           {content}
         </a>
-      ) : (
-        <div className={layout}>{content}</div>
       )}
     </li>
   );
