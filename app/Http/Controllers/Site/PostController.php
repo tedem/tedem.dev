@@ -25,6 +25,7 @@ final class PostController extends Controller
     {
         return Inertia::render('site/posts', [
             'posts' => Post::query()
+                ->summarized()
                 ->published()
                 ->inLocale(Locale::current())
                 ->withCount(['comments' => fn ($query) => $query->approved()])
@@ -46,12 +47,12 @@ final class PostController extends Controller
         }
 
         // Neighbors in the same language, so "older post" never switches language.
-        $newer = Post::query()->published()->inLocale($post->locale)
+        $newer = Post::query()->summarized()->published()->inLocale($post->locale)
             ->where('published_at', '>', $post->published_at)
             ->oldest('published_at')
             ->first();
 
-        $older = Post::query()->published()->inLocale($post->locale)
+        $older = Post::query()->summarized()->published()->inLocale($post->locale)
             ->where('published_at', '<', $post->published_at)
             ->latest('published_at')
             ->first();

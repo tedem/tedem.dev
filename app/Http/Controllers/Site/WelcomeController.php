@@ -42,6 +42,7 @@ final class WelcomeController extends Controller
             // What the owner is working on, as written in the admin; no card when cleared.
             'now' => CurrentWork::current()?->toPublic(Locale::current()),
             'latestPosts' => Post::query()
+                ->summarized()
                 ->published()
                 ->inLocale(Locale::current())
                 ->latest('published_at')

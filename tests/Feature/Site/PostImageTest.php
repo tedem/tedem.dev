@@ -80,7 +80,7 @@ test("the image text is in the post's language", function (Locale $locale, strin
         ->code->toBe("#{$post->public_id}")
         ->details->toBe([
             ['label' => $labels[0], 'value' => $date],
-            ['label' => $labels[1], 'value' => "{$post->readingMinutes()} {$minutes}"],
+            ['label' => $labels[1], 'value' => "{$post->reading_minutes} {$minutes}"],
             ['label' => $labels[2], 'value' => 'Medet Erdal'],
         ])
         ->site->toBe(parse_url(config('app.url'), PHP_URL_HOST));

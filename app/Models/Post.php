@@ -28,6 +28,7 @@ use Override;
  * @property int $id
  * @property string $public_id
  * @property int $reads
+ * @property int $reading_minutes
  * @property Locale $locale
  * @property string $title
  * @property string $slug
@@ -46,6 +47,7 @@ final class Post extends Model
     /** @use HasFactory<PostFactory> */
     use HasFactory;
 
+    /** Saved posts keep the time they were given: A new pace needs a migration that counts them again. */
     private const int WORDS_PER_MINUTE = 200;
 
     private const int PUBLIC_ID_LENGTH = 6;
@@ -107,7 +109,7 @@ final class Post extends Model
     public function html(): string
     {
         return Cache::remember(
-            'posts.'.$this->id.'.html.'.MarkdownRenderer::VERSION.'.'.$this->locale->value.'.'.hash('xxh128', $this->body),
+            'posts.html.'.MarkdownRenderer::VERSION.'.'.$this->locale->value.'.'.hash('xxh128', $this->body),
             now()->addDays(30),
             fn (): string => resolve(MarkdownRenderer::class)->render($this->body, $this->locale),
         );
@@ -170,7 +172,8 @@ final class Post extends Model
         ];
     }
 
-    public function readingMinutes(): int
+    /** How long the body takes to read. Kept in `reading_minutes`, so that a list needn't render its posts. */
+    public function countReadingMinutes(): int
     {
         // The words a reader sees, as in stats(): "&quot;" and "&gt;" are signs, not words.
         $text = html_entity_decode(strip_tags($this->html()), ENT_QUOTES | ENT_HTML5);
@@ -206,7 +209,7 @@ final class Post extends Model
             'description' => $this->description,
             'publishedAt' => $this->published_at?->toDateString(),
             'updatedAt' => $this->revisedOn(),
-            'readingMinutes' => $this->readingMinutes(),
+            'readingMinutes' => $this->reading_minutes,
             'reads' => (int) $this->reads,
         ];
     }
@@ -215,6 +218,12 @@ final class Post extends Model
     {
         self::creating(function (self $post): void {
             $post->public_id ??= self::newPublicId();
+        });
+
+        self::saving(function (self $post): void {
+            if ($post->isDirty('body')) {
+                $post->reading_minutes = $post->countReadingMinutes();
+            }
         });
 
         self::updating(function (self $post): void {
@@ -246,6 +255,17 @@ final class Post extends Model
     }
 
     /**
+     * Only what toSummary() needs, so that a list doesn't fetch the bodies.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function summarized(Builder $query): void
+    {
+        $query->select(['id', 'slug', 'public_id', 'title', 'description', 'published_at', 'revised_at', 'reading_minutes', 'reads']);
+    }
+
+    /**
      * Posts written in the given language.
      *
      * @param  Builder<self>  $query
@@ -268,6 +288,7 @@ final class Post extends Model
             'published_at' => 'immutable_datetime',
             'revised_at' => 'immutable_datetime',
             'reads' => 'integer',
+            'reading_minutes' => 'integer',
         ];
     }
 

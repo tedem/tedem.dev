@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use App\Models\Comment;
 use App\Models\Post;
+use Illuminate\Cache\Events\KeyWritten;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('the posts page lists published posts, newest first', function (): void {
@@ -78,8 +81,62 @@ test('the reading time counts the words a reader sees, not the signs of the HTML
     // 200 words are a minute; each quotation mark and ">" is an entity in the HTML.
     $post = Post::factory()->create(['body' => str_repeat('"a" > ', 200)]);
 
-    expect($post->readingMinutes())->toBe(1)
+    expect($post->reading_minutes)->toBe(1)
         ->and($post->stats()['words'])->toBe(200);
+});
+
+test('the reading time follows the body', function (): void {
+    $post = Post::factory()->create(['body' => str_repeat('word ', 1000)]);
+    expect($post->fresh()?->reading_minutes)->toBe(5);
+
+    $post->update(['body' => str_repeat('word ', 300)]);
+    expect($post->fresh()?->reading_minutes)->toBe(2);
+});
+
+test('lists of posts never fetch the bodies', function (string $path): void {
+    Post::factory()->count(3)->create();
+    DB::enableQueryLog();
+
+    $this->get($path)->assertOk();
+
+    $queries = collect(DB::getQueryLog())->pluck('query')->filter(fn (string $query): bool => str_contains($query, 'from "posts"'));
+
+    expect($queries)->toHaveCount(1)
+        ->and($queries->first())->not->toContain('*, ')->not->toContain('select *')->not->toContain('"body"');
+})->with(['/', '/posts', '/github']);
+
+test('a post page fetches no other body than its own', function (): void {
+    $post = Post::factory()->create(['published_at' => now()->subDays(2)]);
+    Post::factory()->create(['published_at' => now()->subDays(3)]);
+    Post::factory()->create(['published_at' => now()->subDay()]);
+    DB::enableQueryLog();
+
+    $this->get($post->url())->assertOk();
+
+    $queries = collect(DB::getQueryLog())->pluck('query')->filter(fn (string $query): bool => str_contains($query, 'from "posts"'));
+
+    expect($queries)->toHaveCount(3)
+        ->and($queries->filter(fn (string $query): bool => str_contains($query, 'select *')))->toHaveCount(1);
+});
+
+test('a new post is rendered once, not again for its first reader', function (): void {
+    $post = Post::factory()->create();
+    Event::fake([KeyWritten::class]);
+
+    $this->get($post->url())->assertOk();
+
+    Event::assertNotDispatched(KeyWritten::class, fn (KeyWritten $event): bool => str_starts_with($event->key, 'posts.html.'));
+});
+
+test('posts written before the reading time was kept get theirs from the migration', function (): void {
+    $post = Post::factory()->create(['body' => str_repeat('word ', 1000)]);
+    $migration = require database_path('migrations/2026_12_27_000002_add_reading_minutes_to_posts_table.php');
+
+    $migration->down();
+    $migration->up();
+
+    expect($post->fresh())->reading_minutes->toBe(5)
+        ->and($post->fresh()?->updated_at?->getTimestamp())->toBe($post->updated_at?->getTimestamp());
 });
 
 test('renaming a post keeps its old link working', function (): void {

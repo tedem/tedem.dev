@@ -107,7 +107,7 @@ final class PostImage
     private function text(Post $post): array
     {
         $turkish = $post->locale === Locale::Turkish;
-        $minutes = $post->readingMinutes();
+        $minutes = $post->reading_minutes;
         // "29 Kas 2026" / "November 29, 2026", as formatPostDate() writes it on the page.
         $published = $post->published_at === null ? null : (string) new IntlDateFormatter(
             $turkish ? 'tr_TR' : 'en_US',

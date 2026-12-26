@@ -25,6 +25,7 @@ final class HomeController extends Controller
     {
         return Inertia::render('site/home', [
             'latestPosts' => Post::query()
+                ->summarized()
                 ->published()
                 ->inLocale(Locale::current())
                 ->latest('published_at')
