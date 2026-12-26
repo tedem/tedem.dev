@@ -80,17 +80,17 @@ final class FeedController extends Controller
         // slug or a new publication date must not make readers show it again as a new post.
         $host = (string) parse_url((string) config('app.url'), PHP_URL_HOST);
         $xml->writeElement('id', "tag:{$host},{$post->created_at?->toDateString()}:posts/{$post->public_id}");
-        $xml->writeElement('title', $post->title);
+        $xml->writeElement('title', $this->allowed($post->title));
         $this->link($xml, $post->url(), 'alternate', 'text/html');
         $xml->writeElement('published', (string) $post->published_at?->toAtomString());
         $xml->writeElement('updated', $this->updated($post)->toAtomString());
-        $xml->writeElement('summary', $post->description);
+        $xml->writeElement('summary', $this->allowed($post->description));
 
         // Relative links and images in the body resolve against the post's own address.
         $xml->startElement('content');
         $xml->writeAttribute('type', 'html');
         $xml->writeAttribute('xml:base', $post->url());
-        $xml->text($this->content($post));
+        $xml->text($this->allowed($this->content($post)));
         $xml->endElement();
 
         $xml->endElement();
@@ -103,6 +103,12 @@ final class FeedController extends Controller
     private function content(Post $post): string
     {
         return (string) preg_replace('~<a [^>]*class="heading-permalink"[^>]*></a>~', '', $post->html());
+    }
+
+    /** Leaves out control characters, which XML doesn't allow: One in a post would break the whole feed. */
+    private function allowed(string $text): string
+    {
+        return (string) preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $text);
     }
 
     /**

@@ -82,6 +82,15 @@ test('an entry stays the same one when the post gets another date', function ():
     expect((string) feed('feed')->xpath('a:entry')[0]->id)->toBe($id);
 });
 
+test('a control character in a post leaves the feed readable', function (): void {
+    Post::factory()->create(['title' => "One\x08 two", 'body' => "A\x0B line 😀"]);
+
+    $entry = feed('feed')->xpath('a:entry')[0];
+
+    expect((string) $entry->title)->toBe('One two')
+        ->and((string) $entry->content)->toContain('A line 😀');
+});
+
 test('an entry is updated only by changes after it went out', function (string $updated, string $shown): void {
     $post = Post::factory()->create(['published_at' => '2026-11-20 09:00:00']);
     Post::query()->whereKey($post->id)->toBase()->update(['updated_at' => $updated]);
