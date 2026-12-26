@@ -11,6 +11,7 @@ use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\KeepAdminPrivate;
 use App\Http\Middleware\NormalizeInput;
+use App\Http\Middleware\RedirectToPlainPath;
 use App\Support\CookieConsent;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -58,6 +59,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(AddSecurityHeaders::class);
         $middleware->append(CleanUpDaily::class);
 
+        // First, so that an address that only leads on starts no session.
+        $middleware->web(prepend: RedirectToPlainPath::class);
         $middleware->web(append: [
             NormalizeInput::class,
             KeepAdminPrivate::class,
