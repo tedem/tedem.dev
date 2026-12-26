@@ -1,5 +1,5 @@
 import { Kbd } from '@/ui/kbd';
-import { Tabs, TabsList, TabsTrigger } from '@/ui/tabs';
+import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { playSound } from '@/lib/sounds';
 import { cell } from '@/components/site/cells';
 import { GUTTER, PAGE_BOTTOM } from '@/components/site/container';
@@ -75,8 +75,8 @@ function Highlight({ text, query }: { text: string; query: string }) {
 /* -------------------------------------------------------------------------- */
 
 /**
- * The row under the title: sort tabs on the left (the category tabs of laravel.com/blog),
- * the search and the RSS link on the right. It's 44px tall; the active tab is filled.
+ * The row under the title: the order on the left (the category tabs of laravel.com/blog),
+ * the search and the RSS link on the right. It's 44px tall; the current order is filled.
  */
 function Toolbar({
   query,
@@ -113,26 +113,27 @@ function Toolbar({
 
   return (
     <div className={cn('flex flex-wrap items-center justify-between gap-x-8 gap-y-3', GUTTER)}>
-      <Tabs
+      <ToggleGroup
+        type="single"
         value={order}
         onValueChange={(value) => {
+          if (!value) return;
           onOrder(value as Order);
           playSound('click');
         }}
-        className="gap-0"
+        aria-label={t.posts.sort.label}
+        className="glass h-11 gap-0.5 p-1"
       >
-        <TabsList variant="line" aria-label={t.posts.sort.label} className="glass h-11! gap-0.5 rounded-full! p-1">
-          {(['newest', 'oldest'] as const).map((value) => (
-            <TabsTrigger
-              key={value}
-              value={value}
-              className="data-active:bg-foreground/10! data-active:text-foreground h-9! flex-none rounded-full border-0 px-[calc(var(--spacing-gutter)*2/3)] after:hidden"
-            >
-              {t.posts.sort[value]}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+        {(['newest', 'oldest'] as const).map((value) => (
+          <ToggleGroupItem
+            key={value}
+            value={value}
+            className="text-muted-foreground data-[state=on]:bg-foreground/10 data-[state=on]:text-foreground px-[calc(var(--spacing-gutter)*2/3)] hover:bg-transparent"
+          >
+            {t.posts.sort[value]}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
 
       <div className="flex min-w-0 items-center gap-2 max-sm:w-full">
         {/* A capsule on a card of its own, ringed while it has focus, like a search field on Apple's platforms. */}
