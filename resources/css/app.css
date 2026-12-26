@@ -905,7 +905,12 @@ html.dark:has(.admin-root) {
   }
 
   .post-body :is(h2, h3, h4) {
-    @apply text-foreground scroll-mt-24 font-medium text-balance;
+    @apply text-foreground font-medium text-balance;
+  }
+
+  /* Headings, footnotes, and the way back from them stop clear of the header. */
+  .post-body [id] {
+    @apply scroll-mt-24;
   }
 
   .post-body h2 {
