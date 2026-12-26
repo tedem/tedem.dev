@@ -16,7 +16,11 @@ The personal website of [tedem](https://tedem.dev/), built with [Laravel](https:
 
 - **Two languages:** Turkish at `/` and English under `/en`, with translated pages, `hreflang` links, a bilingual sitemap, and error pages in the visitor's language. The copy lives in `resources/js/i18n/messages`.
 - **Blog:** Posts are written in Markdown in the admin area (`/admin`), each in one language, with code highlighting ([Phiki](https://github.com/phikiphp/phiki)) and short, permanent URLs (`/posts/{slug}/{id}`).
+- **Comments:** Readers comment on posts without an account, and a comment is published once it's approved in the admin area.
 - **Projects:** the products I run and my public GitHub repositories at `/projects`, fetched and cached on the server (setup and the optional token: [deploy/README.md](deploy/README.md#github-repositories))
+- **Workshop:** how far each product has come, a journal of short notes, and an email to those who ask for one when a product is out, at `/workshop`
+- **Questions:** Anyone can ask one at `/ask`, without a name if they like. The answer is published there or, if they prefer, goes only to their inbox.
+- **Contact:** a form at `/contact` that arrives as an email, and a WhatsApp button when a number is set
 - **SEO:** canonical URLs, Open Graph and Twitter cards, JSON-LD structured data, `sitemap.xml`, `robots.txt`, and `noindex` on everything that isn't a public page
 - **Server-side rendering** with Inertia, so pages arrive as full HTML
 
