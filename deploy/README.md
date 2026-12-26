@@ -802,12 +802,69 @@ that answer carries the `wa.me` link. After changing it, run `php artisan optimi
 
 ### Backups
 
-Nothing backs the site up on its own: There is no scheduler and no backup package. What is
-worth keeping is the database (posts, comments, statuses, accounts) and `APP_KEY`, already in
-your password manager ([2.4](#24-install)); `storage/` holds only logs and share images,
-which are drawn again.
+There are two, for different troubles:
 
-Take a dump before a release that changes the database, and now and then, as your sudo user,
+- **Snapshots of the disk**, every night, taken by Google Cloud. They bring the whole server
+  back after a lost disk or a broken system. They have to be switched on once.
+- **Dumps of the database**, taken by hand. They bring back the content alone, and work on any
+  server.
+
+What is worth keeping is the database (posts, comments, questions, statuses, accounts) and
+`APP_KEY`, already in your password manager ([2.4](#24-install)); `storage/` holds only logs
+and share images, which are drawn again.
+
+#### Nightly snapshots
+
+Once per server, in Cloud Shell. Look up the disk's name and zone first; a boot disk usually
+has the name of its VM:
+
+```bash
+gcloud compute disks list
+```
+
+Create a schedule in the disk's region (the zone without its last letter: `europe-west3` for
+`europe-west3-a`) and put the disk on it. The time is in UTC, on the hour:
+
+```bash
+gcloud compute resource-policies create snapshot-schedule nightly --region=REGION \
+  --daily-schedule --start-time=00:00 --max-retention-days=14 \
+  --on-source-disk-delete=apply-retention-policy --storage-location=eu
+```
+
+```bash
+gcloud compute disks add-resource-policies DISK_NAME --resource-policies=nightly --zone=ZONE
+```
+
+The next day, check that the first one is there:
+
+```bash
+gcloud compute snapshots list
+```
+
+Each snapshot is kept for 14 days and holds only what changed since the one before, so
+together they cost little more than one copy of the disk. The site stays up while one is taken.
+It catches the disk as a power cut would, and PostgreSQL recovers from that on its own when it
+starts. Snapshots hold commenters' names and email addresses too, for as long as they're kept.
+So what is deleted on the site stays in them for up to 14 more days: The privacy policy has to
+say that before the schedule is switched on.
+
+**Going back to a snapshot** loses everything since that night, on every site of the server.
+In Cloud Shell, make a disk from it, then start the VM from that disk:
+
+```bash
+gcloud compute disks create tedem-restored --source-snapshot=SNAPSHOT_NAME --type=pd-balanced --zone=ZONE
+gcloud compute instances stop VM_NAME --zone=ZONE
+gcloud compute instances detach-disk VM_NAME --disk=DISK_NAME --zone=ZONE
+gcloud compute instances attach-disk VM_NAME --disk=tedem-restored --boot --zone=ZONE
+gcloud compute instances start VM_NAME --zone=ZONE
+```
+
+Put the new disk on the schedule as above, since it isn't on one yet. The old disk stays,
+detached: Delete it once the site is fine.
+
+#### Dumps
+
+Take one before a release that changes the database, and now and then, as your sudo user,
 then copy it off the server from your own machine:
 
 ```bash
@@ -821,22 +878,59 @@ ssh your-user@SERVER_IP 'rm /tmp/tedem-YYYY-MM-DD.dump'
 
 The dump holds commenters' names and email addresses: Keep it somewhere private.
 
-**Restoring**, after sending the dump back up (`scp tedem-YYYY-MM-DD.dump your-user@SERVER_IP:/tmp/`
-and `sudo chown deploy /tmp/tedem-YYYY-MM-DD.dump` on the VM), as `deploy` in
-`/var/www/tedem.dev`:
+#### Restoring a dump
 
-```bash
-php artisan down
-PGPASSWORD=... pg_restore -h 127.0.0.1 -U tedem -d tedem --clean --if-exists --no-owner --no-privileges /tmp/tedem-YYYY-MM-DD.dump
-php artisan optimize:clear && php artisan optimize && php artisan up
-rm /tmp/tedem-YYYY-MM-DD.dump
-```
+The database is replaced as a whole: Restoring over the old one would leave the tables that are
+newer than the dump, and the migrations would then stop at them.
 
-`--clean --if-exists` replaces what the database held; `--no-owner` gives every table to
-`tedem`, whoever made the dump. `pg_restore` must not be older than the `pg_dump` that wrote
-the file (both PostgreSQL 17 here). `APP_KEY` must be the one the dump was made under, or
-sessions end and admins' two-factor sign-in stops working. Try a restore on a scratch
-database now and then: A backup that was never restored isn't known to work.
+1. Send the dump up from your own machine:
+
+   ```bash
+   scp ~/Backups/tedem-YYYY-MM-DD.dump your-user@SERVER_IP:/tmp/
+   ```
+
+2. Take the site down, as `deploy` in `/var/www/tedem.dev`:
+
+   ```bash
+   php artisan down --render=maintenance --refresh=15
+   ```
+
+3. As your sudo user, keep what is there now, then start with an empty database. Go on only if
+   the first command printed no error:
+
+   ```bash
+   sudo -u postgres pg_dump -Fc tedem > ~/tedem-before-restore.dump
+   ```
+
+   ```bash
+   sudo chown deploy /tmp/tedem-YYYY-MM-DD.dump
+   sudo -u postgres psql -v ON_ERROR_STOP=1 \
+     -c "DROP DATABASE tedem WITH (FORCE);" \
+     -c "CREATE DATABASE tedem OWNER tedem ENCODING 'UTF8' TEMPLATE template0;"
+   ```
+
+4. As `deploy` in `/var/www/tedem.dev`, restore the dump. It asks for the password
+   (`DB_PASSWORD` in `.env`):
+
+   ```bash
+   pg_restore -h 127.0.0.1 -U tedem -d tedem --no-owner --no-privileges --single-transaction /tmp/tedem-YYYY-MM-DD.dump
+   ```
+
+   All of it goes in, or, after an error, none of it. Go on only once it has worked.
+
+5. Bring the tables up to the code, which may be newer than the dump, and the site back up:
+
+   ```bash
+   php artisan migrate --force && php artisan optimize:clear && php artisan optimize && php artisan up
+   ```
+
+6. Check the site. Then delete the uploaded dump from `/tmp`, and
+   `~/tedem-before-restore.dump` once you're sure you don't need it.
+
+`--no-owner` gives every table to `tedem`, whoever made the dump. `pg_restore` must not be older
+than the `pg_dump` that wrote the file (both PostgreSQL 17 here). `APP_KEY` must be the one the
+dump was made under, or sessions end and admins' two-factor sign-in stops working. Try a restore
+on a scratch database now and then: A backup that was never restored isn't known to work.
 
 ### Monitoring
 
@@ -848,7 +942,7 @@ database now and then: A backup that was never restored isn't known to work.
   the uptime monitor's certificate check is the alarm if renewals stop.
 - **GitHub list**: the warning "GitHub repositories couldn't be fetched." in the log
   ([Token](#token))
-- **Disk**: `df -h /` now and then; logs and dumps left in `/tmp` are what grows.
+- **Disk**: `df -h /` now and then; logs and dumps left on the server are what grows.
 
 ### Server upkeep
 
