@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\Locale;
 use App\Enums\WelcomePlatform;
 use App\Http\Controllers\Site\CommentController;
+use App\Http\Controllers\Site\ConfirmReleaseController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\ContactWhatsAppController;
 use App\Http\Controllers\Site\FeedController;
@@ -50,6 +51,8 @@ foreach (Locale::cases() as $locale) {
                 ->name('posts.comments.store');
             Route::get('workshop', [WorkshopController::class, 'index'])->name('workshop');
             Route::post('workshop', [WorkshopController::class, 'store'])->name('workshop.store');
+            Route::get('workshop/confirm/{token}', [ConfirmReleaseController::class, 'show'])->name('workshop.confirm');
+            Route::post('workshop/confirm/{token}', [ConfirmReleaseController::class, 'store'])->name('workshop.confirm.store');
             Route::get('ask', [QuestionController::class, 'index'])->name('ask');
             Route::post('ask', [QuestionController::class, 'store'])->name('ask.store');
             Route::get('contact', [ContactController::class, 'show'])->name('contact');

@@ -5,10 +5,13 @@ declare(strict_types=1);
 use App\Enums\Locale;
 use App\Enums\Project;
 use App\Enums\Stage;
+use App\Mail\ConfirmReleaseRequest;
 use App\Models\ProjectStage;
 use App\Models\ReleaseSubscriber;
 use App\Models\WorkshopNote;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /*
@@ -54,11 +57,33 @@ test('the journal shows the newest notes first, in the language of the page', fu
     $this->get(route('en.workshop'))->assertInertia(fn (Assert $page): Assert => $page->where('notes.0.body', 'New'));
 });
 
-test('an address can be left for a project that is not out yet', function (): void {
-    $this->from(route('en.workshop'))
-        ->post(route('en.workshop.store'), ['project' => 'verim', 'email' => 'Ada@Example.com'])
-        ->assertRedirect(route('en.workshop'))
-        ->assertSessionHasNoErrors();
+/** Leaves an address on the page and returns the link in the email that comes, or null for none. */
+function leaveAddress(string $email, string $project = 'verim', string $route = 'workshop.store'): ?string
+{
+    Mail::fake();
+    test()->post(route($route), ['project' => $project, 'email' => $email])->assertRedirect()->assertSessionHasNoErrors();
+
+    return Mail::queued(ConfirmReleaseRequest::class)->first()?->url;
+}
+
+test('an address is on the list once its owner confirms it', function (): void {
+    $link = leaveAddress('Ada@Example.com', route: 'en.workshop.store');
+
+    Mail::assertQueued(ConfirmReleaseRequest::class, fn (ConfirmReleaseRequest $mail): bool => $mail->hasTo('ada@example.com') && $mail->language === 'en');
+    expect(ReleaseSubscriber::query()->count())->toBe(0)
+        ->and($link)->not->toContain('ada');
+
+    // Opened only, as mail scanners do, it changes nothing.
+    $this->get((string) $link)->assertRedirect(route('en.workshop'));
+    $this->get(route('en.workshop'))->assertInertia(fn (Assert $page): Assert => $page->hasFlash('confirm', ['project' => 'verim', 'url' => $link]));
+    expect(ReleaseSubscriber::query()->count())->toBe(0);
+
+    // Twice, as impatient people do.
+    foreach (range(1, 2) as $ignored) {
+        $this->post((string) $link)->assertRedirect(route('en.workshop'));
+    }
+
+    $this->get(route('en.workshop'))->assertInertia(fn (Assert $page): Assert => $page->hasFlash('confirmed', 'verim'));
 
     expect(ReleaseSubscriber::query()->sole())
         ->project->toBe(Project::Verim)
@@ -66,14 +91,64 @@ test('an address can be left for a project that is not out yet', function (): vo
         ->locale->toBe(Locale::English);
 });
 
-test('an address already on the list gets the same answer and is kept once', function (): void {
-    foreach (range(1, 2) as $ignored) {
-        $this->post(route('workshop.store'), ['project' => 'verim', 'email' => 'ada@example.com'])->assertSessionHasNoErrors();
+test('a link that is no good puts nobody on the list', function (Closure $link): void {
+    $url = $link();
+
+    foreach (['get', 'post'] as $method) {
+        $this->{$method}($url)->assertRedirect(route('workshop'));
+        $this->get(route('workshop'))->assertInertia(fn (Assert $page): Assert => $page->hasFlash('confirmed', ''));
     }
 
-    $this->post(route('workshop.store'), ['project' => 'zipure', 'email' => 'ada@example.com'])->assertSessionHasNoErrors();
+    expect(ReleaseSubscriber::query()->count())->toBe(0);
+})->with([
+    'made up' => [fn (): string => route('workshop.confirm', 'abc')],
+    'cut off' => [fn (): string => mb_substr((string) leaveAddress('ada@example.com'), 0, -5)],
+    'another text of the app' => [fn (): string => route('workshop.confirm', mb_rtrim(strtr(Crypt::encryptString('{"project":"verim"}'), '+/', '-_'), '='))],
+    'too old' => [function (): string {
+        $link = (string) leaveAddress('ada@example.com');
+        test()->travel(8)->days();
 
-    expect(ReleaseSubscriber::query()->count())->toBe(2);
+        return $link;
+    }],
+]);
+
+test('the link leads to a project that is out by now', function (): void {
+    $link = (string) leaveAddress('ada@example.com');
+    ProjectStage::query()->create(['project' => Project::Verim, 'stage' => Stage::Live]);
+
+    $this->get($link)->assertRedirect(route('projects').'#verim');
+    $this->post($link)->assertRedirect(route('projects').'#verim');
+    expect(ReleaseSubscriber::query()->count())->toBe(0);
+});
+
+test('an address already on the list gets the same answer and no email', function (): void {
+    ReleaseSubscriber::factory()->create(['email' => 'ada@example.com']);
+
+    expect(leaveAddress('ada@example.com'))->toBeNull()
+        ->and(leaveAddress('ada@example.com', 'zipure'))->not->toBeNull()
+        ->and(ReleaseSubscriber::query()->count())->toBe(1);
+});
+
+test('one address gets a few emails a day, whoever asks for them', function (): void {
+    foreach (range(1, 3) as $sender) {
+        $this->withServerVariables(['REMOTE_ADDR' => "203.0.113.{$sender}"]);
+        expect(leaveAddress('ada@example.com'))->not->toBeNull();
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.4']);
+    expect(leaveAddress('ada@example.com'))->toBeNull()
+        ->and(leaveAddress('joe@example.com'))->not->toBeNull();
+});
+
+test('the email that asks to confirm is in the language of the page', function (): void {
+    $turkish = new ConfirmReleaseRequest('Verim', 'tr', 'https://tedem.dev/workshop/confirm/x');
+    $english = new ConfirmReleaseRequest('Verim', 'en', 'https://tedem.dev/en/workshop/confirm/x');
+
+    $turkish->assertHasSubject('Verim haberi için adresini onayla');
+    $turkish->assertSeeInText('Bağlantı 7 gün geçerli.');
+
+    $english->assertHasSubject('Confirm your address for news of Verim');
+    $english->assertSeeInText("Your address wasn't saved.");
 });
 
 test('a wrong address or project is refused', function (array $data, string $field): void {
@@ -98,6 +173,8 @@ test('a filled honeypot is dropped without saying so', function (): void {
 });
 
 test('too many tries in a minute are refused', function (): void {
+    Mail::fake();
+
     foreach (range(1, 3) as $number) {
         $this->post(route('workshop.store'), ['project' => 'verim', 'email' => "ada{$number}@example.com"])->assertSessionHasNoErrors();
     }
@@ -105,5 +182,5 @@ test('too many tries in a minute are refused', function (): void {
     $this->post(route('workshop.store'), ['project' => 'verim', 'email' => 'ada4@example.com'])
         ->assertSessionHasErrors(['form' => 'throttled']);
 
-    expect(ReleaseSubscriber::query()->count())->toBe(3);
+    Mail::assertQueuedCount(3);
 });

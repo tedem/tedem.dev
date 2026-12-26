@@ -6,12 +6,13 @@ import { useLegalNames } from '@/i18n/legal/titles';
 import { launchConfetti } from '@/lib/confetti';
 import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
-import { Link, useForm } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, CircleAlert } from 'lucide-react';
 import { Fragment, type Ref, useEffect, useId, useRef, useState } from 'react';
 
 /*
- * The form on /workshop: pick a project, leave an address, and get one email when it's out. The
+ * The form on /workshop: pick a project, leave an address, confirm it with the link that comes by
+ * email (App\Http\Controllers\Site\ConfirmReleaseController), and get one more when it's out. The
  * address is deleted right after that (App\Http\Controllers\Admin\AnnounceReleaseController).
  * The card is dark in both themes, so its colors are its own.
  */
@@ -20,6 +21,13 @@ import { Fragment, type Ref, useEffect, useId, useRef, useState } from 'react';
 const HONEYPOT = 'hp_field';
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ring-offset-black';
+
+const button = cn(
+  'flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-medium text-neutral-950 transition-[scale] duration-300 active:scale-97 aria-disabled:cursor-wait aria-disabled:opacity-60',
+  ring,
+);
+
+type Flash = { confirm?: { project: string; url: string }; confirmed?: string };
 
 /** "Details are in the {privacy}" with the policy linked. */
 function Notice({ text }: { text: string }) {
@@ -64,14 +72,29 @@ export function ReleaseForm({
   const projects = FEATURED_PROJECTS.filter(({ key }) => upcoming.includes(key));
   const nameOf = (picked: string | undefined) => projects.find(({ key }) => key === picked)?.name ?? '';
 
+  const answer = ({ confirmed }: Flash) =>
+    confirmed === undefined ? null : confirmed ? copy.confirmed(nameOf(confirmed)) : copy.expired;
+
   const early = useEarlyForm('release', routes.workshopStore().url, (typed, errors) => {
     form.setData('email', typed.email ?? '');
     form.setError(errors as Partial<typeof form.errors>);
     const picked = projects.find(({ key }) => key === typed.project);
     if (picked) onProject(picked.key);
   });
-  /** The name of the project someone just asked to hear about. */
-  const [sent, setSent] = useState(early.sent && nameOf(early.sent.project));
+  /**
+   * Back from the link in the email (Site\ConfirmReleaseController): first the project to confirm,
+   * then the one that was, or "" for a link that's no good.
+   */
+  const flash = usePage().flash as Flash;
+  const [asked, setAsked] = useState(flash.confirm ?? null);
+  /** What became of the address. */
+  const [note, setNote] = useState(
+    () =>
+      answer(flash) ??
+      (flash.confirm ? copy.confirm(nameOf(flash.confirm.project)) : null) ??
+      (early.sent && copy.sent(nameOf(early.sent.project))),
+  );
+  const [confirming, setConfirming] = useState(false);
 
   // The server's messages aren't localized; every error is worded here instead.
   const refused = form.errors as Record<string, string | undefined>;
@@ -84,17 +107,40 @@ export function ReleaseForm({
         : refused.email && copy.errors.email;
 
   useEffect(() => {
-    if (!sent) return;
+    if (!note) return;
     thanks.current?.focus({ preventScroll: true });
-    // Out of sight when the page opened anew with it (use-early-form.ts).
-    thanks.current?.scrollIntoView({ block: 'nearest' });
-  }, [sent]);
+    // Out of sight when the page opened anew with it; at its edges, the cookie notice and the
+    // phone's menu would cover it.
+    thanks.current?.scrollIntoView({ block: form.wasSuccessful ? 'nearest' : 'center' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each note
+  }, [note]);
 
   /** Says what went wrong on the way. False keeps Inertia from showing the answer itself. */
   const fail = (what: 'unreachable' | 'unexpected') => {
     setTrouble(what);
     setRefusals((count) => count + 1);
     return false;
+  };
+
+  const confirm = (url: string) => {
+    if (confirming) return;
+    setTrouble(null);
+    router.post(url, undefined, {
+      preserveScroll: true,
+      onStart: () => setConfirming(true),
+      onFinish: () => setConfirming(false),
+      onSuccess: (page) => {
+        const outcome = page.flash as Flash;
+        setAsked(null);
+        setNote(answer(outcome));
+        if (outcome.confirmed) {
+          playSound('pop');
+          launchConfetti();
+        }
+      },
+      onNetworkError: () => fail('unreachable'),
+      onHttpException: () => fail('unexpected'),
+    });
   };
 
   const submit = (event: React.FormEvent) => {
@@ -107,9 +153,9 @@ export function ReleaseForm({
       preserveScroll: true,
       onSuccess: () => {
         form.reset();
-        setSent(nameOf(project));
+        setAsked(null);
+        setNote(copy.sent(nameOf(project)));
         playSound('pop');
-        launchConfetti();
       },
       onNetworkError: () => fail('unreachable'),
       onHttpException: () => fail('unexpected'),
@@ -181,7 +227,8 @@ export function ReleaseForm({
                   checked={project === key}
                   onChange={() => {
                     onProject(key);
-                    setSent(null);
+                    setNote(null);
+                    setAsked(null);
                     form.clearErrors();
                   }}
                   className="peer sr-only"
@@ -197,10 +244,20 @@ export function ReleaseForm({
 
         <div className="mt-auto flex flex-col gap-4">
           <div aria-live="polite">
-            {sent !== null && (
+            {note && (
               <p ref={thanks} tabIndex={-1} className="text-lg font-medium tracking-[-0.02em] text-pretty outline-none">
-                {copy.sent(sent)}
+                {note}
               </p>
+            )}
+            {asked && (
+              <button
+                type="button"
+                onClick={() => confirm(asked.url)}
+                aria-disabled={confirming}
+                className={cn('mt-4', button)}
+              >
+                {confirming ? copy.sending : copy.confirmButton}
+              </button>
             )}
           </div>
 
@@ -222,7 +279,8 @@ export function ReleaseForm({
                 form.setData('email', event.target.value);
                 form.clearErrors();
                 setTrouble(null);
-                setSent(null);
+                setNote(null);
+                setAsked(null);
               }}
               aria-invalid={refused.email ? true : undefined}
               aria-describedby={error ? `${id}-error` : `${id}-notice`}
@@ -235,10 +293,7 @@ export function ReleaseForm({
               type="submit"
               // Not disabled, which would drop the keyboard focus; submit() ignores a second press.
               aria-disabled={form.processing}
-              className={cn(
-                'flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-medium text-neutral-950 transition-[scale] duration-300 active:scale-97 aria-disabled:cursor-wait aria-disabled:opacity-60',
-                ring,
-              )}
+              className={button}
             >
               {form.processing ? copy.sending : copy.submit}
               <ArrowRight className="size-4" aria-hidden="true" />

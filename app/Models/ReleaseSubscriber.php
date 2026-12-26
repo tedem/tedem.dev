@@ -13,8 +13,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * An email address left on /workshop to hear when one project is out. Written to once, and
- * deleted as soon as that mail is sent (Admin\AnnounceReleaseController).
+ * An email address left on /workshop, and confirmed, to hear when one project is out. Written to
+ * once, and deleted as soon as that mail is sent (Admin\AnnounceReleaseController).
  *
  * @property int $id
  * @property Project $project

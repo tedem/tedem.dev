@@ -843,19 +843,25 @@ const en = {
     form: {
       title: "Want to hear when it's out?",
       /** Must stay true of Admin\AnnounceReleaseController. */
-      text: "Pick a project and leave your address. I'll write once when it's out, and then delete your address.",
+      text: "Pick a project, leave your address, and confirm it with the link you get by email. I'll write once when it's out, and then delete your address.",
       project: 'Which project?',
       email: 'Your email address',
       submit: 'Tell me',
       sending: 'Sending...',
-      sent: (project: string) => `Done. I'll write to you when ${project} is out.`,
+      sent: (project: string) =>
+        `One step left: Open the link in the email you get and confirm it, and you'll hear when ${project} is out. If it doesn't come, look in your spam folder too.`,
+      /** After the link in the email: first the question, then what came of it. */
+      confirm: (project: string) => `Shall I email you when ${project} is out?`,
+      confirmButton: 'Yes, tell me',
+      confirmed: (project: string) => `Done. I'll write to you when ${project} is out.`,
+      expired: "This link no longer works. Leave your address again, and I'll send you a new one.",
       notice: "Your address isn't used for anything else. Details are in the {privacy}.",
       errors: {
         email: 'Enter a valid email address.',
         project: 'This project no longer has a list. Reload the page and try again.',
         throttled: 'That was a little fast. Could you try again in a while?',
         unreachable: "The site couldn't be reached. Check your connection and try again.",
-        unexpected: "Your address couldn't be saved. Try again in a moment.",
+        unexpected: "Your address didn't arrive. Try again in a moment.",
       },
     },
   },

@@ -11,14 +11,14 @@ const en = {
   privacy: {
     title: LEGAL_TITLES.en.privacy,
     description: 'What personal data tedem.dev handles, why, for how long, and your rights over it.',
-    updated: '2026-12-24',
+    updated: '2026-12-26',
     summary: [
       "No advertising and no trackers. Visits are counted with Cloudflare Web Analytics, which uses no cookies and doesn't identify you; posts keep only a total read count, the same way.",
       'The server keeps short-lived logs (IP address, page, browser) for security; they are deleted after 14 days.',
       'Only the cookies the site needs; if you allow it, your preferences such as the theme are remembered too.',
       "If you write to me by email, through the contact form, or on WhatsApp, your message is used only to reply to you; form messages aren't kept on the site.",
       'On the question page, your name and email are optional. Your email address is used only to send you the answer and is deleted once that is sent.',
-      "If you leave your email address in the workshop, it's used only to tell you once that the project you picked is out, and is deleted once that is sent.",
+      "If you leave your email address in the workshop, it's used only to ask you to confirm it and to tell you once that the project you picked is out, and is deleted once that news is sent.",
     ],
     sections: [
       {
@@ -75,9 +75,9 @@ const en = {
                 ],
                 [
                   "Workshop list: your email address, the project you pick, and the page's language",
-                  'Telling you by email, once, that the project is out',
+                  "Sending you a link to confirm your address and, once you did, telling you by email, once, that the project is out. Until you confirm, your address isn't put on the list; a one-way hash of it is kept to limit how many confirmation emails it can get.",
                   'Your request to be told (KVKK art. 5/2-c, GDPR art. 6(1)(b))',
-                  'Until that email is sent or you ask for removal',
+                  'Until that email is sent or you ask for removal; the hash is valid for one day and is deleted at the latest when the site is next updated',
                 ],
                 [
                   'Form limits: when you use the contact form, the comment form, the question page, or the workshop, your IP address and how many times you sent something; not linked to your message.',
@@ -185,7 +185,7 @@ const en = {
             list: [
               'Hosting: The site runs on a virtual server at Google Cloud Platform, which processes the data above only to run that server.',
               "Network and security: Every request to the site passes through Cloudflare's network before it reaches the server. Cloudflare processes your IP address and request details to serve the site quickly from a location near you, cache its files, and block attacks. If a page fails to load, your browser may report the error to Cloudflare (Network Error Logging). It also counts visits with Cloudflare Web Analytics: Cloudflare adds a small script, loaded from static.cloudflareinsights.com, to every page, and your browser sends the visit statistics described above to tedem.dev, where Cloudflare receives them. Cloudflare adds no cookies and processes the data only to provide these services.",
-              'Email: Messages you send are stored by my email provider. Messages from the contact form reach me as an email sent through Resend, and an answer to your question or the news that a project is out is sent to you the same way; Resend processes them only to deliver them.',
+              'Email: Messages you send are stored by my email provider. Messages from the contact form reach me as an email sent through Resend, and an answer to your question, the link that confirms your address, or the news that a project is out is sent to you the same way; Resend processes them only to deliver them.',
               'WhatsApp: If you press the WhatsApp button, you move to WhatsApp (Meta), whose own privacy policy covers what you write there. Your phone number and messages are used only to reply to you.',
               'Authorities: only when the law requires it',
             ],

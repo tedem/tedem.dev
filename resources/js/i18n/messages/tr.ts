@@ -828,19 +828,25 @@ const tr: Messages = {
     form: {
       title: 'Varınca haber vereyim mi?',
       /** Must stay true of Admin\AnnounceReleaseController. */
-      text: 'Projeyi seç, adresini bırak. Yayına çıkınca bir kez yazarım, sonra adresini silerim.',
+      text: 'Projeyi seç, adresini bırak, gelen e-postadaki bağlantıyla onayla. Yayına çıkınca bir kez yazarım, sonra adresini silerim.',
       project: 'Hangi proje?',
       email: 'E-posta adresin',
       submit: 'Haber ver',
       sending: 'Gönderiliyor...',
-      sent: (project: string) => `Tamamdır. ${project} yayına çıkınca sana yazacağım.`,
+      sent: (project: string) =>
+        `Son bir adım: E-postana gelen bağlantıyı açıp onayla, ${project} yayına çıkınca haberin olsun. E-posta gelmediyse spam klasörüne de bak.`,
+      /** After the link in the email: first the question, then what came of it. */
+      confirm: (project: string) => `${project} yayına çıkınca sana e-posta göndereyim mi?`,
+      confirmButton: 'Evet, haber ver',
+      confirmed: (project: string) => `Tamamdır. ${project} yayına çıkınca sana yazacağım.`,
+      expired: 'Bu bağlantı artık geçerli değil. Adresini yeniden bırakırsan yenisini gönderirim.',
       notice: 'Adresin başka hiçbir şey için kullanılmaz. Ayrıntılar {privacy}nda.',
       errors: {
         email: 'Geçerli bir e-posta adresi yaz.',
         project: 'Bu proje için artık haber listesi yok. Sayfayı yenileyip tekrar dene.',
         throttled: 'Biraz hızlı gittin. Bir süre sonra tekrar dener misin?',
         unreachable: 'Siteye ulaşılamadı. Bağlantını kontrol edip tekrar dene.',
-        unexpected: 'Adresin kaydedilemedi. Biraz sonra tekrar dene.',
+        unexpected: 'Adresin alınamadı. Biraz sonra tekrar dene.',
       },
     },
   },
