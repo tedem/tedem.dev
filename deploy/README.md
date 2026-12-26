@@ -868,15 +868,17 @@ Take one before a release that changes the database, and now and then, as your s
 then copy it off the server from your own machine:
 
 ```bash
-sudo -u postgres pg_dump -Fc tedem > /tmp/tedem-$(date +%F).dump
+(umask 077; sudo -u postgres pg_dump -Fc tedem > ~/tedem-$(date +%F).dump)
 ```
 
 ```bash
-scp your-user@SERVER_IP:/tmp/tedem-YYYY-MM-DD.dump ~/Backups/
-ssh your-user@SERVER_IP 'rm /tmp/tedem-YYYY-MM-DD.dump'
+scp your-user@SERVER_IP:tedem-YYYY-MM-DD.dump ~/Backups/
+ssh your-user@SERVER_IP 'rm tedem-YYYY-MM-DD.dump'
 ```
 
-The dump holds commenters' names and email addresses: Keep it somewhere private.
+`umask 077` makes a file that only you can read, and it isn't in `/tmp`, which every user of the
+server sees and Debian 13 keeps in memory. The dump holds commenters' names and email addresses:
+Keep it somewhere private.
 
 #### Restoring a dump
 
@@ -886,7 +888,8 @@ newer than the dump, and the migrations would then stop at them.
 1. Send the dump up from your own machine:
 
    ```bash
-   scp ~/Backups/tedem-YYYY-MM-DD.dump your-user@SERVER_IP:/tmp/
+   scp ~/Backups/tedem-YYYY-MM-DD.dump your-user@SERVER_IP:
+   ssh your-user@SERVER_IP 'chmod 600 tedem-YYYY-MM-DD.dump'
    ```
 
 2. Take the site down, as `deploy` in `/var/www/tedem.dev`:
@@ -899,33 +902,33 @@ newer than the dump, and the migrations would then stop at them.
    the first command printed no error:
 
    ```bash
-   sudo -u postgres pg_dump -Fc tedem > ~/tedem-before-restore.dump
+   (umask 077; sudo -u postgres pg_dump -Fc tedem > ~/tedem-before-restore.dump)
    ```
 
    ```bash
-   sudo chown deploy /tmp/tedem-YYYY-MM-DD.dump
    sudo -u postgres psql -v ON_ERROR_STOP=1 \
      -c "DROP DATABASE tedem WITH (FORCE);" \
      -c "CREATE DATABASE tedem OWNER tedem ENCODING 'UTF8' TEMPLATE template0;"
    ```
 
-4. As `deploy` in `/var/www/tedem.dev`, restore the dump. It asks for the password
-   (`DB_PASSWORD` in `.env`):
+4. Still as your sudo user, restore the dump. It asks for the password (`DB_PASSWORD` in
+   `.env`):
 
    ```bash
-   pg_restore -h 127.0.0.1 -U tedem -d tedem --no-owner --no-privileges --single-transaction /tmp/tedem-YYYY-MM-DD.dump
+   pg_restore -h 127.0.0.1 -U tedem -d tedem --no-owner --no-privileges --single-transaction ~/tedem-YYYY-MM-DD.dump
    ```
 
    All of it goes in, or, after an error, none of it. Go on only once it has worked.
 
-5. Bring the tables up to the code, which may be newer than the dump, and the site back up:
+5. As `deploy` in `/var/www/tedem.dev`, bring the tables up to the code, which may be newer than
+   the dump, and the site back up:
 
    ```bash
    php artisan migrate --force && php artisan optimize:clear && php artisan optimize && php artisan up
    ```
 
-6. Check the site. Then delete the uploaded dump from `/tmp`, and
-   `~/tedem-before-restore.dump` once you're sure you don't need it.
+6. Check the site. Then delete the uploaded dump, and `~/tedem-before-restore.dump` once
+   you're sure you don't need it.
 
 `--no-owner` gives every table to `tedem`, whoever made the dump. `pg_restore` must not be older
 than the `pg_dump` that wrote the file (both PostgreSQL 17 here). `APP_KEY` must be the one the
