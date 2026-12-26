@@ -39,9 +39,10 @@ final class PostController extends Controller
         $post = Post::query()->published()->where('public_id', $publicId)->firstOrFail();
 
         // An old or mistyped slug, or the other language's prefix: Send it on, permanently,
-        // to the post's current address.
+        // to the post's current address. Browsers must ask again each time: One that kept the
+        // answer would run in circles once a post takes back an address it had before.
         if ($slug !== $post->slug || $post->locale !== Locale::current()) {
-            return redirect()->to($post->url(), 301);
+            return redirect()->to($post->url(), 301, ['Cache-Control' => 'no-cache']);
         }
 
         // Neighbors in the same language, so "older post" never switches language.

@@ -60,6 +60,20 @@ test('a wrong or old slug redirects to the current address', function (): void {
         ->assertRedirect($post->url());
 });
 
+test('browsers ask again for an old address, so a post can take one back', function (): void {
+    $post = Post::factory()->create(['slug' => 'ilk']);
+    $first = $post->url();
+    $post->update(['slug' => 'ikinci']);
+    $second = $post->url();
+
+    expect($this->get($first)->headers->get('Cache-Control'))->toContain('no-cache');
+
+    $post->update(['slug' => 'ilk']);
+
+    $this->get($second)->assertStatus(301)->assertRedirect($first);
+    $this->get($first)->assertOk();
+});
+
 test('renaming a post keeps its old link working', function (): void {
     $post = Post::factory()->create(['slug' => 'merhaba-dunya']);
     $oldUrl = $post->url();
