@@ -1,3 +1,4 @@
+import type { FeaturedProjectKey } from '@/content/projects';
 import type { Locale } from '@/i18n';
 import type { ConsentChoices } from '@/lib/cookie-consent';
 import type { Auth } from '@/types/auth';
@@ -23,6 +24,8 @@ declare module '@inertiajs/core' {
       pendingQuestions: number | null;
       /** The owner's statuses still up, oldest first (the header logo's story); empty in the admin. */
       statuses: SiteStatus[];
+      /** The projects that aren't out yet (use-upcoming.ts); empty in the admin. */
+      upcoming: FeaturedProjectKey[];
       sidebarOpen: boolean;
       /** What was typed into a refused form, on a page that opened anew (use-early-form.ts). */
       typed: Record<string, string> | null;

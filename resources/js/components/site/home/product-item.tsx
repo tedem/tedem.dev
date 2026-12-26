@@ -2,6 +2,7 @@ import { groupItem, groupRow } from '@/components/site/home/group';
 import { ProductPicture } from '@/components/site/home/product-picture';
 import { ProductStatus } from '@/components/site/project-cells';
 import { type FeaturedProject, projectUrl } from '@/content/projects';
+import { useUpcoming } from '@/hooks/use-upcoming';
 import { useLocale, useMessages, useRoutes, useStoryUrl } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
@@ -32,7 +33,7 @@ export function ProductItem({
   const locale = useLocale();
   const story = useStoryUrl(project.key);
   const routes = useRoutes();
-  const soon = project.status === 'soon';
+  const soon = useUpcoming()(project.key);
   // An app links to its repository even before its release.
   const inside = story ?? (soon && project.kind !== 'app' ? routes.workshop().url : null);
   const kind = project.kind ?? 'website';

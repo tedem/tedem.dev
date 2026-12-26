@@ -11,7 +11,8 @@ import zipureIcon from '@/../images/projects/zipure.png';
  * Products the owner runs, shown first on /projects and on the home page: websites that are
  * up, and apps to download. The copy (summary, tags) lives in i18n/messages under
  * `projects.items`, per language, by the same key. The GitHub repositories below them come
- * from the server (App\Support\GitHubRepositories).
+ * from the server (App\Support\GitHubRepositories), and so does which products are out: The admin
+ * moves them on the workshop page (use-upcoming.ts).
  */
 
 export type FeaturedProjectKey = 'settiny' | 'defter' | 'alpine' | 'verim' | 'zipure' | 'netwend' | 'solo' | 'aven';
@@ -26,11 +27,6 @@ export type FeaturedProject = {
    * "package": a package other projects install, its page on GitHub.
    */
   kind?: 'website' | 'app' | 'theme' | 'package';
-  /**
-   * "live" (the default), or "soon" for one that isn't out yet. A site that is "soon" isn't
-   * linked: There's nothing at its address yet.
-   */
-  status?: 'live' | 'soon';
   /** The site, for an app or a package its repository, for a theme its page in the directory. */
   url: string;
   /** The address as shown on the page. */
@@ -45,11 +41,11 @@ export type FeaturedProject = {
   /** What an app runs on, as the platform names it ("macOS 15+"). */
   platform?: string;
   /**
-   * Where an app is downloaded from. Until `ready`, the button is shown but can't be
+   * Where an app is downloaded from. Until the app is out, the button is shown but can't be
    * pressed. A GitHub release fits: ".../releases/latest/download/<file>" always points
    * at the newest release's file of that name, so the link never has to change.
    */
-  download?: { url: string; ready: boolean };
+  download?: string;
   /** A theme's page in the Visual Studio Code Marketplace, where it is installed from. */
   marketplace?: string;
   /** The site's own terminal wears it, so it can be tried there ("Try Aven"). */
@@ -139,7 +135,6 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
   {
     key: 'verim',
     name: 'Verim',
-    status: 'soon',
     url: 'https://verim.app',
     host: 'verim.app',
     icon: verimIcon,
@@ -148,16 +143,12 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     key: 'zipure',
     name: 'Zipure',
     kind: 'app',
-    status: 'soon',
     url: 'https://github.com/tedem/Zipure-macOS',
     host: 'github.com/tedem/Zipure-macOS',
     icon: zipureIcon,
     platform: 'macOS 15+',
     // Its file carries the version (Zipure-1.0.dmg), so the button opens the newest release.
-    download: {
-      url: 'https://github.com/tedem/Zipure-macOS/releases/latest',
-      ready: false,
-    },
+    download: 'https://github.com/tedem/Zipure-macOS/releases/latest',
   },
   {
     key: 'netwend',
@@ -170,10 +161,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     platform: 'macOS, Windows',
     // Its files carry the version (Netwend_0.1.0_universal.dmg), so the button opens the
     // newest release, where the visitor picks the file for their system.
-    download: {
-      url: 'https://github.com/tedem/netwend/releases/latest',
-      ready: true,
-    },
+    download: 'https://github.com/tedem/netwend/releases/latest',
   },
   {
     key: 'solo',

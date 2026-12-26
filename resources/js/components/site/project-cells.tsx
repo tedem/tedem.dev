@@ -1,6 +1,7 @@
 import { cell } from '@/components/site/cells';
 import { GitHub } from '@/components/shared/icons/brands';
 import type { FeaturedProject } from '@/content/projects';
+import { useUpcoming } from '@/hooks/use-upcoming';
 import { formatPostDate, useLocale, useMessages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { GitHubRepository } from '@/types';
@@ -89,7 +90,9 @@ function SoonBadge() {
 
 /** Whether a product is out: "Live" or "Coming soon". */
 export function ProductStatus({ project }: { project: FeaturedProject }) {
-  return project.status === 'soon' ? <SoonBadge /> : <LiveBadge />;
+  const upcoming = useUpcoming();
+
+  return upcoming(project.key) ? <SoonBadge /> : <LiveBadge />;
 }
 
 /** One repository as a cell, a link to it on GitHub. */

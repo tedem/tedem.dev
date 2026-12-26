@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\Locale;
 use App\Models\Comment;
+use App\Models\ProjectStage;
 use App\Models\Question;
 use App\Models\Status;
 use App\Support\CookieConsent;
@@ -77,6 +78,8 @@ final class HandleInertiaRequests extends Middleware
             'statuses' => fn (): array => $request->routeIs('admin.*')
                 ? []
                 : Status::query()->active()->get()->map(fn (Status $status): array => $status->toPublic())->all(),
+            // The projects that aren't out yet, for "Coming soon" beside them; none in the admin.
+            'upcoming' => fn (): array => $request->routeIs('admin.*') ? [] : ProjectStage::upcoming(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             // What was typed into a form that the server refused, for a page that opens anew, so it
             // isn't lost (use-early-form.ts); null otherwise, and outside the site.

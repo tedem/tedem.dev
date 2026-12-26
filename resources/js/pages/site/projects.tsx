@@ -11,6 +11,7 @@ import SectionHeader from '@/components/site/section-header';
 import { Button } from '@/ui/button';
 import { mailtoWithSubject } from '@/content/profile';
 import { FEATURED_PROJECTS, type FeaturedProject, projectUrl } from '@/content/projects';
+import { useUpcoming } from '@/hooks/use-upcoming';
 import { formatPostDate, useLocale, useMessages, useStoryUrl, useRoutes } from '@/i18n';
 import { Link } from '@inertiajs/react';
 import { cn } from '@/lib/utils';
@@ -126,13 +127,13 @@ function JumpRow() {
 }
 
 /**
- * An app's download button. Until the download is ready it stays on the page, pressable by
- * no one, so it's clear the app is coming; set `ready` in content/projects.ts to open it.
+ * An app's download button. Until the app is out it stays on the page, pressable by no one, so
+ * it's clear the app is coming.
  */
-function DownloadButton({ download }: { download: NonNullable<FeaturedProject['download']> }) {
+function DownloadButton({ url, soon }: { url: string; soon: boolean }) {
   const t = useMessages();
 
-  if (!download.ready) {
+  if (soon) {
     return (
       <Button disabled>
         <Download data-icon="inline-start" aria-hidden="true" />
@@ -144,7 +145,7 @@ function DownloadButton({ download }: { download: NonNullable<FeaturedProject['d
 
   return (
     <Button asChild>
-      <a href={download.url}>
+      <a href={url}>
         <Download data-icon="inline-start" aria-hidden="true" />
         {t.projects.download}
       </a>
@@ -181,6 +182,7 @@ function Product({ project }: { project: FeaturedProject }) {
   const routes = useRoutes();
   const locale = useLocale();
   const copy = t.projects.items[project.key];
+  const soon = useUpcoming()(project.key);
   const story = useStoryUrl(project.key);
   const showcase = Boolean(project.scene);
 
@@ -272,7 +274,7 @@ function Product({ project }: { project: FeaturedProject }) {
                           <ArrowUpRight data-icon="inline-end" aria-hidden="true" />
                         </a>
                       </Button>
-                    ) : project.status === 'soon' ? (
+                    ) : soon ? (
                       <Button variant="outline" disabled>
                         {t.projects.visit}
                         <span className="text-xs opacity-80">· {t.projects.visitSoon}</span>
@@ -301,7 +303,7 @@ function Product({ project }: { project: FeaturedProject }) {
                         </a>
                       </Button>
                     )}
-                    {project.status === 'soon' && (
+                    {soon && (
                       <Button variant="outline" asChild>
                         <Link prefetch href={routes.workshop().url}>
                           {t.workshop.follow}
@@ -312,7 +314,7 @@ function Product({ project }: { project: FeaturedProject }) {
                     {project.siblings?.map((sibling) => (
                       <SiblingButton key={sibling.platform} sibling={sibling} />
                     ))}
-                    {project.download && <DownloadButton download={project.download} />}
+                    {project.download && <DownloadButton url={project.download} soon={soon} />}
                   </div>
                   {project.editions && (
                     <div className="flex min-w-0 flex-wrap gap-2">

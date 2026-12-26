@@ -15,7 +15,8 @@ import { Plus, Send, Trash2 } from 'lucide-react';
 /*
  * What /workshop shows: the stop each project stands at, moved as soon as another is chosen, and
  * the journal. Once a project is live, those who left an address for it can be written to; each
- * address is deleted when its email is sent.
+ * address is deleted when its email is sent. A project that is live counts as out on the whole
+ * site, and one that isn't as coming soon.
  */
 
 type WorkshopPageProps = {
@@ -162,7 +163,10 @@ export default function WorkshopIndex({ projects, notes, today, maxLength }: Wor
     <>
       <Head title="Workshop" />
 
-      <AdminPage title="Workshop" description="Where each project stands on its way, and the journal beside it.">
+      <AdminPage
+        title="Workshop"
+        description="Where each project stands on its way, and the journal beside it. A live one counts as out on the whole site."
+      >
         <section aria-labelledby="projects-title" className="flex flex-col gap-4">
           <h2 id="projects-title" className="text-muted-foreground text-xs font-medium">
             Projects

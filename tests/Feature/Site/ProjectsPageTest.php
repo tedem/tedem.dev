@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Enums\Project;
+use App\Enums\Stage;
+use App\Models\ProjectStage;
 use App\Support\GitHubContributions;
 use App\Support\GitHubRepositories;
 use Illuminate\Http\Client\Request;
@@ -356,4 +359,13 @@ test("a contribution calendar that can't be fetched isn't asked for at every vis
     $this->get(route('projects'))->assertOk();
 
     expect($asked())->toBe(2);
+});
+
+test('a project is coming soon until the admin moves it to live', function (): void {
+    $this->get(route('projects'))->assertInertia(fn (Assert $page): Assert => $page->where('upcoming', ['verim', 'zipure']));
+
+    ProjectStage::query()->create(['project' => Project::Verim, 'stage' => Stage::Live]);
+
+    $this->get(route('projects'))->assertInertia(fn (Assert $page): Assert => $page->where('upcoming', ['zipure']));
+    $this->get(route('home'))->assertInertia(fn (Assert $page): Assert => $page->where('upcoming', ['zipure']));
 });

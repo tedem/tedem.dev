@@ -6,8 +6,8 @@ namespace App\Enums;
 
 /**
  * The owner's products, by their key in resources/js/content/projects.ts, which holds everything
- * else about them. The server only needs to know them for /workshop: where each one stands, and
- * who wants to hear when it's out.
+ * else about them. The server only needs to know where each one stands, on /workshop and as
+ * "Coming soon" everywhere else, and who wants to hear when it's out.
  */
 enum Project: string
 {

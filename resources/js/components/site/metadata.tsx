@@ -3,6 +3,7 @@ import siteImageEn from '@/../images/og/site-en.png';
 import siteImageTr from '@/../images/og/site-tr.png';
 import { NAME, SOCIALS } from '@/content/profile';
 import { type FeaturedProject, projectUrl } from '@/content/projects';
+import { useUpcoming } from '@/hooks/use-upcoming';
 import { buildSchema, serializeSchema, type ArticleDates, type PageType } from '@/content/schema';
 import { DEFAULT_LOCALE, type Locale, LOCALES, useMessages, useRoutes } from '@/i18n';
 import { Head, usePage } from '@inertiajs/react';
@@ -59,6 +60,7 @@ export default function Metadata({
   const { url, props } = usePage();
   const { name, appUrl, locale, alternates } = props;
   const t = useMessages();
+  const upcoming = useUpcoming();
   const routes = useRoutes();
   const image = ownImage ?? {
     url: new URL(SITE_IMAGES[locale], appUrl).toString(),
@@ -98,7 +100,7 @@ export default function Metadata({
       name: product.name,
       kind: product.kind ?? 'website',
       // A site that isn't open yet has no address to give.
-      url: product.kind !== 'app' && product.status === 'soon' ? null : projectUrl(product, locale),
+      url: product.kind !== 'app' && upcoming(product.key) ? null : projectUrl(product, locale),
       description: plainText(t.projects.items[product.key].summary),
       image: product.icon && new URL(product.icon, appUrl).toString(),
       platform: product.platform,
