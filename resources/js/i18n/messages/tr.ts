@@ -977,6 +977,7 @@ const tr: Messages = {
   },
 
   aboutPage: {
+    greeting: (name: string) => `Ben ${name}.`,
     atAGlance: 'Kısaca',
     role: 'Rol',
     basedIn: 'Yaşadığım yer',

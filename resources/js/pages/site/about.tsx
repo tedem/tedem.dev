@@ -5,7 +5,16 @@ import SectionHeader from '@/components/site/section-header';
 import SideNav from '@/components/site/side-nav';
 import { Button } from '@/ui/button';
 import { SocialGlow } from '@/components/site/social-glow';
-import { CAREER_START, CURRENT_FOCUS, EMAIL, MAILTO, SOCIALS, STACK_GROUPS, yearsSince } from '@/content/profile';
+import {
+  CAREER_START,
+  CURRENT_FOCUS,
+  EMAIL,
+  LEGAL_NAME,
+  MAILTO,
+  SOCIALS,
+  STACK_GROUPS,
+  yearsSince,
+} from '@/content/profile';
 import { useOwnerTime } from '@/hooks/use-owner-time';
 import { type Messages, useMessages } from '@/i18n';
 import { ICONS, isApart, TINTS } from '@/components/site/home/about';
@@ -47,7 +56,7 @@ function Intro() {
   const t = useMessages();
 
   return (
-    <PageIntro title={t.aboutSection.title} lead={t.profile.lead}>
+    <PageIntro title={t.aboutSection.title} lead={`${t.aboutPage.greeting(LEGAL_NAME)} ${t.profile.lead}`}>
       <p className="text-muted-foreground text-lead max-w-[37.25rem] tracking-[-0.01em] text-pretty">
         {t.profile.body}
       </p>

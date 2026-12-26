@@ -994,6 +994,8 @@ const en = {
   },
 
   aboutPage: {
+    /** Before the lead, as the heading doesn't say whose page it is. */
+    greeting: (name: string) => `I'm ${name}.`,
     atAGlance: 'At a glance',
     role: 'Role',
     basedIn: 'Based in',
