@@ -102,6 +102,8 @@ function lineBounds(value: string, start: number, end: number) {
 /** Matches any list, task, or quote marker at the start of a line, with its indent. */
 const LINE_MARKER = /^(\s*)(?:[-*+] \[[ xX]\] |[-*+] |\d+[.)] |> ?)/;
 
+const HEADING_MARKER = /^\s*#{1,6} /;
+
 export type LineStyle = 'bullet' | 'number' | 'task' | 'quote' | 'h2' | 'h3';
 
 const PREFIX: Record<Exclude<LineStyle, 'number'>, string> = {
@@ -124,7 +126,8 @@ const MATCHES: Record<LineStyle, RegExp> = {
 /**
  * Turns every selected line into a list item, task, quote, or heading, or back into plain
  * text when they all are one already. Another marker on a line is swapped, not stacked:
- * A bullet becomes a numbered item, an h2 becomes an h3.
+ * A bullet becomes a numbered item or a heading, an h2 becomes an h3. Only a quote keeps a
+ * heading in it.
  */
 export function toggleLines({ value, start, end }: Selection, style: LineStyle): Edit {
   const { from, to } = lineBounds(value, start, end);
@@ -137,10 +140,13 @@ export function toggleLines({ value, start, end }: Selection, style: LineStyle):
     if (remove) return line.replace(MATCHES[style], '$1');
     if (line.trim() === '' && lines.length > 1) return line;
 
-    if (style === 'h2' || style === 'h3') return PREFIX[style] + line.replace(/^#{1,6} /, '');
+    if (style === 'h2' || style === 'h3') {
+      return PREFIX[style] + line.replace(LINE_MARKER, '').replace(HEADING_MARKER, '').trimStart();
+    }
 
     const [, indent = ''] = LINE_MARKER.exec(line) ?? /^(\s*)/.exec(line) ?? [];
-    const text = line.replace(LINE_MARKER, '').trimStart();
+    const unmarked = line.replace(LINE_MARKER, '').trimStart();
+    const text = style === 'quote' ? unmarked : unmarked.replace(HEADING_MARKER, '');
     number += 1;
 
     return indent + (style === 'number' ? `${number}. ` : PREFIX[style]) + text;
@@ -148,9 +154,10 @@ export function toggleLines({ value, start, end }: Selection, style: LineStyle):
 
   const insert = next.join('\n');
 
-  // One line and nothing selected: Keep the caret where it was in the text.
+  // One line and nothing selected: Keep the caret where it was in the text, after the marker.
   if (start === end && lines.length === 1) {
-    const caret = Math.max(from, start + insert.length - (to - from));
+    const marker = remove ? 0 : ((LINE_MARKER.exec(insert) ?? HEADING_MARKER.exec(insert))?.[0].length ?? 0);
+    const caret = Math.max(from + marker, start + insert.length - (to - from));
 
     return { from, to, insert, select: [caret, caret] };
   }
