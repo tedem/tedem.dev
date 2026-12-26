@@ -108,14 +108,21 @@ export type StoryTrigger = { start: () => void; hasNew: boolean; label: string }
  */
 export function StatusStory({
   statuses,
+  onPlaying,
   children,
 }: {
   statuses: SiteStatus[];
+  /** The story opened, or closed. */
+  onPlaying: (playing: boolean) => void;
   children: (trigger: StoryTrigger) => ReactNode;
 }) {
   const t = useMessages();
   const locale = useLocale();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    onPlaying(next);
+  };
   const [index, setIndex] = useState(0);
   const [stopped, setStopped] = useState(false);
   const [held, setHeld] = useState(false);

@@ -9,10 +9,11 @@ import { WORDMARK } from '@/content/profile';
 import { type SitePage, useMessages, useNavigationPages, useRoutes, useSitePages } from '@/i18n';
 import { useGlidingPill } from '@/hooks/use-gliding-pill';
 import { useReadingSection } from '@/hooks/use-reading-section';
-import type { Post, PostHeading } from '@/types';
+import { useLiveStatuses } from '@/hooks/use-live-statuses';
+import type { Post, PostHeading, SiteStatus } from '@/types';
 import DashboardController from '@/actions/App/Http/Controllers/Admin/DashboardController';
 import { Link, usePage } from '@inertiajs/react';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   FolderGit2,
@@ -88,13 +89,20 @@ const wordmark = (reading: boolean) =>
  * while there's something new, gray once seen) and opens the story; the name beside it
  * still goes home. The mark can still be dragged and thrown; a drag isn't a click.
  */
-function LogoWithStatus({ reading }: { reading: boolean }) {
+function LogoWithStatus({
+  reading,
+  statuses,
+  onPlaying,
+}: {
+  reading: boolean;
+  statuses: SiteStatus[];
+  onPlaying: (playing: boolean) => void;
+}) {
   const routes = useRoutes();
-  const { statuses } = usePage().props;
 
   return (
     <div className="relative flex shrink-0 items-center gap-3">
-      <StatusStory statuses={statuses}>
+      <StatusStory statuses={statuses} onPlaying={onPlaying}>
         {({ start, hasNew, label }) => (
           <button
             type="button"
@@ -128,9 +136,16 @@ function LogoWithStatus({ reading }: { reading: boolean }) {
 
 function Logo({ reading }: { reading: boolean }) {
   const routes = useRoutes();
-  const { statuses } = usePage().props;
+  const live = useLiveStatuses();
+  // One whose day ends while the story plays stays until the story is closed.
+  const [playing, setPlaying] = useState<SiteStatus[] | null>(null);
+  const statuses = playing ?? live;
 
-  if (statuses.length > 0) return <LogoWithStatus reading={reading} />;
+  if (statuses.length > 0) {
+    return (
+      <LogoWithStatus reading={reading} statuses={statuses} onPlaying={(on) => setPlaying(on ? statuses : null)} />
+    );
+  }
 
   return (
     // Not draggable as a link: The browser would otherwise drag the URL instead of the mark.
