@@ -103,7 +103,7 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="For example, MacBook Pro or iPhone"
-          className="border-foreground/20 block w-full"
+          className="block w-full"
           autoFocus
         />
         <p className="text-muted-foreground text-xs">A name helps you identify this passkey later.</p>

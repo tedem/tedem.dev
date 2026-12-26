@@ -449,7 +449,7 @@ function BodyEditor({
           and errors for the textarea inside it, which has no border of its own. */}
       <div
         className={cn(
-          'border-input bg-surface flex flex-col rounded-2xl border shadow-xs transition-[color,box-shadow]',
+          'border-field bg-surface flex flex-col rounded-2xl border shadow-xs transition-[color,box-shadow]',
           'has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-ring has-[textarea:focus-visible]:ring-2',
           error && 'border-destructive',
         )}
