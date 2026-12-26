@@ -130,7 +130,8 @@ const en = {
     focus: 'Rust and Go',
     /** The owner's city, as shown next to the clock. */
     city: 'Istanbul',
-    aboutDescription: 'Who I am, what I do, and the tools I reach for.',
+    aboutDescription:
+      "I'm Medet Erdal, a software developer in Istanbul. Who I am, what I make for the web, mobile, games, and the desktop, and the tools I reach for.",
     focusAreas: [
       { label: 'Web', value: 'Sites and web apps that load fast and that anyone can use with ease.' },
       { label: 'Mobile', value: 'Apps for iOS and Android, published on the stores.' },
@@ -254,6 +255,9 @@ const en = {
   projects: {
     title: "Things I've made.",
     description: 'Products I run, and the code I keep in the open.',
+    /** For search results and link previews; `description` is what the page itself says. */
+    metaDescription:
+      'The products Medet Erdal runs, among them Settiny, Defter, and Alpine, along with apps for macOS and open source projects on GitHub.',
     homeTitle: 'My own products. My best reference.',
     homeDescription: 'The products I run, and the code I share on GitHub.',
     products: 'Products',

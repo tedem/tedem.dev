@@ -576,7 +576,7 @@ export default function ProjectsPage({
     <>
       <Metadata
         title={t.nav.projects}
-        description={t.projects.description}
+        description={t.projects.metaDescription}
         pageType="CollectionPage"
         products={FEATURED_PROJECTS}
       />

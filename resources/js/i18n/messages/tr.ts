@@ -116,7 +116,8 @@ const tr: Messages = {
     location: 'İstanbul, Türkiye',
     focus: 'Rust ve Go',
     city: 'İstanbul',
-    aboutDescription: 'Kimim, ne yapıyorum, hangi araçlarla çalışıyorum.',
+    aboutDescription:
+      "Ben Medet Erdal, İstanbul'da yaşayan bir yazılım geliştiriciyim. Kim olduğum, web, mobil, oyun ve masaüstü için neler yaptığım ve hangi araçlarla çalıştığım bu sayfada.",
     focusAreas: [
       { label: 'Web', value: 'Hızlı açılan, herkesin rahatça kullandığı siteler ve web uygulamaları.' },
       { label: 'Mobil', value: 'iOS ve Android için, mağazada yayımlanan uygulamalar.' },
@@ -248,6 +249,9 @@ const tr: Messages = {
   projects: {
     title: 'Yaptığım şeyler.',
     description: 'Yürüttüğüm ürünler ve açıkta tuttuğum kodlar.',
+    /** For search results and link previews; `description` is what the page itself says. */
+    metaDescription:
+      "Medet Erdal'ın yürüttüğü ürünler, aralarında Settiny, Defter ve Alpine de var. Yanlarında macOS uygulamaları ve GitHub'daki açık kaynak projeleri.",
     homeTitle: 'Kendi ürünlerim. En iyi referansım.',
     homeDescription: "Yürüttüğüm ürünler ve GitHub'da paylaştığım kodlar.",
     products: 'Ürünler',
