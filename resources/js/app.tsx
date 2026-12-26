@@ -3,6 +3,7 @@ import '@/lib/back-guard';
 import { createInertiaApp } from '@inertiajs/react';
 import { TooltipProvider } from '@/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
+import { trackFollowedVisits } from '@/lib/followed-visit';
 import { forgetWithoutConsent } from '@/lib/preference-storage';
 import { shareSignOut } from '@/lib/shared-sign-out';
 import ErrorBoundary from '@/components/shared/error-boundary';
@@ -90,6 +91,7 @@ void createInertiaApp({
 initializeTheme();
 
 if (typeof window !== 'undefined') {
+  trackFollowedVisits();
   forgetWithoutConsent();
   shareSignOut();
 }
