@@ -38,6 +38,8 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
   const [name, setName] = useState(suggestedName);
 
   const [showForm, setShowForm] = useState(false);
+  // Since the form was opened: The library keeps the error of the last try.
+  const [tried, setTried] = useState(false);
   // The form goes away with the button that was pressed in it.
   const closed = useRef(false);
   const { register, isLoading, errorInstance, isSupported } = usePasskeyRegister({
@@ -55,6 +57,7 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
   function close() {
     closed.current = true;
     setShowForm(false);
+    setTried(false);
     setName(suggestedName());
   }
 
@@ -65,6 +68,7 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
       return;
     }
 
+    setTried(true);
     await register(name);
   };
 
@@ -105,7 +109,7 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
         <p className="text-muted-foreground text-xs">A name helps you identify this passkey later.</p>
       </div>
 
-      <InputError role="alert" message={passkeyError(errorInstance)} />
+      {tried && <InputError role="alert" message={passkeyError(errorInstance)} />}
 
       <div className="flex gap-2">
         {/* aria-disabled while it runs, so the focus is still here for another try. */}
