@@ -5,7 +5,9 @@ declare(strict_types=1);
 use App\Http\Responses\PasswordResetLinkAnswer;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Laravel\Fortify\Features;
 
 beforeEach(function (): void {
@@ -55,8 +57,8 @@ test('password can be reset with valid token', function (): void {
         $response = $this->post(route('password.update'), [
             'token' => $notification->token,
             'email' => $user->email,
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'another-password',
+            'password_confirmation' => 'another-password',
         ]);
 
         $response
@@ -65,6 +67,21 @@ test('password can be reset with valid token', function (): void {
 
         return true;
     });
+
+    expect(Hash::check('another-password', $user->refresh()->password))->toBeTrue();
+});
+
+test('a new password that is repeated wrong is refused, and the old one stays', function (): void {
+    $user = User::factory()->create();
+
+    $this->post(route('password.update'), [
+        'token' => Password::createToken($user),
+        'email' => $user->email,
+        'password' => 'another-password',
+        'password_confirmation' => 'something-else',
+    ])->assertSessionHasErrors('password');
+
+    expect(Hash::check('password', $user->refresh()->password))->toBeTrue();
 });
 
 test('password cannot be reset with invalid token', function (): void {
