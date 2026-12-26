@@ -62,7 +62,9 @@ export default function TwoFactorChallenge() {
               {showRecoveryInput ? (
                 <div className="grid gap-2">
                   <Input
+                    id="recovery_code"
                     name="recovery_code"
+                    aria-label="Recovery code"
                     {...fieldError('recovery_code', errors.recovery_code)}
                     type="text"
                     placeholder="Enter recovery code"
@@ -76,7 +78,9 @@ export default function TwoFactorChallenge() {
                   <div className="flex w-full items-center justify-center">
                     <OtpField
                       ref={codeInput}
+                      id="code"
                       name="code"
+                      aria-label="Authentication code"
                       {...fieldError('code', errors.code)}
                       length={OTP_MAX_LENGTH}
                       value={code}

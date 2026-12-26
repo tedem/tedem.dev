@@ -150,6 +150,7 @@ function TwoFactorVerificationStep({ onClose, onBack }: { onClose: () => void; o
                 id="otp"
                 {...fieldError('otp', errors?.confirmTwoFactorAuthentication?.code)}
                 name="code"
+                aria-label="Authentication code"
                 length={OTP_MAX_LENGTH}
                 value={code}
                 onChange={setCode}
