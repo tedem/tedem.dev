@@ -303,3 +303,7 @@ test('unknown filters fall back to every post', function (): void {
             ->where('filter', ['status' => 'all', 'locale' => null])
             ->has('posts', 2));
 });
+
+test('an address with something other than an ID is not found', function (string $id): void {
+    $this->actingAs(User::factory()->admin()->create())->get("/admin/posts/{$id}/edit")->assertNotFound();
+})->with(['12x', '99999999999999999999']);
