@@ -43,7 +43,6 @@ export default function Login({ status, canResetPassword, registerUrl }: Props) 
                   name="email"
                   required
                   autoFocus
-                  tabIndex={1}
                   autoComplete="email"
                   placeholder="email@example.com"
                 />
@@ -51,38 +50,37 @@ export default function Login({ status, canResetPassword, registerUrl }: Props) 
               </div>
 
               <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">Password</Label>
-                  {canResetPassword && (
-                    <TextLink href={request()} className="ml-auto text-sm" tabIndex={5}>
-                      Forgot your password?
-                    </TextLink>
-                  )}
-                </div>
+                <Label htmlFor="password">Password</Label>
                 <PasswordInput
                   id="password"
                   {...fieldError('password', errors.password)}
                   name="password"
                   required
-                  tabIndex={2}
                   autoComplete="current-password"
                   placeholder="Password"
                 />
                 <InputError field="password" message={errors.password} />
               </div>
 
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="remember"
-                  name="remember"
-                  tabIndex={3}
-                  checked={remember}
-                  onCheckedChange={(checked) => setRemember(checked === true)}
-                />
-                <Label htmlFor="remember">Remember me</Label>
+              {/* After the password, so Tab goes from the address straight to it. */}
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="remember"
+                    name="remember"
+                    checked={remember}
+                    onCheckedChange={(checked) => setRemember(checked === true)}
+                  />
+                  <Label htmlFor="remember">Remember me</Label>
+                </div>
+                {canResetPassword && (
+                  <TextLink href={request()} className="text-sm">
+                    Forgot your password?
+                  </TextLink>
+                )}
               </div>
 
-              <Button type="submit" className="w-full" tabIndex={4} disabled={processing} data-test="login-button">
+              <Button type="submit" className="w-full" disabled={processing} data-test="login-button">
                 {processing && <Spinner data-icon="inline-start" />}
                 Log in
               </Button>
@@ -90,10 +88,7 @@ export default function Login({ status, canResetPassword, registerUrl }: Props) 
 
             {registerUrl && (
               <div className="text-muted-foreground text-center text-sm">
-                Don't have an account?{' '}
-                <TextLink href={registerUrl} tabIndex={5}>
-                  Sign up
-                </TextLink>
+                Don't have an account? <TextLink href={registerUrl}>Sign up</TextLink>
               </div>
             )}
           </>

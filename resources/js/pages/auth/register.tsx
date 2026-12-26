@@ -37,7 +37,6 @@ export default function Register({ action, passwordRules }: Props) {
                   type="text"
                   required
                   autoFocus
-                  tabIndex={1}
                   autoComplete="name"
                   name="name"
                   placeholder="Full name"
@@ -52,7 +51,6 @@ export default function Register({ action, passwordRules }: Props) {
                   {...fieldError('email', errors.email)}
                   type="email"
                   required
-                  tabIndex={2}
                   autoComplete="email"
                   name="email"
                   placeholder="email@example.com"
@@ -66,7 +64,6 @@ export default function Register({ action, passwordRules }: Props) {
                   id="password"
                   {...fieldError('password', errors.password)}
                   required
-                  tabIndex={3}
                   autoComplete="new-password"
                   name="password"
                   placeholder="Password"
@@ -81,7 +78,6 @@ export default function Register({ action, passwordRules }: Props) {
                   id="password_confirmation"
                   {...fieldError('password_confirmation', errors.password_confirmation)}
                   required
-                  tabIndex={4}
                   autoComplete="new-password"
                   name="password_confirmation"
                   placeholder="Confirm password"
@@ -90,17 +86,14 @@ export default function Register({ action, passwordRules }: Props) {
                 <InputError field="password_confirmation" message={errors.password_confirmation} />
               </div>
 
-              <Button type="submit" className="w-full" tabIndex={5} data-test="register-user-button">
+              <Button type="submit" className="w-full" data-test="register-user-button">
                 {processing && <Spinner data-icon="inline-start" />}
                 Create account
               </Button>
             </div>
 
             <div className="text-muted-foreground text-center text-sm">
-              Already have an account?{' '}
-              <TextLink href={login()} tabIndex={6}>
-                Log in
-              </TextLink>
+              Already have an account? <TextLink href={login()}>Log in</TextLink>
             </div>
           </>
         )}
