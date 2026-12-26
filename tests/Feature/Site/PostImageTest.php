@@ -89,6 +89,15 @@ test("the image text is in the post's language", function (Locale $locale, strin
     'English' => [Locale::English, 'Posts', ['Published', 'Reading time', 'Author'], 'November 29, 2026', 'min'],
 ]);
 
+test("the image's date is the page's, also for a post published just after midnight", function (): void {
+    $inputs = fakeRenderer();
+    $post = Post::factory()->create(['locale' => Locale::Turkish, 'published_at' => '2026-12-14 01:22:00']);
+
+    $this->get(route('posts.image', ['publicId' => $post->public_id]))->assertOk();
+
+    expect($inputs[0]['details'][0]['value'])->toBe('14 Ara 2026');
+});
+
 test('an edited post gets a new image, and the old one is removed', function (): void {
     fakeRenderer();
     $post = Post::factory()->create();

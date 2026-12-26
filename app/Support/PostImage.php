@@ -99,7 +99,7 @@ final class PostImage
         // "29 Kas 2026" / "November 29, 2026", as formatPostDate() writes it on the page.
         $published = $post->published_at === null ? null : (string) new IntlDateFormatter(
             $turkish ? 'tr_TR' : 'en_US',
-            timezone: 'UTC',
+            timezone: (string) config('app.timezone'),
             pattern: $turkish ? 'd MMM y' : 'MMMM d, y',
         )->format($post->published_at);
 
