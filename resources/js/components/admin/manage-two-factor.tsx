@@ -77,20 +77,29 @@ export default function ManageTwoFactor(props: Props) {
           </p>
 
           <div>
-            {hasSetupData ? (
-              <Button onClick={() => setShowSetupModal(true)}>
-                <ShieldCheck data-icon="inline-start" />
-                Continue setup
-              </Button>
-            ) : (
-              <Form {...enable.form()} onSuccess={() => setShowSetupModal(true)}>
-                {({ processing }) => (
-                  <Button type="submit" disabled={processing}>
-                    Enable 2FA
-                  </Button>
-                )}
-              </Form>
-            )}
+            {/* Continuing asks the server too: It gives up a setup left unfinished, and its QR code with
+                it, whenever this page loads again. While it hasn't, the code stays the same. */}
+            <Form
+              {...enable.form()}
+              options={{ preserveScroll: true }}
+              onSuccess={() => {
+                clearSetupData();
+                setShowSetupModal(true);
+              }}
+            >
+              {({ processing }) => (
+                // aria-disabled and not disabled, so the dialog can give the focus back when it closes.
+                <Button
+                  type="submit"
+                  aria-disabled={processing}
+                  className="aria-disabled:cursor-wait aria-disabled:opacity-60"
+                  onClick={(event) => processing && event.preventDefault()}
+                >
+                  {hasSetupData && <ShieldCheck data-icon="inline-start" />}
+                  {hasSetupData ? 'Continue setup' : 'Enable 2FA'}
+                </Button>
+              )}
+            </Form>
           </div>
         </div>
       )}
