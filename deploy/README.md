@@ -743,6 +743,17 @@ a new migration, or, as a last resort, by restoring a backup ([Backups](#backups
 `php artisan` commands run as `deploy` in `/var/www/tedem.dev`. The app logs warnings and
 errors only (`LOG_LEVEL=warning`), one file a day.
 
+The privacy policy promises that logs with IP addresses are gone after 14 days. The app deletes
+its own; nginx needs this once per server. Debian keeps 14 old files beside today's, and it skips
+empty ones, so a quiet `error.log` would stay for months:
+
+```bash
+sudo sed -i 's/rotate 14$/rotate 13/; s/notifempty/ifempty/' /etc/logrotate.d/nginx
+grep -E 'daily|rotate 13|ifempty' /etc/logrotate.d/nginx
+```
+
+The second command shows three lines: `daily`, `rotate 13`, and `ifempty`.
+
 Posts' share images (the picture in link previews) are drawn on first request with Node
 (`resources/og/post-image.mjs`) and kept in `storage/app/og/`, one per version of a post.
 Deleting the folder just has them drawn again.
@@ -872,8 +883,8 @@ Each snapshot is kept for 14 days and holds only what changed since the one befo
 together they cost little more than one copy of the disk. The site stays up while one is taken.
 It catches the disk as a power cut would, and PostgreSQL recovers from that on its own when it
 starts. Snapshots hold commenters' names and email addresses too, for as long as they're kept.
-So what is deleted on the site stays in them for up to 14 more days: The privacy policy has to
-say that before the schedule is switched on.
+So what is deleted on the site stays in them for up to 14 more days, as the privacy policy says:
+If you change `--max-retention-days`, change it there too.
 
 **Going back to a snapshot** loses everything since that night, on every site of the server.
 In Cloud Shell, make a disk from it, then start the VM from that disk:
@@ -905,7 +916,8 @@ ssh your-user@SERVER_IP 'rm tedem-YYYY-MM-DD.dump'
 
 `umask 077` makes a file that only you can read, and it isn't in `/tmp`, which every user of the
 server sees and Debian 13 keeps in memory. The dump holds commenters' names and email addresses:
-Keep it somewhere private.
+Keep it somewhere private, and delete it within 14 days, as the privacy policy promises for
+backups.
 
 #### Restoring a dump
 
