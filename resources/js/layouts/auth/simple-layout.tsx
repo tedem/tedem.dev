@@ -20,7 +20,7 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
   );
 
   return (
-    <div className="admin-root bg-background [&_[data-slot=button][data-variant=outline]]:glass relative isolate flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10 [&_[data-slot=button]]:rounded-full">
+    <main className="admin-root bg-background [&_[data-slot=button][data-variant=outline]]:glass relative isolate flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10 [&_[data-slot=button]]:rounded-full">
       <div className="card p-gutter w-full max-w-sm md:p-8">
         <div className="flex flex-col gap-6">
           <div className="flex flex-col items-center gap-8">
@@ -42,6 +42,6 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
           {children}
         </div>
       </div>
-    </div>
+    </main>
   );
 }
