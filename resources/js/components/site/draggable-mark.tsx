@@ -81,7 +81,8 @@ export function DraggableMark({ className }: { className?: string }) {
     let last = performance.now();
 
     // The window's edges, measured from the mark's home position. Rotation is ignored:
-    // The box is measured without it.
+    // The box is measured without it, and where the mark really is, not on its way there.
+    render();
     const width = element.offsetWidth;
     const height = element.offsetHeight;
     const now = element.getBoundingClientRect();
