@@ -287,6 +287,8 @@ function CommentForm({
   const notice = useNotice();
   const id = useId();
   const [sent, setSent] = useState(false);
+  // The comment didn't arrive, and not for something in it: no answer, or not one we know.
+  const [trouble, setTrouble] = useState<'unreachable' | 'unexpected' | null>(null);
 
   const form = useForm({
     author_name: '',
@@ -302,15 +304,25 @@ function CommentForm({
     email: form.errors.author_email && t.comments.errors.email,
     body: form.errors.body && t.comments.errors.body(MAX_LENGTH),
     form:
+      (trouble && t.comments.errors[trouble]) ||
       ('form' in form.errors && t.comments.errors.throttled) ||
       (form.errors.parent_id && t.comments.errors.parent) ||
       undefined,
   };
 
+  /** Says what went wrong on the way. False keeps Inertia from showing the answer itself. */
+  const fail = (what: 'unreachable' | 'unexpected') => {
+    setTrouble(what);
+    return false;
+  };
+
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
+    setTrouble(null);
     form.post(routes.comment(post).url, {
       preserveScroll: true,
+      onNetworkError: () => fail('unreachable'),
+      onHttpException: () => fail('unexpected'),
       onSuccess: () => {
         form.reset();
         setSent(true);

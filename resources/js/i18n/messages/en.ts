@@ -699,6 +699,8 @@ const en = {
       body: (max: number) => `Write a comment of 2 to ${max.toLocaleString('en-US')} characters.`,
       parent: 'That comment can no longer be replied to.',
       throttled: "That's a lot of comments in a short time. Please try again a little later.",
+      unreachable: "The site couldn't be reached. What you wrote is still here; check your connection and try again.",
+      unexpected: "Your comment couldn't be sent. What you wrote is still here; try again in a little while.",
     },
     sent: {
       title: 'Thanks, your comment is in.',
