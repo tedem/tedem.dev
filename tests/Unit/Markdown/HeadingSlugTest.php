@@ -37,3 +37,13 @@ test('the ID is on the heading, not on the hidden "#" link', function (): void {
         // The sign itself is drawn by app.css, so that nobody copies it with the heading.
         ->not->toContain('>#</a>');
 });
+
+test('a top heading is one step lower, as the title is the only h1', function (): void {
+    $html = (new MarkdownRenderer)->render("# Kurulum\n\n## Adımlar\n\nAlt başlık\n===");
+
+    expect($html)->toContain('<h2 id="kurulum">')
+        ->toContain('<h2 id="adımlar">')
+        ->toContain('<h2 id="alt-başlık">')
+        ->toContain('href="#kurulum" class="heading-permalink"')
+        ->not->toContain('<h1');
+});

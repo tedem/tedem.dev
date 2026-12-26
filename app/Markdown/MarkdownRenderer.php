@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Markdown;
 
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
 use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
 use League\CommonMark\Extension\Footnote\FootnoteExtension;
 use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
 use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
 use League\CommonMark\MarkdownConverter;
+use League\CommonMark\Node\NodeIterator;
 use Phiki\Adapters\CommonMark\PhikiExtension;
 use Phiki\Theme\Theme;
 
@@ -18,6 +21,8 @@ use Phiki\Theme\Theme;
  * Turns a post's Markdown into HTML, close to what GitHub renders for a .md file:
  * GitHub Flavored Markdown (tables, task lists, strikethrough, autolinks), footnotes,
  * linkable headings, and highlighted code blocks.
+ *
+ * A "#" heading comes out as an h2: The page has its h1 already, the post's title.
  *
  * Raw HTML is allowed, because only admins (users with `is_admin`) can write posts;
  * `javascript:` and similar links are still dropped.
@@ -94,9 +99,20 @@ final class MarkdownRenderer
         $environment->addExtension(new FootnoteExtension);
         $environment->addExtension(new ExternalLinkExtension);
         $environment->addExtension(new HeadingPermalinkExtension);
+        // Before the permalinks (-100), which go on headings from h2.
+        $environment->addEventListener(DocumentParsedEvent::class, $this->lowerTopHeadings(...));
         // Light colors inline, dark colors as --phiki-dark-* variables that app.css switches to.
         $environment->addExtension(new PhikiExtension(['light' => Theme::GithubLight, 'dark' => Theme::GithubDark]));
 
         return $this->converter = new MarkdownConverter($environment);
+    }
+
+    private function lowerTopHeadings(DocumentParsedEvent $event): void
+    {
+        foreach ($event->getDocument()->iterator(NodeIterator::FLAG_BLOCKS_ONLY) as $node) {
+            if ($node instanceof Heading && $node->getLevel() === 1) {
+                $node->setLevel(2);
+            }
+        }
     }
 }
