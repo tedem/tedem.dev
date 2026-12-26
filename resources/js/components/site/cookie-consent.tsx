@@ -212,7 +212,8 @@ function Banner({ customize, onCustomize }: { customize: Ref<HTMLButtonElement>;
     <section
       aria-labelledby={titleId}
       className={cn(
-        'fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 sm:inset-x-auto sm:left-6 sm:w-[25rem] md:bottom-6 print:hidden',
+        // Without scripts no answer could be given, and nothing optional is stored.
+        'fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 sm:inset-x-auto sm:left-6 sm:w-[25rem] md:bottom-6 print:hidden noscript:hidden',
         // Never over the header: On a short screen or with large text the text scrolls, and the answers stay.
         'glass glass-thick flex max-h-[calc(100dvh-84px-4.75rem)] flex-col overflow-hidden rounded-2xl max-sm:overflow-y-auto md:max-h-[calc(100dvh-6.5rem)]',
         'sideways:left-[max(0.75rem,env(safe-area-inset-left))] sideways:right-[max(0.75rem,env(safe-area-inset-right))] sideways:mx-auto sideways:w-auto sideways:max-w-4xl sideways:flex-row sideways:md:bottom-[max(0.75rem,env(safe-area-inset-bottom))]',
