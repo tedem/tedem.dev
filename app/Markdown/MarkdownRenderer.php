@@ -32,7 +32,7 @@ final class MarkdownRenderer
      * Part of the cache key for rendered posts (Post::html()): Bump it when the HTML this
      * class produces changes, so cached posts are rendered again.
      */
-    public const int VERSION = 3;
+    public const int VERSION = 4;
 
     private ?MarkdownConverter $converter = null;
 
@@ -82,7 +82,8 @@ final class MarkdownRenderer
                 'id_prefix' => '',
                 'fragment_prefix' => '',
                 'insert' => 'after',
-                'symbol' => '#',
+                // Drawn by app.css, so that it isn't copied along with the heading.
+                'symbol' => '',
                 'title' => 'Link to this section',
                 'min_heading_level' => 2,
             ],

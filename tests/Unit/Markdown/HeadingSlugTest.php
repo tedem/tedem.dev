@@ -33,5 +33,7 @@ test('the ID is on the heading, not on the hidden "#" link', function (): void {
 
     expect($html)->toContain('<h2 id="mariadb">')
         ->toMatch('/<a href="#mariadb" class="heading-permalink" aria-hidden="true" tabindex="-1"/')
-        ->not->toMatch('/<a id=/');
+        ->not->toMatch('/<a id=/')
+        // The sign itself is drawn by app.css, so that nobody copies it with the heading.
+        ->not->toContain('>#</a>');
 });

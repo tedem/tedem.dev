@@ -928,7 +928,12 @@ html.dark:has(.admin-root) {
     @apply mt-3;
   }
 
-  /* The "#" link after each heading, for copying a link to it; hidden from assistive tech. */
+  /* The "#" link after each heading, for copying a link to it; hidden from assistive tech.
+     The sign is drawn here, so it isn't copied or quoted with the text. */
+  .post-body .heading-permalink::before {
+    content: '#';
+  }
+
   .post-body .heading-permalink {
     @apply text-muted-foreground hover:text-foreground ml-2 font-normal no-underline opacity-0 transition-opacity;
   }
