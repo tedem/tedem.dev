@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Exceptions\RenderErrorPage;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\ServerHealthController;
 use App\Http\Middleware\AddRobotsTag;
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\CleanUpDaily;
@@ -28,10 +29,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // Not `health`, whose page isn't the site's own (HealthController).
         then: function (): void {
             Route::get('/up', HealthController::class);
+            Route::get('/up/server', ServerHealthController::class);
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->preventRequestsDuringMaintenance(except: ['/up']);
+        $middleware->preventRequestsDuringMaintenance(except: ['/up', '/up/server']);
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', CookieConsent::COOKIE]);
 

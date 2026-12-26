@@ -480,7 +480,7 @@ Before any DNS change, ask nginx for the site directly on the VM:
 curl -sk --resolve tedem.dev:443:127.0.0.1 -o /dev/null -w '%{http_code}\n' https://tedem.dev/up
 curl -sk --resolve tedem.dev:443:127.0.0.1 https://tedem.dev/ | grep -c '<h1'
 curl -sk --resolve tedem.dev:443:127.0.0.1 -o /dev/null -w '%{http_code}\n' https://tedem.dev/admin/login
-sudo -u deploy php /var/www/tedem.dev/artisan inertia:check-ssr
+curl -sk --resolve tedem.dev:443:127.0.0.1 https://tedem.dev/up/server; echo
 curl -skI --resolve tedem.dev:443:127.0.0.1 -H 'Accept-Encoding: br' https://tedem.dev/ | grep -iE '^(content-encoding|alt-svc)'
 curl -sk --resolve unknown.example:443:127.0.0.1 https://unknown.example/; echo "exit $?"
 ```
@@ -490,7 +490,8 @@ curl -sk --resolve unknown.example:443:127.0.0.1 https://unknown.example/; echo 
   JavaScript runs).
 - `200` for the login page: The page with the largest headers gets through nginx (a `502`
   here is the header-size limit, see [Troubleshooting](#troubleshooting)).
-- "Inertia SSR server is running.": The SSR server answers on 13714.
+- `OK`: The SSR server answers on 13714, and the certificate is the site's own and good for more
+  than 10 days. Otherwise, each line names what is wrong.
 - `content-encoding: br` and `alt-svc: h3=":443"; ma=86400`: nginx compresses with Brotli and
   offers HTTP/3.
 - `exit 52` (empty reply) or `exit 56` (connection reset), depending on how TLS closes: The
@@ -624,7 +625,8 @@ with the file check. The check comes in through Cloudflare, over HTTP or HTTPS, 
 `nginx.conf` answers it from `/var/www/html` either way. Then:
 
 - Delete the two `_acme-challenge` TXT records in Cloudflare.
-- Add `https://tedem.dev/up` to an uptime monitor ([Monitoring](#monitoring)).
+- Add `https://tedem.dev/up` and `https://tedem.dev/up/server` to an uptime monitor
+  ([Monitoring](#monitoring)).
 - Run the checks below.
 
 ```bash
@@ -984,9 +986,17 @@ on a scratch database now and then: A backup that was never restored isn't known
 - **Uptime**: `https://tedem.dev/up` answers `200` when the app works and its database
   answers, and `500` when it doesn't. Add it to an uptime monitor (UptimeRobot, Better Stack)
   that alerts you.
+- **What visitors don't report**: `https://tedem.dev/up/server` answers `200` while all is well
+  and `503` with a line for each problem otherwise. Add it as a second monitor, with an alert after
+  two failed checks in a row, a minute or more apart, since the SSR server is away for seconds
+  when it restarts. It watches two things:
+  - **SSR**: Without it, pages still work, but arrive without their content, also for search
+    engines. The log has a line for it too, at most one an hour.
+  - **Certificate**: the server's own, which certbot renews well before it expires. The alarm goes
+    off when 10 days are left, so renewals have been failing by then; Let's Encrypt no longer
+    mails. A monitor's own certificate check doesn't help here: It sees Cloudflare's certificate,
+    not the server's.
 - **Errors**: `storage/logs/laravel-*.log`; there is no error tracker.
-- **Certificate**: certbot renews 30 days before expiry; Let's Encrypt no longer mails, so
-  the uptime monitor's certificate check is the alarm if renewals stop.
 - **GitHub list**: the warning "GitHub repositories couldn't be fetched." in the log
   ([Token](#token))
 - **Disk**: `df -h /` now and then; logs and dumps left on the server are what grows.
@@ -1008,7 +1018,7 @@ on a scratch database now and then: A backup that was never restored isn't known
 | Cloudflare error 526                          | the certificate expired or doesn't cover the name    | `sudo certbot certificates`; renew ([3.4](#34-after-the-switch))                                     |
 | 502 Bad Gateway                               | PHP-FPM pool down, or headers too large              | `systemctl status php8.6-fpm`; `/var/log/nginx/error.log` names the cause                            |
 | The maintenance page stays                    | a `deploy:update` step failed                        | read its output, fix, run it again; `php artisan up` brings the site back as it is                   |
-| Pages arrive empty until JavaScript runs      | the SSR server is down                               | `php artisan inertia:check-ssr`, `journalctl -u tedem-ssr`                                           |
+| Pages arrive empty until JavaScript runs      | the SSR server is down                               | `systemctl status tedem-ssr`, `journalctl -u tedem-ssr`; `sudo systemctl restart tedem-ssr`          |
 | No password-reset or contact form email       | mail isn't set up, or Resend refused it              | check `storage/logs/laravel-*.log`; [Contact form and WhatsApp](#contact-form-and-whatsapp)          |
 | A `.env` change does nothing                  | the config is cached                                 | `php artisan optimize`                                                                               |
 | "Permission denied" in `storage/`             | a command ran as root or your user                   | run Artisan as `deploy`; `sudo chown -R deploy:www-data /var/www/tedem.dev/storage`                  |
