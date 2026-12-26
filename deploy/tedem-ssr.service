@@ -11,6 +11,8 @@ After=network.target
 User=deploy
 Group=www-data
 WorkingDirectory=/var/www/tedem.dev
+# React reads it at start: Without it, pages are rendered with its slower development build.
+Environment=NODE_ENV=production
 ExecStart=/usr/bin/php artisan inertia:start-ssr
 Restart=always
 RestartSec=2
