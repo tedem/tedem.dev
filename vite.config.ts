@@ -45,6 +45,25 @@ export default defineConfig({
       'resources/js/routes/**',
       'resources/js/wayfinder/**',
     ],
+    // The list replaces Oxlint's own, which has the first three.
+    plugins: ['typescript', 'unicorn', 'oxc', 'react', 'jsx-a11y'],
+    rules: {
+      // Not among the rules that a plugin turns on by itself.
+      'react/rules-of-hooks': 'error',
+      // Advice for the React Compiler on code that is meant as it is: a clock that starts in an
+      // effect, so that the server's page and the browser's first one are the same, or a height
+      // set on an element.
+      'react/immutability': 'off',
+      'react/purity': 'off',
+      'react/refs': 'off',
+      'react/set-state-in-effect': 'off',
+      // Safari doesn't call a list without bullets a list unless its role says so.
+      'jsx-a11y/no-redundant-roles': 'off',
+      // An <output> or <img> can't stand in for every status text and drawing.
+      'jsx-a11y/prefer-tag-over-role': 'off',
+      // Only where the form is what the page, or the button that opened it, is for.
+      'jsx-a11y/no-autofocus': 'off',
+    },
     options: {
       denyWarnings: true,
       typeAware: true,
