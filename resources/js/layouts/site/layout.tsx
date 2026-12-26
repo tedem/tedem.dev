@@ -49,7 +49,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     <div className="site-root [&_[data-slot=button][data-variant=outline]]:glass [&_[data-slot=button]]:rounded-full">
       {/* One column on the canvas; cards and glass give the page its depth, not rules. */}
       <div className="lg:px-10">
-        <div className="mx-auto flex min-h-lvh w-full max-w-7xl flex-col max-md:pb-[calc(88px+env(safe-area-inset-bottom))]">
+        <div className="low:max-md:pb-6 mx-auto flex min-h-lvh w-full max-w-7xl flex-col max-md:pb-[calc(88px+env(safe-area-inset-bottom))]">
           {/* Top of the page */}
           <div className="sr-only" id="top">
             {t.layout.topOfPage}
@@ -81,8 +81,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       </div>
 
       {/* What passes under the bars softens before it's covered (app.css). */}
-      <div aria-hidden="true" className="scroll-edge scroll-edge-top" />
-      <div aria-hidden="true" className="scroll-edge scroll-edge-bottom md:hidden" />
+      <div aria-hidden="true" className="scroll-edge scroll-edge-top low:hidden" />
+      <div aria-hidden="true" className="scroll-edge scroll-edge-bottom low:hidden md:hidden" />
 
       <TabBar />
       <Terminal />

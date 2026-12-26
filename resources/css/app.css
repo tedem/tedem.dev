@@ -882,6 +882,17 @@ html.dark:has(.admin-root) {
 }
 
 /*
+ * A window only a few lines high, such as a desktop browser at 400% zoom: The bars that float
+ * over the page would leave no room to read, so the header scrolls away with the page and the
+ * tab bar stands at its end.
+ */
+@custom-variant low {
+  @media (height < 20rem) {
+    @slot;
+  }
+}
+
+/*
  * While the post editor's floating Save bar shows (post-form.tsx, below xl), the page keeps
  * its height free: The line being typed and a focused field stop above it, and so do toasts.
  */

@@ -312,7 +312,7 @@ export default function Header() {
   // holds stands 8px from its ends, 12px from md. The gaps are half a gutter, 12px, so they
   // give way with enlarged text, and so does all of the bar from md (`bar-fit` in app.css).
   return (
-    <header className="pointer-events-none sticky top-0 z-50 pt-2 md:pt-3 print:static">
+    <header className="low:static pointer-events-none sticky top-0 z-50 pt-2 md:pt-3 print:static">
       <Container>
         <div
           ref={bar}
@@ -356,6 +356,7 @@ const TAB_ICONS: readonly LucideIcon[] = [House, UserRound, FolderGit2, Newspape
  * content above the home indicator (safe-area inset), as in iOS 26, an icon over each label,
  * the current tab dark in a pill of its own. Sized in px, not rem: Like a native tab bar, it
  * keeps its size when the reader enlarges text (app.css), where the labels wouldn't fit.
+ * In a very low window it stands at the page's end instead (`low` in app.css).
  * It's 64px high and 12px from the edges of the screen; what floats over it counts with both.
  */
 export function TabBar() {
@@ -367,7 +368,7 @@ export function TabBar() {
   return (
     <nav
       aria-label={t.nav.main}
-      className="glass glass-thick fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-50 rounded-full p-1 md:hidden print:hidden"
+      className="glass glass-thick low:static low:mx-3 low:mb-3 fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-50 rounded-full p-1 md:hidden print:hidden"
     >
       <ul className="isolate grid grid-cols-5">
         {pages.map(({ label, href }, index) => {
