@@ -171,6 +171,8 @@ const en = {
     localTimeIn: (city: string) => `Local time in ${city}`,
     // Off the desk, each status says when a message gets an answer.
     asleep: 'Asleep; your message is the first thing I read',
+    /** On Saturday and Sunday mornings, when no message is read on waking up. */
+    asleepWeekend: 'Asleep; I read your message on Monday',
     weekend: 'Weekend; write and I reply on Monday',
     atDesk: 'Probably at my desk',
     awayFromDesk: 'Off the clock; write and I reply first thing',
@@ -726,6 +728,7 @@ const en = {
     description: "Web, mobile, a game, or something else. Let's talk about your project and see if we're a good fit.",
     availabilityAway: 'Away from my desk, still open to new projects',
     availabilityAsleep: 'Asleep right now, your message is the first thing I read in the morning',
+    availabilityAsleepWeekend: 'Asleep right now, your message is the first thing I read on Monday',
     availabilityWeekend: "It's the weekend; your message is the first thing I read on Monday",
     availability: 'Available for new projects',
     replyTime: 'I usually reply within 24 hours.',

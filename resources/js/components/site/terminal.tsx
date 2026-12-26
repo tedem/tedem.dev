@@ -157,7 +157,7 @@ export function Terminal() {
   const routes = useRoutes();
   const { alternates } = usePage().props;
   const { resolvedAppearance, updateAppearance } = useAppearance();
-  const { city, timeLabel, phase, offsetLabel } = useOwnerTime();
+  const { city, timeLabel, phase, sleepsIn, offsetLabel } = useOwnerTime();
 
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
@@ -428,7 +428,7 @@ export function Terminal() {
         }
         return print('error', t.terminal.noSuchFile(rest || '?'));
       case 'ping':
-        return print('output', t.terminal.ping[phase ?? 'away']);
+        return print('output', t.terminal.ping[sleepsIn ? 'weekend' : (phase ?? 'away')]);
       case 'date':
       case 'time':
         return print('output', `${city} ${timeLabel ?? '--:--'} (${offsetLabel})`);

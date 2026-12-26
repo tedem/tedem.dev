@@ -159,6 +159,8 @@ const tr: Messages = {
     atDesk: 'Büyük ihtimalle masamdayım',
     // Off the desk, each status says when a message gets an answer.
     asleep: 'Uyuyorum; uyanınca ilk senin mesajını okurum',
+    /** On Saturday and Sunday mornings, when no message is read on waking up. */
+    asleepWeekend: 'Uyuyorum; mesajını pazartesi okurum',
     weekend: 'Hafta sonu; yazarsan pazartesi dönerim',
     awayFromDesk: 'Mesai dışındayım; yazarsan ilk iş dönerim',
     workingHours: (start, end, city) => `Hafta içi genellikle ${city} saatiyle ${start}-${end} arası çalışıyorum.`,
@@ -718,6 +720,7 @@ const tr: Messages = {
     availability: 'Yeni projelere açığım',
     availabilityAway: 'Masamda değilim ama yeni projelere açığım',
     availabilityAsleep: 'Şu an uyuyorum, mesajın sabah ilk iş okunur',
+    availabilityAsleepWeekend: 'Şu an uyuyorum, mesajın pazartesi ilk iş okunur',
     availabilityWeekend: 'Hafta sonu; mesajın pazartesi ilk iş okunur',
     replyTime: 'Genellikle 24 saat içinde yanıt veririm.',
     emailSubject: 'Proje talebi',

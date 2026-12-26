@@ -156,12 +156,12 @@ function Status() {
   const t = useMessages();
   const page = t.contact.page;
   // Timezone, locale, and offset come from Laravel; see use-owner-time.ts. All null until mounted.
-  const { city, offsetLabel, clock, timeLabel, hour, phase, isWeekend, differenceLabel } = useOwnerTime();
+  const { city, offsetLabel, clock, timeLabel, hour, phase, isWeekend, sleepsIn, differenceLabel } = useOwnerTime();
   const locale = useLocale();
   const time = clock && `${clock.hours}:${clock.minutes}`;
   const statuses = {
     atDesk: t.time.atDesk,
-    asleep: t.time.asleep,
+    asleep: sleepsIn ? t.time.asleepWeekend : t.time.asleep,
     weekend: t.time.weekend,
     away: t.time.awayFromDesk,
   };

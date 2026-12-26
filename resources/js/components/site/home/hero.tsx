@@ -39,12 +39,12 @@ const SCALE_LABELS: Record<Locale, readonly string[]> = {
  */
 export function Availability() {
   const t = useMessages();
-  const { phase } = useOwnerTime();
+  const { phase, sleepsIn } = useOwnerTime();
   const state = phase ?? 'atDesk';
   const lines = {
     atDesk: t.contact.availability,
     away: t.contact.availabilityAway,
-    asleep: t.contact.availabilityAsleep,
+    asleep: sleepsIn ? t.contact.availabilityAsleepWeekend : t.contact.availabilityAsleep,
     weekend: t.contact.availabilityWeekend,
   };
 
@@ -199,7 +199,7 @@ function DayStrip({ currentHour, weekend }: { currentHour: number | null; weeken
  * page's headings stay its sections.
  */
 function Day() {
-  const { city, offsetLabel, clock, hour, phase, differenceLabel, isWeekend } = useOwnerTime();
+  const { city, offsetLabel, clock, hour, phase, differenceLabel, isWeekend, sleepsIn } = useOwnerTime();
   const { offset } = usePage().props.time;
   const locale = useLocale();
   const [mine, setMine] = useState(false);
@@ -283,7 +283,9 @@ function Day() {
                 {phase === 'atDesk'
                   ? t.time.atDesk
                   : phase === 'asleep'
-                    ? t.time.asleep
+                    ? sleepsIn
+                      ? t.time.asleepWeekend
+                      : t.time.asleep
                     : phase === 'weekend'
                       ? t.time.weekend
                       : t.time.awayFromDesk}

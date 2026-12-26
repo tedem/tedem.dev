@@ -70,6 +70,10 @@ export function useOwnerTime() {
 
   const clock = parts ? { hours: part('hour'), minutes: part('minute') } : null;
 
+  const hour = now ? Number(formatters.hour.format(now)) : null;
+  const isWeekend = now ? ['Sat', 'Sun'].includes(formatters.weekday.format(now)) : null;
+  const phase = hour === null || isWeekend === null ? null : ownerPhase(hour, isWeekend);
+
   return {
     now,
     /** The owner's city, spelled for the page's language ("İstanbul" in Turkish). */
@@ -79,16 +83,16 @@ export function useOwnerTime() {
     /** The time as the page's language writes it: "3:30 PM", "15.30". `clock` always counts to 23. */
     timeLabel: clock && formatTime(`${clock.hours}:${clock.minutes}`, locale),
     /** The hour in the owner's timezone, 0-23. */
-    hour: now ? Number(formatters.hour.format(now)) : null,
-    isWeekend: now ? ['Sat', 'Sun'].includes(formatters.weekday.format(now)) : null,
+    hour,
+    isWeekend,
+    /** Asleep on a weekend morning: A message waits until Monday, not until the owner wakes up. */
+    sleepsIn: phase === 'asleep' && isWeekend === true,
     /** The owner's birthday, where the owner is; false until mounted. */
     isBirthday: now !== null && formatters.date.format(now) === `${BIRTHDAY.month}/${BIRTHDAY.day}`,
     /** Minutes the owner is ahead of the visitor (negative = behind). getTimezoneOffset() is minutes behind UTC. */
     difference: now ? time.offset + now.getTimezoneOffset() : null,
     /** Asleep, at the desk, weekend, or away; null until mounted. */
-    phase: now
-      ? ownerPhase(Number(formatters.hour.format(now)), ['Sat', 'Sun'].includes(formatters.weekday.format(now)))
-      : null,
+    phase,
     /** The difference in words: "3h ahead of you". */
     differenceLabel: now ? describeDifference(time.offset + now.getTimezoneOffset(), t) : null,
   };
