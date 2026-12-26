@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Process\PendingProcess;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
 
 /*
@@ -61,7 +63,7 @@ test('an update fetches, goes down, builds, and comes back up', function (): voi
 
     $this->artisan('deploy:update')->assertSuccessful();
 
-    expect(array_slice(ranCommands(), 0, 12))->toBe([
+    expect(array_slice(ranCommands(), 0, 13))->toBe([
         'git fetch --prune origin main',
         'php artisan down --render=maintenance --retry=60 --refresh=15',
         'git reset --hard origin/main',
@@ -69,7 +71,8 @@ test('an update fetches, goes down, builds, and comes back up', function (): voi
         'npm ci --no-audit --no-fund',
         'php artisan config:clear',
         'php artisan migrate --force',
-        'php artisan optimize:clear',
+        'php artisan optimize:clear --except=cache',
+        'php artisan cache:prune-expired',
         'npm run build:ssr',
         'php artisan optimize',
         'php artisan inertia:stop-ssr',
@@ -125,16 +128,18 @@ test('install links storage, builds, and migrates without generating a key that 
         ->toContain('php artisan migrate --force');
 });
 
-test('migrations run before the cache is cleared, so a fresh database has the cache table', function (): void {
+test("a deploy leaves the app's own cache alone", function (): void {
     fakeProcesses();
-    config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
 
-    $this->artisan('deploy:install')->assertSuccessful();
+    $this->artisan('deploy:update')->assertSuccessful();
 
-    $commands = ranCommands();
+    expect(ranCommands())->not->toContain('php artisan optimize:clear')
+        ->not->toContain('php artisan cache:clear');
 
-    expect(array_search('php artisan migrate --force', $commands, true))
-        ->toBeLessThan(array_search('php artisan optimize:clear', $commands, true));
+    // The real command, so a change of its options in the framework shows.
+    Cache::put('kept', 'yes');
+    $this->artisan('optimize:clear', ['--except' => 'cache'])->assertSuccessful();
+    expect(Cache::get('kept'))->toBe('yes');
 });
 
 test('install generates the app key when there is none', function (): void {
@@ -154,3 +159,18 @@ test('deploy commands refuse to run on a development machine', function (string 
 
     Process::assertNothingRan();
 })->with(['deploy:update', 'deploy:install']);
+
+test('expired cache entries are deleted, and the others stay', function (): void {
+    config(['cache.default' => 'database']);
+    Cache::put('contact|day|203.0.113.7', 1, 60);
+    Cache::put('github.repositories', 'list', 86400);
+    Cache::forever('kept', 'yes');
+
+    $this->travel(5)->minutes();
+    $this->artisan('cache:prune-expired')->assertSuccessful();
+
+    expect(DB::table('cache')->pluck('key')->implode(' '))
+        ->not->toContain('contact|day')
+        ->toContain('github.repositories')
+        ->toContain('kept');
+});

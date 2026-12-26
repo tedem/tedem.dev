@@ -42,11 +42,13 @@ trait RunsDeploySteps
         $this->step('Installing Node dependencies', ['npm', 'ci', '--no-audit', '--no-fund']);
         // Migrations read the new code's config, not the previous version's cached one.
         $this->step('Clearing cached config', ['php', 'artisan', 'config:clear']);
-        // Before optimize:clear: With CACHE_STORE=database, clearing the cache needs the
-        // cache table, which a fresh database only has after migrating.
         $this->step('Running migrations', ['php', 'artisan', 'migrate', '--force']);
         // Before the build: Wayfinder reads the routes during it and must not see a stale route cache.
-        $this->step('Clearing caches', ['php', 'artisan', 'optimize:clear']);
+        // What the app itself cached stays (GitHub's lists, form limits), or the
+        // first visitors would wait on GitHub after every deploy. So a release that changes the
+        // shape of a cached value also changes its key.
+        $this->step('Clearing cached routes, views, and events', ['php', 'artisan', 'optimize:clear', '--except=cache']);
+        $this->step('Deleting expired cache entries', ['php', 'artisan', 'cache:prune-expired']);
         $this->step('Building assets', ['npm', 'run', 'build:ssr']);
         $this->step('Caching config, routes, and views', ['php', 'artisan', 'optimize']);
     }
