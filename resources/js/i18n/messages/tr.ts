@@ -40,6 +40,7 @@ const tr: Messages = {
 
   footer: {
     sounds: { label: 'Sesler', on: 'Sesleri aç', off: 'Sesleri kapat' },
+    motion: { label: 'Animasyonlar', on: 'Animasyonları başlat', off: 'Animasyonları durdur' },
     sayHelloText: 'Yeni projelere, sorulara ve iyi fikirlere açığım.',
     rights: 'Tüm hakları saklıdır.',
     backToTop: 'Başa dön',

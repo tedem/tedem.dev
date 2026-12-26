@@ -1,3 +1,4 @@
+import { useMotionStopped } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { type CSSProperties, useEffect, useState } from 'react';
 
@@ -7,8 +8,8 @@ const TICKS = Array.from({ length: 60 }, (_, index) => index);
  * The owner's time on a clock face. `offset` is their UTC offset in minutes (the shared
  * `time.offset` prop). The hands only appear once the browser knows the time, so the
  * prerendered page and the first client render match. The second hand moves once a
- * second, or not at all for people who prefer reduced motion. Decorative: The time is
- * written out in text next to it.
+ * second, or not at all for people who prefer reduced motion or have stopped it
+ * (lib/motion.ts). Decorative: The time is written out in text next to it.
  */
 export function AnalogClock({
   offset,
@@ -27,9 +28,10 @@ export function AnalogClock({
   const ink = inverted ? 'stroke-background' : 'stroke-foreground';
   const [now, setNow] = useState<number | null>(null);
   const [seconds, setSeconds] = useState(true);
+  const stopped = useMotionStopped();
 
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = stopped || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setSeconds(!reduced);
 
     let timeout: ReturnType<typeof setTimeout>;
@@ -43,7 +45,7 @@ export function AnalogClock({
 
     tick();
     return () => clearTimeout(timeout);
-  }, []);
+  }, [stopped]);
 
   // The owner's wall-clock time, read with the UTC getters.
   const time = now === null ? null : new Date(now + offset * 60_000);

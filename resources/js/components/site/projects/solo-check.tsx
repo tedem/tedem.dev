@@ -1,5 +1,6 @@
 import { AvenPrompt } from '@/components/site/aven-prompt';
 import { useMessages } from '@/i18n';
+import { useMotionStopped } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 
@@ -66,12 +67,14 @@ const rise = (order = 0) => ({
 });
 
 function Spinner() {
+  const stopped = useMotionStopped();
   const [frame, setFrame] = useState(0);
 
   useEffect(() => {
+    if (stopped) return;
     const timer = setInterval(() => setFrame((value) => (value + 1) % FRAMES.length), 80);
     return () => clearInterval(timer);
-  }, []);
+  }, [stopped]);
 
   return <span className="text-(color:--term-yellow)">{FRAMES[frame]}</span>;
 }
@@ -212,36 +215,34 @@ export function SoloCheck({ className }: { className?: string }) {
   const t = useMessages();
   const [at, setAt] = useState(START);
   const [playing, setPlaying] = useState(false);
+  const stopped = useMotionStopped();
+  const started = useRef(false);
   const box = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const lines = useRef<HTMLDivElement>(null);
   const moment = SCRIPT[at];
 
-  // Plays while enough of it is on screen, from the first letter the first time.
+  // Plays while enough of it is on screen.
   useEffect(() => {
     const element = box.current;
     if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let started = false;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !started) {
-          started = true;
-          setAt(0);
-        }
-        setPlaying(entry.isIntersecting);
-      },
-      { threshold: 0.4 },
-    );
+    const observer = new IntersectionObserver(([entry]) => setPlaying(entry.isIntersecting), { threshold: 0.4 });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || stopped) return;
+    // The first time from the first letter.
+    if (!started.current) {
+      started.current = true;
+      setAt(0);
+      return;
+    }
     const timer = setTimeout(() => setAt((value) => (value + 1) % SCRIPT.length), SCRIPT[at].ms);
     return () => clearTimeout(timer);
-  }, [playing, at]);
+  }, [playing, stopped, at]);
 
   // The newest line stays in view, as in any terminal, but the lines glide up to make room.
   useEffect(() => {

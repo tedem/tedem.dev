@@ -1,3 +1,4 @@
+import { isMotionStopped, onMotionChange } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { useEffect, useRef } from 'react';
 
@@ -290,7 +291,7 @@ export function FiberCable({ className }: { className?: string }) {
     const start = () => {
       cancelAnimationFrame(frame);
       draw();
-      if (!onScreen || still.matches) return;
+      if (!onScreen || still.matches || isMotionStopped()) return;
       last = performance.now();
       frame = requestAnimationFrame(step);
     };
@@ -311,12 +312,14 @@ export function FiberCable({ className }: { className?: string }) {
     });
     view.observe(element);
     still.addEventListener('change', start);
+    const unsubscribe = onMotionChange(start);
 
     return () => {
       cancelAnimationFrame(frame);
       size.disconnect();
       view.disconnect();
       still.removeEventListener('change', start);
+      unsubscribe();
     };
   }, []);
 

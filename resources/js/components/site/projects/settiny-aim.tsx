@@ -1,4 +1,5 @@
 import { useMessages, LOCALES, useLocale } from '@/i18n';
+import { isMotionStopped, onMotionChange } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { Slider } from '@/ui/slider';
 import { type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
@@ -271,7 +272,7 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
     const start = () => {
       cancelAnimationFrame(frame);
       draw();
-      if (!onScreen || still.matches) return;
+      if (!onScreen || still.matches || isMotionStopped()) return;
       last = performance.now();
       frame = requestAnimationFrame(step);
     };
@@ -300,6 +301,7 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
     });
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     still.addEventListener('change', start);
+    const unsubscribe = onMotionChange(start);
 
     return () => {
       cancelAnimationFrame(frame);
@@ -307,6 +309,7 @@ function Aim({ cm360, className }: { cm360: number; className: string }) {
       sight.disconnect();
       theme.disconnect();
       still.removeEventListener('change', start);
+      unsubscribe();
     };
   }, []);
 

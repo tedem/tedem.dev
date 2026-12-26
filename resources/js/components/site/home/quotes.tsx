@@ -1,5 +1,6 @@
 import { cell, CellLabel } from '@/components/site/cells';
 import { useMessages } from '@/i18n';
+import { useMotionStopped } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -105,7 +106,14 @@ function Bar({ current, paused, onEnd }: { current: boolean; paused: boolean; on
 export function Quotes() {
   const { label, previous, next, pause, play, go, lines } = useMessages().hero.quotes;
   const [shown, setShown] = useState(0);
-  const [paused, setPaused] = useState(false);
+  // The footer's switch stops and starts them too; the button here still has the last word.
+  const stopped = useMotionStopped();
+  const [wasStopped, setWasStopped] = useState(stopped);
+  const [paused, setPaused] = useState(stopped);
+  if (stopped !== wasStopped) {
+    setWasStopped(stopped);
+    setPaused(stopped);
+  }
   const start = useRef<number | null>(null);
   const turn = (by: number) => setShown((index) => (index + by + lines.length) % lines.length);
   const control = cn(

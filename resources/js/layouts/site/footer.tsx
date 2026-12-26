@@ -15,6 +15,7 @@ import { useMessages, useNavigationPages, useRoutes } from '@/i18n';
 import { useLegalTitles } from '@/i18n/legal/titles';
 import { Link, usePage } from '@inertiajs/react';
 import { openCookieSettings } from '@/lib/cookie-consent';
+import { setMotionStopped, useMotionStopped } from '@/lib/motion';
 import { playSound, setSoundsEnabled, useSoundsEnabled } from '@/lib/sounds';
 import { sectionTitle } from '@/components/site/section-header';
 import { cn } from '@/lib/utils';
@@ -25,6 +26,8 @@ import {
   SquareTerminal,
   Monitor,
   Moon,
+  Pause,
+  Play,
   Sun,
   Volume2,
   VolumeOff,
@@ -189,6 +192,29 @@ function SoundSwitch() {
 const isApple = () => /mac|iphone|ipad/i.test(navigator.platform);
 const never = () => () => {};
 
+/** Stops what moves by itself on every page (lib/motion.ts); with reduced motion nothing does. */
+function MotionSwitch() {
+  const t = useMessages();
+  const stopped = useMotionStopped();
+  const Icon = stopped ? Play : Pause;
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setMotionStopped(!stopped);
+        playSound('click');
+      }}
+      aria-pressed={!stopped}
+      aria-label={t.footer.motion.label}
+      title={stopped ? t.footer.motion.on : t.footer.motion.off}
+      className={cn(control, 'w-9 justify-center motion-reduce:hidden')}
+    >
+      <Icon className="size-4" aria-hidden="true" />
+    </button>
+  );
+}
+
 /** The terminal (components/site/terminal.tsx); ⌘K, or Ctrl+K where there's no ⌘ key, opens it too. */
 function TerminalButton() {
   const t = useMessages();
@@ -211,7 +237,7 @@ function TerminalButton() {
 
 /**
  * The visitor's settings in one row of controls of the same height: language, theme,
- * sounds, and the terminal. Kept apart from the links, so the two never mix.
+ * sounds, motion, and the terminal. Kept apart from the links, so the two never mix.
  */
 function Preferences() {
   return (
@@ -219,6 +245,7 @@ function Preferences() {
       <LanguageLinks />
       <ThemeSwitch />
       <SoundSwitch />
+      <MotionSwitch />
       <TerminalButton />
     </div>
   );

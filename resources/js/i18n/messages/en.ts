@@ -50,6 +50,7 @@ const en = {
 
   footer: {
     sounds: { label: 'Sounds', on: 'Turn sounds on', off: 'Turn sounds off' },
+    motion: { label: 'Animations', on: 'Start animations', off: 'Stop animations' },
     sayHelloText: 'Open to new projects, questions, and good ideas.',
     rights: 'All rights reserved.',
     backToTop: 'Back to top',
