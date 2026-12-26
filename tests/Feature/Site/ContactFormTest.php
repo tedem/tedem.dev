@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Site\ContactController;
 use App\Mail\ContactMessage;
-use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
@@ -45,18 +44,16 @@ test('a message is mailed to the owner with the sender as reply-to', function ()
 });
 
 test("an empty recipient sends messages to the site's own address", function (): void {
-    $before = [env('CONTACT_RECIPIENT'), env('MAIL_FROM_ADDRESS')];
-    Env::getRepository()->set('CONTACT_RECIPIENT', '');
-    Env::getRepository()->set('MAIL_FROM_ADDRESS', 'site@example.test');
+    [$server, $env] = [$_SERVER, $_ENV];
+    $changed = ['CONTACT_RECIPIENT' => '', 'MAIL_FROM_ADDRESS' => 'site@example.test'];
+    // Where env() looks. Its own repository can't change a variable that the process started with.
+    $_SERVER = [...$_SERVER, ...$changed];
+    $_ENV = [...$_ENV, ...$changed];
 
     try {
         expect(require config_path('contact.php'))->recipient->toBe('site@example.test');
     } finally {
-        foreach (['CONTACT_RECIPIENT', 'MAIL_FROM_ADDRESS'] as $index => $name) {
-            $before[$index] === null
-                ? Env::getRepository()->clear($name)
-                : Env::getRepository()->set($name, (string) $before[$index]);
-        }
+        [$_SERVER, $_ENV] = [$server, $env];
     }
 });
 

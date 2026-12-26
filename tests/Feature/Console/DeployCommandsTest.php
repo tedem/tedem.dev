@@ -24,6 +24,7 @@ use Symfony\Component\Process\Process as SymfonyProcess;
 beforeEach(function (): void {
     Process::preventStrayProcesses();
     Sleep::fake(syncWithCarbon: true);
+    useEnvironmentFile("APP_KEY=base64:abc=\n");
 });
 
 afterEach(function (): void {
