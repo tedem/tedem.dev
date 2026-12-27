@@ -1,3 +1,4 @@
+import { SteadyLabel } from '@/components/site/steady-label';
 import { AskInvite } from '@/components/site/ask/invite';
 import { StatusDot } from '@/components/site/status-dot';
 import { cell, CellLabel, Cells, HomeSection } from '@/components/site/home/section';
@@ -71,7 +72,10 @@ function EmailCard() {
           ) : (
             <Copy data-icon="inline-start" aria-hidden="true" />
           )}
-          {copied ? t.contact.copied : t.contact.copyEmail}
+          <SteadyLabel
+            labels={[t.contact.copyEmail, t.contact.copied]}
+            shown={copied ? t.contact.copied : t.contact.copyEmail}
+          />
         </Button>
 
         {/* Announces success, as the button label alone isn't announced. A failure has a note of its own. */}

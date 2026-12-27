@@ -1,3 +1,4 @@
+import { SteadyLabel } from '@/components/site/steady-label';
 import { AskInvite } from '@/components/site/ask/invite';
 import { Form, letterCard, WhatsApp } from '@/components/site/contact-form';
 import { GUTTER, PAGE_BOTTOM } from '@/components/site/container';
@@ -111,7 +112,10 @@ function Email() {
           onClick={() => copy(EMAIL, t.contact.copyError)}
         >
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-          {copied ? t.contact.copied : t.contact.copyAddress}
+          <SteadyLabel
+            labels={[t.contact.copyAddress, t.contact.copied]}
+            shown={copied ? t.contact.copied : t.contact.copyAddress}
+          />
         </Button>
 
         {/* Announces success, as the button label alone isn't announced. A failure has a note of its own. */}

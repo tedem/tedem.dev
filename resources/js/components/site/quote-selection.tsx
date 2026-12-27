@@ -1,3 +1,4 @@
+import { SteadyLabel } from '@/components/site/steady-label';
 import { X as XLogo } from '@/components/shared/icons/brands';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useMessages } from '@/i18n';
@@ -189,7 +190,10 @@ export function QuoteSelection({ container, url }: { container: RefObject<HTMLEl
           className={button}
         >
           {copied ? <Check className="size-4" aria-hidden="true" /> : <Link2 className="size-4" aria-hidden="true" />}
-          {copied ? t.posts.quote.copied : t.posts.quote.copyLink}
+          <SteadyLabel
+            labels={[t.posts.quote.copyLink, t.posts.quote.copied]}
+            shown={copied ? t.posts.quote.copied : t.posts.quote.copyLink}
+          />
         </button>
         <a
           href={share}
