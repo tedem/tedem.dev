@@ -13,7 +13,16 @@ import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import { Folder, Maximize2, Minimize2, Minus, Moon, SquareTerminal, Sun, X } from 'lucide-react';
 import { router, usePage } from '@inertiajs/react';
-import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 
 const COMMANDS = [
   'help',
@@ -55,11 +64,14 @@ const HOST = 'tedem.dev';
 
 type Scheme = 'dark' | 'light';
 
+/** How much of the screen has to go, in pixels, to be a keyboard and not a browser's own bar. */
+const KEYBOARD_MIN = 120;
+
 /** How far the window may be from its place, so that its title bar can always be reached. */
 function keepInView({ x, y }: { x: number; y: number }, element: HTMLElement) {
-  // Its place, as the dialog's classes set it: centered, a fifth of the way down.
+  // Its place, as the dialog's classes set it: centered, a fifth of the way down or, on touch, at the top.
   const left = (window.innerWidth - element.offsetWidth) / 2;
-  const top = window.innerHeight * 0.2;
+  const top = element.offsetTop;
 
   return {
     x: Math.min(window.innerWidth - left - 80, Math.max(80 - left - element.offsetWidth, x)),
@@ -180,6 +192,8 @@ export function Terminal() {
   const [minimized, setMinimized] = useState(false);
   const [zoomed, setZoomed] = useState(false);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  /** How much of the screen a phone's keyboard leaves, in pixels; no CSS unit knows it. */
+  const [seen, setSeen] = useState<number | null>(null);
   const drag = useRef<{ x: number; y: number; originX: number; originY: number } | null>(null);
   const windowRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(0);
@@ -300,6 +314,17 @@ export function Terminal() {
     return () => window.removeEventListener('resize', keep);
   }, [open, zoomed]);
 
+  useEffect(() => {
+    const view = window.visualViewport;
+    if (!open || !view) return;
+    // Zooming in with two fingers makes it smaller too, but leaves the window as it is.
+    const measure = () => setSeen(Math.round(view.height * view.scale));
+
+    measure();
+    view.addEventListener('resize', measure);
+    return () => view.removeEventListener('resize', measure);
+  }, [open]);
+
   const onBarPointerUp = () => {
     drag.current = null;
   };
@@ -311,6 +336,15 @@ export function Terminal() {
   useEffect(() => {
     screen.current?.scrollTo({ top: screen.current.scrollHeight });
   }, [lines]);
+
+  // Also when the keyboard comes, but not when it goes: Whoever scrolled up to read stays there.
+  const seenBefore = useRef<number | null>(null);
+  useEffect(() => {
+    if (seen !== null && (seenBefore.current ?? 0) - seen > KEYBOARD_MIN) {
+      screen.current?.scrollTo({ top: screen.current.scrollHeight });
+    }
+    seenBefore.current = seen;
+  }, [seen]);
 
   /** The pages `cd` and `ls` know, by both languages' names. */
   const pages: { names: string[]; label: Record<Locale, string>; href: string }[] = [
@@ -638,16 +672,19 @@ export function Terminal() {
           }}
           ref={windowRef}
           data-scheme={ownScheme ?? undefined}
-          style={{
-            // The dialog is centered with Tailwind's translate (the same CSS property), so the
-            // drag offset is added to its -50%.
-            translate: zoomed ? undefined : `calc(-50% + ${offset.x}px) ${offset.y}px`,
-          }}
+          style={
+            {
+              '--seen': seen === null ? undefined : `${seen}px`,
+              // The dialog is centered with Tailwind's translate (the same CSS property), so the
+              // drag offset is added to its -50%.
+              translate: zoomed ? undefined : `calc(-50% + ${offset.x}px) ${offset.y}px`,
+            } as CSSProperties
+          }
           className={cn(
             'aven gap-0 overflow-hidden rounded-[16px] bg-(color:--term-bg) p-0 font-mono text-[0.8125rem]/6 text-(color:--term-fg) shadow-2xl ring-(color:--term-border)',
             zoomed
-              ? 'top-3 right-3 bottom-3 left-3 flex w-auto max-w-none translate-x-0 translate-y-0 flex-col sm:max-w-none'
-              : 'top-[20%] translate-y-0 sm:max-w-2xl',
+              ? 'top-3 right-3 bottom-3 left-3 flex w-auto max-w-none translate-x-0 translate-y-0 flex-col sm:max-w-none pointer-coarse:max-h-[calc(var(--seen,100dvh)-1.5rem)]'
+              : 'top-[20%] translate-y-0 sm:max-w-2xl pointer-coarse:top-[max(0.75rem,env(safe-area-inset-top))]',
           )}
         >
           {/* The window's title bar: Drag it to move the window, double-click it to zoom. Its
@@ -729,8 +766,10 @@ export function Terminal() {
             ref={screen}
             onClick={() => input.current?.focus()}
             className={cn(
-              'flex min-h-64 [scrollbar-width:thin] [scrollbar-color:var(--term-border)_transparent] flex-col overflow-y-auto px-4 py-3',
-              zoomed ? 'flex-1' : 'max-h-[min(24rem,60dvh)]',
+              'flex min-h-64 [scrollbar-width:thin] [scrollbar-color:var(--term-border)_transparent] flex-col overflow-y-auto px-4 py-3 pointer-coarse:min-h-0',
+              zoomed
+                ? 'flex-1'
+                : 'max-h-[min(24rem,60dvh)] pointer-coarse:max-h-[min(24rem,calc(var(--seen,100dvh)-6rem))]',
             )}
             aria-live="polite"
           >
