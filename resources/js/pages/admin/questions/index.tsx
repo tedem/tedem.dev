@@ -226,7 +226,9 @@ function QuestionCard({
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2">
-            <span className="font-medium">{name}</span>
+            <span dir="auto" className="min-w-0 font-medium wrap-anywhere">
+              {name}
+            </span>
             <Badge variant={pending ? 'default' : 'outline'}>{pending ? 'Pending' : 'Answered'}</Badge>
             {unsent && <Badge variant="destructive">Email not sent</Badge>}
             <Badge variant="outline">{LANGUAGES[question.locale]}</Badge>
@@ -240,9 +242,9 @@ function QuestionCard({
           {question.email && (
             <a
               href={`mailto:${question.email}`}
-              className="text-muted-foreground hover:text-foreground mt-1 inline-flex items-center gap-1.5 text-xs"
+              className="text-muted-foreground hover:text-foreground mt-1 inline-flex items-center gap-1.5 text-xs wrap-anywhere"
             >
-              <Mail className="size-3" aria-hidden="true" />
+              <Mail className="size-3 shrink-0" aria-hidden="true" />
               {question.email}
             </a>
           )}

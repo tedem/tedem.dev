@@ -197,7 +197,9 @@ function CommentCard({ comment, maxLength }: { comment: AdminComment; maxLength:
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2">
-            <span className="font-medium">{comment.name}</span>
+            <span dir="auto" className="min-w-0 font-medium wrap-anywhere">
+              {comment.name}
+            </span>
             {comment.isOwner && (
               <Badge variant="outline">
                 <BadgeCheck aria-hidden="true" />
@@ -208,9 +210,9 @@ function CommentCard({ comment, maxLength }: { comment: AdminComment; maxLength:
           </p>
           <a
             href={`mailto:${comment.email}`}
-            className="text-muted-foreground hover:text-foreground mt-1 inline-flex items-center gap-1.5 text-xs"
+            className="text-muted-foreground hover:text-foreground mt-1 inline-flex items-center gap-1.5 text-xs wrap-anywhere"
           >
-            <Mail className="size-3" aria-hidden="true" />
+            <Mail className="size-3 shrink-0" aria-hidden="true" />
             {comment.email}
           </a>
         </div>
