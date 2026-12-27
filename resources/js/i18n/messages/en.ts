@@ -27,7 +27,6 @@ const en = {
     ask: 'Ask me',
     contact: 'Contact',
     main: 'Main',
-    menu: 'Navigation menu',
     admin: 'Admin',
     getInTouch: 'Get in touch',
   },
@@ -55,11 +54,9 @@ const en = {
     motion: { label: 'Animations', on: 'Start animations', off: 'Stop animations' },
     sayHelloText: 'Open to new projects, questions, and good ideas.',
     rights: 'All rights reserved.',
-    backToTop: 'Back to top',
     theme: { label: 'Theme', light: 'Light', dark: 'Dark', system: 'System' },
     cookieSettings: 'Cookie settings',
     feed: 'RSS feed',
-    legal: 'Legal',
     columns: { pages: 'Pages', elsewhere: 'Elsewhere', site: 'Site' },
     /** How the site is made, from content/source.ts; `about` says what each part does here. */
     source: {
@@ -183,7 +180,6 @@ const en = {
     workingHours: (start: string, end: string, city: string) =>
       `On weekdays, I usually work ${start} to ${end} ${city} time and reply within 24 hours.`,
     range: (start: string, end: string) => `${start} to ${end}`,
-    weekdays: (city: string) => `Weekdays, ${city} time`,
   },
 
   hero: {
@@ -429,7 +425,6 @@ const en = {
     back: 'All projects',
     next: 'Next story',
     settiny: {
-      eyebrow: 'Product story',
       title: "The pros' settings, in one place.",
       lead: 'Settiny keeps the settings and gear of esports players together. With 2.0 it opened up to everyone: Set up a profile of your own, ask the community, find a team, carry your settings from one game to another. I make it on my own, from the idea and the design to the code and the server.',
       description:
@@ -481,7 +476,6 @@ const en = {
       },
     },
     alpine: {
-      eyebrow: 'Product story',
       title: "Today's look for MyBB and Flarum forums.",
       /** The button to the showcase page, where the theme slides over the software's own look. */
       compare: (platform: string) => `Compare with standard ${platform}`,
@@ -523,7 +517,6 @@ const en = {
         title: 'Start free, grow when you need to.',
         description:
           'On MyBB the theme is free. Pro and Pro Max are unlocked with a license key from the Admin CP, and a 14-day Pro Max trial can be started once per board.',
-        free: 'Free',
         tiers: [
           {
             name: 'Free',
@@ -631,12 +624,8 @@ const en = {
     older: 'Older post',
     published: 'Published',
     updated: 'Updated',
-    latest: 'Latest',
-    readPost: 'Read post',
-    comments: (count: number) => (count === 1 ? 'One comment' : `${capital(inWords(count))} comments`),
     search: {
       label: 'Search the titles and descriptions of posts',
-      placeholder: 'Search titles and descriptions...',
       clear: 'Clear search',
       results: (count: number, total: number) => `${count} of ${total}`,
       emptyTitle: (query: string) => `No title or description contains "${query}".`,
@@ -664,11 +653,9 @@ const en = {
     jumpToComments: 'Jump to comments',
     writtenBy: 'Written by',
     share: {
-      label: 'Share',
       title: 'Share this post',
       on: (name: string) => `Share on ${name}`,
       email: 'Email',
-      native: 'Share...',
       emailBody: (title: string, url: string) => `${title}\n\n${url}`,
     },
     rail: {
@@ -810,9 +797,7 @@ const en = {
     },
     page: {
       emailEyebrow: 'Email',
-      emailTitle: 'Email is the quickest way.',
       emailDescription: 'I read and answer every message myself.',
-      addressLabel: 'Address',
       includeLabel: 'Helpful to include',
       statusLabel: 'Right now',
       processEyebrow: 'Process',
@@ -829,7 +814,6 @@ const en = {
           text: 'Once scope and timeline are clear, I get to work, and you hear from me at every step.',
         },
       ],
-      elsewhereEyebrow: 'Elsewhere',
       elsewhereTitle: 'Find me elsewhere.',
     },
   },
@@ -1016,8 +1000,6 @@ const en = {
   },
 
   status: {
-    label: 'Status',
-    new: 'New status',
     open: 'View statuses',
     openNew: 'View new status',
     count: (count: number) => `${inWords(count)} ${count === 1 ? 'status' : 'statuses'}`,

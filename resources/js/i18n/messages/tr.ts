@@ -17,7 +17,6 @@ const tr: Messages = {
     ask: 'Soru sor',
     contact: 'İletişim',
     main: 'Ana menü',
-    menu: 'Gezinme menüsü',
     admin: 'Yönetim',
     getInTouch: 'Bana yaz',
   },
@@ -44,11 +43,9 @@ const tr: Messages = {
     motion: { label: 'Animasyonlar', on: 'Animasyonları başlat', off: 'Animasyonları durdur' },
     sayHelloText: 'Yeni projelere, sorulara ve iyi fikirlere açığım.',
     rights: 'Tüm hakları saklıdır.',
-    backToTop: 'Başa dön',
     theme: { label: 'Tema', light: 'Açık', dark: 'Koyu', system: 'Sistem' },
     cookieSettings: 'Çerez ayarları',
     feed: 'RSS akışı',
-    legal: 'Yasal',
     columns: { pages: 'Sayfalar', elsewhere: 'Hesaplar', site: 'Site' },
     /** How the site is made, from content/source.ts; `about` says what each part does here. */
     source: {
@@ -169,7 +166,6 @@ const tr: Messages = {
     workingHours: (start, end, city) =>
       `Hafta içi genellikle ${city} saatiyle ${start}-${end} arası çalışıyor, mesajlara 24 saat içinde yanıt veriyorum.`,
     range: (start, end) => `${start}-${end}`,
-    weekdays: (city) => `Hafta içi, ${city} saatiyle`,
   },
 
   hero: {
@@ -421,7 +417,6 @@ const tr: Messages = {
     back: 'Tüm projeler',
     next: 'Sıradaki hikâye',
     settiny: {
-      eyebrow: 'Ürün hikâyesi',
       title: 'Profesyonellerin ayarları, tek yerde.',
       lead: 'Settiny, e-spor oyuncularının ayarlarını ve ekipmanlarını bir arada tutan bir site. 2.0 ile herkese açıldı: Kendi profilini kurabilir, toplulukta soru sorabilir, takım bulabilir, ayarlarını bir oyundan diğerine taşıyabilirsin. Fikrinden tasarımına, kodundan sunucusuna tek başıma yapıyorum.',
       description:
@@ -472,7 +467,6 @@ const tr: Messages = {
       },
     },
     alpine: {
-      eyebrow: 'Ürün hikâyesi',
       title: 'MyBB ve Flarum forumlarına bugünün görünümü.',
       /** The button to the showcase page, where the theme slides over the software's own look. */
       compare: (platform: string) => `Standart ${platform} ile karşılaştır`,
@@ -514,7 +508,6 @@ const tr: Messages = {
         title: 'Ücretsiz başla, gerektikçe büyüt.',
         description:
           "MyBB'de tema ücretsiz. Pro ve Pro Max, yönetim panelinden bir lisans anahtarıyla açılıyor; forum başına bir kez 14 günlük Pro Max denemesi de var.",
-        free: 'Ücretsiz',
         tiers: [
           {
             name: 'Ücretsiz',
@@ -625,12 +618,8 @@ const tr: Messages = {
     older: 'Daha eski yazı',
     published: 'Yayın',
     updated: 'Güncelleme',
-    latest: 'Son yazı',
-    readPost: 'Yazıyı oku',
-    comments: (count: number) => `${count} yorum`,
     search: {
       label: 'Yazıların başlık ve açıklamalarında ara',
-      placeholder: 'Başlık ve açıklamalarda ara...',
       clear: 'Aramayı temizle',
       results: (count: number, total: number) => `${count} / ${total}`,
       emptyTitle: (query: string) => `Başlıklarda ve açıklamalarda "${query}" geçmiyor.`,
@@ -658,11 +647,9 @@ const tr: Messages = {
     jumpToComments: 'Yorumlara git',
     writtenBy: 'Yazan',
     share: {
-      label: 'Paylaş',
       title: 'Bu yazıyı paylaş',
       on: (name: string) => `${name} üzerinden paylaş`,
       email: 'E-posta',
-      native: 'Paylaş...',
       emailBody: (title: string, url: string) => `${title}\n\n${url}`,
     },
     rail: {
@@ -801,9 +788,7 @@ const tr: Messages = {
     },
     page: {
       emailEyebrow: 'E-posta',
-      emailTitle: 'En hızlı yol e-posta.',
       emailDescription: 'Her mesajı kendim okur, kendim yanıtlarım.',
-      addressLabel: 'Adres',
       includeLabel: 'Yazarken şunlar işe yarar',
       statusLabel: 'Şu an',
       processEyebrow: 'Süreç',
@@ -817,7 +802,6 @@ const tr: Messages = {
         },
         { title: 'Başlayalım', text: 'Kapsam ve takvim netleşince işe koyulurum, her adımda haberin olur.' },
       ],
-      elsewhereEyebrow: 'Hesaplar',
       elsewhereTitle: 'Başka yerlerde de varım.',
     },
   },
@@ -999,8 +983,6 @@ const tr: Messages = {
   },
 
   status: {
-    label: 'Durum',
-    new: 'Yeni durum',
     open: 'Durumları gör',
     openNew: 'Yeni durumu gör',
     count: (count: number) => `${count} durum`,
