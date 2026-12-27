@@ -9,7 +9,7 @@ import { EveryScreen } from '@/components/site/home/every-screen';
 import { Quotes } from '@/components/site/home/quotes';
 import { Button } from '@/ui/button';
 import { formatUtcOffset, useOwnerTime } from '@/hooks/use-owner-time';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatHour, formatTime, type Locale, useLocale, useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { NAME, SLEEP_HOURS, WORKING_HOURS } from '@/content/profile';
@@ -204,6 +204,8 @@ function Day() {
   const locale = useLocale();
   const [mine, setMine] = useState(false);
   const [spinning, setSpinning] = useState(false);
+  const spin = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(spin.current), []);
   // The visitor's UTC offset in minutes (getTimezoneOffset counts the other way).
   const visitorOffset = clock ? -new Date().getTimezoneOffset() : offset;
   const visitorTime = clock
@@ -212,7 +214,8 @@ function Day() {
   const toggle = () => {
     setMine((value) => !value);
     setSpinning(true);
-    setTimeout(() => setSpinning(false), 950);
+    clearTimeout(spin.current);
+    spin.current = setTimeout(() => setSpinning(false), 950);
   };
   const t = useMessages();
 
