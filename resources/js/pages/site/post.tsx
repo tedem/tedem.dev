@@ -442,6 +442,7 @@ function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: strin
       status.className = 'sr-only';
       status.setAttribute('role', 'status');
 
+      let timer: ReturnType<typeof setTimeout> | undefined;
       button.addEventListener('click', async () => {
         try {
           // Without the line break that ends every block: Pasted into a terminal, it would run the command.
@@ -450,14 +451,15 @@ function useCodeBlocks(body: React.RefObject<HTMLDivElement | null>, html: strin
           button.title = t.posts.codeCopied;
           button.dataset.copied = 'true';
           status.textContent = t.posts.codeCopied;
-          timers.push(
-            setTimeout(() => {
-              button.innerHTML = COPY_ICON;
-              button.title = t.posts.copyCode;
-              delete button.dataset.copied;
-              status.textContent = '';
-            }, 2000),
-          );
+          // Copied again, the tick stays its full time from now.
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            button.innerHTML = COPY_ICON;
+            button.title = t.posts.copyCode;
+            delete button.dataset.copied;
+            status.textContent = '';
+          }, 2000);
+          timers.push(timer);
         } catch {
           notify(t.posts.copyFailed);
         }
