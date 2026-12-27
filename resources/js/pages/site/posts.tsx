@@ -182,7 +182,8 @@ function Toolbar({
 
 /**
  * One post as a row, as on laravel.com/blog: date, title, reads, reading time, and a
- * chevron, on one line from md (stacked below it). Rows are ruled inside the gutter.
+ * chevron, on one line from lg (stacked below it, as a tablet has no room for the title
+ * there). Rows are ruled inside the gutter.
  */
 function PostRow({ post, query }: { post: PostSummary; query: string }) {
   const t = useMessages();
@@ -200,28 +201,28 @@ function PostRow({ post, query }: { post: PostSummary; query: string }) {
         prefetch
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
         className={cn(
-          'group hover:bg-foreground/[0.03] px-gutter grid grid-cols-1 gap-x-8 gap-y-1 py-4 transition-colors md:grid-cols-[9rem_minmax(0,1fr)_8rem_4rem_1rem] md:items-center md:px-8',
+          'group hover:bg-foreground/[0.03] px-gutter grid grid-cols-1 gap-x-8 gap-y-1 py-4 transition-colors md:px-8 lg:grid-cols-[9rem_minmax(0,1fr)_8rem_4rem_1rem] lg:items-center',
           focusRing,
           'focus-visible:ring-offset-0 focus-visible:ring-inset',
         )}
       >
         <span className={detail}>
           <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt, locale)}</time>
-          <span className="md:hidden">
+          <span className="lg:hidden">
             {' '}
             · {minutes}
             {reads && ` · ${reads}`}
           </span>
         </span>
-        <span className="text-base/6 font-medium tracking-[-0.025em] md:truncate">
+        <span className="text-base/6 font-medium tracking-[-0.025em]">
           <span className="link-slide">
             <Highlight text={post.title} query={query} />
           </span>
         </span>
-        <span className={cn(detail, 'truncate max-md:hidden')}>{reads}</span>
-        <span className={cn(detail, 'whitespace-nowrap max-md:hidden')}>{minutes}</span>
+        <span className={cn(detail, 'truncate max-lg:hidden')}>{reads}</span>
+        <span className={cn(detail, 'whitespace-nowrap max-lg:hidden')}>{minutes}</span>
         <ChevronRight
-          className="text-subtle group-hover:text-foreground size-4 justify-self-end transition-[color,translate] group-hover:translate-x-px max-md:hidden"
+          className="text-subtle group-hover:text-foreground size-4 justify-self-end transition-[color,translate] group-hover:translate-x-px max-lg:hidden"
           aria-hidden="true"
         />
       </Link>
