@@ -2190,12 +2190,6 @@ html.dark:has(.admin-root) {
   initial-value: transparent;
 }
 
-@property --rim {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
 @utility letter {
   transition:
     --tint 700ms ease-out,
@@ -2221,24 +2215,45 @@ html.dark:has(.admin-root) {
   );
 }
 
+/*
+ * A square of light that turns behind a frame as thin as the edge. Only its rotation changes, which
+ * the graphics card does alone; a gradient that turns would be painted again for every frame. The
+ * square covers the letter's corners at any angle: It is 1.44 times the longer side, drawn at a
+ * quarter of that and enlarged, as a soft light needs no more memory.
+ */
 @utility letter-rim {
+  container-type: size;
+  overflow: hidden;
   padding: 1.5px;
-  background: conic-gradient(
-    from var(--rim),
-    transparent 0 55%,
-    var(--tint) 78%,
-    color-mix(in oklab, var(--tint) 40%, white) 84%,
-    transparent 90%
-  );
   opacity: calc(0.35 + 0.65 * var(--lit));
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
   transition: opacity 900ms ease-out;
 
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 36cqmax;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    scale: 4;
+    background: conic-gradient(
+      transparent 0 55%,
+      var(--tint) 78%,
+      color-mix(in oklab, var(--tint) 40%, white) 84%,
+      transparent 90%
+    );
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    animation: letter-rim 7s linear infinite;
-    animation-play-state: var(--play);
+    &::before {
+      will-change: rotate;
+      animation: letter-rim 7s linear infinite;
+      animation-play-state: var(--play);
+    }
   }
 }
 
@@ -2291,7 +2306,7 @@ html.dark:has(.admin-root) {
 
 @keyframes letter-rim {
   to {
-    --rim: 360deg;
+    rotate: 360deg;
   }
 }
 
