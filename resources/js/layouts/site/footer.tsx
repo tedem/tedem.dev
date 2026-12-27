@@ -34,7 +34,7 @@ import {
   VolumeOff,
   type LucideIcon,
 } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 /* -------------------------------------------------------------------------- */
 /* Content                                                                    */
@@ -55,6 +55,9 @@ const THEMES: readonly ThemeOption[] = [
 
 const focusRing =
   'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+
+/** The two lists of links: on a phone in two columns, for a finger with rows 44px apart or more. */
+const links = 'flex flex-wrap gap-x-6 gap-y-2 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-2 pointer-coarse:gap-y-6';
 
 /** The look of the footer's controls: capsules of glass of one height. */
 const control = `glass text-muted-foreground hover:text-foreground touch-hit flex h-9 items-center rounded-full transition-colors ${focusRing}`;
@@ -270,37 +273,48 @@ function Source() {
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_120%_at_100%_100%,color-mix(in_oklab,#ff2d20_9%,transparent),transparent)]"
       />
 
-      <div className="flex items-start gap-3">
+      {/* On a phone the title and the link have a line each beside the icon, and what the site is
+          built with the whole width under them, so none of the three breaks in the middle. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-3 max-sm:gap-y-3">
         <span
           aria-hidden="true"
-          className="glass text-foreground flex size-10 shrink-0 items-center justify-center rounded-full"
+          className="glass text-foreground flex size-10 shrink-0 items-center justify-center rounded-full sm:row-span-2"
         >
           <GitHub className="size-5" />
         </span>
-        <div>
-          <p className="text-muted-foreground">
-            <span className="text-foreground font-medium">{copy.title}</span>{' '}
-            <a
-              href={REPOSITORY}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn('link-slide touch-hit hover:text-foreground font-medium', focusRing)}
-            >
-              {copy.link}
-              <span className="sr-only"> {t.common.opensInNewTab}</span>
-              <ArrowUpRight className="ml-1 inline size-3 align-[-0.1em]" aria-hidden="true" />
-            </a>
-          </p>
-          <p className="text-muted-foreground">{STACK.join(' · ')}</p>
-        </div>
+        <p className="text-muted-foreground">
+          <span className="text-foreground font-medium max-sm:block">{copy.title}</span>{' '}
+          <a
+            href={REPOSITORY}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn('link-slide touch-hit hover:text-foreground font-medium', focusRing)}
+          >
+            {copy.link}
+            <span className="sr-only"> {t.common.opensInNewTab}</span>
+            <ArrowUpRight className="ml-1 inline size-3 align-[-0.1em]" aria-hidden="true" />
+          </a>
+        </p>
+        <p className="text-muted-foreground max-sm:col-span-full">
+          {STACK.map((name, index) => (
+            <Fragment key={name}>
+              {index > 0 && ' '}
+              <span className="whitespace-nowrap">
+                {name}
+                {index < STACK.length - 1 && ' ·'}
+              </span>
+            </Fragment>
+          ))}
+        </p>
       </div>
 
       <div className="lg:text-right">
-        {/* Four and four from lg, so no name is left alone on the last row. On a touch screen the
+        {/* Two columns on a phone, in line with the links above, where a phone is wide enough for
+            them. Four and four from lg, so no name is left alone on the last row. On a touch screen the
             rows stand 44px apart, so the areas under a finger don't overlap. */}
         <ul
           role="list"
-          className="flex flex-wrap gap-2 lg:ml-auto lg:max-w-[32rem] lg:justify-end"
+          className="flex flex-wrap gap-2 max-sm:grid max-sm:grid-cols-[repeat(auto-fit,minmax(min(100%,7.875rem),1fr))] lg:ml-auto lg:max-w-[32rem] lg:justify-end"
           aria-label={copy.parts}
         >
           {LARAVEL_PARTS.map((item) => (
@@ -312,7 +326,7 @@ function Source() {
                 onPointerEnter={(event) => event.pointerType === 'mouse' && setPointed(item)}
                 onPointerLeave={() => setPointed(null)}
                 className={cn(
-                  'border-border text-muted-foreground touch-hit chip min-h-8 border font-mono transition-colors hover:border-[#ff2d20]/40 hover:text-[#d3170b] aria-pressed:border-[#d3170b] aria-pressed:text-[#d3170b] dark:hover:text-[#ff8078] dark:aria-pressed:border-[#ff8078] dark:aria-pressed:text-[#ff8078] pointer-coarse:min-h-9',
+                  'border-border text-muted-foreground touch-hit chip min-h-8 border font-mono transition-colors hover:border-[#ff2d20]/40 hover:text-[#d3170b] aria-pressed:border-[#d3170b] aria-pressed:text-[#d3170b] max-sm:w-full max-sm:justify-center max-sm:px-2 dark:hover:text-[#ff8078] dark:aria-pressed:border-[#ff8078] dark:aria-pressed:text-[#ff8078] pointer-coarse:min-h-9',
                   focusRing,
                 )}
               >
@@ -387,9 +401,9 @@ export default function Footer() {
             <Preferences />
           </div>
 
-          <div className="flex flex-col gap-x-12 gap-y-6 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-x-12 gap-y-6 md:flex-row md:items-center md:justify-between pointer-coarse:gap-y-8">
             <nav aria-label={t.footer.columns.pages}>
-              <ul className="flex flex-wrap gap-x-6 gap-y-2 pointer-coarse:gap-y-6">
+              <ul className={links}>
                 {pages.map(({ label, href }) => (
                   <li key={href}>
                     <Link href={href} prefetch className={cn(link, 'text-foreground')}>
@@ -401,7 +415,7 @@ export default function Footer() {
             </nav>
 
             <nav aria-label={t.footer.columns.site}>
-              <ul className="flex flex-wrap gap-x-6 gap-y-2 pointer-coarse:gap-y-6">
+              <ul className={links}>
                 <li>
                   {/* A file, not a page: a plain link, so Inertia doesn't try to visit it. */}
                   <a href={routes.feed().url} type="application/atom+xml" className={link}>
