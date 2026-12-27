@@ -171,7 +171,7 @@ export function PulledNote({
             back.current?.focus();
           }}
           style={noteColors(question.color)}
-          className={cn(wash, 'isolate overflow-hidden sm:max-w-xl md:p-8')}
+          className={cn(wash, 'isolate max-h-[calc(100dvh-2rem)] overflow-x-hidden overflow-y-auto sm:max-w-xl md:p-8')}
         >
           {/* Keyed, so the next note unfolds anew and is read from its top. */}
           <div aria-live="polite" className="min-w-0">
@@ -183,7 +183,7 @@ export function PulledNote({
                 <NoteMark color={question.color} className="size-10" />
                 <DialogTitle
                   dir="auto"
-                  className="mt-4 max-h-[30dvh] overflow-y-auto text-2xl/8 tracking-[-0.03em] break-words whitespace-pre-line"
+                  className="sideways:max-h-none mt-4 max-h-[30dvh] overflow-y-auto text-2xl/8 tracking-[-0.03em] break-words whitespace-pre-line"
                 >
                   {question.body}
                 </DialogTitle>
@@ -197,7 +197,7 @@ export function PulledNote({
                 tabIndex={0}
                 role="region"
                 aria-label={t.ask.answers.eyebrow}
-                className="border-border focus-visible:outline-ring max-h-[40dvh] overflow-y-auto border-t pt-6 outline-2 outline-offset-4 outline-transparent"
+                className="border-border focus-visible:outline-ring sideways:max-h-none max-h-[40dvh] overflow-y-auto border-t pt-6 outline-2 outline-offset-4 outline-transparent"
               >
                 <Answer text={question.answer} />
               </div>
