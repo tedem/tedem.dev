@@ -54,6 +54,10 @@ const keepFocus = (event: React.MouseEvent) => event.preventDefault();
 /** A press longer than this pauses the story instead of moving on. */
 const HOLD_MS = 220;
 
+/** How far a finger may slip, in pixels, for its press to be a tap, and how far it goes in a swipe. */
+const TAP_REACH = 10;
+const SWIPE = 40;
+
 /** One quiet background per status, picked by its id so it stays the same. */
 const BACKGROUNDS = [
   'bg-[radial-gradient(120%_80%_at_0%_0%,#1f3b2d,transparent_60%),radial-gradient(100%_80%_at_100%_100%,#13233d,transparent_60%)]',
@@ -129,7 +133,7 @@ export function StatusStory({
   const paused = stopped || held || focused || hidden;
   const [seen, setSeen] = useState<number[] | null>(null);
   const [now, setNow] = useState<number | null>(null);
-  const pressedAt = useRef(0);
+  const press = useRef<{ id: number; x: number; y: number; at: number } | null>(null);
 
   useEffect(() => {
     setSeen(readSeen());
@@ -162,6 +166,7 @@ export function StatusStory({
     setStopped(false);
     setHeld(false);
     setFocused(false);
+    press.current = null;
     setNow(Date.now());
     setOpen(true);
     playSound('click');
@@ -175,17 +180,37 @@ export function StatusStory({
     playSound('tick');
   };
 
-  const onPress = () => {
-    pressedAt.current = performance.now();
+  const onPress = (event: PointerEvent<HTMLButtonElement>) => {
+    // A second finger doesn't take over from the first.
+    if (press.current) return;
+    press.current = { id: event.pointerId, x: event.clientX, y: event.clientY, at: performance.now() };
     // The pointer takes over from the keyboard, so a control in focus no longer holds the story.
     setFocused(false);
     setHeld(true);
   };
 
+  const letGo = (event: PointerEvent<HTMLButtonElement>) => {
+    if (press.current?.id !== event.pointerId) return;
+    press.current = null;
+    setHeld(false);
+  };
+
+  /** A tap takes the step of its side, a swipe the one it points to; a swipe down closes the story. */
   const onRelease = (step: number) => (event: PointerEvent<HTMLButtonElement>) => {
     event.preventDefault();
-    setHeld(false);
-    if (performance.now() - pressedAt.current < HOLD_MS) go(step);
+    const from = press.current;
+    if (from?.id !== event.pointerId) return;
+    letGo(event);
+
+    const x = event.clientX - from.x;
+    const y = event.clientY - from.y;
+    if (Math.hypot(x, y) < TAP_REACH) {
+      if (performance.now() - from.at < HOLD_MS) go(step);
+    } else if (Math.abs(x) > SWIPE && Math.abs(x) > Math.abs(y)) {
+      go(x < 0 ? 1 : -1);
+    } else if (y > SWIPE) {
+      setOpen(false);
+    }
   };
 
   return (
@@ -311,8 +336,8 @@ export function StatusStory({
               onMouseDown={keepFocus}
               onPointerDown={onPress}
               onPointerUp={onRelease(-1)}
-              onPointerLeave={() => setHeld(false)}
-              onPointerCancel={() => setHeld(false)}
+              onPointerLeave={letGo}
+              onPointerCancel={letGo}
               onContextMenu={(event) => event.preventDefault()}
               onClick={(event) => event.detail === 0 && go(-1)}
               className="absolute inset-y-0 left-0 w-1/3 touch-none outline-none focus-visible:bg-white/5"
@@ -323,8 +348,8 @@ export function StatusStory({
               onMouseDown={keepFocus}
               onPointerDown={onPress}
               onPointerUp={onRelease(1)}
-              onPointerLeave={() => setHeld(false)}
-              onPointerCancel={() => setHeld(false)}
+              onPointerLeave={letGo}
+              onPointerCancel={letGo}
               onContextMenu={(event) => event.preventDefault()}
               onClick={(event) => event.detail === 0 && go(1)}
               className="absolute inset-y-0 right-0 w-2/3 touch-none outline-none focus-visible:bg-white/5"
