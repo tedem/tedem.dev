@@ -257,7 +257,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
 
   return (
-    <p id={id} className="text-destructive text-xs">
+    <p id={id} className="text-destructive text-xs leading-5">
       {message}
     </p>
   );
@@ -491,7 +491,10 @@ function CommentForm({
             aria-describedby={errors.name ? `${id}-name-error` : undefined}
             className="h-11 px-4"
           />
-          <FieldError id={`${id}-name-error`} message={errors.name} />
+          {/* Its line is kept, so nothing moves as the error comes and goes; the others do the same. */}
+          <div className="min-h-5">
+            <FieldError id={`${id}-name-error`} message={errors.name} />
+          </div>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -506,13 +509,19 @@ function CommentForm({
             value={form.data.author_email}
             onChange={(event) => write('author_email', event.target.value)}
             aria-invalid={errors.email ? true : undefined}
-            aria-describedby={cn(`${id}-email-hint`, errors.email && `${id}-email-error`)}
+            aria-describedby={errors.email ? `${id}-email-error` : `${id}-email-hint`}
             className="h-11 px-4"
           />
-          <p id={`${id}-email-hint`} className="text-muted-foreground text-xs leading-5">
-            {t.comments.form.emailHint}
-          </p>
-          <FieldError id={`${id}-email-error`} message={errors.email} />
+          {/* In one place, the longer of the two deciding its height. */}
+          <div className="grid *:col-start-1 *:row-start-1">
+            <p
+              id={`${id}-email-hint`}
+              className={cn('text-muted-foreground text-xs leading-5', errors.email && 'invisible')}
+            >
+              {t.comments.form.emailHint}
+            </p>
+            <FieldError id={`${id}-email-error`} message={errors.email} />
+          </div>
         </div>
       </div>
 
@@ -545,7 +554,10 @@ function CommentForm({
           aria-describedby={errors.body ? `${id}-body-error` : undefined}
           className="min-h-24 resize-y rounded-lg px-4 py-3 leading-6"
         />
-        <FieldError id={`${id}-body-error`} message={errors.body} />
+        {/* On a phone a second line goes into the space under it. */}
+        <div className="min-h-5 max-sm:mb-[calc(-1.25rem)] max-sm:min-h-10">
+          <FieldError id={`${id}-body-error`} message={errors.body} />
+        </div>
       </div>
 
       {errors.form && (
