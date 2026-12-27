@@ -140,7 +140,7 @@ export function LetterField({
         <input
           id={id}
           placeholder=" "
-          className="peer size-full bg-transparent pt-5 text-base outline-none autofill:shadow-[inset_0_0_0_100px_var(--card)] autofill:[-webkit-text-fill-color:var(--foreground)]"
+          className="peer field-text size-full bg-transparent pt-5 outline-none autofill:shadow-[inset_0_0_0_100px_var(--card)] autofill:[-webkit-text-fill-color:var(--foreground)]"
           {...props}
         />
         <label

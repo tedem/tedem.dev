@@ -282,7 +282,7 @@ export function ReleaseForm({
               aria-invalid={refused.email ? true : undefined}
               aria-describedby={error ? `${id}-error` : `${id}-notice`}
               className={cn(
-                'h-12 min-w-0 shrink-0 scroll-mt-28 rounded-full border border-white/20 bg-white/10 px-6 text-base text-white placeholder:text-white/60 aria-invalid:border-rose-300 sm:flex-1 sm:shrink',
+                'field-text h-12 min-w-0 shrink-0 scroll-mt-28 rounded-full border border-white/20 bg-white/10 px-6 text-white placeholder:text-white/60 aria-invalid:border-rose-300 sm:flex-1 sm:shrink',
                 ring,
               )}
             />

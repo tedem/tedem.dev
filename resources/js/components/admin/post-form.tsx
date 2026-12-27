@@ -513,7 +513,7 @@ function BodyEditor({
           {...fieldError('body', error)}
           placeholder={'## A heading\n\nWrite in Markdown, or use the buttons above.'}
           className={cn(
-            'placeholder:text-muted-foreground px-gutter block [field-sizing:content] min-h-112 w-full resize-none overflow-hidden bg-transparent py-4 font-mono text-sm leading-6 outline-none pointer-coarse:text-base pointer-coarse:leading-6',
+            'placeholder:text-muted-foreground px-gutter pointer-coarse:field-text block [field-sizing:content] min-h-112 w-full resize-none overflow-hidden bg-transparent py-4 font-mono text-sm leading-6 outline-none pointer-coarse:leading-6',
             tab === 'preview' && 'hidden',
           )}
         />

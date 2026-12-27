@@ -375,7 +375,7 @@ function Dial({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={number === null ? true : undefined}
-          className="border-input bg-surface/70 focus-visible:ring-ring aria-invalid:border-destructive h-8 w-14 shrink-0 rounded-md border px-2 text-right text-sm font-medium tabular-nums outline-none focus-visible:ring-2 pointer-coarse:h-11 pointer-coarse:w-16 pointer-coarse:px-1 pointer-coarse:text-base"
+          className="border-input bg-surface/70 focus-visible:ring-ring aria-invalid:border-destructive pointer-coarse:field-text h-8 w-14 shrink-0 rounded-md border px-2 text-right text-sm font-medium tabular-nums outline-none focus-visible:ring-2 pointer-coarse:h-11 pointer-coarse:w-16 pointer-coarse:px-1"
         />
       </div>
       <Slider

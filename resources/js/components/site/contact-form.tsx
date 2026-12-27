@@ -560,7 +560,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
               onBlur={(event) => leave('message', event.target.value)}
               aria-invalid={errors.message ? true : undefined}
               aria-describedby={errors.message ? `${id}-message-error` : undefined}
-              className="placeholder:text-muted-foreground block field-sizing-content max-h-120 min-h-36 w-full resize-none bg-transparent px-4 pt-1.5 pb-3 text-base/7 outline-none"
+              className="placeholder:text-muted-foreground field-text block field-sizing-content max-h-120 min-h-36 w-full resize-none bg-transparent px-4 pt-1.5 pb-3 leading-7 outline-none"
             />
             <div className="border-border flex flex-wrap items-center gap-x-4 gap-y-2 border-t p-3">
               <ul

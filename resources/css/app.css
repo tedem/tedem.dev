@@ -77,6 +77,14 @@
 }
 
 /*
+ * The text of a field: iPhones zoom in on one under 16px, and don't zoom back. The page's own size
+ * follows the reader's setting and may be smaller than that.
+ */
+@utility field-text {
+  font-size: max(16px, 1rem);
+}
+
+/*
  * Apple's guidelines ask for at least 44×44 pt under a finger. A control drawn smaller keeps
  * its look and gets an invisible area of that size around its center, on touch screens only.
  * A control placed absolute, fixed, or sticky keeps its position; any other becomes relative,

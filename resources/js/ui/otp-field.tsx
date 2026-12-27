@@ -70,7 +70,7 @@ export function OtpField({
         autoComplete="one-time-code"
         pattern={`\\d{${length}}`}
         spellCheck={false}
-        className="absolute inset-0 cursor-text bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent disabled:cursor-not-allowed"
+        className="field-text absolute inset-0 cursor-text bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent disabled:cursor-not-allowed"
         {...props}
       />
     </div>
