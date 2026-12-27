@@ -68,12 +68,6 @@ final class Comment extends Model
         return $this->hasMany(self::class, 'parent_id');
     }
 
-    /** @return BelongsTo<User, $this> */
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
-
     public function isApproved(): bool
     {
         return $this->approved_at !== null;

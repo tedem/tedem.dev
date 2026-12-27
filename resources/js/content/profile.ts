@@ -6,16 +6,6 @@ import type { ComponentType, SVGProps } from 'react';
  * so a change to the bio, stack, or links shows up everywhere at once.
  */
 
-export type Fact = {
-  label: string;
-  value: string;
-};
-
-export type Principle = {
-  title: string;
-  detail: string;
-};
-
 export type StackGroup = {
   key: 'languages' | 'frameworks' | 'platform' | 'tooling';
   items: readonly string[];

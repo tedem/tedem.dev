@@ -6,8 +6,6 @@ export type AdminLayoutProps = {
   breadcrumbs?: BreadcrumbItem[];
 };
 
-export type AdminVariant = 'header' | 'sidebar';
-
 export type FlashToast = {
   type: 'success' | 'info' | 'warning' | 'error';
   message: string;
@@ -15,7 +13,6 @@ export type FlashToast = {
 
 export type AuthLayoutProps = {
   children?: ReactNode;
-  name?: string;
   title?: string;
   description?: string;
 };

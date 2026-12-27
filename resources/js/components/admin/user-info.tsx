@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/ui/avatar';
+import { Avatar, AvatarFallback } from '@/ui/avatar';
 import { useInitials } from '@/hooks/use-initials';
 import type { User } from '@/types';
 
@@ -8,7 +8,6 @@ export function UserInfo({ user, showEmail = false }: { user: User; showEmail?: 
   return (
     <>
       <Avatar className="size-8 overflow-hidden rounded-full">
-        <AvatarImage src={user.avatar} alt={user.name} />
         <AvatarFallback className="bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white">
           {getInitials(user.name)}
         </AvatarFallback>

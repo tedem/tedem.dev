@@ -2,7 +2,7 @@ import { Avatar as AvatarPrimitive } from 'radix-ui';
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
-/** A round picture of a person, with initials while it loads or when there is none. */
+/** A person's round mark, with what AvatarFallback puts in it. */
 export function Avatar({
   className,
   size = 'default',
@@ -21,18 +21,7 @@ export function Avatar({
   );
 }
 
-/** The picture; hidden until it has loaded. */
-export function AvatarImage({ className, ...props }: ComponentProps<typeof AvatarPrimitive.Image>) {
-  return (
-    <AvatarPrimitive.Image
-      data-slot="avatar-image"
-      className={cn('aspect-square size-full rounded-full object-cover', className)}
-      {...props}
-    />
-  );
-}
-
-/** What shows in place of the picture: usually initials. */
+/** What stands in the circle, usually initials. */
 export function AvatarFallback({ className, ...props }: ComponentProps<typeof AvatarPrimitive.Fallback>) {
   return (
     <AvatarPrimitive.Fallback
