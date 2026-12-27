@@ -213,7 +213,10 @@ test('a note can be corrected', function (): void {
     expect($note->fresh())->project->toBe(Project::Solo)->body_tr->toBe('Düzeltildi.')->noted_on->toDateString()->toBe('2026-12-01');
 
     // Named as on the page, not as in the database.
-    $correct(['body_tr' => ''])->assertSessionHasErrors(['body_tr' => 'The Turkish text field is required.']);
+    $correct(['body_tr' => '', 'body_en' => ''])->assertSessionHasErrors([
+        'body_tr' => 'The Turkish note field is required.',
+        'body_en' => 'The English note field is required.',
+    ]);
 });
 
 test('a slow mail server ends the press before the page times out', function (): void {

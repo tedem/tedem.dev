@@ -13,7 +13,6 @@ return [
         'author_email' => 'email',
         'author_name' => 'name',
         'body_en' => 'English text',
-        'body_tr' => 'Turkish text',
         'description_en' => 'English description',
         'description_tr' => 'Turkish description',
         'locale' => 'language',

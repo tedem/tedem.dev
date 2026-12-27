@@ -52,6 +52,10 @@ final class WorkshopNoteController extends Controller
             'body_tr' => ['required', 'string', 'min:2', 'max:'.WorkshopNote::MAX_LENGTH],
             'body_en' => ['required', 'string', 'min:2', 'max:'.WorkshopNote::MAX_LENGTH],
             'noted_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+        ], [], [
+            // As on the page. Not in `lang/`, where `body_en` is the text of a status.
+            'body_tr' => 'Turkish note',
+            'body_en' => 'English note',
         ]);
     }
 }
