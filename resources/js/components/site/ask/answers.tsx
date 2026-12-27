@@ -46,7 +46,7 @@ function Byline({ question }: { question: AnsweredQuestion }) {
 
 function Answer({ text }: { text: string }) {
   return (
-    <p dir="auto" className="text-base/7 break-words whitespace-pre-line">
+    <p dir="auto" className="max-w-[34rem] text-base/7 break-words whitespace-pre-line">
       <Linkified text={text} rel="noopener noreferrer" />
     </p>
   );

@@ -211,7 +211,7 @@ function CommentItem({
             </a>
           </header>
 
-          <p dir="auto" className="text-foreground/90 mt-2 leading-7 break-words whitespace-pre-line">
+          <p dir="auto" className="text-foreground/90 mt-2 max-w-[34rem] leading-7 break-words whitespace-pre-line">
             <Linkified text={comment.body} />
           </p>
 

@@ -268,7 +268,7 @@ function PostHeader({ post, commentCount }: { post: Post; commentCount: number }
       </div>
 
       {post.description && (
-        <p className="text-muted-foreground text-lead mt-6 max-w-3xl tracking-[-0.01em] text-pretty">
+        <p className="text-muted-foreground text-lead mt-6 max-w-[37.25rem] tracking-[-0.01em] text-pretty">
           <Lead text={post.description} />
         </p>
       )}

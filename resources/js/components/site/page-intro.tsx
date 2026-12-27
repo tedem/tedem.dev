@@ -25,7 +25,7 @@ export default function PageIntro({
       </h1>
 
       {lead && (
-        <p className="text-muted-foreground text-lead max-w-[37.25rem] font-medium tracking-[-0.01em] text-pretty md:max-w-none lg:max-w-[calc(100%*10/12)] xl:max-w-[calc(100%*8/12)] 2xl:max-w-[calc(100%*7/12)]">
+        <p className="text-muted-foreground text-lead max-w-[37.25rem] font-medium tracking-[-0.01em] text-pretty">
           {lead}
         </p>
       )}
