@@ -37,6 +37,8 @@ export function DraggableMark({ className }: { className?: string }) {
   const mark = useRef<HTMLSpanElement>(null);
   const offset = useRef<Offset>({ x: 0, y: 0, angle: 0 });
   const drag = useRef<{
+    id: number;
+    touch: boolean;
     startX: number;
     startY: number;
     originX: number;
@@ -189,12 +191,15 @@ export function DraggableMark({ className }: { className?: string }) {
   }, []);
 
   const onPointerDown = (event: PointerEvent<HTMLSpanElement>) => {
-    if (event.button !== 0) return;
+    // A second finger doesn't take over from the first.
+    if (event.button !== 0 || drag.current) return;
     // Stops the browser starting its own drag of the link (and selecting text) instead.
     if (event.pointerType === 'mouse') event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     hold(); // Caught mid-flight or on its way home: It stays where it is.
     drag.current = {
+      id: event.pointerId,
+      touch: event.pointerType !== 'mouse',
       startX: event.clientX,
       startY: event.clientY,
       originX: offset.current.x,
@@ -207,7 +212,7 @@ export function DraggableMark({ className }: { className?: string }) {
 
   const onPointerMove = (event: PointerEvent<HTMLSpanElement>) => {
     const state = drag.current;
-    if (!state) return;
+    if (state?.id !== event.pointerId) return;
 
     const dx = event.clientX - state.startX;
     const dy = event.clientY - state.startY;
@@ -217,19 +222,23 @@ export function DraggableMark({ className }: { className?: string }) {
     const previous = state.samples[state.samples.length - 1];
     state.samples = [...state.samples.slice(-4), { x: event.clientX, y: event.clientY, t: event.timeStamp }];
 
-    // Lean into the movement, a few degrees at most.
+    // Lean into the movement, a few degrees at most, and gradually: The place itself has no
+    // transition, so the mark stays right under the finger.
+    const lean = Math.max(-18, Math.min(18, (event.clientX - previous.x) * 1.5));
     offset.current = {
       x: state.originX + dx,
       y: state.originY + dy,
-      angle: Math.max(-18, Math.min(18, (event.clientX - previous.x) * 1.5)),
+      angle: offset.current.angle * 0.75 + lean * 0.25,
     };
-    render('transform 60ms linear');
+    render();
   };
 
   const release = (event: PointerEvent<HTMLSpanElement>) => {
     const state = drag.current;
+    if (state?.id !== event.pointerId) return;
     drag.current = null;
-    if (!state) return;
+    // Taken away by the browser, not let go: no throw, and no click follows.
+    if (event.type === 'pointercancel') return goHome();
     if (!state.moved) {
       // Caught away from its place: The press was for the mark, not for the link.
       if (state.originX !== 0 || state.originY !== 0) {
@@ -270,8 +279,10 @@ export function DraggableMark({ className }: { className?: string }) {
         event.stopPropagation();
       }}
       onDragStart={(event) => event.preventDefault()}
+      // A long press on a link opens a menu on phones, in the middle of the drag.
+      onContextMenu={(event) => drag.current?.touch && event.preventDefault()}
       className={cn(
-        'relative z-10 inline-flex cursor-grab touch-none will-change-transform select-none active:cursor-grabbing',
+        'relative z-10 inline-flex cursor-grab touch-none will-change-transform select-none [-webkit-touch-callout:none] active:cursor-grabbing',
         className,
       )}
     >
