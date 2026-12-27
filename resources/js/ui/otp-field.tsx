@@ -47,7 +47,7 @@ export function OtpField({
               data-slot="otp-field-slot"
               data-active={active}
               aria-invalid={props['aria-invalid']}
-              className="border-field aria-invalid:border-destructive data-[active=true]:border-ring data-[active=true]:ring-ring data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-[active=true]:aria-invalid:ring-destructive/40 relative flex size-9 items-center justify-center border-y border-r text-sm shadow-xs transition-all outline-none first:rounded-l-md first:border-l last:rounded-r-md data-[active=true]:z-10 data-[active=true]:ring-3"
+              className="border-field aria-invalid:border-destructive data-[active=true]:border-ring data-[active=true]:ring-ring data-[active=true]:aria-invalid:border-destructive data-[active=true]:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-[active=true]:aria-invalid:ring-destructive/40 relative flex size-9 items-center justify-center border-y border-r text-sm shadow-xs transition-[color,background-color,border-color,box-shadow] outline-none first:rounded-l-md first:border-l last:rounded-r-md data-[active=true]:z-10 data-[active=true]:ring-3"
             >
               {code[index]}
               {active && code[index] === undefined && (

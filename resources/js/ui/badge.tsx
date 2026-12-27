@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { variants, type VariantProps } from '@/ui/variants';
 
 export const badgeVariants = variants(
-  'group/badge chip shrink-0 justify-center overflow-hidden border border-transparent whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!',
+  'group/badge chip shrink-0 justify-center overflow-hidden border border-transparent whitespace-nowrap transition-[color,background-color,border-color,box-shadow] focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!',
   {
     variant: {
       default: 'bg-primary text-primary-foreground [a]:hover:bg-primary/80',
