@@ -228,7 +228,7 @@ function TerminalButton() {
       className={cn(control, 'gap-2 px-3')}
     >
       <SquareTerminal className="size-4" aria-hidden="true" />
-      <Kbd className="max-md:hidden">{apple ? '⌘K' : 'Ctrl K'}</Kbd>
+      <Kbd className="max-md:hidden">{apple ? '⌘K' : 'Ctrl+K'}</Kbd>
     </button>
   );
 }
