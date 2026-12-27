@@ -642,6 +642,42 @@
   }
 }
 
+/*
+ * A slim, round scrollbar without a strip behind it, for code and tables: a 4px line in 12px, so
+ * it's still easy to grab, that starts and ends clear of the box's round corners. Firefox can't
+ * draw one and gets its own thin scrollbar in the same color. With forced colors the browser's stays.
+ */
+@utility slim-scrollbar {
+  --thumb: color-mix(in srgb, var(--foreground) 45%, transparent);
+
+  @media (forced-colors: none) {
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--thumb) transparent;
+    }
+
+    &::-webkit-scrollbar {
+      height: 12px;
+    }
+
+    &::-webkit-scrollbar-track {
+      margin-inline: 12px;
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border: 4px solid transparent;
+      border-radius: 9999px;
+      background: var(--thumb) padding-box;
+    }
+
+    &::-webkit-scrollbar-thumb:hover,
+    &::-webkit-scrollbar-thumb:active {
+      --thumb: color-mix(in srgb, var(--foreground) 70%, transparent);
+    }
+  }
+}
+
 /* Scrolls without showing a scrollbar: the admin sidebar's menu. */
 @utility no-scrollbar {
   -ms-overflow-style: none;
@@ -1248,7 +1284,7 @@ html.dark:has(.admin-root) {
    */
   .post-body :is(pre, .table-wrap) {
     container-type: inline-size;
-    @apply focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-inset;
+    @apply slim-scrollbar focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-inset;
   }
 
   @supports (animation-timeline: scroll()) {
