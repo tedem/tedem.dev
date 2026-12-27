@@ -23,14 +23,14 @@ export function Slider({
       )}
       {...props}
     >
-      <SliderPrimitive.Track className="bg-foreground/12 relative h-1.5 grow overflow-hidden rounded-full transition-[height] duration-200 group-hover/slider:h-2 group-active/slider:h-2">
+      <SliderPrimitive.Track className="bg-foreground/12 relative h-1.5 grow overflow-hidden rounded-full duration-200 group-hover/slider:h-2 group-active/slider:h-2 motion-safe:transition-[height]">
         <SliderPrimitive.Range className="absolute h-full rounded-full bg-current" />
       </SliderPrimitive.Track>
       <SliderPrimitive.Thumb
         aria-label={label}
         aria-labelledby={labeledBy}
         aria-valuetext={valueText}
-        className="focus-visible:ring-ring focus-visible:ring-offset-background block h-5 w-7 cursor-grab rounded-full bg-white shadow-[0_2px_8px_rgb(0_0_0/0.28),0_0_0_0.5px_rgb(0_0_0/0.12)] transition-[scale] duration-200 outline-none hover:scale-105 focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-115 active:cursor-grabbing motion-reduce:transition-none"
+        className="focus-visible:ring-ring focus-visible:ring-offset-background block h-5 w-7 cursor-grab rounded-full bg-white shadow-[0_2px_8px_rgb(0_0_0/0.28),0_0_0_0.5px_rgb(0_0_0/0.12)] transition-[scale] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:cursor-grabbing motion-safe:hover:scale-105 motion-safe:active:scale-115"
       />
     </SliderPrimitive.Root>
   );

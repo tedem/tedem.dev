@@ -51,7 +51,7 @@ export function LanguageMenu() {
         <Globe className="size-[min(var(--bar-rem),5vw)]" aria-hidden="true" />
         <span className="max-lg:hidden">{LOCALES[locale].label}</span>
         <ChevronDown
-          className="size-[min(var(--bar-rem),5vw)] transition-transform in-data-[state=open]:rotate-180"
+          className="size-[min(var(--bar-rem),5vw)] in-data-[state=open]:rotate-180 motion-safe:transition-transform"
           aria-hidden="true"
         />
       </DropdownMenuTrigger>

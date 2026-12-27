@@ -222,7 +222,7 @@ function PostRow({ post, query }: { post: PostSummary; query: string }) {
         <span className={cn(detail, 'truncate max-lg:hidden')}>{reads}</span>
         <span className={cn(detail, 'whitespace-nowrap max-lg:hidden')}>{minutes}</span>
         <ChevronRight
-          className="text-subtle group-hover:text-foreground size-4 justify-self-end transition-[color,translate] group-hover:translate-x-px max-lg:hidden"
+          className="text-subtle group-hover:text-foreground size-4 justify-self-end transition-[color,translate] motion-safe:group-hover:translate-x-px max-lg:hidden"
           aria-hidden="true"
         />
       </Link>

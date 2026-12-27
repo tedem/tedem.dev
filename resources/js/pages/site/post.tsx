@@ -366,7 +366,7 @@ function OutlineDisclosure({ outline }: { outline: readonly PostHeading[] }) {
         </span>
         <span className="text-muted-foreground text-xs font-medium tabular-nums" aria-hidden="true">
           {outline.length}
-          <span className="ml-2 inline-block transition-transform group-open:rotate-45">+</span>
+          <span className="ml-2 inline-block group-open:rotate-45 motion-safe:transition-transform">+</span>
         </span>
       </summary>
       <div className="border-border px-gutter border-t py-3">
