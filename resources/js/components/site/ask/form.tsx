@@ -96,10 +96,13 @@ function Sent({ note, height, onAgain }: { note: SentNote; height: number; onAga
       <p className={cn(rise, 'text-muted-foreground text-lead max-w-md text-pretty delay-150')}>
         {copy.text} {copy[note.way]}
       </p>
-      <Button type="button" variant="outline" size="lg" onClick={onAgain} className={cn(rise, 'mt-2 delay-300')}>
-        {copy.again}
-        <ArrowRight data-icon="inline-end" aria-hidden="true" />
-      </Button>
+      {/* The entrance is on a box around it: Its delay would hold back the button's own transitions, too. */}
+      <div className={cn(rise, 'mt-2 delay-300')}>
+        <Button type="button" variant="outline" size="lg" onClick={onAgain}>
+          {copy.again}
+          <ArrowRight data-icon="inline-end" aria-hidden="true" />
+        </Button>
+      </div>
     </div>
   );
 }

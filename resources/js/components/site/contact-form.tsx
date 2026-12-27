@@ -150,10 +150,13 @@ function Sent({ name, height, onAgain }: { name: string; height: number; onAgain
         <p className={cn(rise, 'text-muted-foreground text-base/7 text-pretty delay-700')}>
           {copy.sentTitle} {copy.sentText}
         </p>
-        <Button type="button" variant="outline" size="lg" onClick={onAgain} className={cn(rise, 'mt-2 delay-900')}>
-          {copy.again}
-          <ArrowRight data-icon="inline-end" aria-hidden="true" />
-        </Button>
+        {/* The entrance is on a box around it: Its delay would hold back the button's own transitions, too. */}
+        <div className={cn(rise, 'mt-2 delay-900')}>
+          <Button type="button" variant="outline" size="lg" onClick={onAgain}>
+            {copy.again}
+            <ArrowRight data-icon="inline-end" aria-hidden="true" />
+          </Button>
+        </div>
       </Flight>
     </div>
   );
