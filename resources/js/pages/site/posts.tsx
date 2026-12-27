@@ -320,7 +320,7 @@ function NoResults({ query, onClear }: { query: string; onClear: () => void }) {
 
   return (
     <div className={cn(cell, 'flex flex-col items-start')}>
-      <p className="font-medium text-balance">{t.posts.search.emptyTitle(query)}</p>
+      <p className="max-w-full font-medium text-balance wrap-anywhere">{t.posts.search.emptyTitle(query)}</p>
       <p className="text-muted-foreground mt-2 text-sm">{t.posts.search.emptyText}</p>
       <Button variant="outline" className="mt-6" onClick={onClear}>
         <X data-icon="inline-start" aria-hidden="true" />
