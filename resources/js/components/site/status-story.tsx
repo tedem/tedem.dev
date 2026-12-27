@@ -93,7 +93,7 @@ function ago(iso: string | null, locale: Locale, now: number, t: Messages) {
 }
 
 const control =
-  'flex size-[44px] items-center justify-center rounded-full text-white/70 transition-colors outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60';
+  'flex size-[44px] items-center justify-center rounded-full text-white/70 transition-colors outline-none hover:bg-white/10 hover:text-white active:bg-white/20 active:text-white focus-visible:ring-2 focus-visible:ring-white/60';
 
 /** What the trigger gets: how to start the story and whether there is something new. */
 export type StoryTrigger = { start: () => void; hasNew: boolean; label: string };
@@ -363,7 +363,7 @@ export function StatusStory({
               </p>
               <a
                 href={mailtoWithSubject(t.status.replySubject)}
-                className="touch-hit relative z-10 ml-auto flex h-9 shrink-0 items-center gap-2 rounded-full border border-white/20 pr-4 pl-3 text-sm font-medium text-white/85 transition-colors outline-none hover:border-white/40 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60"
+                className="touch-hit relative z-10 ml-auto flex h-9 shrink-0 items-center gap-2 rounded-full border border-white/20 pr-4 pl-3 text-sm font-medium text-white/85 transition-colors outline-none hover:border-white/40 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60 active:bg-white/15 active:text-white"
               >
                 <Reply className="size-4" aria-hidden="true" />
                 {t.status.reply}

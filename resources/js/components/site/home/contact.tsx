@@ -49,7 +49,7 @@ function EmailCard() {
         <a
           href={MAILTO}
           className={cn(
-            'hover:text-muted-foreground touch-hit mt-8 block text-[min(2rem,9.5vw)]/[1.1] font-medium tracking-[-0.04em] break-all transition-colors sm:text-[2.5rem]/[1.05]',
+            'hover:text-muted-foreground active:text-muted-foreground touch-hit mt-8 block text-[min(2rem,9.5vw)]/[1.1] font-medium tracking-[-0.04em] break-all transition-colors sm:text-[2.5rem]/[1.05]',
             focusRing,
           )}
         >
@@ -100,7 +100,7 @@ function SocialCell({ social }: { social: SocialLink }) {
         rel="noopener noreferrer"
         className={cn(
           cell,
-          'group hover:bg-card relative isolate flex flex-1 flex-col gap-8 overflow-hidden transition-[background-color,translate] motion-safe:hover:-translate-y-0.5 max-sm:p-4',
+          'group hover:bg-card active:bg-muted relative isolate flex flex-1 flex-col gap-8 overflow-hidden transition-[background-color,translate] motion-safe:hover:-translate-y-0.5 max-sm:p-4',
           focusRing,
         )}
       >

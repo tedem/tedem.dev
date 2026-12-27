@@ -32,7 +32,7 @@ function PostCell({ post, className }: { post: PostSummary; className?: string }
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
         className={cn(
           cell,
-          'group hover:bg-card focus-visible:ring-ring flex w-full flex-col transition-[background-color,translate,box-shadow] outline-none focus-visible:ring-2 motion-safe:hover:-translate-y-0.5',
+          'group hover:bg-card active:bg-muted focus-visible:ring-ring flex w-full flex-col transition-[background-color,translate,box-shadow] outline-none focus-visible:ring-2 motion-safe:hover:-translate-y-0.5',
         )}
       >
         <span className="text-muted-foreground flex items-center justify-between gap-4 text-xs font-medium tabular-nums">

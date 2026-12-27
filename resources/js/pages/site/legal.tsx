@@ -36,7 +36,7 @@ const focusRing =
   'outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 const inlineLink = cn(
-  'text-foreground decoration-border hover:decoration-foreground underline underline-offset-4 transition-colors',
+  'text-foreground decoration-border hover:decoration-foreground active:decoration-foreground underline underline-offset-4 transition-colors',
   focusRing,
 );
 
@@ -195,7 +195,10 @@ function Header({ documentKey }: { documentKey: LegalDocumentKey }) {
         </span>
         <Link
           href={routes[otherKey]().url}
-          className={cn('group hover:text-foreground inline-flex items-center gap-2 transition-colors', focusRing)}
+          className={cn(
+            'group hover:text-foreground active:text-foreground inline-flex items-center gap-2 transition-colors',
+            focusRing,
+          )}
         >
           {other.title}
           <ArrowRight
@@ -253,7 +256,7 @@ function Contents({ sections }: { sections: readonly LegalSection[] }) {
               <a
                 href={`#${section.id}`}
                 className={cn(
-                  'text-muted-foreground hover:text-foreground flex gap-3 text-sm/5 font-medium transition-colors max-md:py-3',
+                  'text-muted-foreground hover:text-foreground active:text-foreground flex gap-3 text-sm/5 font-medium transition-colors max-md:py-3',
                   focusRing,
                 )}
               >
@@ -302,7 +305,7 @@ function Footnote({ documentKey }: { documentKey: LegalDocumentKey }) {
 
   const card = cn(
     cell,
-    'group hover:bg-card flex flex-col justify-between gap-8 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
+    'group hover:bg-card active:bg-muted flex flex-col justify-between gap-8 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
     focusRing,
   );
 

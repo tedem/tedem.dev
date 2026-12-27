@@ -62,7 +62,7 @@ function Section({
 const FADE = 40;
 
 const capsule =
-  'glass text-muted-foreground hover:text-foreground touch-hit flex h-9 items-center gap-2 rounded-full pr-4 pl-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'glass text-muted-foreground hover:text-foreground active:text-foreground active:bg-foreground/10 touch-hit flex h-9 items-center gap-2 rounded-full pr-4 pl-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 /**
  * The quick way through a long page: every product and the open source part, one row of plain
@@ -501,7 +501,7 @@ function RepositoryRow({ repository }: { repository: GitHubRepository }) {
         target="_blank"
         rel="noopener noreferrer"
         className={cn(
-          'group px-gutter hover:bg-foreground/[0.03] flex flex-wrap items-center gap-x-4 gap-y-1 py-4 transition-colors md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_6rem_1.25rem] md:gap-x-6 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)_6rem_1.25rem]',
+          'group px-gutter hover:bg-foreground/[0.03] active:bg-foreground/[0.07] flex flex-wrap items-center gap-x-4 gap-y-1 py-4 transition-colors md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_6rem_1.25rem] md:gap-x-6 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)_6rem_1.25rem]',
           focusRing,
           'focus-visible:ring-offset-0 focus-visible:ring-inset',
         )}

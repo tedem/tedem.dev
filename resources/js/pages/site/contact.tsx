@@ -89,7 +89,7 @@ function Email() {
       <a
         href={MAILTO}
         className={cn(
-          'hover:text-muted-foreground mt-8 inline-block text-2xl/[1.1] font-medium tracking-[-0.04em] break-all transition-colors',
+          'hover:text-muted-foreground active:text-muted-foreground mt-8 inline-block text-2xl/[1.1] font-medium tracking-[-0.04em] break-all transition-colors',
           focusRing,
         )}
       >
@@ -246,7 +246,7 @@ function Elsewhere() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(
-                  'card group hover:bg-card relative isolate flex min-w-0 flex-1 items-center gap-2 overflow-hidden p-4 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5 max-[24rem]:p-3',
+                  'card group hover:bg-card active:bg-muted relative isolate flex min-w-0 flex-1 items-center gap-2 overflow-hidden p-4 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5 max-[24rem]:p-3',
                   focusRing,
                 )}
               >

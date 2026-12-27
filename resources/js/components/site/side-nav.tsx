@@ -81,7 +81,7 @@ export default function SideNav({
               href={`#${id}`}
               aria-current={active === id ? 'location' : undefined}
               className={cn(
-                'text-muted-foreground hover:text-foreground aria-[current=location]:text-foreground hover:bg-foreground/[0.04] aria-[current=location]:bg-foreground/[0.07] group/link relative block rounded-xl py-2 pr-8 pl-3 text-sm/6 font-medium text-pretty transition-colors',
+                'text-muted-foreground hover:text-foreground active:text-foreground aria-[current=location]:text-foreground hover:bg-foreground/[0.04] active:bg-foreground/10 aria-[current=location]:bg-foreground/[0.07] group/link relative block rounded-xl py-2 pr-8 pl-3 text-sm/6 font-medium text-pretty transition-colors',
                 focusRing,
               )}
             >

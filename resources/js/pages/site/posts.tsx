@@ -164,7 +164,7 @@ function Toolbar({
         <a
           href={routes.feed().url}
           className={cn(
-            'glass text-muted-foreground hover:text-foreground flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors',
+            'glass text-muted-foreground hover:text-foreground active:text-foreground active:bg-foreground/10 flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors',
             focusRing,
           )}
         >
@@ -201,7 +201,7 @@ function PostRow({ post, query }: { post: PostSummary; query: string }) {
         prefetch
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
         className={cn(
-          'group hover:bg-foreground/[0.03] px-gutter grid grid-cols-1 gap-x-8 gap-y-1 py-4 transition-colors md:px-8 lg:grid-cols-[9rem_minmax(0,1fr)_8rem_4rem_1rem] lg:items-center',
+          'group hover:bg-foreground/[0.03] active:bg-foreground/[0.07] px-gutter grid grid-cols-1 gap-x-8 gap-y-1 py-4 transition-colors md:px-8 lg:grid-cols-[9rem_minmax(0,1fr)_8rem_4rem_1rem] lg:items-center',
           focusRing,
           'focus-visible:ring-offset-0 focus-visible:ring-inset',
         )}

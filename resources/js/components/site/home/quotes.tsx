@@ -117,7 +117,7 @@ export function Quotes() {
   const start = useRef<number | null>(null);
   const turn = (by: number) => setShown((index) => (index + by + lines.length) % lines.length);
   const control = cn(
-    'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.07] flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors pointer-coarse:size-[44px]',
+    'text-muted-foreground hover:text-foreground active:text-foreground hover:bg-foreground/[0.07] active:bg-foreground/[0.14] flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors pointer-coarse:size-[44px]',
     focusRing,
   );
 

@@ -260,7 +260,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
           href={look.profile}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-foreground text-background focus-visible:ring-ring chip touch-hit min-h-8 shrink-0 transition-colors outline-none hover:bg-(--accent-ink) focus-visible:ring-2 focus-visible:ring-offset-2"
+          className="bg-foreground text-background focus-visible:ring-ring chip touch-hit min-h-8 shrink-0 transition-colors outline-none hover:bg-(--accent-ink) focus-visible:ring-2 focus-visible:ring-offset-2 active:bg-(--accent-ink)"
         >
           {copy.follow}
           <span className="sr-only"> {t.common.opensInNewTab}</span>
@@ -296,7 +296,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
                 setLiked((value) => !value);
                 if (!liked) setBursts((count) => count + 1);
               }}
-              className="focus-visible:ring-ring touch-hit relative flex items-center gap-1.5 text-xs font-medium transition-colors outline-none hover:text-(--accent-ink) focus-visible:ring-2"
+              className="focus-visible:ring-ring touch-hit relative flex items-center gap-1.5 text-xs font-medium transition-colors outline-none hover:text-(--accent-ink) focus-visible:ring-2 active:text-(--accent-ink)"
             >
               {liked && <Burst key={bursts} />}
               <LikeIcon
@@ -421,7 +421,7 @@ function Now({ work }: { work: CurrentWork }) {
       href={work.url}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn(className, 'hover:bg-muted/40 transition-colors')}
+      className={cn(className, 'hover:bg-muted/40 active:bg-muted transition-colors')}
     >
       {body}
     </a>

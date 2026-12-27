@@ -49,7 +49,7 @@ function Notice({ text }: { text: string }) {
           <LegalLink
             page="privacy"
             className={cn(
-              'text-foreground decoration-border hover:decoration-foreground underline underline-offset-4',
+              'text-foreground decoration-border hover:decoration-foreground active:decoration-foreground underline underline-offset-4',
               focusRing,
             )}
           />
@@ -347,7 +347,7 @@ export function AskForm({
                       <span
                         aria-hidden="true"
                         style={{ backgroundColor: NOTE_LOOKS[option].tint }}
-                        className="peer-focus-visible:ring-ring peer-checked:border-foreground ring-offset-background m-auto size-6 rounded-full border-2 border-transparent transition-[scale] duration-300 peer-checked:scale-125 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 motion-safe:hover:scale-110 motion-reduce:transition-none"
+                        className="peer-focus-visible:ring-ring peer-checked:border-foreground ring-offset-background active:border-foreground m-auto size-6 rounded-full border-2 border-transparent transition-[scale] duration-300 peer-checked:scale-125 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 motion-safe:hover:scale-110 motion-reduce:transition-none"
                       />
                       <span className="sr-only">{copy.colors[option]}</span>
                     </label>
@@ -360,7 +360,7 @@ export function AskForm({
                 disabled={!free}
                 onClick={suggest}
                 className={cn(
-                  'bg-foreground/[0.06] hover:bg-foreground/[0.12] chip touch-hit min-h-8 transition-[background-color,opacity] disabled:opacity-40',
+                  'bg-foreground/[0.06] hover:bg-foreground/[0.12] active:bg-foreground/20 chip touch-hit min-h-8 transition-[background-color,opacity] disabled:opacity-40',
                   focusRing,
                 )}
               >
@@ -481,7 +481,7 @@ export function AskForm({
               // Not disabled, which would drop the keyboard focus; submit() ignores a second press.
               aria-disabled={form.processing}
               className={cn(
-                'letter-send group/send relative isolate flex h-12 shrink-0 items-center justify-center gap-3 overflow-hidden rounded-full px-8 text-base font-semibold tracking-[-0.01em] text-white transition-[scale,box-shadow] duration-300 active:scale-97 aria-disabled:cursor-wait motion-safe:hover:scale-103',
+                'letter-send group/send relative isolate flex h-12 shrink-0 items-center justify-center gap-3 overflow-hidden rounded-full px-8 text-base font-semibold tracking-[-0.01em] text-white transition-[scale,box-shadow] duration-300 active:duration-100 aria-disabled:cursor-wait motion-safe:hover:scale-103 motion-safe:active:scale-97 motion-reduce:active:opacity-80',
                 focusRing,
               )}
               data-ready={ready || undefined}

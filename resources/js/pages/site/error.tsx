@@ -103,7 +103,7 @@ export default function ErrorPage({ status }: { status: number }) {
                 href={href}
                 className={cn(
                   cell,
-                  'group hover:bg-card flex flex-1 flex-col gap-8 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
+                  'group hover:bg-card active:bg-muted flex flex-1 flex-col gap-8 transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
                   focusRing,
                 )}
               >

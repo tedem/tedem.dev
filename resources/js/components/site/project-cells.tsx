@@ -17,7 +17,7 @@ const body = cn(cell, 'group flex h-full w-full flex-col');
 
 const link = cn(
   body,
-  'hover:bg-card focus-visible:ring-ring transition-[background-color,translate] outline-none focus-visible:ring-2 focus-visible:ring-inset motion-safe:hover:-translate-y-0.5',
+  'hover:bg-card active:bg-muted focus-visible:ring-ring transition-[background-color,translate] outline-none focus-visible:ring-2 focus-visible:ring-inset motion-safe:hover:-translate-y-0.5',
 );
 
 const row =

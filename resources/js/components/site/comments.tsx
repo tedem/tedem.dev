@@ -108,7 +108,7 @@ export function Linkified({ text, rel = UGC_REL }: { text: string; rel?: string 
         target="_blank"
         rel={rel}
         className={cn(
-          'text-foreground decoration-foreground/30 hover:decoration-foreground underline underline-offset-4',
+          'text-foreground decoration-foreground/30 hover:decoration-foreground active:decoration-foreground underline underline-offset-4',
           focusRing,
         )}
       >
@@ -126,7 +126,8 @@ export function Linkified({ text, rel = UGC_REL }: { text: string; rel?: string 
 /** Turns {terms} and {privacy} in the form notice into links to those pages. */
 function useNotice() {
   const t = useMessages();
-  const link = 'text-foreground decoration-border hover:decoration-foreground underline underline-offset-4';
+  const link =
+    'text-foreground decoration-border hover:decoration-foreground active:decoration-foreground underline underline-offset-4';
 
   const tokens: Record<string, ReactNode> = {
     terms: <LegalLink page="terms" className={cn(link, focusRing)} />,
@@ -203,7 +204,7 @@ function CommentItem({
             <a
               href={`#comment-${comment.id}`}
               className={cn(
-                'touch-hit text-muted-foreground hover:text-foreground text-xs font-medium tabular-nums',
+                'touch-hit text-muted-foreground hover:text-foreground active:text-foreground text-xs font-medium tabular-nums',
                 focusRing,
               )}
             >

@@ -46,7 +46,7 @@ export function ProductItem({
     groupRow,
     'group h-full md:grid-cols-[2rem_minmax(0,1fr)] md:grid-rows-[auto_auto_1fr] md:content-start md:gap-y-2 md:pt-[calc(10rem+0.5rem)]',
     wide && 'md:@xl:pt-8 md:@xl:pl-[calc(50%+1rem)]',
-    'hover:bg-foreground/[0.03] focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset max-md:group-first/item:rounded-t-2xl max-md:group-last/item:rounded-b-2xl md:rounded-2xl',
+    'hover:bg-foreground/[0.03] active:bg-foreground/[0.07] focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset max-md:group-first/item:rounded-t-2xl max-md:group-last/item:rounded-b-2xl md:rounded-2xl',
   );
 
   const content = (

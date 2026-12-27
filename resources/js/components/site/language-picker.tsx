@@ -44,7 +44,7 @@ export function LanguageMenu() {
       <DropdownMenuTrigger
         aria-label={`${t.language.label}: ${LOCALES[locale].label}`}
         className={cn(
-          'text-muted-foreground hover:text-foreground hover:bg-foreground/5 data-[state=open]:text-foreground data-[state=open]:bg-foreground/5 touch-hit flex h-9 items-center gap-[calc(var(--spacing-gutter)/3)] rounded-full px-[calc(var(--spacing-gutter)/2)] text-sm font-medium transition-colors select-none',
+          'text-muted-foreground hover:text-foreground hover:bg-foreground/5 active:bg-foreground/10 data-[state=open]:text-foreground data-[state=open]:bg-foreground/5 touch-hit flex h-9 items-center gap-[calc(var(--spacing-gutter)/3)] rounded-full px-[calc(var(--spacing-gutter)/2)] text-sm font-medium transition-colors select-none',
           focusRing,
         )}
       >

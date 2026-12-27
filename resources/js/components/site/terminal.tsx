@@ -750,7 +750,7 @@ export function Terminal() {
               onClick={toggleScheme}
               aria-label={scheme === 'dark' ? t.terminal.light : t.terminal.dark}
               title={scheme === 'dark' ? t.terminal.light : t.terminal.dark}
-              className="touch-hit relative ml-auto flex size-8 items-center justify-center text-(color:--term-dim) transition-colors outline-none hover:text-(color:--term-fg) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) sm:size-6"
+              className="touch-hit relative ml-auto flex size-8 items-center justify-center text-(color:--term-dim) transition-colors outline-none hover:text-(color:--term-fg) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) active:text-(color:--term-fg) sm:size-6"
             >
               {scheme === 'dark' ? (
                 <Sun className="size-3.5" aria-hidden="true" />
@@ -868,7 +868,7 @@ export function Terminal() {
           type="button"
           onClick={restore}
           data-scheme={ownScheme ?? undefined}
-          className="aven touch-hit motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex h-9 items-center gap-2 rounded-full border border-(color:--term-border) bg-(color:--term-bg) pr-4 pl-3 font-mono text-sm text-(color:--term-fg) shadow-lg transition-colors outline-none hover:border-(color:--term-accent) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) max-md:bottom-[calc(84px+env(safe-area-inset-bottom))] print:hidden"
+          className="aven touch-hit motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex h-9 items-center gap-2 rounded-full border border-(color:--term-border) bg-(color:--term-bg) pr-4 pl-3 font-mono text-sm text-(color:--term-fg) shadow-lg transition-colors outline-none hover:border-(color:--term-accent) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) active:border-(color:--term-accent) max-md:bottom-[calc(84px+env(safe-area-inset-bottom))] print:hidden"
         >
           <SquareTerminal className="size-4 text-(color:--term-accent)" aria-hidden="true" />
           {USER}@{HOST}

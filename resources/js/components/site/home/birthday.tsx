@@ -53,7 +53,7 @@ export function Birthday() {
       <button
         type="button"
         onClick={celebrate}
-        className="text-muted-foreground hover:text-foreground focus-visible:ring-ring focus-visible:ring-offset-background cursor-pointer underline underline-offset-4 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2 motion-reduce:hidden"
+        className="text-muted-foreground hover:text-foreground active:text-foreground focus-visible:ring-ring focus-visible:ring-offset-background cursor-pointer underline underline-offset-4 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2 motion-reduce:hidden"
       >
         {t.hero.celebrate}
       </button>

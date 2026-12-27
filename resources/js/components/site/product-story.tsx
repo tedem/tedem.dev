@@ -83,7 +83,7 @@ export function StoryIntro({
           <Link
             prefetch
             href={routes.projects().url}
-            className="glass chip text-muted-foreground hover:text-foreground touch-hit min-h-8 transition-colors"
+            className="glass chip text-muted-foreground hover:text-foreground active:text-foreground active:bg-foreground/10 touch-hit min-h-8 transition-colors"
           >
             <ArrowLeft className="size-3" aria-hidden="true" />
             {t.productPages.back}

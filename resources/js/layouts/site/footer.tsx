@@ -60,9 +60,9 @@ const focusRing =
 const links = 'flex flex-wrap gap-x-6 gap-y-2 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-2 pointer-coarse:gap-y-6';
 
 /** The look of the footer's controls: capsules of glass of one height. */
-const control = `glass text-muted-foreground hover:text-foreground touch-hit flex h-9 items-center rounded-full transition-colors ${focusRing}`;
+const control = `glass text-muted-foreground hover:text-foreground active:text-foreground active:bg-foreground/10 touch-hit flex h-9 items-center rounded-full transition-colors ${focusRing}`;
 
-const link = `text-muted-foreground hover:text-foreground link-slide touch-hit block w-fit text-sm/6 font-medium tracking-[-0.01em] ${focusRing}`;
+const link = `text-muted-foreground hover:text-foreground active:text-foreground link-slide touch-hit block w-fit text-sm/6 font-medium tracking-[-0.01em] ${focusRing}`;
 
 /* -------------------------------------------------------------------------- */
 /* Parts                                                                      */
@@ -288,7 +288,7 @@ function Source() {
             href={REPOSITORY}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn('link-slide touch-hit hover:text-foreground font-medium', focusRing)}
+            className={cn('link-slide touch-hit hover:text-foreground active:text-foreground font-medium', focusRing)}
           >
             {copy.link}
             <span className="sr-only"> {t.common.opensInNewTab}</span>
@@ -326,7 +326,7 @@ function Source() {
                 onPointerEnter={(event) => event.pointerType === 'mouse' && setPointed(item)}
                 onPointerLeave={() => setPointed(null)}
                 className={cn(
-                  'border-border text-muted-foreground touch-hit chip min-h-8 border font-mono transition-colors hover:border-[#ff2d20]/40 hover:text-[#d3170b] aria-pressed:border-[#d3170b] aria-pressed:text-[#d3170b] max-sm:w-full max-sm:justify-center max-sm:px-2 dark:hover:text-[#ff8078] dark:aria-pressed:border-[#ff8078] dark:aria-pressed:text-[#ff8078] pointer-coarse:min-h-9',
+                  'border-border text-muted-foreground touch-hit chip min-h-8 border font-mono transition-colors hover:border-[#ff2d20]/40 hover:text-[#d3170b] active:border-[#ff2d20]/40 active:text-[#d3170b] aria-pressed:border-[#d3170b] aria-pressed:text-[#d3170b] max-sm:w-full max-sm:justify-center max-sm:px-2 dark:hover:text-[#ff8078] dark:active:text-[#ff8078] dark:aria-pressed:border-[#ff8078] dark:aria-pressed:text-[#ff8078] pointer-coarse:min-h-9',
                   focusRing,
                 )}
               >
@@ -468,7 +468,7 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   aria-label={`${label} ${t.common.opensInNewTab}`}
                   title={label}
-                  className={`hover:text-foreground touch-hit flex transition-colors ${focusRing}`}
+                  className={`hover:text-foreground active:text-foreground touch-hit flex transition-colors ${focusRing}`}
                 >
                   <Icon className="size-4" aria-hidden="true" />
                 </a>

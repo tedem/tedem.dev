@@ -233,7 +233,7 @@ function PostHeader({ post, commentCount }: { post: Post; commentCount: number }
   const routes = useRoutes();
   const updated = post.updatedAt && post.updatedAt !== post.publishedAt ? post.updatedAt : null;
   const link = cn(
-    'decoration-border hover:decoration-foreground underline underline-offset-4 transition-colors',
+    'decoration-border hover:decoration-foreground active:decoration-foreground underline underline-offset-4 transition-colors',
     focusRing,
   );
 
@@ -245,7 +245,10 @@ function PostHeader({ post, commentCount }: { post: Post; commentCount: number }
             <li>
               <Link
                 href={routes.posts().url}
-                className={cn('touch-hit text-muted-foreground hover:text-foreground transition-colors', focusRing)}
+                className={cn(
+                  'touch-hit text-muted-foreground hover:text-foreground active:text-foreground transition-colors',
+                  focusRing,
+                )}
               >
                 {t.nav.posts}
               </Link>
@@ -335,7 +338,7 @@ function OutlineLinks({
               className={cn(
                 'block text-sm/5 font-medium tracking-[-0.01em] text-pretty transition-colors max-lg:py-3',
                 heading.level === 3 && 'pl-4',
-                current ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+                current ? 'text-foreground' : 'text-muted-foreground hover:text-foreground active:text-foreground',
                 focusRing,
               )}
             >
@@ -704,7 +707,7 @@ function PostCard({ post, label }: { post: PostSummary; label: string }) {
       href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
       className={cn(
         cell,
-        'group hover:bg-card flex h-full flex-1 flex-col transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
+        'group hover:bg-card active:bg-muted flex h-full flex-1 flex-col transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
         focusRing,
         'rounded-2xl',
       )}

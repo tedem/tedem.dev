@@ -23,7 +23,7 @@ const HONEYPOT = 'hp_field';
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ring-offset-black';
 
 const button = cn(
-  'flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-medium text-neutral-950 transition-[scale] duration-300 active:scale-97 aria-disabled:cursor-wait aria-disabled:opacity-60',
+  'flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-medium text-neutral-950 transition-[scale] duration-300 active:duration-100 aria-disabled:cursor-wait aria-disabled:opacity-60 motion-safe:active:scale-97 motion-reduce:active:bg-neutral-300',
   ring,
 );
 

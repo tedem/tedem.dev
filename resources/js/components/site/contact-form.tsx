@@ -108,7 +108,7 @@ function Notice() {
           <LegalLink
             page="privacy"
             className={cn(
-              'text-foreground decoration-border hover:decoration-foreground underline underline-offset-4',
+              'text-foreground decoration-border hover:decoration-foreground active:decoration-foreground underline underline-offset-4',
               focusRing,
             )}
           />
@@ -459,9 +459,10 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
                     />
                     <span
                       className={cn(
-                        'border-field bg-background/50 relative isolate flex h-24 flex-col justify-between overflow-hidden rounded-lg border p-3 text-sm/tight font-medium transition-[border-color,box-shadow,translate,color] duration-300',
+                        'border-field bg-background/50 relative isolate flex h-24 flex-col justify-between overflow-hidden rounded-lg border p-3 text-sm/tight font-medium transition-[border-color,box-shadow,translate,scale,color] duration-300',
                         'before:absolute before:inset-0 before:-z-10 before:bg-linear-to-br before:from-(--tint-deep) before:to-[color-mix(in_oklab,var(--tint-deep)_72%,var(--tint))] before:opacity-0 before:transition-opacity before:duration-300',
                         'group-hover/topic:border-(--tint) group-hover/topic:shadow-[0_14px_30px_-14px_var(--tint)] motion-safe:group-hover/topic:-translate-y-1',
+                        'group-active/topic:border-(--tint) motion-safe:group-active/topic:scale-97',
                         'peer-checked:border-transparent peer-checked:text-white peer-checked:shadow-[0_16px_36px_-14px_var(--tint)] peer-checked:before:opacity-100',
                         'group-aria-invalid/topics:border-destructive',
                         'peer-focus-visible:ring-ring peer-focus-visible:ring-offset-background peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2',
@@ -575,7 +576,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
                       onMouseDown={keepFocus}
                       onClick={() => begin(line)}
                       className={cn(
-                        'bg-foreground/[0.06] hover:bg-foreground/[0.12] chip touch-hit min-h-8 transition-colors',
+                        'bg-foreground/[0.06] hover:bg-foreground/[0.12] active:bg-foreground/20 chip touch-hit min-h-8 transition-colors',
                         focusRing,
                       )}
                     >
@@ -636,7 +637,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
               aria-disabled={form.processing}
               onMouseDown={keepFocus}
               className={cn(
-                'letter-send group/send relative isolate flex h-12 shrink-0 items-center justify-center gap-3 overflow-hidden rounded-full px-8 text-base font-semibold tracking-[-0.01em] text-white transition-[scale,box-shadow] duration-300 active:scale-97 aria-disabled:cursor-wait motion-safe:hover:scale-103',
+                'letter-send group/send relative isolate flex h-12 shrink-0 items-center justify-center gap-3 overflow-hidden rounded-full px-8 text-base font-semibold tracking-[-0.01em] text-white transition-[scale,box-shadow] duration-300 active:duration-100 aria-disabled:cursor-wait motion-safe:hover:scale-103 motion-safe:active:scale-97 motion-reduce:active:opacity-80',
                 refusals > 0 && 'motion-safe:animate-[letter-refuse_420ms_ease-in-out]',
                 focusRing,
               )}

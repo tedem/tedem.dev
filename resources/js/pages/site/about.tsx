@@ -309,7 +309,7 @@ function Elsewhere() {
                 rel="noopener noreferrer"
                 className={cn(
                   cell,
-                  'group hover:bg-card relative isolate flex flex-1 items-center gap-3 overflow-hidden transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
+                  'group hover:bg-card active:bg-muted relative isolate flex flex-1 items-center gap-3 overflow-hidden transition-[background-color,translate] motion-safe:hover:-translate-y-0.5',
                   focusRing,
                 )}
               >
