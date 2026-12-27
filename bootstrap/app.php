@@ -25,7 +25,6 @@ use Illuminate\Support\Facades\Route;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
-        commands: __DIR__.'/../routes/console.php',
         // Not `health`, whose page isn't the site's own (HealthController).
         then: function (): void {
             Route::get('/up', HealthController::class);
