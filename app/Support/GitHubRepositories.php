@@ -24,7 +24,7 @@ use Throwable;
  * Forks, archived repositories, and the profile repository (the one named after the account,
  * which only holds the profile README) are left out. Newest push first.
  *
- * @phpstan-type Repository array{name: string, description: string|null, url: string, homepage: string|null, language: string|null, stars: int, pushedAt: string|null, image: string|null}
+ * @phpstan-type Repository array{name: string, description: string|null, url: string, language: string|null, stars: int, pushedAt: string|null, image: string|null}
  */
 final readonly class GitHubRepositories
 {
@@ -116,7 +116,6 @@ final readonly class GitHubRepositories
                 'name' => $name,
                 'description' => $this->text(Arr::get($item, 'description')),
                 'url' => (string) Arr::get($item, 'html_url'),
-                'homepage' => $this->text(Arr::get($item, 'homepage')),
                 'language' => $this->text(Arr::get($item, 'language')),
                 'stars' => (int) Arr::get($item, 'stargazers_count', 0),
                 'pushedAt' => is_string($pushedAt) ? mb_substr($pushedAt, 0, 10) : null,

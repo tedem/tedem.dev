@@ -14,27 +14,11 @@ export type PostSummary = {
   reads: number;
 };
 
-/** A post on the /posts list: its summary and how many approved comments it has. */
-export type PostListItem = PostSummary & {
-  commentCount: number;
-};
-
 /** A heading in a post, for its table of contents; `id` is the heading's own id. */
 export type PostHeading = {
   level: 2 | 3;
   id: string;
   text: string;
-};
-
-/** Counts for the post page's side panel (App\Models\Post::stats()). */
-export type PostStats = {
-  words: number;
-  characters: number;
-  charactersWithoutSpaces: number;
-  headings: number;
-  codeBlocks: number;
-  links: number;
-  images: number;
 };
 
 /** A published post with its rendered Markdown. */
@@ -44,7 +28,6 @@ export type Post = PostSummary & {
   updatedTime: string | null;
   html: string;
   outline: PostHeading[];
-  stats: PostStats;
   /** Absolute URL of the 1200x630 share image (App\Support\PostImage). */
   image: string;
 };
@@ -115,7 +98,6 @@ export type QuestionFilter = 'pending' | 'answered' | 'all';
 
 /** Where a paginated admin list stands (App\Http\Controllers\Admin\CommentController). */
 export type AdminPagination = {
-  page: number;
   lastPage: number;
   from: number | null;
   to: number | null;
@@ -133,8 +115,6 @@ export type PostStatus = 'draft' | 'scheduled' | 'published';
 export type AdminPostRow = {
   id: number;
   title: string;
-  slug: string;
-  publicId: string;
   locale: Locale;
   /** Address on the site, for example "/en/posts/{slug}/{publicId}". */
   path: string;
@@ -152,7 +132,6 @@ export type EditablePost = {
   description: string;
   body: string;
   publishedAt: string | null;
-  status: PostStatus;
   url: string | null;
   /** What the editor was opened with, sent back with a save (App\Support\EditVersion). */
   version: string;

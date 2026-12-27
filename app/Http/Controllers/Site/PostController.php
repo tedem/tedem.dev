@@ -28,10 +28,9 @@ final class PostController extends Controller
                 ->summarized()
                 ->published()
                 ->inLocale(Locale::current())
-                ->withCount(['comments' => fn ($query) => $query->approved()])
                 ->latest('published_at')
                 ->get()
-                ->map(fn (Post $post): array => [...$post->toSummary(), 'commentCount' => (int) $post->comments_count]),
+                ->map(fn (Post $post): array => $post->toSummary()),
         ]);
     }
 
@@ -73,7 +72,6 @@ final class PostController extends Controller
                 'updatedTime' => $post->revisedOn() === null ? null : $post->revised_at?->toAtomString(),
                 'html' => $post->html(),
                 'outline' => $post->outline(),
-                'stats' => $post->stats(),
                 // The version in the query string makes an edited post's image a new URL.
                 'image' => route('posts.image', ['publicId' => $post->public_id, 'v' => $images->version($post)]),
             ],

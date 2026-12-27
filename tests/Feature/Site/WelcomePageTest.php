@@ -17,7 +17,6 @@ beforeEach(function (): void {
         'name' => 'tedem.dev',
         'description' => 'My site',
         'html_url' => 'https://github.com/tedem/tedem.dev',
-        'homepage' => '',
         'language' => 'TypeScript',
         'stargazers_count' => 0,
         'pushed_at' => '2026-12-12T10:00:00Z',

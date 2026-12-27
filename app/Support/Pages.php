@@ -11,12 +11,11 @@ final class Pages
 {
     /**
      * @param  LengthAwarePaginator<int, covariant \Illuminate\Database\Eloquent\Model>  $paginator
-     * @return array{page: int, lastPage: int, from: int|null, to: int|null, total: int, previous: string|null, next: string|null}
+     * @return array{lastPage: int, from: int|null, to: int|null, total: int, previous: string|null, next: string|null}
      */
     public static function of(LengthAwarePaginator $paginator): array
     {
         return [
-            'page' => $paginator->currentPage(),
             'lastPage' => $paginator->lastPage(),
             'from' => $paginator->firstItem(),
             'to' => $paginator->lastItem(),

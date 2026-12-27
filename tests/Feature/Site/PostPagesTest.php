@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Models\Comment;
 use App\Models\Post;
 use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Support\Facades\DB;
@@ -91,8 +90,14 @@ test('the reading time counts the words a reader sees, not the signs of the HTML
     // 200 words are a minute; each quotation mark and ">" is an entity in the HTML.
     $post = Post::factory()->create(['body' => str_repeat('"a" > ', 200)]);
 
-    expect($post->reading_minutes)->toBe(1)
-        ->and($post->stats()['words'])->toBe(200);
+    expect($post->reading_minutes)->toBe(1);
+});
+
+test('the reading time counts a word with an apostrophe or hyphens once', function (): void {
+    // 200 words are a minute; taken apart at the signs, these would be 500.
+    $post = Post::factory()->create(['body' => str_repeat('Türkiye’de end-to-end ', 100)]);
+
+    expect($post->reading_minutes)->toBe(1);
 });
 
 test('the reading time follows the body', function (): void {
@@ -197,15 +202,6 @@ test('the sitemap lists published posts with their date', function (): void {
         ->assertDontSee('not-in-sitemap');
 });
 
-test('the posts page counts approved comments per post', function (): void {
-    $post = Post::factory()->create();
-    Comment::factory()->for($post)->count(2)->create();
-    Comment::factory()->for($post)->pending()->create();
-
-    $this->get(route('posts'))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('posts.0.commentCount', 2));
-});
-
 test('a post page lists its h2 and h3 headings for the table of contents', function (): void {
     $post = Post::factory()->create(['body' => "## First **part**\n\nText.\n\n### A detail\n\n#### Too deep\n\n## Second"]);
 
@@ -214,21 +210,6 @@ test('a post page lists its h2 and h3 headings for the table of contents', funct
             ['level' => 2, 'id' => 'first-part', 'text' => 'First part'],
             ['level' => 3, 'id' => 'a-detail', 'text' => 'A detail'],
             ['level' => 2, 'id' => 'second', 'text' => 'Second'],
-        ]));
-});
-
-test('a post page counts words, characters, and parts of the post', function (): void {
-    $post = Post::factory()->create(['body' => "## Başlık\n\nTürkiye’de çalışıyorum, end-to-end. [link](https://example.com)\n\n```php\necho 1;\n```\n\n![alt](/a.png)"]);
-
-    $this->get($post->url())
-        ->assertInertia(fn (Assert $page): Assert => $page->where('post.stats', [
-            'words' => 7,
-            'characters' => 55,
-            'charactersWithoutSpaces' => 49,
-            'headings' => 1,
-            'codeBlocks' => 1,
-            'links' => 1,
-            'images' => 1,
         ]));
 });
 

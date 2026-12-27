@@ -147,7 +147,6 @@ test('the list is paged, 50 to a page, and says where it stands', function (): v
     $this->get(route('admin.comments.index', ['status' => 'all']))
         ->assertInertia(fn (Assert $page): Assert => $page
             ->has('comments', 50)
-            ->where('pagination.page', 1)
             ->where('pagination.lastPage', 2)
             ->where('pagination.from', 1)
             ->where('pagination.to', 50)

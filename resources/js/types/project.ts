@@ -3,8 +3,6 @@ export type GitHubRepository = {
   name: string;
   description: string | null;
   url: string;
-  /** The website set on the repository, if any. */
-  homepage: string | null;
   language: string | null;
   stars: number;
   /** Calendar day of the last push, "YYYY-MM-DD". */

@@ -7,7 +7,7 @@ import PageIntro from '@/components/site/page-intro';
 import { Button } from '@/ui/button';
 import { formatPostDate, LOCALES, useLocale, useMessages, useRoutes } from '@/i18n';
 import { cn } from '@/lib/utils';
-import type { PostListItem } from '@/types';
+import type { PostSummary } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Rss, Search, X } from 'lucide-react';
 import { type MouseEvent, type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
@@ -184,7 +184,7 @@ function Toolbar({
  * One post as a row, as on laravel.com/blog: date, title, reads, reading time, and a
  * chevron, on one line from md (stacked below it). Rows are ruled inside the gutter.
  */
-function PostRow({ post, query }: { post: PostListItem; query: string }) {
+function PostRow({ post, query }: { post: PostSummary; query: string }) {
   const t = useMessages();
   const locale = useLocale();
   const routes = useRoutes();
@@ -391,7 +391,7 @@ function listUrl(path: string, { query, order, page }: ListState) {
 /* Page                                                                       */
 /* -------------------------------------------------------------------------- */
 
-export default function PostsPage({ posts }: { posts: PostListItem[] }) {
+export default function PostsPage({ posts }: { posts: PostSummary[] }) {
   const t = useMessages();
   const locale = LOCALES[useLocale()].intl;
   // The search, the order, and the page live in the address too (?q=&sort=oldest&page=2), so

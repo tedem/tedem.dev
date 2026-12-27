@@ -58,17 +58,16 @@ test('the page for editing a post has what the form shows', function (): void {
                 'description' => $post->description,
                 'body' => '## Hi',
                 'publishedAt' => '2026-12-01T09:30',
-                'status' => 'published',
                 'version' => $post->editVersion(),
                 'url' => $post->url(),
             ]));
 });
 
-test('a post that is not out has no address on its page for editing', function (string $state, string $status): void {
+test('a post that is not out has no address on its page for editing', function (string $state): void {
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.posts.edit', Post::factory()->{$state}()->create()))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('post.status', $status)->where('post.url', null));
-})->with([['draft', 'draft'], ['scheduled', 'scheduled']]);
+        ->assertInertia(fn (Assert $page): Assert => $page->where('post.url', null));
+})->with(['draft', 'scheduled']);
 
 test('admins can create a post, with the slug taken from the title', function (): void {
     $this->actingAs(User::factory()->admin()->create());

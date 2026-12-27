@@ -88,7 +88,7 @@ function adminPages(string $state): array
 function fakeGitHub(): void
 {
     $repository = fn (string $name): array => [
-        'name' => $name, 'description' => 'Rules for commits.', 'html_url' => "https://github.com/tedem/{$name}", 'homepage' => null,
+        'name' => $name, 'description' => 'Rules for commits.', 'html_url' => "https://github.com/tedem/{$name}",
         'language' => 'JavaScript', 'stargazers_count' => 3, 'pushed_at' => '2026-12-01T00:00:00Z', 'fork' => false, 'archived' => false, 'private' => false,
     ];
     $days = [

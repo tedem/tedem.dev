@@ -40,8 +40,6 @@ final class PostController extends Controller
             ->map(fn (Post $post): array => [
                 'id' => $post->id,
                 'title' => $post->title,
-                'slug' => $post->slug,
-                'publicId' => $post->public_id,
                 'locale' => $post->locale->value,
                 // Where the post lives (or will live) on the site: "/en/posts/{slug}/{publicId}".
                 'path' => (string) parse_url($post->url(), PHP_URL_PATH),
@@ -85,7 +83,6 @@ final class PostController extends Controller
                 'body' => $post->body,
                 // The value a datetime-local input expects, in the app's time zone.
                 'publishedAt' => $post->published_at?->setTimezone(config('app.timezone'))->format('Y-m-d\TH:i'),
-                'status' => $this->status($post),
                 'version' => $post->editVersion(),
                 'url' => $post->isPublished() ? $post->url() : null,
             ],

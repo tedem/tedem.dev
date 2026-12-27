@@ -39,7 +39,6 @@ use Override;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, Comment> $comments
- * @property-read int|null $comments_count
  */
 #[Fillable(['locale', 'title', 'slug', 'description', 'body', 'published_at'])]
 final class Post extends Model
@@ -145,37 +144,10 @@ final class Post extends Model
         return $outline;
     }
 
-    /**
-     * Counts for the post page's side panel, from what a reader sees: the rendered body
-     * without the "#" heading permalinks. Code counts as text too.
-     *
-     * @return array{words: int, characters: int, charactersWithoutSpaces: int, headings: int, codeBlocks: int, links: int, images: int}
-     */
-    public function stats(): array
-    {
-        $document = $this->document();
-
-        foreach ($document->querySelectorAll('a.heading-permalink') as $permalink) {
-            $permalink->remove();
-        }
-
-        $text = mb_trim((string) preg_replace('/\s+/u', ' ', (string) $document->body?->textContent));
-
-        return [
-            'words' => $this->countWords($text),
-            'characters' => mb_strlen($text),
-            'charactersWithoutSpaces' => mb_strlen(str_replace(' ', '', $text)),
-            'headings' => $document->querySelectorAll('h2, h3, h4, h5, h6')->length,
-            'codeBlocks' => $document->querySelectorAll('pre')->length,
-            'links' => $document->querySelectorAll('a[href]')->length,
-            'images' => $document->querySelectorAll('img')->length,
-        ];
-    }
-
     /** How long the body takes to read. Kept in `reading_minutes`, so that a list needn't render its posts. */
     public function countReadingMinutes(): int
     {
-        // The words a reader sees, as in stats(): "&quot;" and "&gt;" are signs, not words.
+        // The words a reader sees: "&quot;" and "&gt;" are signs, not words.
         $text = html_entity_decode(strip_tags($this->html()), ENT_QUOTES | ENT_HTML5);
 
         return max(1, (int) ceil($this->countWords($text) / self::WORDS_PER_MINUTE));

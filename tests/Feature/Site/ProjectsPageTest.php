@@ -25,7 +25,6 @@ function githubRepository(string $name, array $overrides = []): array
         'name' => $name,
         'description' => "About {$name}",
         'html_url' => "https://github.com/tedem/{$name}",
-        'homepage' => '',
         'language' => 'PHP',
         'stargazers_count' => 3,
         'pushed_at' => '2026-11-20T10:00:00Z',
@@ -71,7 +70,7 @@ test('the projects page lists public repositories, newest push first', function 
         githubRepository('forked', ['fork' => true]),
         githubRepository('archived', ['archived' => true]),
         githubRepository('tedem'),
-        githubRepository('newer', ['pushed_at' => '2026-12-01T08:00:00Z', 'homepage' => 'https://example.com']),
+        githubRepository('newer', ['pushed_at' => '2026-12-01T08:00:00Z']),
     ])]);
 
     $this->get(route('projects'))
@@ -84,7 +83,6 @@ test('the projects page lists public repositories, newest push first', function 
                 'name' => 'newer',
                 'description' => 'About newer',
                 'url' => 'https://github.com/tedem/newer',
-                'homepage' => 'https://example.com',
                 'language' => 'PHP',
                 'stars' => 3,
                 'pushedAt' => '2026-12-01',
@@ -92,8 +90,7 @@ test('the projects page lists public repositories, newest push first', function 
             ])
             ->where('repositories.1.name', 'older')
             ->where('repositories.1.description', null)
-            ->where('repositories.1.language', null)
-            ->where('repositories.1.homepage', null));
+            ->where('repositories.1.language', null));
 
     Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://api.github.com/users/tedem/repos')
         && $request['type'] === 'owner'
@@ -222,7 +219,6 @@ test('when GitHub is down, the last list it returned is shown', function (): voi
         'name' => 'remembered',
         'description' => null,
         'url' => 'https://github.com/tedem/remembered',
-        'homepage' => null,
         'language' => 'Go',
         'stars' => 0,
         'pushedAt' => '2026-11-01',
