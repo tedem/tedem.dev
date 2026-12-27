@@ -1195,7 +1195,12 @@ html.dark:has(.admin-root) {
   }
 
   .post-body pre {
-    @apply border-border overflow-x-auto rounded-(--block-radius) border p-4 font-mono text-sm leading-6 [tab-size:2];
+    @apply border-border overflow-x-auto rounded-(--block-radius) border font-mono text-sm leading-6 [tab-size:2];
+  }
+
+  /* As wide as its longest line, so the room at the end of that line scrolls into view too. */
+  .post-body pre > code {
+    @apply block w-max min-w-full p-4;
   }
 
   /* Code blocks get a bar with the language (withCodeBars in post.tsx) and a copy button, which
@@ -1235,21 +1240,38 @@ html.dark:has(.admin-root) {
   }
 
   /*
-   * Code and tables that scroll sideways show a soft edge on the side with more to see:
-   * The two covers move with the content (local), the two shades stay put (scroll), so a
-   * shade shows only where the content runs past the box. Focusable when they scroll
-   * (useScrollableRegions in post.tsx), with the usual ring.
+   * Code and tables that scroll sideways fade out on the side with more to see. The fade is a
+   * mask on what scrolls, as wide as the box and moved along with the scroll position, so the
+   * box's edge, scrollbar, and focus ring stay whole. Where everything fits, or a browser has no
+   * scroll timelines, nothing fades. Focusable when they scroll (useScrollableRegions in
+   * post.tsx), with the usual ring.
    */
   .post-body :is(pre, .table-wrap) {
-    --edge: color-mix(in srgb, var(--foreground) 12%, transparent);
-    /* The covers must match the box's own fill: the card a post lies on, or the code theme's (below). */
-    --cover: var(--surface);
-    background:
-      linear-gradient(to right, var(--cover) 40%, transparent) left / 2.5rem 100% no-repeat local,
-      linear-gradient(to left, var(--cover) 40%, transparent) right / 2.5rem 100% no-repeat local,
-      linear-gradient(to right, var(--edge), transparent) left / 1rem 100% no-repeat scroll,
-      linear-gradient(to left, var(--edge), transparent) right / 1rem 100% no-repeat scroll;
+    container-type: inline-size;
     @apply focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-inset;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .post-body :is(pre > code, .table-wrap > table) {
+      mask: linear-gradient(
+          to right,
+          transparent,
+          #000 var(--fade-left),
+          #000 calc(100% - var(--fade-right)),
+          transparent
+        )
+        0 0 / 100cqw 100% no-repeat;
+      /* The scroll position drives them; any length but zero, which the build would write. */
+      animation:
+        fade-follow 1s linear both,
+        fade-left 1s linear both,
+        fade-right 1s linear both;
+      animation-timeline: scroll(nearest x);
+      animation-range:
+        0% 100%,
+        0 2.5rem,
+        calc(100% - 2.5rem) 100%;
+    }
   }
 
   .post-body table {
@@ -1276,7 +1298,7 @@ html.dark:has(.admin-root) {
     }
 
     /* Code then starts where the text does. */
-    .post-body pre {
+    .post-body pre > code {
       padding-inline: calc(var(--spacing-gutter) - 9px);
     }
 
@@ -1325,14 +1347,39 @@ html.dark:has(.admin-root) {
   }
 }
 
-/* Code highlighting: Phiki writes the light theme inline and the dark one as variables. */
-.post-body .phiki {
-  /* GitHub Light's background (MarkdownRenderer), which Phiki writes inline. */
-  --cover: #fff;
+/* The fade of code and tables that scroll sideways (`.post-body pre` above). */
+@property --fade-left {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
 }
 
+@property --fade-right {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes fade-follow {
+  to {
+    mask-position: 100% 0;
+  }
+}
+
+@keyframes fade-left {
+  to {
+    --fade-left: 2.5rem;
+  }
+}
+
+@keyframes fade-right {
+  from {
+    --fade-right: 2.5rem;
+  }
+}
+
+/* Code highlighting: Phiki writes the light theme inline and the dark one as variables. */
 .dark .post-body .phiki {
-  --cover: var(--phiki-dark-background-color);
   background-color: var(--phiki-dark-background-color) !important;
   color: var(--phiki-dark-color) !important;
 }
