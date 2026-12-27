@@ -210,13 +210,14 @@ function Actions() {
       <LanguageMenu />
 
       {/* Only the owner has an account (registration is off), so visitors get no login
-          button; signed in, the owner gets a way back to the admin. Below lg it's an icon,
-          like the language beside it, which leaves room for the name of a post's section. */}
+          button; signed in, the owner gets a way back to the admin. Below xl it's an icon,
+          like the language beside it, which leaves room for the wordmark and the name of a
+          post's section. */}
       {auth.user && (
-        <Button variant="outline" size="sm" asChild className="max-lg:size-8 max-lg:px-0">
+        <Button variant="outline" size="sm" asChild className="max-xl:size-8 max-xl:px-0">
           <Link href={DashboardController().url} title={t.nav.admin}>
-            <LayoutDashboard className="lg:hidden" aria-hidden="true" />
-            <span className="max-lg:sr-only">{t.nav.admin}</span>
+            <LayoutDashboard className="xl:hidden" aria-hidden="true" />
+            <span className="max-xl:sr-only">{t.nav.admin}</span>
           </Link>
         </Button>
       )}
@@ -315,6 +316,7 @@ function useReading(outline: readonly PostHeading[]) {
 
 export default function Header() {
   const t = useMessages();
+  const { auth } = usePage().props;
   const bar = useMovingLight();
   const post = useOutlinedPost();
   const { reading, section, links } = useReading(post?.outline ?? NO_OUTLINE);
@@ -347,8 +349,9 @@ export default function Header() {
             {post && <PostContents key={post.publicId} post={post} section={section} reading={reading} />}
           </div>
 
+          {/* Signed in, the links stand a little closer, which makes room for the way to the admin. */}
           <nav ref={links} aria-label={t.nav.main} className="isolate hidden items-center gap-1 md:flex">
-            <NavigationLinks className={cn(reading && 'px-2')} />
+            <NavigationLinks className={cn((auth.user || reading) && 'px-2', auth.user && 'lg:px-3 xl:px-4')} />
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
