@@ -22,6 +22,9 @@ function dismiss(id: number): void {
   listeners.forEach((listener) => listener());
 }
 
+/** How long a note takes to leave, as its classes below say. */
+const EXIT_MS = 200;
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
 
@@ -66,8 +69,9 @@ export function Toaster() {
             data-slot="toast"
             data-type={note.tone}
             duration={note.tone === 'error' ? Infinity : undefined}
-            onOpenChange={(open) => !open && dismiss(note.id)}
-            className="border-border bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-safe:data-[state=open]:slide-in-from-bottom-full data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:slide-out-to-bottom-full data-[swipe=end]:animate-out data-[swipe=end]:fade-out-0 flex w-full items-center gap-2 rounded-lg border p-4 text-sm wrap-anywhere shadow-[0px_4px_12px_rgba(0,0,0,0.1)] outline-none focus-visible:shadow-[0px_4px_12px_rgba(0,0,0,0.1),0_0_0_2px_rgba(0,0,0,0.2)] data-[state=closed]:duration-400 data-[state=open]:duration-400 data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)"
+            // Taken off the list once it has left the screen; before that it would vanish without its exit.
+            onOpenChange={(open) => !open && setTimeout(() => dismiss(note.id), EXIT_MS)}
+            className="border-border bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-safe:data-[state=open]:slide-in-from-bottom-full data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:not-data-[swipe=end]:slide-out-to-bottom-full motion-safe:data-[swipe=end]:slide-out-to-right-full fill-mode-forwards data-[swipe=end]:animate-out data-[swipe=end]:fade-out-0 flex w-full items-center gap-2 rounded-lg border p-4 text-sm wrap-anywhere shadow-[0px_4px_12px_rgba(0,0,0,0.1)] outline-none focus-visible:shadow-[0px_4px_12px_rgba(0,0,0,0.1),0_0_0_2px_rgba(0,0,0,0.2)] data-[state=closed]:duration-200 data-[state=open]:duration-400 data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)"
           >
             <span data-slot="toast-icon" className="flex size-4 shrink-0 items-center">
               <Icon className="size-4" />
