@@ -77,6 +77,17 @@
 }
 
 /*
+ * What the footer's switch has stopped (lib/motion.ts), on an element or on what is drawn before
+ * and after it. A style and not a script's pause(), after which a browser no longer heeds the
+ * element's own `animation-play-state`.
+ */
+[data-held~='element'],
+[data-held~='::before']::before,
+[data-held~='::after']::after {
+  animation-play-state: paused !important;
+}
+
+/*
  * The text of a field: iPhones zoom in on one under 16px, and don't zoom back. The page's own size
  * follows the reader's setting and may be smaller than that.
  */

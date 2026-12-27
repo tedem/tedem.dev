@@ -13,7 +13,14 @@ let stopped = false;
 const endless = () =>
   (document.getAnimations?.() ?? []).filter((animation) => animation.effect?.getTiming().iterations === Infinity);
 
-const hold = () => endless().forEach((animation) => animation.pause());
+/** Marks what never ends for the rule in app.css that holds it: the element, or its `::before` or `::after`. */
+const hold = () =>
+  endless().forEach(({ effect }) => {
+    if (!(effect instanceof KeyframeEffect) || !effect.target) return;
+    const part = effect.pseudoElement ?? 'element';
+    const held = effect.target.getAttribute('data-held')?.split(' ') ?? [];
+    if (!held.includes(part)) effect.target.setAttribute('data-held', [...held, part].join(' '));
+  });
 
 export function setMotionStopped(next: boolean) {
   stopped = next;
@@ -24,7 +31,7 @@ export function setMotionStopped(next: boolean) {
     document.addEventListener('animationstart', hold);
   } else {
     document.removeEventListener('animationstart', hold);
-    endless().forEach((animation) => animation.play());
+    document.querySelectorAll('[data-held]').forEach((element) => element.removeAttribute('data-held'));
   }
 
   listeners.forEach((listener) => listener());
