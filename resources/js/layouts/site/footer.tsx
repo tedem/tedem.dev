@@ -59,7 +59,7 @@ const focusRing =
 /** The look of the footer's controls: capsules of glass of one height. */
 const control = `glass text-muted-foreground hover:text-foreground touch-hit flex h-9 items-center rounded-full transition-colors ${focusRing}`;
 
-const link = `text-muted-foreground hover:text-foreground link-slide touch-hit block w-fit text-sm/6 font-medium tracking-[-0.01em] transition-colors ${focusRing}`;
+const link = `text-muted-foreground hover:text-foreground link-slide touch-hit block w-fit text-sm/6 font-medium tracking-[-0.01em] ${focusRing}`;
 
 /* -------------------------------------------------------------------------- */
 /* Parts                                                                      */
@@ -284,7 +284,7 @@ function Source() {
               href={REPOSITORY}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn('link-slide touch-hit hover:text-foreground font-medium transition-colors', focusRing)}
+              className={cn('link-slide touch-hit hover:text-foreground font-medium', focusRing)}
             >
               {copy.link}
               <span className="sr-only"> {t.common.opensInNewTab}</span>

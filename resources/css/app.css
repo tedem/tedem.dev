@@ -1437,14 +1437,23 @@ html.dark:has(.admin-root) {
   background-size: 0% 1px;
   background-origin: content-box;
   box-decoration-break: clone;
-  transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition:
+    background-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 150ms ease;
 
-  &:hover,
   &:focus-visible,
-  :where(.group):hover &,
   :where(.group):focus-visible & {
     background-position: 0 100%;
     background-size: 100% 1px;
+  }
+
+  /* Not on touch screens, where the line would stay after a tap. */
+  @media (hover: hover) {
+    &:hover,
+    :where(.group):hover & {
+      background-position: 0 100%;
+      background-size: 100% 1px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

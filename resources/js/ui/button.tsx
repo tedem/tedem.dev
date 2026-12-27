@@ -21,7 +21,8 @@ export const buttonVariants = variants(
         'hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50',
       destructive:
         'bg-destructive/10 text-[color-mix(in_oklab,var(--destructive),black_15%)] dark:text-destructive hover:bg-destructive/20 focus-visible:ring-destructive dark:bg-destructive/20 dark:hover:bg-destructive/30',
-      link: 'text-primary link-slide',
+      // The line draws itself as slowly as everywhere, the color as fast as in the other buttons.
+      link: 'text-primary link-slide transition-[background-size,color] [transition-duration:400ms,150ms] motion-reduce:transition-none',
     },
     size: {
       default: 'h-9 gap-2 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3',
