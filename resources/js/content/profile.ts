@@ -57,7 +57,7 @@ export const MAILTO = `mailto:${EMAIL}`;
 /** A mailto: link with the subject line filled in ("Project inquiry", in the page's language). */
 export const mailtoWithSubject = (subject: string) => `${MAILTO}?subject=${encodeURIComponent(subject)}`;
 
-// TODO: Set your usual working hours (24h clock, owner's timezone, end is exclusive).
+/** The usual working hours, by the 24-hour clock in the owner's timezone; the end is exclusive. */
 export const WORKING_HOURS = { start: 9, end: 18 } as const;
 
 /** True during working hours on a weekday, in the owner's timezone. */

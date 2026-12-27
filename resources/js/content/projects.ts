@@ -8,11 +8,11 @@ import verimIcon from '@/../images/projects/verim.svg';
 import zipureIcon from '@/../images/projects/zipure.webp';
 
 /*
- * Products the owner runs, shown first on /projects and on the home page: websites that are
- * up, and apps to download. The copy (summary, tags) lives in i18n/messages under
- * `projects.items`, per language, by the same key. The GitHub repositories below them come
- * from the server (App\Support\GitHubRepositories), and so does which products are out: The admin
- * moves them on the workshop page (use-upcoming.ts).
+ * Products the owner runs, shown first on /projects and on the home page: websites, apps,
+ * themes, and packages, out or on their way. The copy (summary, tags) lives in i18n/messages
+ * under `projects.items`, per language, by the same key. The GitHub repositories below them
+ * come from the server (App\Support\GitHubRepositories), and so does which products are out:
+ * The admin moves them on the workshop page (use-upcoming.ts).
  */
 
 export type FeaturedProjectKey = 'settiny' | 'defter' | 'alpine' | 'verim' | 'zipure' | 'netwend' | 'solo' | 'aven';

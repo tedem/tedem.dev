@@ -35,7 +35,7 @@ declare module '@inertiajs/core' {
       alternates: Record<Locale, string> | null;
       /** The site owner's clock, from HandleInertiaRequests::share(). */
       time: {
-        /** IANA timezone name, for example "Europe/Istanbul" (APP_TIMEZONE). */
+        /** IANA timezone name, for example "Europe/Istanbul" (config/app.php). */
         timezone: string;
         /** Current offset from UTC in minutes, east positive: 180 for UTC+3. */
         offset: number;

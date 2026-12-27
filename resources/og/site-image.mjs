@@ -4,10 +4,10 @@
  * Metadata (resources/js/components/site/metadata.tsx) imports them, so Vite gives each a
  * hashed address under /build, and a new drawing reaches link previews under a new URL.
  *
- * Run `npm run images` after changing the copy below, the card (card.mjs) or a product's
- * icon. The picture is the top of the home page: the hero's heading and intro, the products
- * on their shelf, and the role, home, and focus of the profile. The text comes from the
- * site's own messages (Node strips their types on import).
+ * Run `npm run images` after changing the copy named below, the card (card.mjs), or a
+ * product's icon. The picture has the heading and intro of the home page, the products on a
+ * shelf, and the role, home, and focus of the profile. The text comes from the site's own
+ * messages (Node strips their types on import).
  */
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -46,7 +46,7 @@ function productIcons() {
   });
 }
 
-/** The home page's shelf (Shelf in hero.tsx): the icons in rows of four, lit by their colors. */
+/** The products on a shelf: the icons in rows of four, lit by their colors. */
 function shelf(icons) {
   const width = 430;
   const height = 262;

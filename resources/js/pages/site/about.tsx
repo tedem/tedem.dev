@@ -109,7 +109,7 @@ function AtAGlance() {
         {facts.map(({ label, value }) => (
           <div key={label}>
             <dt className="text-muted-foreground text-xs">{label}</dt>
-            {/* Time-based values can differ from the prerendered HTML; the client value wins after mount. */}
+            {/* What the server writes can differ from what the browser has; the page then keeps the server's. */}
             <dd className="mt-1 text-sm font-medium" suppressHydrationWarning>
               {value}
             </dd>

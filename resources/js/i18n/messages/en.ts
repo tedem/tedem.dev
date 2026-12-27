@@ -118,7 +118,6 @@ const en = {
     },
   },
 
-  // TODO: Replace the placeholder bio with your own, here and in tr.ts.
   profile: {
     lead: 'I build software for the web, mobile, games, and the desktop, from the database and API to the screen people use every day.',
     body: 'I care about accessibility, performance, and maintainable code, and I like owning a feature from the first idea to production.',
@@ -818,7 +817,7 @@ const en = {
     },
   },
 
-  /** The question page (pages/site/ask.tsx, components/site/ask). */
+  /** The workshop page (pages/site/workshop.tsx, components/site/workshop). */
   workshop: {
     title: 'Workshop.',
     /** On the card of a product that isn't out yet, on /projects. */
@@ -868,6 +867,7 @@ const en = {
     },
   },
 
+  /** The question page (pages/site/ask.tsx, components/site/ask). */
   ask: {
     title: 'Ask me anything.',
     description:

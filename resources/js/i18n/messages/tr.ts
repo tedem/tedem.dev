@@ -806,7 +806,7 @@ const tr: Messages = {
     },
   },
 
-  /** The question page (pages/site/ask.tsx, components/site/ask). */
+  /** The workshop page (pages/site/workshop.tsx, components/site/workshop). */
   workshop: {
     title: 'Atölye.',
     /** On the card of a product that isn't out yet, on /projects. */
@@ -856,6 +856,7 @@ const tr: Messages = {
     },
   },
 
+  /** The question page (pages/site/ask.tsx, components/site/ask). */
   ask: {
     title: 'Bana bir soru sor.',
     description:

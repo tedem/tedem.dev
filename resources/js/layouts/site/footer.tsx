@@ -434,7 +434,7 @@ export default function Footer() {
             'border-border text-muted-foreground px-gutter flex flex-col gap-4 border-t py-6 text-xs/5 sm:flex-row sm:items-center sm:justify-between md:px-8',
           )}
         >
-          {/* The year is computed in the browser, so a prerendered page never shows a stale one;
+          {/* The server's year, which the page keeps where the browser's differs, around New Year;
             the full name, as the site's owner and the one the rights belong to. */}
           <p className="max-sm:order-last">
             © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {LEGAL_NAME}. {t.footer.rights}
