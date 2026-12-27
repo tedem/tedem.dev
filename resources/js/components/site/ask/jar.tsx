@@ -73,7 +73,7 @@ function place(index: number) {
   };
 }
 
-/** `falling`: the last note has just been sent. `lifted`: the note on its way out, by position. */
+/** `falling`: The last note has just been sent. `lifted`: the note on its way out, by position. */
 export function Jar({
   notes,
   falling,

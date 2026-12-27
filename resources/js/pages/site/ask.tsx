@@ -19,7 +19,7 @@ import { Check, Lightbulb, Shuffle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 /*
- * /ask: anyone writes a question on a note and drops it into a jar; the owner answers it in the
+ * /ask: Anyone writes a question on a note and drops it into a jar; the owner answers it in the
  * admin, and the two come to the page together. The jar holds the answered ones, to pull one out
  * at random, and a few white notes with ideas. Under it are all the answers, and what happens to
  * a question. All copy comes from i18n/messages (`ask`), and every promise in it must stay true

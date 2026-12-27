@@ -31,7 +31,7 @@ final class AnnounceReleaseController extends Controller
 {
     public const int PER_PRESS = 40;
 
-    /** No email is begun after this many seconds: nginx gives up on the page after 60. */
+    /** No email is begun after this many seconds, since nginx gives up on the page after 60. */
     public const int SECONDS = 30;
 
     public function __invoke(Project $project): RedirectResponse

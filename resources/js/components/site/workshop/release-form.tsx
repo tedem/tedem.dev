@@ -11,7 +11,7 @@ import { ArrowRight, CircleAlert } from 'lucide-react';
 import { Fragment, type Ref, useEffect, useId, useRef, useState } from 'react';
 
 /*
- * The form on /workshop: pick a project, leave an address, confirm it with the link that comes by
+ * The form on /workshop: Pick a project, leave an address, confirm it with the link that comes by
  * email (App\Http\Controllers\Site\ConfirmReleaseController), and get one more when it's out. The
  * address is deleted right after that (App\Http\Controllers\Admin\AnnounceReleaseController).
  * The card is dark in both themes, so its colors are its own.

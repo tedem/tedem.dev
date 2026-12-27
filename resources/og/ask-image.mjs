@@ -96,7 +96,7 @@ function jar(width) {
   return picture(svg, width, height);
 }
 
-/** An SVG as an image element: satori draws it as it is. */
+/** An SVG as an image element, which satori draws as it is. */
 function picture(svg, width, height) {
   return {
     type: 'img',
@@ -136,7 +136,7 @@ for (const [locale, path] of [
   await writeCard(
     card({
       site: `tedem.dev/${path}`,
-      // The promises go with the title: the card keeps too little room for them as its summary.
+      // The promises go with the title: The card keeps too little room for them as its summary.
       title: [
         h('div', { display: 'block' }, t.ask.title),
         h(
