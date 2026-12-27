@@ -174,7 +174,7 @@ export function QuoteSelection({ container, url }: { container: RefObject<HTMLEl
     // The insets clear the header and the tab bar (header.tsx) by 8px.
     <div
       ref={frameRef}
-      className="pointer-events-none fixed inset-x-2 top-[4.25rem] bottom-[calc(env(safe-area-inset-bottom)+76px+0.5rem)] z-40 md:top-[4.75rem] md:bottom-2 print:hidden"
+      className="pointer-events-none fixed top-[4.25rem] right-[max(0.5rem,env(safe-area-inset-right))] bottom-[calc(env(safe-area-inset-bottom)+76px+0.5rem)] left-[max(0.5rem,env(safe-area-inset-left))] z-40 md:top-[4.75rem] md:bottom-[max(0.5rem,env(safe-area-inset-bottom))] print:hidden"
     >
       <div
         ref={barRef}

@@ -683,7 +683,7 @@ export function Terminal() {
           className={cn(
             'aven gap-0 overflow-hidden rounded-[16px] bg-(color:--term-bg) p-0 font-mono text-[0.8125rem]/6 text-(color:--term-fg) shadow-2xl ring-(color:--term-border)',
             zoomed
-              ? 'top-3 right-3 bottom-3 left-3 flex w-auto max-w-none translate-x-0 translate-y-0 flex-col sm:max-w-none pointer-coarse:max-h-[calc(var(--seen,100dvh)-1.5rem)]'
+              ? 'top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] flex w-auto max-w-none translate-x-0 translate-y-0 flex-col sm:max-w-none pointer-coarse:max-h-[calc(var(--seen,100dvh)-1.5rem)]'
               : 'top-[20%] translate-y-0 sm:max-w-2xl pointer-coarse:top-[max(0.75rem,env(safe-area-inset-top))]',
           )}
         >
@@ -868,7 +868,7 @@ export function Terminal() {
           type="button"
           onClick={restore}
           data-scheme={ownScheme ?? undefined}
-          className="aven touch-hit motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 fixed right-4 bottom-4 z-50 flex h-9 items-center gap-2 rounded-full border border-(color:--term-border) bg-(color:--term-bg) pr-4 pl-3 font-mono text-sm text-(color:--term-fg) shadow-lg transition-colors outline-none hover:border-(color:--term-accent) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) max-md:bottom-[calc(84px+env(safe-area-inset-bottom))] print:hidden"
+          className="aven touch-hit motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex h-9 items-center gap-2 rounded-full border border-(color:--term-border) bg-(color:--term-bg) pr-4 pl-3 font-mono text-sm text-(color:--term-fg) shadow-lg transition-colors outline-none hover:border-(color:--term-accent) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) max-md:bottom-[calc(84px+env(safe-area-inset-bottom))] print:hidden"
         >
           <SquareTerminal className="size-4 text-(color:--term-accent)" aria-hidden="true" />
           {USER}@{HOST}
