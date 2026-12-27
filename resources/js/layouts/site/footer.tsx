@@ -156,7 +156,8 @@ function ThemeSwitch() {
           aria-label={t.footer.theme[value]}
           title={t.footer.theme[value]}
           // No layer of its own when focused, so the pill inside it still passes under the other icons.
-          className="group/glide text-muted-foreground hover:text-foreground data-[state=on]:text-foreground active:bg-foreground/5 touch-hit relative h-full w-8 min-w-8 rounded-full! px-0 focus:z-auto focus-visible:z-auto data-[state=on]:bg-transparent"
+          // Under a finger each area ends where the next begins; 44px would put the row on two lines.
+          className="group/glide text-muted-foreground hover:text-foreground data-[state=on]:text-foreground active:bg-foreground/5 touch-hit relative h-full w-8 min-w-8 rounded-full! px-0 focus:z-auto focus-visible:z-auto data-[state=on]:bg-transparent pointer-coarse:w-9 pointer-coarse:after:w-[calc(100%+0.125rem)]!"
         >
           {value === appearance && <GlidingPill ref={pill} />}
           <Icon aria-hidden="true" />
@@ -388,7 +389,7 @@ export default function Footer() {
 
           <div className="flex flex-col gap-x-12 gap-y-6 md:flex-row md:items-center md:justify-between">
             <nav aria-label={t.footer.columns.pages}>
-              <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              <ul className="flex flex-wrap gap-x-6 gap-y-2 pointer-coarse:gap-y-6">
                 {pages.map(({ label, href }) => (
                   <li key={href}>
                     <Link href={href} prefetch className={cn(link, 'text-foreground')}>
@@ -400,7 +401,7 @@ export default function Footer() {
             </nav>
 
             <nav aria-label={t.footer.columns.site}>
-              <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              <ul className="flex flex-wrap gap-x-6 gap-y-2 pointer-coarse:gap-y-6">
                 <li>
                   {/* A file, not a page: a plain link, so Inertia doesn't try to visit it. */}
                   <a href={routes.feed().url} type="application/atom+xml" className={link}>

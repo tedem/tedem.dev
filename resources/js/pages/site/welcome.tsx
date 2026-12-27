@@ -260,7 +260,7 @@ function PinnedPost({ look }: { look: PlatformLook }) {
           href={look.profile}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-foreground text-background focus-visible:ring-ring chip min-h-8 shrink-0 transition-colors outline-none hover:bg-(--accent-ink) focus-visible:ring-2 focus-visible:ring-offset-2"
+          className="bg-foreground text-background focus-visible:ring-ring chip touch-hit min-h-8 shrink-0 transition-colors outline-none hover:bg-(--accent-ink) focus-visible:ring-2 focus-visible:ring-offset-2"
         >
           {copy.follow}
           <span className="sr-only"> {t.common.opensInNewTab}</span>

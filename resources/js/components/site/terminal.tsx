@@ -699,12 +699,13 @@ export function Terminal() {
               if (!(event.target as HTMLElement).closest('button')) toggleZoom();
             }}
             className={cn(
-              'relative flex h-8 shrink-0 touch-none items-center gap-3.5 border-b border-black/10 bg-(color:--term-bar) pr-2 pl-[9px] select-none',
+              'relative flex h-8 shrink-0 touch-none items-center gap-3.5 border-b border-black/10 bg-(color:--term-bar) pr-2 pl-[9px] select-none pointer-coarse:h-11 pointer-coarse:pl-[15px]',
               !zoomed && 'cursor-grab active:cursor-grabbing',
             )}
           >
-            {/* Mac's lights: Their symbols show while the pointer is over any of them. */}
-            <div className="group/lights relative z-10 flex items-center gap-[9px]">
+            {/* Mac's lights: Their symbols show while the pointer is over any of them. For a finger they
+                always do, and stand 44px apart, so that each has an area of that size. */}
+            <div className="group/lights relative z-10 flex items-center gap-[9px] pointer-coarse:gap-[30px]">
               {[
                 { label: t.terminal.close, onClick: close, color: 'bg-[#ff5f57]', icon: X },
                 { label: t.terminal.minimize, onClick: minimize, color: 'bg-[#febc2e]', icon: Minus },
@@ -722,12 +723,12 @@ export function Terminal() {
                   aria-label={label}
                   title={label}
                   className={cn(
-                    'flex size-3.5 items-center justify-center rounded-full ring-1 ring-black/10 outline-none ring-inset focus-visible:ring-2 focus-visible:ring-(color:--term-blue)',
+                    'touch-hit flex size-3.5 items-center justify-center rounded-full ring-1 ring-black/10 outline-none ring-inset focus-visible:ring-2 focus-visible:ring-(color:--term-blue)',
                     color,
                   )}
                 >
                   <Icon
-                    className="size-2 text-black/60 opacity-0 group-focus-within/lights:opacity-100 group-hover/lights:opacity-100"
+                    className="size-2 text-black/60 opacity-0 group-focus-within/lights:opacity-100 group-hover/lights:opacity-100 pointer-coarse:opacity-100"
                     strokeWidth={3}
                     aria-hidden="true"
                   />
@@ -749,7 +750,7 @@ export function Terminal() {
               onClick={toggleScheme}
               aria-label={scheme === 'dark' ? t.terminal.light : t.terminal.dark}
               title={scheme === 'dark' ? t.terminal.light : t.terminal.dark}
-              className="relative ml-auto flex size-8 items-center justify-center text-(color:--term-dim) transition-colors outline-none hover:text-(color:--term-fg) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) sm:size-6"
+              className="touch-hit relative ml-auto flex size-8 items-center justify-center text-(color:--term-dim) transition-colors outline-none hover:text-(color:--term-fg) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) sm:size-6"
             >
               {scheme === 'dark' ? (
                 <Sun className="size-3.5" aria-hidden="true" />
@@ -867,7 +868,7 @@ export function Terminal() {
           type="button"
           onClick={restore}
           data-scheme={ownScheme ?? undefined}
-          className="aven motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 fixed right-4 bottom-4 z-50 flex h-9 items-center gap-2 rounded-full border border-(color:--term-border) bg-(color:--term-bg) pr-4 pl-3 font-mono text-sm text-(color:--term-fg) shadow-lg transition-colors outline-none hover:border-(color:--term-accent) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) max-md:bottom-[calc(84px+env(safe-area-inset-bottom))] print:hidden"
+          className="aven touch-hit motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4 fixed right-4 bottom-4 z-50 flex h-9 items-center gap-2 rounded-full border border-(color:--term-border) bg-(color:--term-bg) pr-4 pl-3 font-mono text-sm text-(color:--term-fg) shadow-lg transition-colors outline-none hover:border-(color:--term-accent) focus-visible:ring-2 focus-visible:ring-(color:--term-blue) max-md:bottom-[calc(84px+env(safe-area-inset-bottom))] print:hidden"
         >
           <SquareTerminal className="size-4 text-(color:--term-accent)" aria-hidden="true" />
           {USER}@{HOST}

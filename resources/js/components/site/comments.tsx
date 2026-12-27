@@ -202,7 +202,10 @@ function CommentItem({
             )}
             <a
               href={`#comment-${comment.id}`}
-              className={cn('text-muted-foreground hover:text-foreground text-xs font-medium tabular-nums', focusRing)}
+              className={cn(
+                'touch-hit text-muted-foreground hover:text-foreground text-xs font-medium tabular-nums',
+                focusRing,
+              )}
             >
               <time dateTime={comment.createdAt}>{formatPostDate(comment.createdAt.slice(0, 10), locale)}</time>
             </a>
