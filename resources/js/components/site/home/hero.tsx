@@ -236,7 +236,7 @@ function Day() {
           </span>
         </div>
 
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-6">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-6 max-sm:gap-x-2 lg:max-xl:gap-3">
           {/* A click swaps the clock to the visitor's own time and back; the hands sweep over. */}
           <button
             type="button"
@@ -249,18 +249,21 @@ function Day() {
               offset={mine ? visitorOffset : offset}
               inverted={mine}
               spin={spinning}
-              className="size-28 shrink-0"
+              className="size-28 shrink-0 lg:max-xl:size-20"
             />
           </button>
 
-          <p className="text-right text-[2rem] leading-none font-medium tracking-[-0.04em] tabular-nums">
+          <p className="text-right text-[2rem] leading-none font-medium tracking-[-0.04em] tabular-nums lg:max-xl:text-2xl/none">
             {shown ? (
               <time dateTime={shown}>
                 <RollingDigits value={formatTime(shown, locale)} />
               </time>
             ) : (
-              // Placeholder until the browser knows the time; keeps the cell from jumping.
-              <span aria-hidden="true">--:--</span>
+              // Placeholder until the browser knows the time, as wide as that; keeps the cell from jumping.
+              <span aria-hidden="true" className="inline-grid">
+                <span className="col-start-1 row-start-1">{locale === 'tr' ? '--.--' : '--:-- PM'}</span>
+                <span className="invisible col-start-1 row-start-1">{locale === 'tr' ? '00.00' : '00:00 PM'}</span>
+              </span>
             )}
           </p>
         </div>
