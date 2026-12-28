@@ -35,7 +35,7 @@ Solo can't see everything. Whoever writes the message still checks that the type
 
 The shared rules decide. Here, "whoever uses the project" is a visitor of the site, or its owner in admin:
 
-- **The project's code** is `app/`, `bootstrap/`, `config/`, `database/`, `public/`, `resources/`, and `routes/`. A commit that changes it is never a `chore`.
+- **The project's code** is `app/`, `bootstrap/`, `config/`, `database/`, `lang/`, `public/`, `resources/`, and `routes/`. A commit that changes it is never a `chore`.
 - **Tools that only check the code** (`phpstan.neon`, `rector.php`, `pint.json`, `solo.config.js`) are `chore`.
 - **Deploy commands and `deploy/`** are `ci`, unless the mistake reached visitors: A login page that returned `502` is `fix`.
 - **Changes taken from the starter kit** are described as this site's own: `fix: keep encoded redirects and falsy db options`.

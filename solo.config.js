@@ -6,12 +6,9 @@ export default defineConfig({
   commitMessage: {
     style: 'strict',
     rules: {
-      // Where this site's code is. `public/` has the icons and the showcase pages that visitors see.
-      'type-fits-files': [
-        2,
-        'always',
-        { app: ['{app,bootstrap,config,database,public,resources,routes}/**', '!public/.htaccess'] },
-      ],
+      // Solo knows the folders of a Laravel app. `public/` is added to them, since it has the icons
+      // and the showcase pages that visitors see.
+      'type-fits-files': [2, 'always', { add: { app: ['public/**', '!public/.htaccess'] } }],
       // The names of this site's own products and of the platforms it links to.
       'names-spelled-by-makers': [
         2,
