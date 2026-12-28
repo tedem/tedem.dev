@@ -61,9 +61,4 @@ export default defineConfig({
   // and has no merges, unfinished commits, unsigned commits, or refused messages.
   protect: { direct: true },
   history: true,
-
-  // Only Claude Code is used here. `npm run prepare` writes CLAUDE.md and its settings on this
-  // computer only; Git leaves them out. Claude can't commit before it has read the rules, and can't
-  // skip the hooks.
-  agents: { use: ['claude'] },
 });
