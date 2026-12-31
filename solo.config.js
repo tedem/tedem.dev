@@ -7,8 +7,9 @@ export default defineConfig({
     style: 'strict',
     rules: {
       // Solo knows the folders of a Laravel app. `public/` is added to them, since it has the icons
-      // and the showcase pages that visitors see.
-      'type-fits-files': [2, 'always', { add: { app: ['public/**', '!public/.htaccess'] } }],
+      // and the showcase pages that visitors see. `.gitattributes` may be `build`, since its
+      // `export-ignore` lines say what is in the source archive.
+      'type-fits-files': [2, 'always', { add: { app: ['public/**', '!public/.htaccess'], build: ['.gitattributes'] } }],
       // The names of this site's own products and of the platforms it links to.
       'names-spelled-by-makers': [
         2,
