@@ -8,7 +8,7 @@ import { Kbd } from '@/ui/kbd';
 import { Button } from '@/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
 import { LEGAL_NAME, mailtoWithSubject, SOCIALS, WORDMARK } from '@/content/profile';
-import { LARAVEL_PARTS, REPOSITORY, sourceUrl, STACK } from '@/content/source';
+import { REPOSITORY, STACK } from '@/content/source';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { useGlidingPill } from '@/hooks/use-gliding-pill';
 import { useMessages, useNavigationPages, useRoutes } from '@/i18n';
@@ -31,13 +31,11 @@ import {
   Sun,
   type LucideIcon,
 } from 'lucide-react';
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 
 /* -------------------------------------------------------------------------- */
 /* Content                                                                    */
 /* -------------------------------------------------------------------------- */
-
-type LaravelPart = (typeof LARAVEL_PARTS)[number];
 
 type ThemeOption = {
   value: Appearance;
@@ -221,36 +219,22 @@ function Preferences() {
   );
 }
 
-/**
- * How the site is made, small: that its code is open, what it's built with, and the parts of
- * Laravel it uses. Picking a part, by tap, click, or keyboard, says what it does here on the line
- * under them, with a link to the file that shows it; pointing at one gives a first look.
- */
+/** How the site is made, small: that its code is open and, across from it, what it's built with. */
 function Source() {
   const t = useMessages();
   const copy = t.footer.source;
-  const [picked, setPicked] = useState<LaravelPart | null>(null);
-  const [pointed, setPointed] = useState<LaravelPart | null>(null);
-  const part = pointed ?? picked;
 
   return (
-    <div className="border-border px-gutter relative isolate grid gap-x-12 gap-y-6 overflow-hidden border-t py-6 text-xs/5 md:px-8 lg:grid-cols-[auto_minmax(0,1fr)]">
-      {/* Laravel's red, faint, from the corner its parts are in. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_120%_at_100%_100%,color-mix(in_oklab,#ff2d20_9%,transparent),transparent)]"
-      />
-
-      {/* On a phone the title and the link have a line each beside the icon, and what the site is
-          built with the whole width under them, so none of the three breaks in the middle. */}
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-3 max-sm:gap-y-3">
+    <div className="border-border text-muted-foreground px-gutter flex flex-col gap-3 border-t py-6 text-xs/5 md:flex-row md:items-center md:justify-between md:px-8">
+      <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="glass text-foreground flex size-10 shrink-0 items-center justify-center rounded-full sm:row-span-2"
+          className="glass text-foreground flex size-10 shrink-0 items-center justify-center rounded-full"
         >
           <GitHub className="size-5" />
         </span>
-        <p className="text-muted-foreground">
+        {/* On a phone the title and the link have a line each, so neither breaks in the middle. */}
+        <p>
           <span className="text-foreground font-medium max-sm:block">{copy.title}</span>{' '}
           <a
             href={REPOSITORY}
@@ -263,76 +247,18 @@ function Source() {
             <ArrowUpRight className="ml-1 inline size-3 align-[-0.1em]" aria-hidden="true" />
           </a>
         </p>
-        <p className="text-muted-foreground max-sm:col-span-full">
-          {STACK.map((name, index) => (
-            <Fragment key={name}>
-              {index > 0 && ' '}
-              <span className="whitespace-nowrap">
-                {name}
-                {index < STACK.length - 1 && ' ·'}
-              </span>
-            </Fragment>
-          ))}
-        </p>
       </div>
-
-      <div className="lg:text-right">
-        {/* Two columns on a phone, in line with the links above, where a phone is wide enough for
-            them. Four and four from lg, so no name is left alone on the last row. On a touch screen the
-            rows stand 44px apart, so the areas under a finger don't overlap. */}
-        <ul
-          role="list"
-          className="flex flex-wrap gap-2 max-sm:grid max-sm:grid-cols-[repeat(auto-fit,minmax(min(100%,7.875rem),1fr))] lg:ml-auto lg:max-w-[32rem] lg:justify-end"
-          aria-label={copy.parts}
-        >
-          {LARAVEL_PARTS.map((item) => (
-            <li key={item.key}>
-              <button
-                type="button"
-                aria-pressed={picked?.key === item.key}
-                onClick={() => setPicked(picked?.key === item.key ? null : item)}
-                onPointerEnter={(event) => event.pointerType === 'mouse' && setPointed(item)}
-                onPointerLeave={() => setPointed(null)}
-                className={cn(
-                  'border-border text-muted-foreground touch-hit chip min-h-8 border font-mono transition-colors hover:border-[#ff2d20]/40 hover:text-[#d3170b] active:border-[#ff2d20]/40 active:text-[#d3170b] aria-pressed:border-[#d3170b] aria-pressed:text-[#d3170b] max-sm:w-full max-sm:justify-center max-sm:px-2 dark:hover:text-[#ff8078] dark:active:text-[#ff8078] dark:aria-pressed:border-[#ff8078] dark:aria-pressed:text-[#ff8078] pointer-coarse:min-h-9',
-                  focusRing,
-                )}
-              >
-                {item.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-        {/* Two lines are kept where the line is short, so nothing moves when a longer text is picked. */}
-        <p className="text-muted-foreground mt-3 max-md:min-h-10 lg:max-xl:min-h-10">
-          <span aria-live="polite">
-            {part ? (
-              <>
-                <span className="text-foreground font-mono">{part.name}</span> {copy.about[part.key]}
-              </>
-            ) : (
-              copy.hint
-            )}
-          </span>
-          {part && part === picked && (
-            <>
-              {' '}
-              <a
-                href={sourceUrl(part.file)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn('link-slide touch-hit text-foreground font-medium whitespace-nowrap', focusRing)}
-              >
-                {copy.code}
-                <span className="sr-only">
-                  : {part.name} {t.common.opensInNewTab}
-                </span>
-                <ArrowUpRight className="ml-1 inline size-3 align-[-0.1em]" aria-hidden="true" />
-              </a>
-            </>
-          )}
-        </p>
-      </div>
+      <p>
+        {STACK.map((name, index) => (
+          <Fragment key={name}>
+            {index > 0 && ' '}
+            <span className="whitespace-nowrap">
+              {name}
+              {index < STACK.length - 1 && ' ·'}
+            </span>
+          </Fragment>
+        ))}
+      </p>
     </div>
   );
 }

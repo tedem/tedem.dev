@@ -57,23 +57,10 @@ const en = {
     cookieSettings: 'Cookie settings',
     feed: 'RSS feed',
     columns: { pages: 'Pages', elsewhere: 'Elsewhere', site: 'Site' },
-    /** How the site is made, from content/source.ts; `about` says what each part does here. */
+    /** How the site is made, from content/source.ts. */
     source: {
       title: 'This site is open source.',
       link: 'See its code on GitHub',
-      parts: 'What it uses from Laravel',
-      hint: 'Pick one to see what it does here.',
-      code: 'See the code',
-      about: {
-        flexible: 'GitHub data is refreshed in the background.',
-        pool: 'Repository images are fetched all at once.',
-        queue: 'Contact messages are ready for a queue, but go out at once here.',
-        limiter: 'Sign-in attempts are limited.',
-        scope: 'Tells published posts from drafts.',
-        fortify: 'The admin can be opened with a passkey.',
-        wayfinder: 'Routes are typed in TypeScript.',
-        pest: 'Every change goes through the tests.',
-      },
     },
   },
 
