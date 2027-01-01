@@ -424,7 +424,8 @@ systemctl is-active tedem-ssr                       # active
 
 The pool starts PHP workers on demand, at most eight, and stops them after 30 idle seconds, so an
 idle site costs next to no memory, and a busy one can't take every PHP process on a shared
-server.
+server. A request that takes longer than 120 seconds is ended, with what it does after the answer, so
+one that hangs doesn't keep its worker. `/var/log/php8.6-fpm.log` says when, but not on which page.
 
 ### 2.6 Certificate
 
@@ -1032,6 +1033,7 @@ on a scratch database now and then: A backup that was never restored isn't known
 | Cloudflare error 521 or 522                   | nginx down, or the firewall closes 443               | `systemctl status nginx`; the VM's HTTPS firewall box                                                |
 | Cloudflare error 526                          | the certificate expired or doesn't cover the name    | `sudo certbot certificates`; renew ([3.4](#34-after-the-switch))                                     |
 | 502 Bad Gateway                               | PHP-FPM pool down, or headers too large              | `systemctl status php8.6-fpm`; `/var/log/nginx/error.log` names the cause                            |
+| 504 Gateway Timeout                           | a request took longer than 60 seconds                | "upstream timed out" in `/var/log/nginx/error.log` names the page                                    |
 | 429 on any page                               | over 10 requests a second from one visitor           | "limiting requests" in `/var/log/nginx/error.log`; `limit_req` in `deploy/nginx.conf`                |
 | A form is closed until the next day           | its limit for the day is used up                     | the log's "A form reached its limit for the day." line names it; [lift it](#lifting-a-limit)         |
 | "Too many attempts" when you ask for a link   | someone used up the 20 links a day for your address  | sign in with your password or a passkey, or lift it as [below](#lifting-a-limit)                     |
