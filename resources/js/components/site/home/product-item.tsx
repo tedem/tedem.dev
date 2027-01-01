@@ -76,13 +76,13 @@ export function ProductItem({
       </span>
       {!inside && <span className="sr-only">{t.common.opensInNewTab}</span>}
 
-      {/* On a phone its parts sit in the row itself: "Coming soon" under the text, the arrow at the end. */}
+      {/* On a phone its parts sit in the row itself: "Coming soon" or "Beta" under the text, the arrow at the end. */}
       <span className="col-span-full flex min-h-12 items-center justify-between gap-3 self-end pt-4 text-xs font-medium max-md:contents">
         <span
           className={cn(
             'max-md:col-start-2 max-md:mt-1.5 max-md:text-xs max-md:@max-3xs:col-span-full',
             'md:flex md:min-w-0 md:flex-wrap md:items-center md:gap-x-3 md:gap-y-1',
-            !soon && 'max-md:hidden',
+            !soon && !project.beta && 'max-md:hidden',
           )}
         >
           <ProductStatus project={project} />

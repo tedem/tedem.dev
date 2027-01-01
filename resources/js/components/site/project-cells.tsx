@@ -64,14 +64,14 @@ function Footer({ children }: { children?: ReactNode }) {
   );
 }
 
-/** "Live" with a small dot, for a product that is up. */
-export function LiveBadge() {
+/** "Live" with a small dot, for a product that is up; "Beta" for one that is open, but not finished. */
+function LiveBadge({ beta }: { beta?: boolean }) {
   const t = useMessages();
 
   return (
     <span className="text-foreground flex items-center gap-1.5">
       <span className="bg-brand size-1.5 rounded-full" aria-hidden="true" />
-      {t.projects.live}
+      {beta ? t.projects.beta : t.projects.live}
     </span>
   );
 }
@@ -88,11 +88,11 @@ function SoonBadge() {
   );
 }
 
-/** Whether a product is out: "Live" or "Coming soon". */
+/** Whether a product is out: "Live", "Beta", or "Coming soon". */
 export function ProductStatus({ project }: { project: FeaturedProject }) {
   const upcoming = useUpcoming();
 
-  return upcoming(project.key) ? <SoonBadge /> : <LiveBadge />;
+  return upcoming(project.key) ? <SoonBadge /> : <LiveBadge beta={project.beta} />;
 }
 
 /** One repository as a cell, a link to it on GitHub. */

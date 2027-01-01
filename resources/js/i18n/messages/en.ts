@@ -247,6 +247,7 @@ const en = {
     openSourceTitle: 'Code I keep in the open.',
     openSourceDetail: 'My public repositories on GitHub: two highlights, then the rest by latest update.',
     live: 'Live',
+    beta: 'Beta',
     soon: 'Coming soon',
     kinds: { website: 'Website', app: 'App', theme: 'Theme', package: 'Package', repository: 'Repository' },
     visit: 'Visit site',

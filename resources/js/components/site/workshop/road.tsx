@@ -102,7 +102,8 @@ function Traveler({ project, small, onPick }: { project: FeaturedProject; small:
 }
 
 export function Road({ stages, onPick }: { stages: Stages; onPick: (project: FeaturedProjectKey) => void }) {
-  const copy = useMessages().workshop.road;
+  const t = useMessages();
+  const copy = t.workshop.road;
   const routes = useRoutes();
 
   return (
@@ -173,17 +174,23 @@ export function Road({ stages, onPick }: { stages: Stages; onPick: (project: Fea
 
                 {last && here.length > 0 && (
                   <ul role="list" className="mt-4 flex flex-wrap gap-2 lg:mx-auto lg:w-40 lg:justify-center">
-                    {here.map(({ key, name, icon }) => (
+                    {here.map(({ key, name, icon, beta }) => (
                       <li key={key}>
                         <Link
                           href={`${routes.projects().url}#${key}`}
                           title={name}
                           className={cn(
-                            'block size-12 rounded-md transition-[scale] duration-300 motion-safe:hover:scale-110',
+                            'relative block size-12 rounded-md transition-[scale] duration-300 motion-safe:hover:scale-110',
                             focusRing,
                           )}
                         >
                           {icon ? <img src={icon} alt={name} className="size-12" /> : name}
+                          {/* Out, but not finished: a tag over the foot of its icon. */}
+                          {beta && (
+                            <span className="bg-surface dark:bg-muted absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full px-1.5 text-xs font-medium shadow-sm ring-1 ring-black/5 dark:ring-white/10">
+                              {t.projects.beta}
+                            </span>
+                          )}
                         </Link>
                       </li>
                     ))}

@@ -62,6 +62,8 @@ export type FeaturedProject = {
    * for when the product is made for more than one.
    */
   editions?: readonly { name: string; url: string; platform?: string }[];
+  /** Open to everyone, but still in beta: It says "Beta" where the others say "Live". */
+  beta?: boolean;
   /** The version now live, shown beside the address. */
   version?: string;
   /**
@@ -105,6 +107,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     url: 'https://usedefter.com',
     host: 'usedefter.com',
     icon: defterIcon,
+    beta: true,
     localized: true,
     rootLocale: 'tr',
   },

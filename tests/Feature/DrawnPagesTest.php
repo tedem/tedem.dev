@@ -250,3 +250,30 @@ test('the workshop has its journal once there is a note, and its form as long as
         ->and($allOut)->toContain('journal-title')->not->toContain('Want to hear when it')
         ->and($quiet)->not->toContain('journal-title')->not->toContain('Want to hear when it');
 });
+
+test('a product in beta says so wherever the others say they are live', function (): void {
+    fakeGitHub();
+    foreach ([Project::Settiny, Project::Defter] as $project) {
+        ProjectStage::query()->updateOrCreate(['project' => $project], ['stage' => Stage::Live]);
+    }
+
+    [$projects, $home, $workshop] = array_column(drawnPages([
+        'projects' => $this->get(route('en.projects')),
+        'home' => $this->get(route('en.home')),
+        'workshop' => $this->get(route('en.workshop')),
+    ]), 'body');
+
+    $part = fn (string $body, string $pattern): string => preg_match($pattern, $body, $match) === 1 ? strip_tags($match[0]) : '';
+
+    expect($part($projects, '/<article id="defter".*?<\/h3>/s'))->toBe('BetaDefter')
+        ->and($part($projects, '/<article id="settiny".*?<\/h3>/s'))->toBe('LiveSettiny')
+        ->and($part($home, '/<a href="https:\/\/usedefter\.com.*?<\/a>/s'))->toContain('Beta')->not->toContain('Live')
+        ->and($part($workshop, '/<a [^>]*#defter".*?<\/a>/s'))->toBe('Beta')
+        ->and($part($workshop, '/<a [^>]*#settiny".*?<\/a>/s'))->toBeEmpty();
+
+    // Until it opens, it's on its way like any other.
+    ProjectStage::query()->where('project', Project::Defter)->update(['stage' => Stage::Build]);
+    $soon = drawnPages(['projects' => $this->get(route('en.projects'))])[0]['body'];
+
+    expect($part($soon, '/<article id="defter".*?<\/h3>/s'))->toBe('Coming soonDefter');
+});
