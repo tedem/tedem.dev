@@ -838,6 +838,7 @@ const en = {
         email: 'Enter a valid email address.',
         project: 'The project you picked no longer has a list. You can pick another one.',
         throttled: 'That was a little fast. Could you try again in a while?',
+        full: 'The list takes no more addresses today. Could you try again tomorrow?',
         unreachable: "The site couldn't be reached. Check your connection and try again.",
         unexpected: "Your address didn't arrive. Try again in a moment.",
       },

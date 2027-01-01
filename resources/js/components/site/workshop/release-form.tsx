@@ -101,9 +101,11 @@ export function ReleaseForm({
     ? copy.errors[trouble]
     : refused.form === 'throttled'
       ? copy.errors.throttled
-      : refused.project
-        ? copy.errors.project
-        : refused.email && copy.errors.email;
+      : refused.form === 'full'
+        ? copy.errors.full
+        : refused.project
+          ? copy.errors.project
+          : refused.email && copy.errors.email;
 
   useEffect(() => {
     if (!note) return;

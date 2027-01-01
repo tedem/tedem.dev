@@ -1052,6 +1052,7 @@ As `deploy` in `/var/www/tedem.dev`:
 
 ```bash
 php artisan cache:forget 'contact|everyone'    # opens the contact form again
+php artisan cache:forget 'releases|everyone'   # opens the form on /workshop again
 php artisan cache:clear                        # lifts every limit
 ```
 

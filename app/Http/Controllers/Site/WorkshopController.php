@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -50,7 +51,11 @@ final class WorkshopController extends Controller
         'day' => [10, 86400],
     ];
 
+    /** To one address, whoever asks for them. */
     private const int EMAILS_A_DAY = 3;
+
+    /** From everyone together: Each may send an email to someone who never asked for it. */
+    private const int TRIES_A_DAY = 100;
 
     public function index(): Response
     {
@@ -80,6 +85,11 @@ final class WorkshopController extends Controller
         ]);
 
         SenderLimit::check('releases', $request, self::LIMITS);
+
+        // Every try counts, also one that sends nothing: The form doesn't tell who is on the list.
+        if (! SenderLimit::everyone('releases', self::TRIES_A_DAY)) {
+            throw ValidationException::withMessages(['form' => 'full']);
+        }
 
         $this->askToConfirm(new ReleaseRequest(
             Project::from($validated['project']),

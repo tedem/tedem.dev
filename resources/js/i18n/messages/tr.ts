@@ -827,6 +827,7 @@ const tr: Messages = {
         email: 'Geçerli bir e-posta adresi yaz.',
         project: 'Seçtiğin proje için artık haber listesi yok. İstersen başka bir proje seç.',
         throttled: 'Biraz hızlı gittin. Bir süre sonra tekrar dener misin?',
+        full: 'Liste bugün daha fazla adres alamıyor. Yarın tekrar dener misin?',
         unreachable: 'Siteye ulaşılamadı. Bağlantını kontrol edip tekrar dene.',
         unexpected: 'Adresin alınamadı. Biraz sonra tekrar dene.',
       },

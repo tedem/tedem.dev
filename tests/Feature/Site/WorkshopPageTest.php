@@ -140,6 +140,19 @@ test('one address gets a few emails a day, whoever asks for them', function (): 
         ->and(leaveAddress('joe@example.com'))->not->toBeNull();
 });
 
+test('the page takes a limited number of addresses a day', function (): void {
+    Mail::fake();
+    $leave = fn (int $sender) => $this->withServerVariables(['REMOTE_ADDR' => "203.0.113.{$sender}"])
+        ->post(route('workshop.store'), ['project' => 'verim', 'email' => "ada{$sender}@example.com"]);
+
+    foreach (range(1, 100) as $sender) {
+        $leave($sender)->assertSessionHasNoErrors();
+    }
+
+    $leave(101)->assertSessionHasErrors(['form' => 'full']);
+    Mail::assertQueuedCount(100);
+});
+
 test('the email that asks to confirm is in the language of the page', function (): void {
     $turkish = new ConfirmReleaseRequest('Verim', 'tr', 'https://tedem.dev/workshop/confirm/x');
     $english = new ConfirmReleaseRequest('Verim', 'en', 'https://tedem.dev/en/workshop/confirm/x');
