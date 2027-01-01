@@ -73,7 +73,7 @@ final class RenderErrorPage
         }
     }
 
-    /** Back to a form that was sent too often, with the seconds left beside its field. */
+    /** Back to a form that was sent too often, with the time left beside its field. */
     private function backToForm(Response $response, Request $request): ?Response
     {
         $fields = self::LIMITED_FORMS[(string) $request->route()?->getName()] ?? null;
@@ -86,8 +86,20 @@ final class RenderErrorPage
 
         return back()->withErrors(array_fill_keys(
             $fields,
-            "Too many attempts. Please try again in {$seconds} ".Str::plural('second', $seconds).'.',
+            'Too many attempts. Please try again in '.$this->wait($seconds).'.',
         ));
+    }
+
+    /** In the unit that fits, rounded up: The limits of a day can take hours. */
+    private function wait(int $seconds): string
+    {
+        [$length, $unit] = match (true) {
+            $seconds <= 90 => [$seconds, 'second'],
+            $seconds <= 90 * 60 => [(int) ceil($seconds / 60), 'minute'],
+            default => [(int) ceil($seconds / 3600), 'hour'],
+        };
+
+        return $length.' '.Str::plural($unit, $length);
     }
 
     private function page(Response $response, Request $request): Response

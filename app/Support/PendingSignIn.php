@@ -22,6 +22,14 @@ final class PendingSignIn
         $session->put(self::PASSWORD, self::mark($user));
     }
 
+    /** Which password it began with, for a limit that starts anew with a new one. */
+    public static function password(Session $session): string
+    {
+        $mark = $session->get(self::PASSWORD);
+
+        return is_string($mark) ? $mark : '';
+    }
+
     /** Ends it, so that the password is asked for again, when it began with another one. */
     public static function endIfOutdated(Session $session): void
     {

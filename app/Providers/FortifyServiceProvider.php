@@ -10,6 +10,7 @@ use App\Http\Responses\LogoutResponse;
 use App\Http\Responses\PasswordResetLinkAnswer;
 use App\Support\ClientNetwork;
 use App\Support\LoginAttempts;
+use App\Support\PendingSignIn;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -103,7 +104,14 @@ final class FortifyServiceProvider extends ServiceProvider
      */
     private function configureRateLimiting(): void
     {
-        RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by($request->session()->get('login.id')));
+        // By account. The limit of a day is what keeps someone who knows the password from guessing
+        // a code: Five a minute alone would get them there within weeks. It counts for one password,
+        // so a new one lets the owner in at once, whoever used up the tries of the old one.
+        RateLimiter::for('two-factor', function (Request $request): array {
+            $account = $request->session()->get('login.id');
+
+            return [Limit::perMinute(5)->by('minute|'.$account), Limit::perDay(50)->by('day|'.$account.'|'.PendingSignIn::password($request->session()))];
+        });
 
         RateLimiter::for('login', function (Request $request) {
             // Anything but a text is refused later, by the form's validation.
