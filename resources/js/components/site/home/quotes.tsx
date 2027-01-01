@@ -6,11 +6,11 @@ import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 /*
- * Quotes in a wide card of their own, a pause between how the owner works and the way to write
- * to them: a small label, where it was said across from it, the words at the foot. One at a
- * time (`hero.quotes` in i18n/messages). The bar of the line on show fills up, and the next one comes when it's
- * full; the bar is the clock, so it waits while the pointer or the keyboard focus is here, and
- * while the tab is in the background. Those who prefer less motion change the lines by hand.
+ * Quotes in a wide card over the day's three (day.tsx) and built like them: a small label,
+ * where it was said across from it, the words at the foot. One at a time (`hero.quotes` in
+ * i18n/messages). The bar of the line on show fills up, and the next one comes when it's full;
+ * the bar is the clock, so it waits while the pointer or the keyboard focus is here, and while
+ * the tab is in the background. Those who prefer less motion change the lines by hand.
  */
 
 const focusRing =

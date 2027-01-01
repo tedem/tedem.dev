@@ -1,5 +1,5 @@
 import Metadata from '@/components/site/metadata';
-import Container, { PAGE_BOTTOM, SECTION_TOP, SIDEBAR_GRID } from '@/components/site/container';
+import { PAGE_BOTTOM, SECTION_TOP, SIDEBAR_GRID } from '@/components/site/container';
 import SideNav from '@/components/site/side-nav';
 import { LEGAL_NAME } from '@/content/profile';
 import { cn } from '@/lib/utils';
@@ -9,7 +9,6 @@ import About from '@/components/site/home/about';
 import Posts from '@/components/site/home/posts';
 import Projects from '@/components/site/home/projects';
 import Approach from '@/components/site/home/approach';
-import { Quotes } from '@/components/site/home/quotes';
 import Contact from '@/components/site/home/contact';
 import type { GitHubRepository, PostSummary } from '@/types';
 
@@ -55,10 +54,6 @@ export default function HomePage({
           <About />
           <Posts latest={latestPosts} />
           <Approach />
-          {/* As far from the sections around it as they are from each other. */}
-          <Container className={SECTION_TOP}>
-            <Quotes />
-          </Container>
           <Contact />
         </div>
       </div>

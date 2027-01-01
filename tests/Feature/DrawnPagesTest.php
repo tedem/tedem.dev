@@ -200,17 +200,17 @@ test('the products come right after the opening of the home page, and its menu f
     preg_match_all('/<a href="#([a-z]+)"[^>]*rounded-xl/', $body, $menu);
 
     expect($sections[1])->toBe(['hero', ...$order])
-        ->and($menu[1])->toBe($order)
-        ->and(mb_strpos($body, 'aria-label="Quotes"'))->toBeGreaterThan(mb_strpos($body, 'id="approach"'))->toBeLessThan(mb_strpos($body, 'id="contact"'));
+        ->and($menu[1])->toBe($order);
 });
 
-test('the home page shows the clock, the status, and the working hours right before the products', function (): void {
+test('the home page shows the quotes, the clock, the status, and the working hours right before the products', function (): void {
     fakeGitHub();
     $body = drawnPages(['home' => $this->get(route('en.home'))])[0]['body'];
 
     preg_match_all('/<section aria-labelledby="day-([a-z]+)-title"|<section id="(projects)"/', $body, $sections, PREG_SET_ORDER);
 
     expect(array_map(array_last(...), $sections))->toBe(['time', 'status', 'hours', 'projects'])
+        ->and(mb_strpos($body, 'aria-label="Quotes"'))->toBeGreaterThan(mb_strpos($body, 'id="hero"'))->toBeLessThan(mb_strpos($body, 'aria-labelledby="day-time-title"'))
         ->and($body)->toContain('Time in Istanbul', 'aria-label="Show my own time"', 'I usually work 9:00 AM to 6:00 PM Istanbul time');
 });
 
