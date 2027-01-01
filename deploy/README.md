@@ -372,14 +372,13 @@ nano .env
 
 Fill in:
 
-| Variable               | Value                                                                                                          |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `APP_URL`              | `https://tedem.dev` (already in the file)                                                                      |
-| `DB_PASSWORD`          | from [2.1](#21-database)                                                                                       |
-| `GITHUB_TOKEN`         | optional: adds the contribution calendar to the projects page and raises GitHub's rate limit ([Token](#token)) |
-| `REGISTRATION_ENABLED` | leave `false`: Accounts come from `admin:create` ([2.4](#24-install))                                          |
-| `MAIL_PASSWORD`        | a Resend API key; the contact form needs it ([Contact form and WhatsApp](#contact-form-and-whatsapp))          |
-| `CONTACT_WHATSAPP`     | optional: the WhatsApp number, digits only (`905xxxxxxxxx`); empty hides the button                            |
+| Variable           | Value                                                                                                          |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `APP_URL`          | `https://tedem.dev` (already in the file)                                                                      |
+| `DB_PASSWORD`      | from [2.1](#21-database)                                                                                       |
+| `GITHUB_TOKEN`     | optional: adds the contribution calendar to the projects page and raises GitHub's rate limit ([Token](#token)) |
+| `MAIL_PASSWORD`    | a Resend API key; the contact form needs it ([Contact form and WhatsApp](#contact-form-and-whatsapp))          |
+| `CONTACT_WHATSAPP` | optional: the WhatsApp number, digits only (`905xxxxxxxxx`); empty hides the button                            |
 
 Leave `APP_KEY` empty: `deploy:install` generates it. Then install the PHP dependencies once,
 since Artisan needs `vendor/` to start:
@@ -405,8 +404,8 @@ Copy `APP_KEY` from `.env` to your password manager now. It encrypts the session
 admins' two-factor secrets in the database: A backup restored under another key loses them.
 
 `admin:create` makes an admin whose email address counts as verified, so it works before
-mail is set up. Sign-up stays closed; `php artisan admin:grant you@example.com` gives an existing
-account admin rights (`--revoke` takes them away).
+mail is set up. The site has no sign-up; `php artisan admin:grant you@example.com` gives an
+existing account admin rights (`--revoke` takes them away).
 
 ### 2.5 PHP-FPM and SSR
 

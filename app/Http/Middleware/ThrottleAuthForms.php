@@ -10,15 +10,14 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Rate limits the Fortify forms that Fortify itself leaves open: registration, password
- * reset links, the new password after one, and the password asked for again before security
- * settings. Fortify registers its own routes, so this runs on all of them (config/fortify.php
+ * Rate limits the Fortify forms that Fortify itself leaves open: password reset links,
+ * the new password after one, and the password asked for again before security settings.
+ * Fortify registers its own routes, so this runs on all of them (config/fortify.php
  * `middleware`) and throttles only these, with the limiters defined in FortifyServiceProvider.
  */
 final readonly class ThrottleAuthForms
 {
     private const array LIMITERS = [
-        'register.store' => 'register',
         'password.email' => 'password-reset',
         'password.update' => 'new-password',
         'password.confirm.store' => 'password-confirmation',

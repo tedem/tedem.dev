@@ -153,7 +153,6 @@ test('every page can be drawn, with and without content', function (): void {
         'post' => $this->get($post->url()),
         'post in English' => $this->get($english->url()),
         'login' => $this->get(route('login')),
-        'register' => $this->get(route('register')),
         'forgot-password' => $this->get(route('password.request')),
         'reset-password' => $this->get(route('password.reset', ['token' => 'token', 'email' => 'ada@example.com'])),
         'two-factor-challenge' => $this->withSession(['login.id' => User::factory()->withTwoFactor()->create()->id])->get(route('two-factor.login')),

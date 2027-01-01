@@ -47,8 +47,8 @@ final class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     use TwoFactorAuthenticatable;
 
     /**
-     * New accounts never manage posts until granted (`php artisan admin:grant`), even before
-     * the model is reloaded with the database default.
+     * A new account manages nothing until it's made an admin, which `php artisan admin:create`
+     * does, even before the model is reloaded with the database default.
      *
      * @var array<string, mixed>
      */

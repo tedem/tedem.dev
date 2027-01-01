@@ -209,7 +209,7 @@ function Actions() {
     <>
       <LanguageMenu />
 
-      {/* Only the owner has an account (registration is off), so visitors get no login
+      {/* Only the owner has an account (there's no sign-up), so visitors get no login
           button; signed in, the owner gets a way back to the admin. Below xl it's an icon,
           like the language beside it, which leaves room for the wordmark and the name of a
           post's section. */}

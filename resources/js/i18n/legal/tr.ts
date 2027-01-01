@@ -103,7 +103,7 @@ const tr: LegalDocuments = {
                   "Cloudflare tüm kayıtları 7 gün, sonra yaklaşık %10'luk bir örneklemi tutar; istatistikler en fazla 6 ay geriye gider.",
                 ],
                 [
-                  'Hesap verileri, yalnızca kayıt olursan: ad, e-posta, parola (özetlenmiş olarak), iki adımlı doğrulama ve geçiş anahtarı verileri; parolanı sıfırlamak istersen bunun kaydı da',
+                  'Hesap verileri, yalnızca hesabın varsa: ad, e-posta, parola (özetlenmiş olarak), iki adımlı doğrulama ve geçiş anahtarı verileri; parolanı sıfırlamak istersen bunun kaydı da',
                   'Yönetim paneline giriş',
                   'Sözleşmenin kurulması ve ifası (KVKK md. 5/2-c, GDPR md. 6(1)(b))',
                   'Hesap silinene kadar; sıfırlama kaydı 1 saat geçerlidir ve ardından 1 gün içinde silinir',
@@ -111,7 +111,7 @@ const tr: LegalDocuments = {
               ],
             },
           },
-          'Veriler elektronik ortamda toplanır: Bir kısmını formlarda, e-postayla ya da kayıt olurken sen verirsin; gerisi siteyi kullanırken sunucu kayıtları, çerezler ve yukarıdaki sayımlar yoluyla otomatik olarak oluşur.',
+          'Veriler elektronik ortamda toplanır: Bir kısmını formlarda ya da e-postayla sen verirsin; gerisi siteyi kullanırken sunucu kayıtları, çerezler ve yukarıdaki sayımlar yoluyla otomatik olarak oluşur.',
           'Sunucunun yedekleri en fazla 14 gün saklanır. Siteden silinen veriler o zamana kadar yedeklerde kalabilir; yedekler yalnızca bir arızadan sonra siteyi geri getirmek için kullanılır.',
           'Kişisel veriler otomatik karar verme ya da profilleme için kullanılmaz.',
           'Onaylanan bir yorum ve verdiğin ad, yazının sayfasında herkese açık olur; o zamana kadar yorumu yalnızca ben görürüm, onaylamadıklarımı silerim.',
@@ -205,7 +205,7 @@ const tr: LegalDocuments = {
         id: 'security',
         title: 'Güvenlik',
         blocks: [
-          'Site yalnızca HTTPS üzerinden sunulur. Parolalar özetlenerek saklanır, oturumlar şifrelenir, giriş ve kayıt denemeleri sınırlandırılır; hesaplarda iki adımlı doğrulama ve geçiş anahtarı kullanılabilir. Hiçbir sistem kusursuz değildir; bir sorun bulursan lütfen {email} adresine bildir.',
+          'Site yalnızca HTTPS üzerinden sunulur. Parolalar özetlenerek saklanır, oturumlar şifrelenir, giriş denemeleri sınırlandırılır; hesaplarda iki adımlı doğrulama ve geçiş anahtarı kullanılabilir. Hiçbir sistem kusursuz değildir; bir sorun bulursan lütfen {email} adresine bildir.',
         ],
       },
       {
@@ -232,7 +232,7 @@ const tr: LegalDocuments = {
         id: 'children',
         title: 'Çocuklar',
         blocks: [
-          'Site çocuklara yönelik değildir ve hesaplar 18 yaşından küçükler için tasarlanmamıştır. Bir çocuğun kişisel veri gönderdiğini düşünüyorsan {email} adresine yaz; veriler silinir.',
+          'Site çocuklara yönelik değildir. Bir çocuğun kişisel veri gönderdiğini düşünüyorsan {email} adresine yaz; veriler silinir.',
         ],
       },
       {
@@ -253,7 +253,7 @@ const tr: LegalDocuments = {
   terms: {
     title: LEGAL_TITLES.tr.terms,
     description: "tedem.dev'i kullanma kuralları: içerik sahipliği, kabul edilebilir kullanım, hesaplar ve sorumluluk.",
-    updated: '2026-12-24',
+    updated: '2027-01-01',
     summary: [
       'Siteyi okumak ücretsiz; lütfen adil kullan.',
       'Yazılar ve tasarım bana ait; alıntı yaparken bağlantı ver.',
@@ -293,7 +293,6 @@ const tr: LegalDocuments = {
             list: [
               'izinsiz olarak siteye sızmaya, işleyişini bozmaya ya da güvenliğini test etmeye çalışmak (güvenlik bildirimlerini {email} adresine memnuniyetle beklerim);',
               'sunucuyu yoran otomatik istekler göndermek ya da istek sınırlarını aşmaya çalışmak;',
-              'toplu ya da otomatik yollarla hesap oluşturmak;',
               'içeriği insanları yanıltmak ya da kendini {owner} gibi göstermek için kullanmak.',
             ],
           },
@@ -304,7 +303,7 @@ const tr: LegalDocuments = {
         id: 'accounts',
         title: 'Hesaplar',
         blocks: [
-          'Yönetim paneli siteyi yönetmek için vardır; hesap oluşturmak içerik yayımlama hakkı vermez. Giriş bilgilerini güvende tutmak senin sorumluluğundadır. Bu koşullara uymayan ya da kullanılmayan hesaplar bildirim yapılmadan askıya alınabilir veya silinebilir.',
+          'Yönetim paneli siteyi yönetmek için vardır; sitede üyelik yoktur. Hesabın varsa giriş bilgilerini güvende tutmak senin sorumluluğundadır. Bu koşullara uymayan ya da kullanılmayan hesaplar bildirim yapılmadan askıya alınabilir veya silinebilir.',
         ],
       },
       {

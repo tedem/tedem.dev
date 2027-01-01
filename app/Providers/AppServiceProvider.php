@@ -43,7 +43,7 @@ final class AppServiceProvider extends ServiceProvider
         RateLimiter::for('whatsapp', fn (Request $request): Limit => Limit::perMinute(10)->by(ClientNetwork::of($request)));
         RateLimiter::for('reads', fn (Request $request): Limit => Limit::perMinute(30)->by(ClientNetwork::of($request)));
 
-        // Only admins write and publish posts; registration can be open, so this isn't every user.
+        // Only admins write and publish posts; an account can lose that right (`admin:grant --revoke`).
         Gate::define('manage-posts', fn (User $user): bool => $user->is_admin);
     }
 

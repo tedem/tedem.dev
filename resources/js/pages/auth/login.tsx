@@ -16,11 +16,9 @@ import PasskeyVerify from '@/components/auth/passkey-verify';
 type Props = {
   status?: string;
   canResetPassword: boolean;
-  /** Set only while sign-up is open (REGISTRATION_ENABLED). */
-  registerUrl: string | null;
 };
 
-export default function Login({ status, canResetPassword, registerUrl }: Props) {
+export default function Login({ status, canResetPassword }: Props) {
   // The passkey is no part of the form, but goes by the same box.
   const [remember, setRemember] = useState(false);
 
@@ -85,12 +83,6 @@ export default function Login({ status, canResetPassword, registerUrl }: Props) 
                 Log in
               </Button>
             </div>
-
-            {registerUrl && (
-              <div className="text-muted-foreground text-center text-sm">
-                Don't have an account? <TextLink href={registerUrl}>Sign up</TextLink>
-              </div>
-            )}
           </>
         )}
       </Form>

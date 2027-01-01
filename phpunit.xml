@@ -35,7 +35,6 @@
         <env name="MAIL_FROM_ADDRESS" value="hello@example.com"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
-        <env name="REGISTRATION_ENABLED" value="true"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="SESSION_LIFETIME" value="120"/>
     </php>

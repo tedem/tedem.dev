@@ -24,8 +24,8 @@ use Illuminate\Support\Facades\Route;
 
 /*
 | The admin area: Everything behind a login lives under /admin, with route names
-| prefixed `admin.`. Fortify's own routes (login, registration, password reset,
-| two-factor, passkeys) use the same /admin prefix through config/fortify.php.
+| prefixed `admin.`. Fortify's own routes (login, password reset, two-factor,
+| passkeys) use the same /admin prefix through config/fortify.php.
 */
 
 Route::prefix('admin')->name('admin.')->group(function (): void {

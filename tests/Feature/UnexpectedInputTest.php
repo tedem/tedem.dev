@@ -24,7 +24,6 @@ test('a list where a text belongs is refused', function (string $route, array $f
     ['login.store', ['email']],
     ['password.email', ['email']],
     ['password.update', ['email', 'password', 'password_confirmation', 'token']],
-    ['register.store', ['name', 'email', 'password']],
     ['two-factor.login.store', ['code', 'recovery_code']],
     ['passkey.login', ['credential', 'credential.id']],
     ['contact.store', ['name', 'email', 'topic', 'source', 'message', 'hp_field']],

@@ -5,40 +5,10 @@ declare(strict_types=1);
 use App\Models\User;
 
 /*
- * Registration, password reset links, and new passwords are rate limited per IP, asking for the
- * password again by account (ThrottleAuthForms and the
- * limiters in FortifyServiceProvider). The requests carry invalid input: Validation fails
- * after the throttle has counted them, so no users or mails are created.
+ * Password reset links and new passwords are rate limited per IP, asking for the password again
+ * by account (ThrottleAuthForms and the limiters in FortifyServiceProvider). The requests carry
+ * invalid input or unknown addresses, so nothing changes and no mails are sent.
  */
-
-test('registration allows five attempts a minute per IP', function (): void {
-    foreach (range(1, 5) as $attempt) {
-        $this->post(route('register.store'))->assertRedirect();
-    }
-
-    $this->post(route('register.store'))->assertTooManyRequests();
-
-    // Another IP has its own budget.
-    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
-        ->post(route('register.store'))
-        ->assertRedirect();
-});
-
-test('registration allows 20 attempts an hour per IP', function (): void {
-    foreach (range(1, 4) as $minute) {
-        foreach (range(1, 5) as $attempt) {
-            $this->post(route('register.store'))->assertRedirect();
-        }
-
-        $this->travel(1)->minutes();
-    }
-
-    $this->post(route('register.store'))->assertTooManyRequests();
-
-    $this->travel(1)->hours();
-
-    $this->post(route('register.store'))->assertRedirect();
-});
 
 test('password reset links allow five requests a minute per IP', function (): void {
     foreach (range(1, 5) as $attempt) {
@@ -47,6 +17,12 @@ test('password reset links allow five requests a minute per IP', function (): vo
 
     $this->post(route('password.email'), ['email' => 'nobody6@example.com'])->assertTooManyRequests();
 
+    // Another IP has its own budget.
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+        ->post(route('password.email'), ['email' => 'nobody6@example.com'])
+        ->assertRedirect();
+    $this->withServerVariables([]);
+
     $this->travel(1)->minutes();
 
     $this->post(route('password.email'), ['email' => 'nobody7@example.com'])->assertRedirect();
@@ -54,7 +30,7 @@ test('password reset links allow five requests a minute per IP', function (): vo
 
 test("other auth forms aren't throttled by it", function (): void {
     foreach (range(1, 8) as $attempt) {
-        $this->get(route('register'))->assertOk();
+        $this->get(route('password.request'))->assertOk();
     }
 });
 

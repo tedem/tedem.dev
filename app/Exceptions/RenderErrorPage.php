@@ -36,7 +36,6 @@ final class RenderErrorPage
     private const array LIMITED_FORMS = [
         'login.store' => ['email'],
         'two-factor.login.store' => ['code', 'recovery_code'],
-        'register.store' => ['email'],
         'password.email' => ['email'],
         'password.update' => ['email'],
         'password.confirm.store' => ['password'],

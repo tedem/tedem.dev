@@ -9,15 +9,14 @@ use App\Concerns\ProfileValidationRules;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Laravel\Fortify\Contracts\CreatesNewUsers;
 
-final class CreateNewUser implements CreatesNewUsers
+final class CreateNewUser
 {
     use PasswordValidationRules;
     use ProfileValidationRules;
 
     /**
-     * Validate and create a newly registered user.
+     * Validate and create a user, for `php artisan admin:create`.
      *
      * @param  array<string, string>  $input
      */

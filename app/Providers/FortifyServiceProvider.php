@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Responses\FailedPasswordReset;
 use App\Http\Responses\LogoutResponse;
@@ -61,7 +60,6 @@ final class FortifyServiceProvider extends ServiceProvider
     private function configureActions(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
-        Fortify::createUsersUsing(CreateNewUser::class);
     }
 
     /**
@@ -75,9 +73,6 @@ final class FortifyServiceProvider extends ServiceProvider
 
             return Inertia::render('auth/login', [
                 'canResetPassword' => Features::enabled(Features::resetPasswords()),
-                // A URL rather than a Wayfinder import: With sign-up closed, the route doesn't
-                // exist, so Wayfinder generates no helper for it, and the import would break the build.
-                'registerUrl' => Features::enabled(Features::registration()) ? route('register') : null,
                 'status' => $request->session()->get('status'),
             ]);
         });
@@ -94,12 +89,6 @@ final class FortifyServiceProvider extends ServiceProvider
 
         Fortify::verifyEmailView(fn (Request $request) => Inertia::render('auth/verify-email', [
             'status' => $request->session()->get('status'),
-        ]));
-
-        Fortify::registerView(fn () => Inertia::render('auth/register', [
-            // Not a Wayfinder import, for the same reason as registerUrl on the login page.
-            'action' => route('register.store'),
-            'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ]));
 
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));
@@ -123,13 +112,6 @@ final class FortifyServiceProvider extends ServiceProvider
 
             return Limit::perMinute(5)->by($throttleKey);
         });
-
-        // When registration is open, bots are slowed per IP: a burst limit and an hourly cap.
-        // The keys differ because limits that share a key share one counter.
-        RateLimiter::for('register', fn (Request $request): array => [
-            Limit::perMinute(5)->by('minute|'.ClientNetwork::of($request)),
-            Limit::perHour(20)->by('hour|'.ClientNetwork::of($request)),
-        ]);
 
         // The password broker already waits between links for one address; this caps how
         // many addresses one IP can try.

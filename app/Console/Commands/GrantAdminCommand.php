@@ -11,11 +11,13 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
 /**
+ * For an account that exists already: `admin:create` makes its accounts admins itself, so this
+ * takes the rights away and gives them back, or gives them to one that never had them.
  * Granting also marks the email address as verified: Whoever can run this on the server
  * vouches for the account, and verification mail may not be set up yet (it isn't when
  * MAIL_MAILER=log, and LOG_LEVEL=warning keeps the link out of the log too).
  */
-#[Description('Let a user manage the site in the admin, or take that away with --revoke')]
+#[Description('Let an existing account manage the site, or take that away with --revoke')]
 #[Signature('admin:grant
         {email : Email address of the account}
         {--revoke : Remove admin rights instead}')]

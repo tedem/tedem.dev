@@ -83,15 +83,16 @@ composer dev
 
 ### Admin account
 
-Sign-up is closed by default. Create an account from the command line, then sign in at `/admin/login`:
+The site has no sign-up. Create an account from the command line, then sign in at `/admin/login`:
 
 ```bash
 php artisan admin:create
 ```
 
-To open sign-up at `/admin/register`, set `REGISTRATION_ENABLED=true` in `.env`. This command then makes a registered account an admin:
+The account is an admin from the start. To take its rights away, or to give them to an account that doesn't have them, use these:
 
 ```bash
+php artisan admin:grant you@example.com --revoke
 php artisan admin:grant you@example.com
 ```
 
@@ -99,13 +100,12 @@ php artisan admin:grant you@example.com
 
 The site runs with the values of `.env.example`. These are the ones of its own:
 
-| Variable               | What it does                                                                                                           |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `REGISTRATION_ENABLED` | Opens sign-up at `/admin/register`; `false` by default                                                                 |
-| `GITHUB_USERNAME`      | The account whose public repositories the projects page lists                                                          |
-| `GITHUB_TOKEN`         | Optional: raises GitHub's rate limit and adds the contribution calendar ([more](deploy/README.md#github-repositories)) |
-| `CONTACT_RECIPIENT`    | Where messages of the contact form go; `MAIL_FROM_ADDRESS` when empty                                                  |
-| `CONTACT_WHATSAPP`     | The number behind the WhatsApp button, digits only with the country code; no button when empty                         |
+| Variable            | What it does                                                                                                           |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `GITHUB_USERNAME`   | The account whose public repositories the projects page lists                                                          |
+| `GITHUB_TOKEN`      | Optional: raises GitHub's rate limit and adds the contribution calendar ([more](deploy/README.md#github-repositories)) |
+| `CONTACT_RECIPIENT` | Where messages of the contact form go; `MAIL_FROM_ADDRESS` when empty                                                  |
+| `CONTACT_WHATSAPP`  | The number behind the WhatsApp button, digits only with the country code; no button when empty                         |
 
 Emails are written to the log by default (`MAIL_MAILER=log`). The values for the server are in [deploy/README.md](deploy/README.md).
 

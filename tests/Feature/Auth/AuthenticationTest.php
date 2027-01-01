@@ -12,6 +12,18 @@ test('login screen can be rendered', function (): void {
     $response->assertOk();
 });
 
+test('there is no sign-up', function (): void {
+    $this->get('/admin/register')->assertNotFound();
+    $this->post('/admin/register', [
+        'name' => 'Ada',
+        'email' => 'ada@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ])->assertNotFound();
+
+    expect(User::query()->exists())->toBeFalse();
+});
+
 test('users can authenticate using the login screen', function (): void {
     $user = User::factory()->create();
 

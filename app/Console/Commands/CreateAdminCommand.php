@@ -14,7 +14,7 @@ use function Laravel\Prompts\password;
 use function Laravel\Prompts\text;
 
 /**
- * Accounts are created here, as sign-up is closed by default. The new account is an
+ * Accounts are created here, as the site has no sign-up. The new account is an
  * admin with a verified email address, since whoever runs this on the server vouches for
  * it. The password is always asked for, so it never lands in the shell history.
  */

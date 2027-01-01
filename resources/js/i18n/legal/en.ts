@@ -104,7 +104,7 @@ const en = {
                   'Cloudflare keeps full records for seven days, then a sample of about 10%; statistics go back at most six months.',
                 ],
                 [
-                  'Account data, only if you register: name, email, password (stored hashed), and two-factor and passkey data; if you ask to reset your password, also a record of that',
+                  'Account data, only if you have an account: name, email, password (stored hashed), and two-factor and passkey data; if you ask to reset your password, also a record of that',
                   'Signing in to the admin area',
                   'Performance of a contract (KVKK art. 5/2-c, GDPR art. 6(1)(b))',
                   'Until the account is deleted; the record of a reset is valid for one hour and is deleted within a day after that',
@@ -112,7 +112,7 @@ const en = {
               ],
             },
           },
-          'The data is collected electronically: Part of it you give yourself, in the forms, by email, or when you register; the rest comes about automatically when you use the site, through server logs, cookies, and the counts above.',
+          'The data is collected electronically: Part of it you give yourself, in the forms or by email; the rest comes about automatically when you use the site, through server logs, cookies, and the counts above.',
           'Backups of the server are kept for at most 14 days. What is deleted from the site can stay in them until then; they are used only to bring the site back after a failure.',
           "Personal data isn't used for automated decisions or profiling.",
           "Once approved, a comment and the name you gave are public on the post's page; until then only I see it, and I delete the ones I don't approve.",
@@ -216,7 +216,7 @@ const en = {
         id: 'security',
         title: 'Security',
         blocks: [
-          'The site is served only over HTTPS. Passwords are stored hashed, sessions are encrypted, sign-in and registration are rate limited, and accounts can use two-factor authentication and passkeys. No system is perfectly secure; if you find a problem, please report it to {email}.',
+          'The site is served only over HTTPS. Passwords are stored hashed, sessions are encrypted, sign-in is rate limited, and accounts can use two-factor authentication and passkeys. No system is perfectly secure; if you find a problem, please report it to {email}.',
         ],
       },
       {
@@ -243,7 +243,7 @@ const en = {
         id: 'children',
         title: 'Children',
         blocks: [
-          "The site isn't aimed at children, and accounts aren't meant for anyone under 18. If you believe a child has sent personal data, write to {email}, and it will be deleted.",
+          "The site isn't aimed at children. If you believe a child has sent personal data, write to {email}, and it will be deleted.",
         ],
       },
       {
@@ -264,7 +264,7 @@ const en = {
   terms: {
     title: LEGAL_TITLES.en.terms,
     description: 'The rules for using tedem.dev: content ownership, acceptable use, accounts, and liability.',
-    updated: '2026-12-24',
+    updated: '2027-01-01',
     summary: [
       'The site is free to read; please use it fairly.',
       'Posts and design are mine; quote them with a link back.',
@@ -304,7 +304,6 @@ const en = {
             list: [
               'try to break into it, disrupt it, or test its security without permission (security reports are welcome at {email})',
               'send automated requests that burden the server, or get around its rate limits',
-              'create accounts in bulk or by automated means',
               'use the content to mislead people or to pretend to be {owner}',
             ],
           },
@@ -315,7 +314,7 @@ const en = {
         id: 'accounts',
         title: 'Accounts',
         blocks: [
-          "The admin area exists to run the site. Creating an account gives no right to publish content. You are responsible for keeping your sign-in details safe. Accounts that break these terms, or that aren't used, may be suspended or deleted without notice.",
+          "The admin area exists to run the site, and there is no sign-up. If you have an account, you are responsible for keeping your sign-in details safe. Accounts that break these terms, or that aren't used, may be suspended or deleted without notice.",
         ],
       },
       {
