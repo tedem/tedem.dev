@@ -9,7 +9,9 @@ use App\Mail\ConfirmReleaseRequest;
 use App\Models\ProjectStage;
 use App\Models\ReleaseSubscriber;
 use App\Models\WorkshopNote;
+use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -153,6 +155,18 @@ test('the page takes a limited number of addresses a day', function (): void {
 
     $leave(101)->assertSessionHasErrors(['form' => 'full']);
     Mail::assertQueuedCount(100);
+});
+
+test('whether an address is on the list is looked up only once the answer is out', function (): void {
+    Mail::fake();
+    ReleaseSubscriber::factory()->create(['email' => 'ada@example.com']);
+
+    // What is left for after the answer never runs here.
+    $this->swap(DeferredCallbackCollection::class, Mockery::mock(DeferredCallbackCollection::class)->shouldIgnoreMissing());
+    DB::enableQueryLog();
+    $this->post(route('workshop.store'), ['project' => 'verim', 'email' => 'ada@example.com'])->assertSessionHasNoErrors();
+
+    expect(implode(' ', array_column(DB::getQueryLog(), 'query')))->not->toContain('release_subscribers');
 });
 
 test('the email that asks to confirm is in the language of the page', function (): void {

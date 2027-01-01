@@ -102,17 +102,18 @@ final class WorkshopController extends Controller
 
     /**
      * Anyone can type anyone's address, so only its owner puts it on the list, with the link in
-     * this email. Sent once the answer is out: The time it takes would tell who is on the list.
+     * this email. All of it runs once the answer is out: The time it takes would tell who is on
+     * the list.
      */
     private function askToConfirm(ReleaseRequest $release): void
     {
-        $listed = ReleaseSubscriber::query()->where(['project' => $release->project, 'email' => $release->email])->exists();
+        defer(function () use ($release): void {
+            $listed = ReleaseSubscriber::query()->where(['project' => $release->project, 'email' => $release->email])->exists();
 
-        if ($listed || ! SenderLimit::take($this->mailbox($release->email), self::EMAILS_A_DAY, 86400)) {
-            return;
-        }
-
-        defer(fn () => Mail::to($release->email)->send(ConfirmReleaseRequest::for($release)));
+            if (! $listed && SenderLimit::take($this->mailbox($release->email), self::EMAILS_A_DAY, 86400)) {
+                Mail::to($release->email)->send(ConfirmReleaseRequest::for($release));
+            }
+        });
     }
 
     /**
