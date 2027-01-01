@@ -124,10 +124,16 @@ const en = {
   },
 
   time: {
+    status: 'Status',
+    hours: 'Working hours',
+    yourTime: 'Your time',
+    showMine: 'Show my own time',
+    showOwner: (city: string) => `Show the time in ${city}`,
     sameTime: 'Same time as you',
     /** "3h ahead of you", "2h 30m behind you". */
     difference: (hours: number, minutes: number, ahead: boolean) =>
       `${[hours && `${hours}h`, minutes && `${minutes}m`].filter(Boolean).join(' ')} ${ahead ? 'ahead of' : 'behind'} you`,
+    timeIn: (city: string) => `Time in ${city}`,
     localTimeIn: (city: string) => `Local time in ${city}`,
     // Off the desk, each status says when a message gets an answer.
     asleep: 'Asleep; your message is the first thing I read',
@@ -136,6 +142,8 @@ const en = {
     weekend: 'Weekend; write and I reply on Monday',
     atDesk: 'Probably at my desk',
     awayFromDesk: 'Off the clock; write and I reply first thing',
+    workingHours: (start: string, end: string, city: string) =>
+      `On weekdays, I usually work ${start} to ${end} ${city} time and reply within 24 hours.`,
     range: (start: string, end: string) => `${start} to ${end}`,
   },
 

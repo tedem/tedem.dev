@@ -1,9 +1,9 @@
 import { cn } from '@/lib/utils';
 
 /*
- * The sky over the owner's city, at the hour the clock shows (pages/site/contact.tsx). Decorative,
- * as the card says the time in words, and still for those who prefer less motion. It lies behind
- * its card, which needs `relative isolate overflow-hidden`.
+ * The sky over the owner's city, at the hour the clock shows (home/day.tsx,
+ * pages/site/contact.tsx). Decorative, as the card says the time in words, and still for those
+ * who prefer less motion. It lies behind its card, which needs `relative isolate overflow-hidden`.
  */
 
 const tint = (color: string, strength: number) => `color-mix(in oklab, ${color} ${strength}%, transparent)`;

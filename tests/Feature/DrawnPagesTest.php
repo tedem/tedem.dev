@@ -204,6 +204,16 @@ test('the products come right after the opening of the home page, and its menu f
         ->and(mb_strpos($body, 'aria-label="Quotes"'))->toBeGreaterThan(mb_strpos($body, 'id="approach"'))->toBeLessThan(mb_strpos($body, 'id="contact"'));
 });
 
+test('the home page shows the clock, the status, and the working hours right before the products', function (): void {
+    fakeGitHub();
+    $body = drawnPages(['home' => $this->get(route('en.home'))])[0]['body'];
+
+    preg_match_all('/<section aria-labelledby="day-([a-z]+)-title"|<section id="(projects)"/', $body, $sections, PREG_SET_ORDER);
+
+    expect(array_map(array_last(...), $sections))->toBe(['time', 'status', 'hours', 'projects'])
+        ->and($body)->toContain('Time in Istanbul', 'aria-label="Show my own time"', 'I usually work 9:00 AM to 6:00 PM Istanbul time');
+});
+
 test('the menu has the same five pages in both bars and marks the one a page belongs to', function (string $route, ?string $marked): void {
     fakeGitHub();
     $post = Post::factory()->english()->create();

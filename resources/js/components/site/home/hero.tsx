@@ -1,4 +1,5 @@
 import { Birthday, useCelebration } from '@/components/site/home/birthday';
+import { Day } from '@/components/site/home/day';
 import { StatusDot } from '@/components/site/status-dot';
 import Container, { PAGE_TOP } from '@/components/site/container';
 import { EveryScreen } from '@/components/site/home/every-screen';
@@ -152,9 +153,12 @@ export default function Hero() {
         </div>
       </Container>
 
-      <Container>
+      {/* Half of what is between sections: The cells below are still the opening, but another group. */}
+      <Container className="pb-12 lg:pb-16">
         <EveryScreen />
       </Container>
+
+      <Day />
     </section>
   );
 }

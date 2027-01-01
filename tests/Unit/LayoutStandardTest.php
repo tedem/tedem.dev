@@ -11,10 +11,12 @@ use Symfony\Component\Finder\Finder;
 
 /** Pictures and playthings, measured by what they show ("What stands outside" in docs/layout.md). */
 const LAYOUT_EXCEPTIONS = [
+    'components/site/analog-clock.tsx',
     'components/site/ask/jar.tsx',
     'components/site/contact-letter.tsx',
     'components/site/draggable-mark.tsx',
     'components/site/hole-game.tsx',
+    'components/site/home/day-scenes.tsx',
     'components/site/home/every-screen.tsx',
     'components/site/projects/alpine-split.tsx',
     'components/site/projects/drawings.tsx',

@@ -111,9 +111,15 @@ const tr: Messages = {
   },
 
   time: {
+    status: 'Durum',
+    hours: 'Çalışma saatleri',
+    yourTime: 'Senin saatin',
+    showMine: 'Kendi saatimi göster',
+    showOwner: (city: string) => `${city} saatini göster`,
     sameTime: 'Seninle aynı saatteyiz',
     difference: (hours, minutes, ahead) =>
       `Senden ${[hours && `${hours} sa.`, minutes && `${minutes} dk.`].filter(Boolean).join(' ')} ${ahead ? 'ileride' : 'geride'}`,
+    timeIn: (city) => `${city} saati`,
     localTimeIn: (city) => `${city} yerel saati`,
     atDesk: 'Büyük ihtimalle masamdayım',
     // Off the desk, each status says when a message gets an answer.
@@ -122,6 +128,8 @@ const tr: Messages = {
     asleepWeekend: 'Uyuyorum; mesajını pazartesi okurum',
     weekend: 'Hafta sonu; yazarsan pazartesi dönerim',
     awayFromDesk: 'Mesai dışındayım; yazarsan ilk iş dönerim',
+    workingHours: (start, end, city) =>
+      `Hafta içi genellikle ${city} saatiyle ${start}-${end} arası çalışıyor, mesajlara 24 saat içinde yanıt veriyorum.`,
     range: (start, end) => `${start}-${end}`,
   },
 

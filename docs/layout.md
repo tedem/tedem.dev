@@ -84,7 +84,7 @@ Between controls:
 | Name in a row, field, or list  | the line under it          | 2px or 4px           |
 | Text                           | actions, extras            | 24px                 |
 
-The header stands 80px over the first thing on a page, 128px from `md` (`PAGE_TOP`). Sections stand 96px apart, 128px from `lg` (`SECTION_TOP`), and the last one ends the same distance over the footer (`PAGE_BOTTOM`). The first section stands 64px under the head of its page, which has room of its own. A side column stops 112px from the top of the window (`top-28`).
+The header stands 80px over the first thing on a page, 128px from `md` (`PAGE_TOP`). Sections stand 96px apart, 128px from `lg` (`SECTION_TOP`), and the last one ends the same distance over the footer (`PAGE_BOTTOM`). The first section stands 64px under the head of its page, which has room of its own. Two groups of cards in the same section stand half as far apart as sections: 48px, 64px from `lg`. A side column stops 112px from the top of the window (`top-28`).
 
 The admin is a workplace, so it's closer: Its page title is 32px with 16px to the text, its blocks stand 40px apart, and a list 16px under its filters.
 
@@ -123,4 +123,4 @@ A corner inside another is the outer one less the distance between them, so the 
 
 ## What stands outside
 
-Drawings and playthings are pictures, measured by what they show: the product drawings and live scenes, the screens in the hero, the terminal (it counts in characters), the logo game, the sky on `/contact`, the question jar, and the contact form's stamp. The test names their files. What stands around them follows this page.
+Drawings and playthings are pictures, measured by what they show: the product drawings and live scenes, the screens in the hero, the terminal (it counts in characters), the logo game, the clock, the sky, the scenes of the owner's day, the question jar, and the contact form's stamp. The test names their files. What stands around them follows this page.
