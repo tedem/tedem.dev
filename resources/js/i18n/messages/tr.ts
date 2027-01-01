@@ -52,10 +52,23 @@ const tr: Messages = {
     },
     feed: 'RSS akışı',
     columns: { pages: 'Sayfalar', elsewhere: 'Hesaplar', site: 'Site' },
-    /** How the site is made, from content/source.ts. */
+    /** How the site is made, from content/source.ts; `about` says what each part does here. */
     source: {
       title: 'Bu site açık kaynak.',
       link: "GitHub'da kodunu gör",
+      parts: "Laravel'den kullandıkları",
+      hint: 'Birini seç, burada ne işe yaradığını gör.',
+      code: 'Kodunu gör',
+      about: {
+        flexible: 'GitHub verileri arka planda tazeleniyor.',
+        pool: 'Depo görselleri aynı anda çekiliyor.',
+        queue: 'İletişim mesajları kuyruğa hazır, burada ise hemen gidiyor.',
+        limiter: 'Giriş denemeleri sınırlı.',
+        scope: 'Yayındaki yazıları taslaklardan ayırıyor.',
+        fortify: 'Yönetim paneline geçiş anahtarıyla girilebiliyor.',
+        wayfinder: "Rotalar TypeScript'te tipleriyle duruyor.",
+        pest: 'Her değişiklik testlerden geçiyor.',
+      },
     },
   },
 

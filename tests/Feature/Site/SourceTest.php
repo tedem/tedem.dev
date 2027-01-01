@@ -3,9 +3,23 @@
 declare(strict_types=1);
 
 /*
-| The footer names the versions the site is built with (resources/js/content/source.ts). They
-| must stay true as the packages move on.
+| The footer links parts of Laravel to the files that use them, and names the versions the
+| site is built with (resources/js/content/source.ts). Both must stay true as the code moves.
 */
+
+it('links each Laravel part in the footer to a file that uses it', function (): void {
+    $source = (string) file_get_contents(resource_path('js/content/source.ts'));
+
+    preg_match_all("/name: '([^']+)', file: '([^']+)'/", $source, $parts, PREG_SET_ORDER);
+
+    expect($parts)->not->toBeEmpty();
+
+    foreach ($parts as [, $name, $file]) {
+        expect(base_path($file))->toBeFile()
+            ->and(str_contains(mb_strtolower((string) file_get_contents(base_path($file))), mb_strtolower($name)))
+            ->toBeTrue("{$file} doesn't mention {$name}.");
+    }
+});
 
 it('names the versions the site is built with', function (): void {
     $source = (string) file_get_contents(resource_path('js/content/source.ts'));
