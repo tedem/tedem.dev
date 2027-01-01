@@ -17,15 +17,20 @@ use Illuminate\Validation\ValidationException;
  */
 final class SenderLimit
 {
+    /** How many times as much a wider IPv6 network may send, as many people can share one. */
+    private const int WIDER = 5;
+
     /**
      * @param  array<string, array{0: int, 1: int}>  $limits  window => [max attempts, seconds], the shortest first
      */
     public static function check(string $form, Request $request, array $limits): void
     {
         $network = ClientNetwork::of($request);
+        $wider = ClientNetwork::wider($request);
 
         foreach ($limits as $window => [$max, $seconds]) {
-            if (! self::take("{$form}|{$window}|{$network}", $max, $seconds)) {
+            if (! self::take("{$form}|{$window}|{$network}", $max, $seconds)
+                || ($wider !== $network && ! self::take("{$form}|{$window}|{$wider}", $max * self::WIDER, $seconds))) {
                 throw ValidationException::withMessages(['form' => 'throttled']);
             }
         }

@@ -162,6 +162,18 @@ test('messages at the same moment are held to the limit too', function (): void 
     Mail::assertQueuedCount(2);
 });
 
+test('a wider IPv6 network is counted too', function (): void {
+    Mail::fake();
+    $send = fn (string $address) => $this->withServerVariables(['REMOTE_ADDR' => $address])->post(route('contact.store'), validMessage());
+
+    foreach (range(1, 10) as $network) {
+        $send("2001:db8:1:{$network}::1")->assertSessionHasNoErrors();
+    }
+
+    $send('2001:db8:1:ffff::1')->assertSessionHasErrors(['form' => 'throttled']);
+    $send('2001:db8:2:1::1')->assertSessionHasNoErrors();
+});
+
 test('the English form says which language the message came in', function (): void {
     Mail::fake();
 

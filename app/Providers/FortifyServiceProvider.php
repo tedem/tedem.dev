@@ -113,12 +113,16 @@ final class FortifyServiceProvider extends ServiceProvider
             return [Limit::perMinute(5)->by('minute|'.$account), Limit::perDay(50)->by('day|'.$account.'|'.PendingSignIn::password($request->session()))];
         });
 
-        RateLimiter::for('login', function (Request $request) {
+        RateLimiter::for('login', function (Request $request): array {
             // Anything but a text is refused later, by the form's validation.
             $username = is_string($request->input(Fortify::username())) ? $request->input(Fortify::username()) : '';
-            $throttleKey = Str::transliterate(Str::lower($username).'|'.ClientNetwork::of($request));
+            $account = Str::transliterate(Str::lower($username));
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return [
+                Limit::perMinute(5)->by($account.'|'.ClientNetwork::of($request)),
+                // Whoever has many IPv6 networks doesn't get five tries from each.
+                Limit::perMinute(25)->by('wider|'.$account.'|'.ClientNetwork::wider($request)),
+            ];
         });
 
         // The password broker already waits between links for one address. This caps how many

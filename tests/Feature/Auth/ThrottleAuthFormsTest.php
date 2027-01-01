@@ -132,3 +132,15 @@ test('password reset links allow 10 requests a day per network, and 20 per addre
     $ask('ada@example.com', '203.0.113.3')->assertTooManyRequests();
     $ask('joe@example.com', '203.0.113.3')->assertRedirect();
 });
+
+test('many IPv6 networks of one sender share the tries to sign in', function (): void {
+    $try = fn (string $ip) => $this->withServerVariables(['REMOTE_ADDR' => $ip])
+        ->post(route('login.store'), ['email' => 'ada@example.com', 'password' => 'wrong-password']);
+
+    foreach (range(1, 25) as $network) {
+        $try("2001:db8:1:{$network}::1")->assertSessionHasErrors('email');
+    }
+
+    $try('2001:db8:1:ffff::1')->assertTooManyRequests();
+    $try('2001:db8:2:1::1')->assertSessionHasErrors('email');
+});

@@ -828,7 +828,8 @@ The form on `/contact` mails each message to `CONTACT_RECIPIENT` (`MAIL_FROM_ADD
 empty), with the sender as `Reply-To`, so replying answers them. Nothing is stored: A message
 that can't be sent is reported to the log, and the visitor is asked to email instead. Spam is
 kept out with a hidden honeypot field and a limit of two messages a minute and
-five a day per IP address; with IPv6, per /64 network, since one connection has a whole one.
+five a day per IP address; with IPv6, per /64 network, since one connection has a whole one,
+and five times as many per /48.
 
 The same address hears of each new comment and question that waits in the admin area, with a
 link to it and none of its text: at most 20 emails a day.
