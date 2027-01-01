@@ -141,3 +141,21 @@ test('a new password signs out every other session, and not this one', function 
     $this->get(route('contact'))->assertOk();
     $this->assertGuest();
 });
+
+test('a new password gives this session another ID, so a copy of its cookie ends too', function (): void {
+    $this->actingAs(User::factory()->admin()->create())->get(route('admin.profile.edit'))->assertOk();
+
+    // Sent back as a browser does, or every request would get a new one.
+    $id = session()->getId();
+    $this->withCookie(config('session.cookie'), $id)->get(route('admin.profile.edit'))->assertOk();
+    expect(session()->getId())->toBe($id);
+
+    $this->put(route('admin.user-password.update'), [
+        'current_password' => 'password',
+        'password' => 'new-password',
+        'password_confirmation' => 'new-password',
+    ])->assertSessionHasNoErrors();
+
+    expect(session()->getId())->not->toBe($id)
+        ->and(session()->getHandler()->read($id))->toBe('');
+});

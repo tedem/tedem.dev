@@ -57,7 +57,8 @@ final class SecurityController extends Controller
 
     /**
      * Update the user's password. Every other session ends with it (AuthenticateSession, in
-     * bootstrap/app.php); this one goes on, and so does its "Remember me" cookie.
+     * bootstrap/app.php). This one goes on under a new ID, so a copy of its cookie ends too, and its
+     * "Remember me" cookie stays.
      */
     public function update(PasswordUpdateRequest $request, #[CurrentUser] User $user): RedirectResponse
     {
@@ -66,6 +67,7 @@ final class SecurityController extends Controller
         ]);
 
         Auth::logoutOtherDevices($request->string('password')->value());
+        $request->session()->regenerate(destroy: true);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Password updated.')]);
 
