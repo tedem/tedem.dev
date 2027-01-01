@@ -13,11 +13,11 @@ import {
 import { AimPreview } from '@/components/site/projects/settiny-aim';
 import { FEATURED_PROJECTS, projectUrl } from '@/content/projects';
 import { useLocale, useMessages } from '@/i18n';
-import { ArrowUpRight, Globe, ShieldCheck, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, Columns2, Palette, UserRound, Users, type LucideIcon } from 'lucide-react';
 
 /*
  * /projects/settiny: Settiny's story, for someone deciding whether to hire its maker. What
- * it is, a piece of it to try and how far it has come, the problem it answers, what 2.x
+ * it is, a piece of it to try and how far it has come, the problem it answers, what 3.0
  * brought, how the move to 2.0 was done, then the way to the next story. Every claim
  * is one settiny.com or its repository bears out; the copy is in i18n/messages (productPages).
  */
@@ -33,9 +33,9 @@ const TONE: Tone = {
 };
 
 /** One icon per item of productPages.settiny.release.items. */
-const RELEASE_ICONS: readonly LucideIcon[] = [UserRound, Users, Globe, ShieldCheck];
+const RELEASE_ICONS: readonly LucideIcon[] = [Palette, UserRound, Columns2, Users];
 
-/** What 2.0 is built with, as the tools name themselves. */
+/** What it's built with, as the tools name themselves. */
 const STACK = ['Laravel', 'Inertia', 'React', 'Tailwind CSS', 'PostgreSQL', 'Cloudflare'] as const;
 
 /** The way to the rest of Settiny's tools. */

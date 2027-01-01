@@ -290,11 +290,11 @@ const en = {
     settiny: {
       browsePlayers: 'Browse players',
       /**
-       * Figures from settiny.com's own pages (December 2026).
+       * Figures from settiny.com's own pages (January 2027).
        * Rounded down, so they stay true as the site grows; update them now and then.
        */
       stats: [
-        { value: '1,200+', label: 'player profiles' },
+        { value: '1,300+', label: 'player profiles' },
         { value: '15+', label: 'games in the sensitivity converter' },
         { value: '11', label: 'languages' },
       ],
@@ -405,9 +405,9 @@ const en = {
     next: 'Next story',
     settiny: {
       title: "The pros' settings, in one place.",
-      lead: 'Settiny keeps the settings and gear of esports players together. With 2.0 it opened up to everyone: Set up a profile of your own, ask the community, find a team, carry your settings from one game to another. I make it on my own, from the idea and the design to the code and the server.',
+      lead: 'Settiny keeps the settings and gear of esports players together. With 2.0 it opened up to everyone: Set up a profile of your own, ask the community, find a team, carry your settings from one game to another. 3.0 then gave every page a new design. I make it on my own, from the idea and the design to the code and the server.',
       description:
-        "The story of Settiny: pro players' settings and gear, the player profiles, community, and team finder of 2.x, and a move that lost no address on the way.",
+        "The story of Settiny: pro players' settings and gear, player profiles and a community, the new design of 3.0, and a move that lost no address on the way.",
       figuresLabel: 'In figures',
       problem: {
         label: 'The problem',
@@ -420,31 +420,34 @@ const en = {
         text: "Settiny shows each player's sensitivity, crosshair code, video settings, and gear on one page, with the date of the last update. Put two players side by side, or copy a crosshair code in one click.",
       },
       release: {
-        eyebrow: 'Version 2.5',
-        title: 'From watching to playing.',
+        eyebrow: 'Version 3.0',
+        title: 'A new look on every page.',
         description:
-          'Version 1.x showed the pros. With 2.0, everyone who comes to the site can have a place of their own.',
+          'Version 1.x showed the pros, and 2.0 gave everyone a place of their own. With 3.0, every page was designed anew, and settings are easier to read and copy.',
         items: [
           {
+            title: 'A new design',
+            text: 'Calmer pages with a color for each area, small 3D scenes, and a new logo made of three sliders.',
+          },
+          {
             title: 'Your player profile',
-            text: "Your settings in seven games and your gear, laid out like the pros' pages.",
+            text: "Your settings in seven games and your gear, laid out like the pros' pages, now with a frame and a background.",
+          },
+          {
+            title: 'Comparing in place',
+            text: "Put your own setup beside a pro's, right on their profile, and see at once what differs.",
           },
           {
             title: 'Community and team finder',
             text: 'A forum to talk settings; ads of teams looking for players and players looking for a team.',
           },
-          {
-            title: 'Eleven languages',
-            text: 'English and Turkish, plus German, French, Spanish, Portuguese, Polish, Russian, Ukrainian, Azerbaijani, and Japanese.',
-          },
-          { title: 'A safe account', text: 'Sign-in with a passkey, and two-factor authentication.' },
         ],
       },
       craft: {
         eyebrow: 'How I built it',
         title: 'Without losing an address.',
         description:
-          'Version 2.0 runs on a new server, on a new database. Every page Google knew and every link people had shared had to keep working after the move.',
+          'With 2.0, the site moved to a new server and a new database. Every page Google knew and every link people had shared had to keep working after the move.',
         items: [
           'Every address of 1.x either opens or moves for good (301) to its new counterpart. I checked that with a command that opens every page in turn.',
           'The data moved from MySQL to PostgreSQL with a command that counts the rows on both sides and compares them.',

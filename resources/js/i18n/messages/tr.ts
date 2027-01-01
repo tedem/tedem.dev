@@ -282,11 +282,11 @@ const tr: Messages = {
     settiny: {
       browsePlayers: 'Oyunculara göz at',
       /**
-       * Figures from settiny.com's own pages (December 2026).
+       * Figures from settiny.com's own pages (January 2027).
        * Rounded down, so they stay true as the site grows; update them now and then.
        */
       stats: [
-        { value: '1.200+', label: 'oyuncu profili' },
+        { value: '1.300+', label: 'oyuncu profili' },
         { value: '15+', label: 'oyun için hassasiyet dönüştürücü' },
         { value: '11', label: 'dil' },
       ],
@@ -397,9 +397,9 @@ const tr: Messages = {
     next: 'Sıradaki hikâye',
     settiny: {
       title: 'Profesyonellerin ayarları, tek yerde.',
-      lead: 'Settiny, e-spor oyuncularının ayarlarını ve ekipmanlarını bir arada tutan bir site. 2.0 ile herkese açıldı: Kendi profilini kurabilir, toplulukta soru sorabilir, takım bulabilir, ayarlarını bir oyundan diğerine taşıyabilirsin. Fikrinden tasarımına, kodundan sunucusuna tek başıma yapıyorum.',
+      lead: 'Settiny, e-spor oyuncularının ayarlarını ve ekipmanlarını bir arada tutan bir site. 2.0 ile herkese açıldı: Kendi profilini kurabilir, toplulukta soru sorabilir, takım bulabilir, ayarlarını bir oyundan diğerine taşıyabilirsin. 3.0 ile de her sayfası yeniden tasarlandı. Fikrinden tasarımına, kodundan sunucusuna tek başıma yapıyorum.',
       description:
-        "Settiny'nin hikâyesi: profesyonel oyuncuların ayarları ve ekipmanları; 2.x ile gelen oyuncu profilleri, topluluk ve takım bulucu; hiçbir adresi kaybetmeden yapılan geçiş.",
+        "Settiny'nin hikâyesi: profesyonel oyuncuların ayarları ve ekipmanları; oyuncu profilleri ve topluluk; 3.0 ile gelen yeni tasarım; hiçbir adresi kaybetmeden yapılan geçiş.",
       figuresLabel: 'Rakamlarla',
       problem: {
         label: 'Sorun',
@@ -412,30 +412,34 @@ const tr: Messages = {
         text: 'Settiny her oyuncunun hassasiyetini, nişangâh kodunu, görüntü ayarlarını ve ekipmanını tek sayfada, son güncelleme tarihiyle gösteriyor. İki oyuncuyu yan yana koyabilir, nişangâh kodunu tek tıkla kopyalayabilirsin.',
       },
       release: {
-        eyebrow: 'Sürüm 2.5',
-        title: 'İzleyiciden oyuncuya.',
-        description: '1.x profesyonelleri gösteriyordu. 2.0 ile siteye gelen herkes kendi yerini açabiliyor.',
+        eyebrow: 'Sürüm 3.0',
+        title: 'Her sayfada yeni bir görünüm.',
+        description:
+          '1.x profesyonelleri gösteriyordu, 2.0 ise herkese kendi yerini açtı. 3.0 ile her sayfa yeniden tasarlandı; ayarları okumak ve kopyalamak kolaylaştı.',
         items: [
           {
+            title: 'Yeni tasarım',
+            text: 'Daha sakin sayfalar, her bölüme ayrı bir renk, küçük 3D sahneler ve üç ayar çubuğundan oluşan yeni bir logo.',
+          },
+          {
             title: 'Oyuncu profilin',
-            text: 'Yedi oyundaki ayarların ve ekipmanın, profesyonellerinkiyle aynı sayfa düzeninde.',
+            text: 'Yedi oyundaki ayarların ve ekipmanın, profesyonellerinkiyle aynı sayfa düzeninde; artık çerçevesi ve arka planıyla.',
+          },
+          {
+            title: 'Yerinde karşılaştırma',
+            text: 'Bir profesyonelin profilinde kendi ayarlarını onunkilerin yanına koy, farkları hemen gör.',
           },
           {
             title: 'Topluluk ve takım bulucu',
             text: 'Ayarların konuşulduğu bir forum; oyuncu arayan takımların ve takım arayan oyuncuların ilanları.',
           },
-          {
-            title: 'On bir dil',
-            text: 'Türkçe ve İngilizcenin yanında Almanca, Fransızca, İspanyolca, Portekizce, Lehçe, Rusça, Ukraynaca, Azerbaycanca ve Japonca.',
-          },
-          { title: 'Hesabın güvende', text: 'Geçiş anahtarıyla giriş ve iki adımlı doğrulama.' },
         ],
       },
       craft: {
         eyebrow: 'Nasıl yaptım',
         title: 'Hiçbir adres kaybolmadan.',
         description:
-          "2.0 yeni bir sunucuda, yeni bir veri tabanında çalışıyor. Google'ın bildiği her sayfa ve paylaşılmış her bağlantı geçişten sonra da çalışmalıydı.",
+          "2.0 ile site yeni bir sunucuya ve yeni bir veri tabanına taşındı. Google'ın bildiği her sayfa ve paylaşılmış her bağlantı geçişten sonra da çalışmalıydı.",
         items: [
           "1.x'in her adresi ya açılıyor ya da kalıcı olarak (301) yeni karşılığına gidiyor. Bunu her sayfayı tek tek açan bir komutla doğruladım.",
           "Veriler MySQL'den PostgreSQL'e, iki taraftaki satırları sayıp karşılaştıran bir komutla taşındı.",
