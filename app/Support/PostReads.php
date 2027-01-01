@@ -8,6 +8,7 @@ use App\Models\Post;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * Counts real reads of a post, without cookies and without keeping who read it.
@@ -27,6 +28,12 @@ final class PostReads
     private const int KEEP_DAYS = 2;
 
     /**
+     * Reads of one post that count in a day from one network (ClientNetwork): Many readers can share
+     * one, but a script that names another browser each time is no crowd.
+     */
+    private const int A_NETWORK = 20;
+
+    /**
      * Records a read, once a day per reader. Returns whether it counted.
      */
     public function record(Post $post, Request $request): bool
@@ -41,7 +48,7 @@ final class PostReads
             'created_at' => now(),
         ]);
 
-        if ($inserted === 0) {
+        if ($inserted === 0 || RateLimiter::hit($this->network($post, $request), 86400) > self::A_NETWORK) {
             return false;
         }
 
@@ -68,6 +75,12 @@ final class PostReads
     private function visitor(Post $post, Request $request): string
     {
         return hash_hmac('sha256', implode('|', [$request->ip(), $request->userAgent(), $post->id]), $this->secret());
+    }
+
+    /** The reader's network and the post, hashed like the reader: The count doesn't tell who read what. */
+    private function network(Post $post, Request $request): string
+    {
+        return 'post-reads|'.hash_hmac('sha256', ClientNetwork::of($request).'|'.$post->id, $this->secret());
     }
 
     /**

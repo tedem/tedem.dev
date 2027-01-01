@@ -91,10 +91,10 @@ const tr: LegalDocuments = {
                   'Sayım en fazla 1 gün geçerlidir ve ardından 1 gün içinde silinir.',
                 ],
                 [
-                  'Okunma sayısı: IP adresin ve tarayıcı bilgin, yazıyla birlikte, o güne özel ve ertesi gün silinen rastgele bir anahtarla tek yönlü özetlenir (hash); IP adresinin kendisi bununla birlikte saklanmaz.',
-                  'Bir yazıyı gerçekten okuduğunda (sayfada bir süre kalıp yazının bir kısmını geçtiğinde) toplam okunma sayısını bir artırmak, aynı kişiyi aynı gün bir kez saymak',
+                  'Okunma sayısı: IP adresin ve tarayıcı bilgin, yazıyla birlikte, o güne özel ve ertesi gün silinen rastgele bir anahtarla tek yönlü özetlenir (hash); IP adresinin kendisi bununla birlikte saklanmaz. Adresin ağ bölümü de yazıyla birlikte aynı şekilde özetlenir ve sayılır.',
+                  'Bir yazıyı gerçekten okuduğunda (sayfada bir süre kalıp yazının bir kısmını geçtiğinde) toplam okunma sayısını bir artırmak, aynı kişiyi aynı gün bir kez saymak ve bir ağın bir yazıya günde ekleyebileceği okumayı sınırlamak',
                   'Meşru menfaat (KVKK md. 5/2-f, GDPR md. 6(1)(f))',
-                  'Özet 2 gün; yazının toplam okunma sayısı kalıcıdır ama kimseyle ilişkilendirilemez.',
+                  'Özet 2 gün; ağın sayımı 1 gün geçerlidir ve ardından 1 gün içinde silinir; yazının toplam okunma sayısı kalıcıdır ama kimseyle ilişkilendirilemez.',
                 ],
                 [
                   'Ziyaret istatistikleri: açtığın sayfa (sorgu dizesi olmadan), geldiğin sayfa, tarayıcın, işletim sistemin ve cihaz türün, ülken ve sayfanın ne kadar hızlı yüklendiği. Çerez ya da tanımlayıcı kullanılmaz; ziyaretler seninle ilişkilendirilemez.',

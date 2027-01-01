@@ -92,10 +92,10 @@ const en = {
                   'The count is valid for one day at most and is deleted within a day after that.',
                 ],
                 [
-                  "Read counts: your IP address and browser, together with the post, hashed one way with a random key that is made for the day and deleted the next; the IP address itself isn't stored with it.",
-                  'When you really read a post (staying on it for a while and scrolling into it), adding one to its total read count, counting the same person once a day',
+                  "Read counts: your IP address and browser, together with the post, hashed one way with a random key that is made for the day and deleted the next; the IP address itself isn't stored with it. The network part of the address, together with the post, is hashed in the same way and counted.",
+                  'When you really read a post (staying on it for a while and scrolling into it), adding one to its total read count, counting the same person once a day, and limiting how many reads of a post one network can add in a day',
                   'Legitimate interest (KVKK art. 5/2-f, GDPR art. 6(1)(f))',
-                  "The hash for two days; the post's total read count stays, but can't be tied to anyone.",
+                  "The hash for two days; the count for a network is valid for one day and is deleted within a day after that; the post's total read count stays, but can't be tied to anyone.",
                 ],
                 [
                   "Visit statistics: the page you open (without its query string), the page you came from, your browser, operating system, and device type, your country, and how fast the page loaded. No cookie or identifier is used, so visits can't be tied to you.",

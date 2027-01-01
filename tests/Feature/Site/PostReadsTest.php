@@ -47,6 +47,19 @@ test('different readers each count', function (): void {
     expect($post->refresh()->reads)->toBe(3);
 });
 
+test('another browser name each time is no crowd', function (): void {
+    $post = Post::factory()->create();
+
+    foreach (range(1, 25) as $number) {
+        readPost($post, agent: BROWSER." Edg/{$number}")->assertNoContent();
+    }
+
+    expect($post->refresh()->reads)->toBe(20);
+
+    readPost($post, ip: '203.0.113.11');
+    expect($post->refresh()->reads)->toBe(21);
+});
+
 test("reading one post doesn't use up the reader's read of another", function (): void {
     [$first, $second] = Post::factory()->count(2)->create();
 
