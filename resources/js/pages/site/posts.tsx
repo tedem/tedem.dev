@@ -1,5 +1,4 @@
 import { ToggleGroup, ToggleGroupItem } from '@/ui/toggle-group';
-import { playSound } from '@/lib/sounds';
 import { cell } from '@/components/site/cells';
 import { GUTTER, PAGE_BOTTOM } from '@/components/site/container';
 import Metadata from '@/components/site/metadata';
@@ -104,7 +103,6 @@ function Toolbar({
         onValueChange={(value) => {
           if (!value) return;
           onOrder(value as Order);
-          playSound('click');
         }}
         aria-label={t.posts.sort.label}
         className="glass h-11 gap-0.5 p-1"

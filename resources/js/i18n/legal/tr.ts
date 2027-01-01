@@ -10,7 +10,7 @@ const tr: LegalDocuments = {
     title: LEGAL_TITLES.tr.privacy,
     description:
       "tedem.dev'in hangi kişisel verileri, neden ve ne kadar süreyle işlediği ve bu verilerle ilgili hakların.",
-    updated: '2026-12-26',
+    updated: '2027-01-01',
     summary: [
       'Reklam yok, izleyici yok. Ziyaretler Cloudflare Web Analytics ile çerezsiz ve seni tanımadan sayılır; yazılar da aynı şekilde yalnızca toplam okunma sayılarını tutar.',
       'Sunucu, güvenlik için kısa süreli kayıtlar (IP adresi, sayfa, tarayıcı) tutar; bunlar 14 gün sonra silinir.',
@@ -55,7 +55,7 @@ const tr: LegalDocuments = {
                   'Aşağıdaki "Çerezler" bölümüne bak',
                 ],
                 [
-                  'Tercihler (çerez ve tarayıcının yerel depolaması): tema, sesler, terminal görünümü ve hangi durumları gördüğün',
+                  'Tercihler (çerez ve tarayıcının yerel depolaması): tema, terminal görünümü ve hangi durumları gördüğün',
                   'Seçtiklerini ziyaretler arasında hatırlamak. Tema çerezi dışındakiler yalnızca tarayıcında kalır, sunucuya gönderilmez.',
                   'Açık rızan (KVKK md. 5/1, GDPR md. 6(1)(a))',
                   'Rızan geçerli olduğu sürece (yaklaşık 6 ay) ya da rızanı geri alana kadar',
@@ -168,7 +168,6 @@ const tr: LegalDocuments = {
               head: ['Ad', 'Tür', 'Amaç', 'Süre'],
               rows: [
                 ['appearance', 'Tercih', 'Temanı hatırlar', 'Sen silene ya da rızan sona erene kadar'],
-                ['sounds', 'Tercih', 'Seslerin açık olduğunu hatırlar', 'Sen silene ya da rızan sona erene kadar'],
                 [
                   'terminal-theme',
                   'Tercih',

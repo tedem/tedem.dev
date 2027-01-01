@@ -39,7 +39,6 @@ const tr: Messages = {
   },
 
   footer: {
-    sounds: { label: 'Sesler', on: 'Sesleri aç', off: 'Sesleri kapat' },
     motion: { label: 'Animasyonlar', on: 'Animasyonları başlat', off: 'Animasyonları durdur' },
     sayHelloText: 'Yeni projelere, sorulara ve iyi fikirlere açığım.',
     rights: 'Tüm hakları saklıdır.',
@@ -101,7 +100,7 @@ const tr: Messages = {
       },
       preferences: {
         title: 'Tercihler',
-        text: 'Seçtiğin temayı, sesleri ve terminal görünümünü, bir de hangi durumları gördüğünü ziyaretler arasında hatırlar.',
+        text: 'Seçtiğin temayı ve terminal görünümünü, bir de hangi durumları gördüğünü ziyaretler arasında hatırlar.',
       },
     },
   },

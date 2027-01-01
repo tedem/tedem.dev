@@ -9,7 +9,6 @@ import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { useOwnerTime } from '@/hooks/use-owner-time';
 import { type Locale, type Messages, useLocale, useMessages, useRoutes } from '@/i18n';
 import { readPreference, writePreference } from '@/lib/preference-storage';
-import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import { Folder, Maximize2, Minimize2, Minus, Moon, SquareTerminal, Sun, X } from 'lucide-react';
 import { router, usePage } from '@inertiajs/react';
@@ -243,7 +242,6 @@ export function Terminal() {
     // Back at the page's theme there is nothing to remember: It follows the page again.
     const own = next === resolvedAppearance ? null : next;
     setOwnScheme(own);
-    playSound('click');
     writePreference('terminal-theme', own);
     input.current?.focus();
   };
@@ -266,20 +264,17 @@ export function Terminal() {
   const minimize = () => {
     setOpen(false);
     setMinimized(true);
-    playSound('click');
   };
 
   const restore = () => {
     restored.current = true;
     setMinimized(false);
     setOpen(true);
-    playSound('click');
   };
 
   /** Green, or a double click on the title bar: Fill the window, or go back. */
   const toggleZoom = () => {
     setZoomed((value) => !value);
-    playSound('click');
     input.current?.focus();
   };
 
@@ -495,10 +490,7 @@ export function Terminal() {
       case 'copy':
         navigator.clipboard
           .writeText(EMAIL)
-          .then(() => {
-            print('output', t.terminal.copied);
-            playSound('pop');
-          })
+          .then(() => print('output', t.terminal.copied))
           .catch(() => print('error', `${t.terminal.copyFailed} ${EMAIL}`));
         return;
       case 'mail':
@@ -570,8 +562,6 @@ export function Terminal() {
       : '';
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (!event.metaKey && !event.ctrlKey) playSound(event.key === 'Enter' ? 'click' : 'tick');
-
     if (event.key === 'Enter') {
       event.preventDefault();
       run(value);

@@ -1,7 +1,6 @@
 import { useOwnerTime } from '@/hooks/use-owner-time';
 import { useMessages } from '@/i18n';
 import { launchConfetti } from '@/lib/confetti';
-import { playSound } from '@/lib/sounds';
 import { Cake } from 'lucide-react';
 import { useEffect } from 'react';
 
@@ -39,11 +38,6 @@ export function Birthday() {
     };
   }, []);
 
-  const celebrate = () => {
-    launchConfetti();
-    playSound('pop');
-  };
-
   return (
     <p className="motion-safe:animate-in motion-safe:fade-in-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium">
       <span className="flex items-center gap-1.5">
@@ -52,7 +46,7 @@ export function Birthday() {
       </span>
       <button
         type="button"
-        onClick={celebrate}
+        onClick={() => launchConfetti()}
         className="text-muted-foreground hover:text-foreground active:text-foreground focus-visible:ring-ring focus-visible:ring-offset-background cursor-pointer underline underline-offset-4 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2 motion-reduce:hidden"
       >
         {t.hero.celebrate}

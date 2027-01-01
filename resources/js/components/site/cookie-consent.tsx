@@ -29,7 +29,7 @@ type Category = ConsentCategory | 'necessary';
 const COOKIES: Record<Category, readonly string[]> = {
   necessary: ['tedem-session', 'XSRF-TOKEN', 'cookie_consent'],
   // Keep in step with lib/preference-storage.ts and the privacy policy.
-  preferences: ['appearance', 'sounds', 'terminal-theme', 'seen-statuses'],
+  preferences: ['appearance', 'terminal-theme', 'seen-statuses'],
 };
 
 const focusRing =

@@ -1,5 +1,4 @@
 import BrandMark from '@/components/shared/brand-mark';
-import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import { router } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
@@ -329,7 +328,6 @@ function play(card: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement, 
           fall.landed = true;
           wave = 0;
           pullSpeed = -6;
-          playSound('thud');
         }
       }
     } else if (!grab) {

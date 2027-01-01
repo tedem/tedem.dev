@@ -11,7 +11,6 @@ import Metadata from '@/components/site/metadata';
 import PageIntro from '@/components/site/page-intro';
 import { Button } from '@/ui/button';
 import { type Locale, useMessages } from '@/i18n';
-import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import type { AnsweredQuestion, NoteColor } from '@/types';
 import { usePage } from '@inertiajs/react';
@@ -92,7 +91,6 @@ function Desk({ questions }: { questions: readonly AnsweredQuestion[] }) {
     // One that isn't among those on show leaves as the last of them.
     setFalling(false);
     setLifted(Math.min(ideas + index, notes.length - 1));
-    playSound('pop');
     after(LIFT, () => setOpen(question));
   };
 
@@ -106,10 +104,7 @@ function Desk({ questions }: { questions: readonly AnsweredQuestion[] }) {
     setLifted(null);
     setSent((papers) => [...papers, paper]);
     setFalling(true);
-    after(DROP, () => {
-      setFalling(false);
-      playSound('thud');
-    });
+    after(DROP, () => setFalling(false));
   };
 
   const empty = questions.length === 0;

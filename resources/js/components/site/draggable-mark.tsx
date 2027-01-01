@@ -1,5 +1,4 @@
 import BrandMark from '@/components/shared/brand-mark';
-import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import { type PointerEvent, useEffect, useRef } from 'react';
 
@@ -116,13 +115,11 @@ export function DraggableMark({ className }: { className?: string }) {
 
       if (o.x < bounds.minX || o.x > bounds.maxX) {
         o.x = Math.max(bounds.minX, Math.min(bounds.maxX, o.x));
-        if (Math.abs(vx) > 0.15) playSound('thud');
         vx = -vx * BOUNCE;
         spin = -spin * BOUNCE;
       }
       if (o.y < bounds.minY || o.y > bounds.maxY) {
         o.y = Math.max(bounds.minY, Math.min(bounds.maxY, o.y));
-        if (Math.abs(vy) > 0.15) playSound('thud');
         vy = -vy * BOUNCE;
       }
 

@@ -4,7 +4,6 @@ import { FEATURED_PROJECTS, type FeaturedProjectKey } from '@/content/projects';
 import { useEarlyForm } from '@/hooks/use-early-form';
 import { useMessages, useRoutes } from '@/i18n';
 import { launchConfetti } from '@/lib/confetti';
-import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { ArrowRight, CircleAlert } from 'lucide-react';
@@ -131,7 +130,6 @@ export function ReleaseForm({
         setAsked(null);
         setNote(answer(outcome));
         if (outcome.confirmed) {
-          playSound('pop');
           launchConfetti();
         }
       },
@@ -152,7 +150,6 @@ export function ReleaseForm({
         form.reset();
         setAsked(null);
         setNote(copy.sent(nameOf(project)));
-        playSound('pop');
       },
       onNetworkError: () => fail('unreachable'),
       onHttpException: () => fail('unexpected'),

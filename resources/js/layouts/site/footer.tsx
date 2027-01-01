@@ -17,7 +17,6 @@ import { Link, usePage } from '@inertiajs/react';
 import { openCookieSettings } from '@/lib/cookie-consent';
 import { setMotionStopped, useMotionStopped } from '@/lib/motion';
 import { useIsApple } from '@/hooks/use-is-apple';
-import { playSound, setSoundsEnabled, useSoundsEnabled } from '@/lib/sounds';
 import { sectionTitle } from '@/components/site/section-header';
 import { cn } from '@/lib/utils';
 import {
@@ -30,8 +29,6 @@ import {
   Pause,
   Play,
   Sun,
-  Volume2,
-  VolumeOff,
   type LucideIcon,
 } from 'lucide-react';
 import { Fragment, useState } from 'react';
@@ -147,7 +144,6 @@ function ThemeSwitch() {
       onValueChange={(value) => {
         if (!value) return;
         updateAppearance(value as Appearance);
-        playSound('click');
       }}
       aria-label={t.footer.theme.label}
       className="glass isolate h-9 gap-0.5 rounded-full p-0.5"
@@ -170,30 +166,6 @@ function ThemeSwitch() {
   );
 }
 
-/** Turns the site's small control sounds (lib/sounds.ts) on and off; off by default. */
-function SoundSwitch() {
-  const t = useMessages();
-  const enabled = useSoundsEnabled();
-  const label = enabled ? t.footer.sounds.off : t.footer.sounds.on;
-
-  return (
-    <button
-      type="button"
-      onClick={() => setSoundsEnabled(!enabled)}
-      aria-pressed={enabled}
-      aria-label={t.footer.sounds.label}
-      title={label}
-      className={cn(control, 'w-9 justify-center', enabled && 'text-foreground bg-foreground/10')}
-    >
-      {enabled ? (
-        <Volume2 className="size-4" aria-hidden="true" />
-      ) : (
-        <VolumeOff className="size-4" aria-hidden="true" />
-      )}
-    </button>
-  );
-}
-
 /** Stops what moves by itself on every page (lib/motion.ts); with reduced motion nothing does. */
 function MotionSwitch() {
   const t = useMessages();
@@ -203,10 +175,7 @@ function MotionSwitch() {
   return (
     <button
       type="button"
-      onClick={() => {
-        setMotionStopped(!stopped);
-        playSound('click');
-      }}
+      onClick={() => setMotionStopped(!stopped)}
       aria-pressed={!stopped}
       aria-label={t.footer.motion.label}
       title={stopped ? t.footer.motion.on : t.footer.motion.off}
@@ -239,14 +208,13 @@ function TerminalButton() {
 
 /**
  * The visitor's settings in one row of controls of the same height: language, theme,
- * sounds, motion, and the terminal. Kept apart from the links, so the two never mix.
+ * motion, and the terminal. Kept apart from the links, so the two never mix.
  */
 function Preferences() {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <LanguageLinks />
       <ThemeSwitch />
-      <SoundSwitch />
       <MotionSwitch />
       <TerminalButton />
     </div>

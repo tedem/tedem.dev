@@ -5,7 +5,7 @@ import { TooltipProvider } from '@/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import { DEFAULT_LOCALE, loadMessages } from '@/i18n';
 import { trackFollowedVisits } from '@/lib/followed-visit';
-import { forgetWithoutConsent } from '@/lib/preference-storage';
+import { forgetStalePreferences } from '@/lib/preference-storage';
 import { shareSignOut } from '@/lib/shared-sign-out';
 import ErrorBoundary from '@/components/shared/error-boundary';
 import SiteLayout from '@/layouts/site/layout';
@@ -95,6 +95,6 @@ initializeTheme();
 
 if (typeof window !== 'undefined') {
   trackFollowedVisits();
-  forgetWithoutConsent();
+  forgetStalePreferences();
   shareSignOut();
 }

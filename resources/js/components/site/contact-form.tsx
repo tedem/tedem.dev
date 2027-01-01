@@ -20,7 +20,6 @@ import { useEarlyForm } from '@/hooks/use-early-form';
 import { useMessages, useRoutes } from '@/i18n';
 import { launchConfetti } from '@/lib/confetti';
 import { EMAIL_SHAPE } from '@/lib/email';
-import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import { router, useForm } from '@inertiajs/react';
 import { WhatsApp as WhatsAppIcon } from '@/components/shared/icons/brands';
@@ -248,11 +247,6 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
   const left = done.filter((part) => !part).length;
   const ready = left === 0;
 
-  // A sound for the last part, as the postmark comes down.
-  useEffect(() => {
-    if (ready) playSound('thud');
-  }, [ready]);
-
   // The button shakes its head again for every refusal after the first.
   useEffect(() => {
     const button = sender.current;
@@ -273,7 +267,6 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
         form.setData({ topic: '', source: source ?? '', name: '', email: '', message: '', [HONEYPOT]: '' });
         setRefusals(0);
         setStage('sent');
-        playSound('pop');
         launchConfetti();
       },
       still ? 0 : FOLD,
@@ -353,7 +346,6 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
   /** Starts a line of the message, for those who don't know where to begin. */
   const begin = (line: string) => {
     write('message', text.trim() === '' ? line : `${text.trimEnd()}\n\n${line}`);
-    playSound('tick');
     requestAnimationFrame(() => {
       const field = message.current;
       field?.focus();
@@ -451,10 +443,7 @@ export function Form({ source, children }: { source?: string; children?: ReactNo
                       value={option}
                       required
                       checked={topic === option}
-                      onChange={() => {
-                        write('topic', option);
-                        playSound('click');
-                      }}
+                      onChange={() => write('topic', option)}
                       className="peer sr-only"
                     />
                     <span

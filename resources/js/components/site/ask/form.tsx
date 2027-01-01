@@ -9,7 +9,6 @@ import { useEarlyForm } from '@/hooks/use-early-form';
 import { useMessages, useRoutes } from '@/i18n';
 import { launchConfetti } from '@/lib/confetti';
 import { EMAIL_SHAPE } from '@/lib/email';
-import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import type { NoteColor } from '@/types';
 import { useForm } from '@inertiajs/react';
@@ -196,7 +195,6 @@ export function AskForm({
       const others = copy.ideas.filter((idea) => idea !== body);
       form.setData('body', others[Math.floor(Math.random() * others.length)]);
       form.clearErrors('body');
-      playSound('pop');
       onIdea();
     }
 
@@ -338,10 +336,7 @@ export function AskForm({
                         name="color"
                         value={option}
                         checked={color === option}
-                        onChange={() => {
-                          onColor(option);
-                          playSound('click');
-                        }}
+                        onChange={() => onColor(option)}
                         className="peer sr-only"
                       />
                       <span

@@ -11,7 +11,7 @@ const en = {
   privacy: {
     title: LEGAL_TITLES.en.privacy,
     description: 'What personal data tedem.dev handles, why, for how long, and your rights over it.',
-    updated: '2026-12-26',
+    updated: '2027-01-01',
     summary: [
       "No advertising and no trackers. Visits are counted with Cloudflare Web Analytics, which uses no cookies and doesn't identify you; posts keep only a total read count, the same way.",
       'The server keeps short-lived logs (IP address, page, browser) for security; they are deleted after 14 days.',
@@ -56,7 +56,7 @@ const en = {
                   'See "Cookies" below',
                 ],
                 [
-                  "Preferences (a cookie and your browser's local storage): theme, sounds, terminal look, and which statuses you've seen",
+                  "Preferences (a cookie and your browser's local storage): theme, terminal look, and which statuses you've seen",
                   'Remembering your choices between visits. Apart from the theme cookie, they stay in your browser and are never sent to the server.',
                   'Your consent (KVKK art. 5/1, GDPR art. 6(1)(a))',
                   'As long as your consent is valid (about six months), or until you withdraw it',
@@ -179,7 +179,6 @@ const en = {
               head: ['Name', 'Type', 'Purpose', 'Lifetime'],
               rows: [
                 ['appearance', 'Preference', 'Remembers your theme', 'Until you clear it, or your consent ends'],
-                ['sounds', 'Preference', 'Remembers that sounds are on', 'Until you clear it, or your consent ends'],
                 [
                   'terminal-theme',
                   'Preference',

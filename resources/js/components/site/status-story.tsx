@@ -4,7 +4,6 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/dial
 import { mailtoWithSubject, WORDMARK } from '@/content/profile';
 import { type Locale, type Messages, useLocale, useMessages } from '@/i18n';
 import { readPreference, writePreference } from '@/lib/preference-storage';
-import { playSound } from '@/lib/sounds';
 import { cn } from '@/lib/utils';
 import type { SiteStatus } from '@/types';
 import { Pause, Play, Reply, X } from 'lucide-react';
@@ -169,7 +168,6 @@ export function StatusStory({
     press.current = null;
     setNow(Date.now());
     setOpen(true);
-    playSound('click');
   };
 
   const go = (step: number) => {
@@ -177,7 +175,6 @@ export function StatusStory({
     if (next < 0) return setIndex(0);
     if (next >= statuses.length) return setOpen(false);
     setIndex(next);
-    playSound('tick');
   };
 
   const onPress = (event: PointerEvent<HTMLButtonElement>) => {
