@@ -85,6 +85,7 @@ final class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         Inertia::clearHistory();
+        Inertia::flash('signedOut', true);
 
         return redirect('/');
     }

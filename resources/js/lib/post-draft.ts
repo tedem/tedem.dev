@@ -3,10 +3,10 @@ import type { EditablePost } from '@/types';
 
 /*
  * The post editor's unsaved text, kept on this device (localStorage) while there is any, so a
- * crash, a closed tab, or a session that ran out doesn't take it along. One per post, and one
- * for the post that isn't saved yet: With unsaved text in two tabs of the same one, the last
- * change is kept. Only the owner gets to write one, so it isn't one of the
- * visitors' preferences (preference-storage.ts).
+ * crash, a closed tab, or a session that ran out doesn't take it along. Signing out drops it,
+ * unless a tab still has it open (shared-sign-out.ts). One per post, and one for the post that
+ * isn't saved yet: With unsaved text in two tabs of the same one, the last change is kept. Only the
+ * owner gets to write one, so it isn't one of the visitors' preferences (preference-storage.ts).
  */
 
 /** What the editor's fields hold. `publishedAt` is a datetime-local value, or "". */
@@ -27,7 +27,9 @@ export type PostDraft = {
   keptAt: number;
 };
 
-export const draftKey = (id: number | undefined) => `post-draft-${id ?? 'new'}`;
+const PREFIX = 'post-draft-';
+
+export const draftKey = (id: number | undefined) => `${PREFIX}${id ?? 'new'}`;
 
 export function fieldsOf(post: EditablePost | undefined): PostFields {
   return {
@@ -81,6 +83,17 @@ export function keepDraft(id: number | undefined, draft: PostDraft) {
 export function dropDraft(id: number | undefined) {
   try {
     localStorage.removeItem(draftKey(id));
+  } catch {
+    // No storage: nothing to drop.
+  }
+}
+
+/** After signing out: Whoever uses this device next has no business with them. */
+export function dropDrafts() {
+  try {
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith(PREFIX))
+      .forEach((key) => localStorage.removeItem(key));
   } catch {
     // No storage: nothing to drop.
   }

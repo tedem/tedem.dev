@@ -163,7 +163,8 @@ test('user can delete their account', function (): void {
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('home'));
+        ->assertRedirect(route('home'))
+        ->assertInertiaFlash('signedOut', true);
 
     $this->assertGuest();
     expect($user->fresh())->toBeNull();

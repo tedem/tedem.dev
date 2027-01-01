@@ -257,7 +257,8 @@ function useKeptDraft(id: number | undefined, fields: PostFields, version: strin
     return () => clearTimeout(timer);
   }, [id, fields, version, dirty]);
 
-  // Another tab with the same post dropped the draft as it saved, but it's this text's too now.
+  // Another tab dropped the draft, as it saved the same post or signed out, but it's this text's
+  // too now.
   useEffect(() => {
     if (!dirty) return;
 
