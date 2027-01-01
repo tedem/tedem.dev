@@ -14,7 +14,6 @@ import { useGlidingPill } from '@/hooks/use-gliding-pill';
 import { useMessages, useFooterPages, useRoutes } from '@/i18n';
 import { useLegalTitles } from '@/i18n/legal/titles';
 import { Link, usePage } from '@inertiajs/react';
-import { openCookieSettings } from '@/lib/cookie-consent';
 import { setMotionStopped, useMotionStopped } from '@/lib/motion';
 import { useIsApple } from '@/hooks/use-is-apple';
 import { sectionTitle } from '@/components/site/section-header';
@@ -31,7 +30,7 @@ import {
   Sun,
   type LucideIcon,
 } from 'lucide-react';
-import { Fragment } from 'react';
+import { Fragment, useId } from 'react';
 
 /* -------------------------------------------------------------------------- */
 /* Content                                                                    */
@@ -127,9 +126,10 @@ function CallToAction() {
  * Light / dark / system picker. Reuses the starter kit's useAppearance hook, so
  * the choice is stored and applied the same way as everywhere else in the app.
  * A toggle group of icon-only items: Each has a name (aria-label) and a
- * tooltip (title); Radix exposes the selected one to assistive tech.
+ * tooltip (title); Radix exposes the selected one to assistive tech. `note` is the id of the
+ * text that says the choice is kept.
  */
-function ThemeSwitch() {
+function ThemeSwitch({ note }: { note: string }) {
   const { appearance, updateAppearance } = useAppearance();
   const t = useMessages();
   const pill = useGlidingPill(appearance);
@@ -144,6 +144,7 @@ function ThemeSwitch() {
         updateAppearance(value as Appearance);
       }}
       aria-label={t.footer.theme.label}
+      aria-describedby={note}
       className="glass isolate h-9 gap-0.5 rounded-full p-0.5"
     >
       {THEMES.map(({ value, icon: Icon }) => (
@@ -206,15 +207,31 @@ function TerminalButton() {
 
 /**
  * The visitor's settings in one row of controls of the same height: language, theme,
- * motion, and the terminal. Kept apart from the links, so the two never mix.
+ * motion, and the terminal. Kept apart from the links, so the two never mix. Under them, that a
+ * theme is kept: Nobody is asked for consent, so it has to be said where the theme is chosen.
  */
 function Preferences() {
+  const t = useMessages();
+  const routes = useRoutes();
+  const note = useId();
+
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <LanguageLinks />
-      <ThemeSwitch />
-      <MotionSwitch />
-      <TerminalButton />
+    <div className="flex flex-col gap-3 md:items-end">
+      <div className="flex flex-wrap items-center gap-2 md:justify-end">
+        <LanguageLinks />
+        <ThemeSwitch note={note} />
+        <MotionSwitch />
+        <TerminalButton />
+      </div>
+      <p className="text-muted-foreground max-w-xs text-xs/5 text-pretty md:text-right">
+        <span id={note}>{t.footer.theme.kept}</span>{' '}
+        <Link
+          href={`${routes.privacy().url}#cookies`}
+          className={cn('link-slide touch-hit hover:text-foreground active:text-foreground font-medium', focusRing)}
+        >
+          {t.footer.theme.cookies}
+        </Link>
+      </p>
     </div>
   );
 }
@@ -325,11 +342,6 @@ export default function Footer() {
                   <Link href={routes.terms().url} className={link}>
                     {legal.terms}
                   </Link>
-                </li>
-                <li>
-                  <button type="button" onClick={openCookieSettings} className={link}>
-                    {t.footer.cookieSettings}
-                  </button>
                 </li>
               </ul>
             </nav>

@@ -4,7 +4,7 @@
  * link to #cookies works in either language.
  *
  * Text may contain tokens that the page turns into links (see pages/site/legal.tsx):
- * {email}, {owner}, {terms}, {privacy}, and {cookieSettings}.
+ * {email}, {owner}, {terms}, and {privacy}.
  */
 
 export type LegalTable = {

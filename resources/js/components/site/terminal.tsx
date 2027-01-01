@@ -8,7 +8,6 @@ import { FEATURED_PROJECTS } from '@/content/projects';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { useOwnerTime } from '@/hooks/use-owner-time';
 import { type Locale, type Messages, useLocale, useMessages, useRoutes } from '@/i18n';
-import { readPreference, writePreference } from '@/lib/preference-storage';
 import { cn } from '@/lib/utils';
 import { Folder, Maximize2, Minimize2, Minus, Moon, SquareTerminal, Sun, X } from 'lucide-react';
 import { router, usePage } from '@inertiajs/react';
@@ -231,18 +230,10 @@ export function Terminal() {
     };
   }, []);
 
-  // The terminal's light or dark look is its own preference (lib/preference-storage.ts).
-  useEffect(() => {
-    const stored = readPreference('terminal-theme');
-    if (stored === 'light' || stored === 'dark') setOwnScheme(stored);
-  }, []);
-
   const toggleScheme = () => {
     const next = scheme === 'dark' ? 'light' : 'dark';
-    // Back at the page's theme there is nothing to remember: It follows the page again.
-    const own = next === resolvedAppearance ? null : next;
-    setOwnScheme(own);
-    writePreference('terminal-theme', own);
+    // Back at the page's theme it follows the page again. Its own look holds for this visit.
+    setOwnScheme(next === resolvedAppearance ? null : next);
     input.current?.focus();
   };
 
@@ -480,7 +471,7 @@ export function Terminal() {
       case 'theme': {
         if (!['light', 'dark', 'system'].includes(rest)) return print('error', t.terminal.themeUsage);
         updateAppearance(rest as Appearance);
-        return print('output', t.terminal.themeSet(rest));
+        return print('output', `${t.terminal.themeSet(rest)}${rest === 'system' ? '' : `. ${t.terminal.themeKept}`}`);
       }
       case 'lang': {
         if (rest !== 'tr' && rest !== 'en') return print('error', t.terminal.langUsage);

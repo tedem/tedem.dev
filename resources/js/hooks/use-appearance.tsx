@@ -1,7 +1,7 @@
-import { CONSENT_MAX_AGE, hasConsent, onConsentChange } from '@/lib/cookie-consent';
+import { type Look, PREFERENCE_MAX_AGE, readPreference, writePreference } from '@/lib/preference-storage';
 import { useSyncExternalStore } from 'react';
 
-export type ResolvedAppearance = 'light' | 'dark';
+export type ResolvedAppearance = Look;
 export type Appearance = ResolvedAppearance | 'system';
 
 export type UseAppearanceReturn = {
@@ -21,49 +21,35 @@ const prefersDark = (): boolean => {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 };
 
-/** Kept no longer than the consent it needs. */
-const setCookie = (name: string, value: string, maxAge = CONSENT_MAX_AGE): void => {
-  if (typeof document === 'undefined') {
-    return;
-  }
+/** For the server, so that the page comes in the right theme (App\Http\Middleware\HandleAppearance). */
+const setCookie = (value: string, maxAge: number): void => {
+  document.cookie = `appearance=${value};path=/;max-age=${maxAge};SameSite=Lax`;
+};
 
-  document.cookie = `${name}=${value};path=/;max-age=${maxAge};SameSite=Lax`;
+const readCookie = (): ResolvedAppearance | undefined =>
+  document.cookie.match(/(?:^|; )appearance=(light|dark)(?:;|$)/)?.[1] as ResolvedAppearance | undefined;
+
+/** "System" is what the site does without a choice, so choosing it deletes the one that was kept. */
+const remember = (appearance: Appearance): void => {
+  const value = appearance === 'system' ? null : appearance;
+
+  writePreference(value);
+  setCookie(value ?? '', value ? PREFERENCE_MAX_AGE : 0);
 };
 
 /**
- * The theme is remembered (localStorage for the client, a cookie for SSR) only with the
- * visitor's consent to preference cookies. Without it the switch still works, for the
- * current visit only.
+ * The theme chosen earlier. The copy in localStorage decides, as it knows when it runs out, and
+ * the cookie follows it: Safari deletes one set by a script after seven days, so it's set again
+ * for the time that is left, and one without a copy, from an earlier version of the site, goes.
  */
-const persist = (appearance: Appearance): void => {
-  try {
-    localStorage.setItem('appearance', appearance);
-  } catch {
-    // Storage is blocked or full: It still holds for this visit.
-  }
-  setCookie('appearance', appearance);
-};
-
-const forget = (): void => {
-  try {
-    localStorage.removeItem('appearance');
-  } catch {
-    // No storage: nothing to forget.
-  }
-  setCookie('appearance', '', 0);
-};
-
 const getStoredAppearance = (): Appearance => {
-  if (typeof window === 'undefined') {
-    return 'system';
+  const kept = readPreference();
+
+  if (readCookie() !== kept?.value) {
+    setCookie(kept?.value ?? '', kept ? Math.round((kept.until - Date.now()) / 1000) : 0);
   }
 
-  try {
-    return (localStorage.getItem('appearance') as Appearance) || 'system';
-  } catch {
-    // This runs before anything is drawn, so an error here would leave the page dead.
-    return 'system';
-  }
+  return kept?.value ?? 'system';
 };
 
 const isDarkMode = (appearance: Appearance): boolean => {
@@ -114,17 +100,11 @@ export function initializeTheme(): void {
     return;
   }
 
-  // The consent runs out before what it allowed: Without it, the stored theme goes too.
-  if (!hasConsent('preferences')) forget();
-
   currentAppearance = getStoredAppearance();
   applyTheme(currentAppearance);
 
   // Set up system theme change listener
   mediaQuery()?.addEventListener('change', handleSystemThemeChange);
-
-  // Remember the current theme once preference cookies are allowed; forget it when they aren't.
-  onConsentChange(({ preferences }) => (preferences ? persist(currentAppearance) : forget()));
 }
 
 export function useAppearance(): UseAppearanceReturn {
@@ -143,11 +123,7 @@ export function useAppearance(): UseAppearanceReturn {
 
   const updateAppearance = (mode: Appearance): void => {
     currentAppearance = mode;
-
-    if (hasConsent('preferences')) {
-      persist(mode);
-    }
-
+    remember(mode);
     applyTheme(mode);
     notify();
   };

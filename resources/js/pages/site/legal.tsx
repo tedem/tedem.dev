@@ -15,7 +15,6 @@ import {
   useLegalDocument,
 } from '@/i18n/legal';
 import { useLegalNames } from '@/i18n/legal/titles';
-import { openCookieSettings } from '@/lib/cookie-consent';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
@@ -47,11 +46,10 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
 /* -------------------------------------------------------------------------- */
 
 /**
- * Turns the tokens in the legal copy into links: {email}, {owner}, {terms}, {privacy},
- * and {cookieSettings}. Anything else is left as written.
+ * Turns the tokens in the legal copy into links: {email}, {owner}, {terms}, and {privacy}.
+ * Anything else is left as written.
  */
 function useRichText() {
-  const t = useMessages();
   const routes = useRoutes();
   const names = useLegalNames();
 
@@ -71,11 +69,6 @@ function useRichText() {
       <Link href={routes.privacy().url} className={inlineLink}>
         {names.privacy}
       </Link>
-    ),
-    cookieSettings: (
-      <button type="button" onClick={openCookieSettings} className={inlineLink}>
-        {t.legal.cookieSettings}
-      </button>
     ),
   };
 
@@ -347,7 +340,7 @@ export default function Legal({ document: documentKey }: LegalPageProps) {
   const t = useMessages();
   const doc = useLegalDocument(documentKey);
 
-  // Opening /privacy-policy#cookies (for example from the cookie settings) lands on that section,
+  // Opening /privacy-policy#cookies (for example from the footer) lands on that section,
   // also when the page arrives through a client-side visit.
   useEffect(() => {
     // Not decoded: The sections' ids are plain letters, and a cut-off code ("#100%") would throw.

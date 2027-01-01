@@ -108,8 +108,8 @@ export function ReleaseForm({
   useEffect(() => {
     if (!note) return;
     thanks.current?.focus({ preventScroll: true });
-    // Out of sight when the page opened anew with it; at its edges, the cookie notice and the
-    // phone's menu would cover it.
+    // Out of sight when the page opened anew with it; at the bottom edge, the phone's menu
+    // would cover it.
     thanks.current?.scrollIntoView({ block: form.wasSuccessful ? 'nearest' : 'center' });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each note
   }, [note]);

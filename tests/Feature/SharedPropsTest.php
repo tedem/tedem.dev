@@ -19,44 +19,28 @@ test('the owner clock is shared as a time zone and a UTC offset in minutes', fun
                 && $time['offset'] === 180));
 });
 
-test('cookie consent is null until the visitor chooses', function (): void {
-    $this->get(route('home'))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('cookieConsent', null));
+test('no page asks for consent to cookies', function (): void {
+    // Whoever answered an earlier version's question may still have its cookie.
+    $this->withUnencryptedCookie('cookie_consent', '{"v":1,"preferences":false}')
+        ->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->missing('cookieConsent'));
 });
 
-test('cookie consent is read from its unencrypted cookie', function (): void {
-    $this->withUnencryptedCookie('cookie_consent', json_encode(['v' => 1, 'preferences' => true]))
+test('the chosen theme comes with the page', function (string $theme): void {
+    $this->withUnencryptedCookie('appearance', $theme)
         ->get(route('home'))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('cookieConsent', ['preferences' => true]));
-});
+        ->assertViewHas('appearance', $theme);
+})->with(['light', 'dark']);
 
-test('cookie consent from another version or malformed is ignored', function (string $value): void {
-    $this->withUnencryptedCookie('cookie_consent', $value)
-        ->get(route('home'))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('cookieConsent', null));
-})->with([
-    'old version' => json_encode(['v' => 0, 'preferences' => true]),
-    'not JSON' => '{nope',
-    'not an object' => '"yes"',
-]);
+test('the server sets no cookie for the theme, chosen or not', function (array $cookies): void {
+    $response = $this->withUnencryptedCookies($cookies)->get(route('home'));
 
-test('a missing category counts as declined', function (): void {
-    $this->withUnencryptedCookie('cookie_consent', json_encode(['v' => 1]))
-        ->get(route('home'))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('cookieConsent', ['preferences' => false]));
-});
+    expect($response->getCookie('appearance', decrypt: false))->toBeNull();
+})->with(['not chosen' => [[]], 'chosen' => [['appearance' => 'dark']]]);
 
 test('an appearance cookie the site never set falls back to the system', function (string|array $cookie): void {
-    $this->call('GET', route('home'), cookies: ['appearance' => $cookie, 'cookie_consent' => '{"v":1,"preferences":true}'])
+    $this->call('GET', route('home'), cookies: ['appearance' => $cookie])
         ->assertOk()
         ->assertViewHas('appearance', 'system');
-})->with(['a list' => [['a' => '1']], 'an unknown one' => 'pink']);
-
-test('the theme is remembered only while the consent to preferences is', function (?string $consent, string $expected): void {
-    $this->call('GET', route('home'), cookies: array_filter(['appearance' => 'dark', 'cookie_consent' => $consent]))
-        ->assertViewHas('appearance', $expected);
-})->with([
-    'allowed' => ['{"v":1,"preferences":true}', 'dark'],
-    'refused' => ['{"v":1,"preferences":false}', 'system'],
-    'run out' => [null, 'system'],
-]);
+})->with(['a list' => [['a' => '1']], 'an unknown one' => 'pink', 'one from before, for the default' => 'system']);

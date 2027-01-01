@@ -14,7 +14,7 @@ const tr: LegalDocuments = {
     summary: [
       'Reklam yok, izleyici yok. Ziyaretler Cloudflare Web Analytics ile çerezsiz ve seni tanımadan sayılır; yazılar da aynı şekilde yalnızca toplam okunma sayılarını tutar.',
       'Sunucu, güvenlik için kısa süreli kayıtlar (IP adresi, sayfa, tarayıcı) tutar; bunlar 14 gün sonra silinir.',
-      'Yalnızca sitenin ihtiyaç duyduğu çerezler; izin verirsen tema gibi tercihlerin de hatırlanır.',
+      'Yalnızca sitenin ihtiyaç duyduğu çerezler. Kendin seçtiğin tema cihazında yaklaşık 6 ay hatırlanır; seçene kadar bunun için hiçbir şey kaydedilmez.',
       "Bana e-postayla, iletişim formuyla ya da WhatsApp'tan yazarsan mesajın yalnızca sana yanıt vermek için kullanılır; form mesajları sitede saklanmaz.",
       'Soru sayfasında adın da e-postan da isteğe bağlıdır; e-postan yalnızca sorunun yayımlanmasını istemezsen gerekir. E-postan yalnızca cevabı sana göndermek için kullanılır ve gönderilince siteden silinir.',
       'Atölye sayfasında e-postanı bırakırsan yalnızca onay bağlantısını göndermek ve seçtiğin projenin çıktığını bir kez haber vermek için kullanılır; bu haber gönderilince siteden silinir.',
@@ -50,15 +50,15 @@ const tr: LegalDocuments = {
                 ],
                 [
                   'Zorunlu çerezler',
-                  'Oturum, formları sahte isteklere karşı koruma, çerez tercihini hatırlama',
+                  'Oturum, formları sahte isteklere karşı koruma',
                   'Meşru menfaat; sitenin çalışması için zorunlu',
                   'Aşağıdaki "Çerezler" bölümüne bak',
                 ],
                 [
-                  'Tercihler (çerez ve tarayıcının yerel depolaması): tema, terminal görünümü ve hangi durumları gördüğün',
-                  'Seçtiklerini ziyaretler arasında hatırlamak. Tema çerezi dışındakiler yalnızca tarayıcında kalır, sunucuya gönderilmez.',
-                  'Açık rızan (KVKK md. 5/1, GDPR md. 6(1)(a))',
-                  'Rızan geçerli olduğu sürece (yaklaşık 6 ay) ya da rızanı geri alana kadar',
+                  'Tercih (çerez ve tarayıcının yerel depolaması): yalnızca sen seçersen tema',
+                  'Seçimini ziyaretler arasında hatırlamak',
+                  'Saklandığını belirten bir düğmeyle yaptığın kendi seçimin; meşru menfaat (KVKK md. 5/2-f, GDPR md. 6(1)(f))',
+                  'Seçiminden sonra yaklaşık 6 ay ya da sen silene kadar',
                 ],
                 [
                   'Gönderdiğin e-postalar ve iletişim formu mesajları: adın, e-posta adresin, seçtiğin konu, mesajın ve sayfanın dili; bir karşılama sayfasından (örneğin tedem.dev/x) yazdıysan geldiğin platform da. Form mesajları sitede saklanmaz, bana e-posta olarak iletilir.',
@@ -144,8 +144,12 @@ const tr: LegalDocuments = {
               rows: [
                 ['tedem-session', 'Zorunlu', 'Oturumunu (hesabın varsa girişini) sürdürür', '2 saat hareketsizlik'],
                 ['XSRF-TOKEN', 'Zorunlu', 'Formları siteler arası sahte isteklere karşı korur', '2 saat hareketsizlik'],
-                ['cookie_consent', 'Zorunlu', 'Çerez tercihini hatırlar', 'Yaklaşık 6 ay'],
-                ['appearance', 'Tercih', 'Temanı hatırlar (yerel depolamada da tutulur)', 'Yaklaşık 6 ay'],
+                [
+                  'appearance',
+                  'Tercih',
+                  'Seçtiğin temayı (açık ya da koyu) hatırlar',
+                  'Seçiminden sonra yaklaşık 6 ay',
+                ],
                 [
                   'remember_web_...',
                   'Zorunlu',
@@ -161,28 +165,17 @@ const tr: LegalDocuments = {
               ],
             },
           },
-          'Site onlarsız çalışmadığı için zorunlu çerezler kapatılamaz. Tercih çerezi yalnızca rızanla kullanılır; rızanı istediğin zaman {cookieSettings} bölümünden verebilir ya da geri alabilirsin. Geri aldığında kayıtlı tema silinir.',
-          'Site ayrıca tarayıcının yerel depolamasına (localStorage) şu tercihleri yazar. Bunlar sunucuya gönderilmez ve yalnızca tercihlere rıza verdiysen kaydedilir; rıza yoksa seçimin yalnızca o ziyaret boyunca geçerlidir. Rızanı geri aldığında hepsi silinir; rızanın süresi (yaklaşık 6 ay) dolduğunda da bir sonraki ziyaretinde silinir:',
+          'Site onlarsız çalışmadığı için zorunlu çerezler kapatılamaz. Tercih çerezi yalnızca açık ya da koyu temayı kendin seçtiğinde kaydedilir ve yalnızca bu sözcüğü (light ya da dark) tutar; sunucu bununla sayfayı doğru temayla gönderir. Herhangi bir sayfanın altında "Sistem"i seçersen yerel depolamadaki kopyasıyla birlikte silinir.',
+          'Seçimin, süresinin dolacağı zamanla birlikte tarayıcının yerel depolamasına da (localStorage) yazılır ve oradan sunucuya gönderilmez. Sen seçene kadar hiçbir şey yazılmaz, siteyi ziyaret etmen de süreyi uzatmaz; süre dolunca seçimin bir sonraki ziyaretinde silinir. Tarayıcın tema çerezini daha erken silerse çerez, kalan süre için buradaki kopyadan yeniden oluşturulur:',
           {
             table: {
               head: ['Ad', 'Tür', 'Amaç', 'Süre'],
               rows: [
-                ['appearance', 'Tercih', 'Temanı hatırlar', 'Sen silene ya da rızan sona erene kadar'],
-                [
-                  'terminal-theme',
-                  'Tercih',
-                  'Terminalin açık ya da koyu görünümünü hatırlar',
-                  'Sen silene ya da rızan sona erene kadar',
-                ],
-                [
-                  'seen-statuses',
-                  'Tercih',
-                  'Hangi durumları gördüğünü hatırlar (yalnızca durum numaraları)',
-                  'Sen silene ya da rızan sona erene kadar',
-                ],
+                ['appearance', 'Tercih', 'Seçtiğin temayı hatırlar', 'Yaklaşık 6 ay ya da "Sistem"i seçene kadar'],
               ],
             },
           },
+          "Bunların hepsini istediğin zaman tarayıcının ayarlarından tedem.dev'in verilerini temizleyerek de silebilirsin. Hangi durumları açtığın hiçbir yere kaydedilmez: Sayfa bunu yalnızca kapanana ya da yeniden yüklenene kadar hatırlar.",
         ],
       },
       {
@@ -242,6 +235,7 @@ const tr: LegalDocuments = {
           'Bu politika site değiştikçe güncellenir. En üstteki tarih son sürümü gösterir; önemli değişiklikler ayrıca burada belirtilir:',
           {
             list: [
+              '1 Ocak 2027: Site artık çerezler için izin sormuyor. Yalnızca kendin seçtiğin temayı yaklaşık 6 ay hatırlıyor; terminalin görünümünü ve hangi durumları gördüğünü artık kaydetmiyor. Bunlar için daha önce sakladıkları, örneğin çerez sorusuna verdiğin yanıt, bir sonraki ziyaretinde siliniyor.',
               "26 Aralık 2026: Atölyeye bırakılan bir adres, ancak sen onaylayınca listeye alınıyor. Politika artık oturum kayıtlarını, yedekleri, Resend'in sakladığı kopyaları ve yönetim panelinin iki çerezini de anlatıyor; teman bir yıl yerine yaklaşık altı ay hatırlanıyor.",
             ],
           },

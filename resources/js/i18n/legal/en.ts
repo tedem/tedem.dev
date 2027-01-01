@@ -15,7 +15,7 @@ const en = {
     summary: [
       "No advertising and no trackers. Visits are counted with Cloudflare Web Analytics, which uses no cookies and doesn't identify you; posts keep only a total read count, the same way.",
       'The server keeps short-lived logs (IP address, page, browser) for security; they are deleted after 14 days.',
-      'Only the cookies the site needs; if you allow it, your preferences such as the theme are remembered too.',
+      'Only the cookies the site needs. A theme you choose yourself is remembered on your device for about six months; until you choose one, nothing is stored for it.',
       "If you write to me by email, through the contact form, or on WhatsApp, your message is used only to reply to you; form messages aren't kept on the site.",
       'On the question page, your name and email are optional; your email is needed only if you ask for the question not to be published. Your email address is used only to send you the answer and is deleted from the site once that is sent.',
       "If you leave your email address in the workshop, it's used only to ask you to confirm it and to tell you once that the project you picked is out, and is deleted from the site once that news is sent.",
@@ -51,15 +51,15 @@ const en = {
                 ],
                 [
                   'Necessary cookies',
-                  'Sessions, protecting forms against forged requests, remembering your cookie choice',
+                  'Sessions, protecting forms against forged requests',
                   'Legitimate interest; strictly necessary for the site',
                   'See "Cookies" below',
                 ],
                 [
-                  "Preferences (a cookie and your browser's local storage): theme, terminal look, and which statuses you've seen",
-                  'Remembering your choices between visits. Apart from the theme cookie, they stay in your browser and are never sent to the server.',
-                  'Your consent (KVKK art. 5/1, GDPR art. 6(1)(a))',
-                  'As long as your consent is valid (about six months), or until you withdraw it',
+                  "Preference (a cookie and your browser's local storage): the theme, only if you choose one",
+                  'Remembering your choice between visits',
+                  'Your own choice, made with a control that says it is kept; legitimate interest (KVKK art. 5/2-f, GDPR art. 6(1)(f))',
+                  'About six months from your choice, or until you delete it',
                 ],
                 [
                   "Emails and contact form messages you send: your name, email address, the topic you pick, your message, and the page's language; from a welcome page (such as tedem.dev/x), also the platform you came from. Form messages aren't kept on the site; they are forwarded to me as an email.",
@@ -155,8 +155,12 @@ const en = {
                   'Protects forms against cross-site request forgery',
                   'Two hours of inactivity',
                 ],
-                ['cookie_consent', 'Necessary', 'Remembers your cookie choice', 'About six months'],
-                ['appearance', 'Preference', 'Remembers your theme (also kept in local storage)', 'About six months'],
+                [
+                  'appearance',
+                  'Preference',
+                  'Remembers the theme you chose (light or dark)',
+                  'About six months from your choice',
+                ],
                 [
                   'remember_web_...',
                   'Necessary',
@@ -172,28 +176,22 @@ const en = {
               ],
             },
           },
-          "Necessary cookies can't be turned off, as the site doesn't work without them. The preference cookie is set only with your consent, which you can give or withdraw at any time in {cookieSettings}. Withdrawing it deletes the stored theme.",
-          "The site also writes these preferences to your browser's local storage (localStorage). They are never sent to the server and are stored only if you consented to preferences; without consent a choice lasts for the current visit only. Withdrawing consent deletes them all, and once your consent has run out (about six months), your next visit does:",
+          "Necessary cookies can't be turned off, as the site doesn't work without them. The preference cookie is set only when you choose the light or dark theme yourself, and holds only that word; the server uses it to send the page in the right theme. Choosing \"System\" at the bottom of any page deletes it, together with its copy in your browser's local storage.",
+          "Your choice is also written to your browser's local storage (localStorage), with the time it runs out, and is never sent from there to the server. Nothing is written until you choose, and a visit doesn't extend the time; once it has passed, your next visit deletes the choice. Should your browser delete the theme cookie sooner, it's set again from the copy here, for the time that is left:",
           {
             table: {
               head: ['Name', 'Type', 'Purpose', 'Lifetime'],
               rows: [
-                ['appearance', 'Preference', 'Remembers your theme', 'Until you clear it, or your consent ends'],
                 [
-                  'terminal-theme',
+                  'appearance',
                   'Preference',
-                  "Remembers the terminal's light or dark look",
-                  'Until you clear it, or your consent ends',
-                ],
-                [
-                  'seen-statuses',
-                  'Preference',
-                  "Remembers which statuses you've seen (status numbers only)",
-                  'Until you clear it, or your consent ends',
+                  'Remembers the theme you chose',
+                  'About six months, or until you choose "System"',
                 ],
               ],
             },
           },
+          "You can also delete all of this at any time in your browser's settings, by clearing the data of tedem.dev. Which statuses you've opened is stored nowhere: The page remembers it only until it's closed or loaded again.",
         ],
       },
       {
@@ -253,6 +251,7 @@ const en = {
           'This policy changes when the site does. The date at the top shows the latest version; significant changes are also noted here:',
           {
             list: [
+              "January 1, 2027: The site no longer asks for consent to cookies. It remembers only a theme you choose yourself, for about six months, and no longer stores the terminal's look or which statuses you've seen. What it kept for these before, such as your answer to the cookie question, is deleted on your next visit.",
               'December 26, 2026: An address left in the workshop goes on the list only once you confirm it. The policy now also names session records, backups, the copies Resend keeps, and two cookies of the admin area; your theme is kept for about six months instead of one year.',
             ],
           },

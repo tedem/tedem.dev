@@ -42,8 +42,14 @@ const tr: Messages = {
     motion: { label: 'Animasyonlar', on: 'Animasyonları başlat', off: 'Animasyonları durdur' },
     sayHelloText: 'Yeni projelere, sorulara ve iyi fikirlere açığım.',
     rights: 'Tüm hakları saklıdır.',
-    theme: { label: 'Tema', light: 'Açık', dark: 'Koyu', system: 'Sistem' },
-    cookieSettings: 'Çerez ayarları',
+    theme: {
+      label: 'Tema',
+      light: 'Açık',
+      dark: 'Koyu',
+      system: 'Sistem',
+      kept: 'Seçtiğin tema bu cihazda yaklaşık 6 ay saklanır. "Sistem"i seçersen silinir.',
+      cookies: 'Çerezler hakkında',
+    },
     feed: 'RSS akışı',
     columns: { pages: 'Sayfalar', elsewhere: 'Hesaplar', site: 'Site' },
     /** How the site is made, from content/source.ts. */
@@ -58,38 +64,9 @@ const tr: Messages = {
     contents: 'Bu sayfada',
     summary: 'Kısaca',
     summaryNote: 'Kısa ve anlaşılır hâli. Bağlayıcı olan, aşağıdaki metnin tamamı.',
-    cookieSettings: 'çerez ayarları',
     readAlso: 'Bunlara da göz at',
     questions: 'Aklına takılan bir şey mi var?',
     questionsText: 'Bu sayfadaki her konuda bana yazabilirsin.',
-  },
-
-  cookies: {
-    region: 'Çerez izni',
-    title: 'Birkaç çerez, izleme yok',
-    text: 'Bu site çalışmak için ve izin verirsen temanı hatırlamak için çerez kullanır. Ziyaretler çerezsiz sayılır; reklam yok, verilerin satılmaz.',
-    noTracking: 'İzleme yok · Reklam yok',
-    acceptAll: 'Tümünü kabul et',
-    rejectAll: 'Tümünü reddet',
-    customize: 'Özelleştir',
-    save: 'Seçimleri kaydet',
-    settingsTitle: 'Çerez ayarları',
-    settingsText:
-      'Bu sitenin hangi çerezleri kullanabileceğini seç. Kararını istediğin zaman alt bilgiden değiştirebilirsin.',
-    policyLink: 'Gizlilik politikasını oku',
-    alwaysOn: 'Her zaman açık',
-    on: 'Açık',
-    off: 'Kapalı',
-    categories: {
-      necessary: {
-        title: 'Zorunlu',
-        text: 'Siteyi güvende ve çalışır tutar: Formları sahte isteklere karşı korur ve bu seçimini hatırlar.',
-      },
-      preferences: {
-        title: 'Tercihler',
-        text: 'Seçtiğin temayı ve terminal görünümünü, bir de hangi durumları gördüğünü ziyaretler arasında hatırlar.',
-      },
-    },
   },
 
   profile: {
@@ -1004,7 +981,7 @@ const tr: Messages = {
       ['cat hakkimda', 'kısaca beni anlatır'],
       ['ping tedem', 'şu an ulaşılabilir miyim'],
       ['date', 'İstanbul saati'],
-      ['theme <light|dark|system>', 'temayı değiştirir'],
+      ['theme <light|dark|system>', 'temayı değiştirir ve bu cihazda saklar'],
       ['lang <tr|en>', 'dili değiştirir'],
       ['copy email', 'e-posta adresimi kopyalar'],
       ['mail', 'e-posta taslağı açar'],
@@ -1028,6 +1005,7 @@ const tr: Messages = {
     copied: 'E-posta adresi panoya kopyalandı.',
     copyFailed: 'Kopyalanamadı; adres şu:',
     themeSet: (theme: string) => `Tema: ${theme}`,
+    themeKept: 'Bu cihazda yaklaşık 6 ay saklanır; silmek için theme system yaz.',
     themeUsage: 'Kullanım: theme light | dark | system',
     langUsage: 'Kullanım: lang tr | en',
     mail: 'E-posta taslağı açılıyor...',

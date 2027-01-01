@@ -181,8 +181,8 @@
 
 /*
  * Thicker glass, next to `glass`, for what carries text that must stay readable over anything
- * that passes under it: the header, the tab bar, the cookie notice. Its quiet text is mixed
- * from the main color, so it keeps its contrast on whatever shows through.
+ * that passes under it: the header and the tab bar. Its quiet text is mixed from the main
+ * color, so it keeps its contrast on whatever shows through.
  */
 @utility glass-thick {
   --glass-fill: 84%;

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Support\CookieConsent;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
@@ -42,8 +41,7 @@ test("the color of the browser's bars follows the theme", function (): void {
     $this->get('/')->assertSee('content="#f5f5f7" media="(prefers-color-scheme: light)"', false)
         ->assertSee('content="#060606" media="(prefers-color-scheme: dark)"', false);
 
-    $consent = [CookieConsent::COOKIE => json_encode(['v' => CookieConsent::VERSION, 'preferences' => true])];
-    $this->withUnencryptedCookies([...$consent, 'appearance' => 'dark'])->get('/')
+    $this->withUnencryptedCookie('appearance', 'dark')->get('/')
         ->assertSee('<meta name="theme-color" content="#060606">', false)
         ->assertDontSee('#f5f5f7', false);
 });

@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\HealthController;
-use App\Support\CookieConsent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
@@ -63,9 +62,7 @@ test('the error page keeps the headers that programs go by', function (): void {
 });
 
 test('the error page has the saved theme, for an unknown URL too', function (): void {
-    $cookies = ['appearance' => 'dark', CookieConsent::COOKIE => '{"v":1,"preferences":true}'];
-
-    $this->withUnencryptedCookies($cookies)->get('/this-page-does-not-exist')->assertNotFound()->assertSee('class="dark"', false);
+    $this->withUnencryptedCookie('appearance', 'dark')->get('/this-page-does-not-exist')->assertNotFound()->assertSee('class="dark"', false);
 });
 
 test('server errors render the error page when debug is off', function (): void {

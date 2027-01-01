@@ -53,8 +53,15 @@ const en = {
     motion: { label: 'Animations', on: 'Start animations', off: 'Stop animations' },
     sayHelloText: 'Open to new projects, questions, and good ideas.',
     rights: 'All rights reserved.',
-    theme: { label: 'Theme', light: 'Light', dark: 'Dark', system: 'System' },
-    cookieSettings: 'Cookie settings',
+    theme: {
+      label: 'Theme',
+      light: 'Light',
+      dark: 'Dark',
+      system: 'System',
+      /** Under the controls. It has to say how long; see PREFERENCE_MAX_AGE in lib/preference-storage.ts. */
+      kept: 'A theme you choose is kept on this device for about six months. "System" deletes it.',
+      cookies: 'About cookies',
+    },
     feed: 'RSS feed',
     columns: { pages: 'Pages', elsewhere: 'Elsewhere', site: 'Site' },
     /** How the site is made, from content/source.ts. */
@@ -70,38 +77,9 @@ const en = {
     contents: 'On this page',
     summary: 'In short',
     summaryNote: 'A plain-language summary. The full text below is what applies.',
-    cookieSettings: 'cookie settings',
     readAlso: 'Also read',
     questions: 'Questions?',
     questionsText: 'Write to me about anything on this page.',
-  },
-
-  /** Cookie banner and settings (components/site/cookie-consent.tsx). */
-  cookies: {
-    region: 'Cookie consent',
-    title: 'A few cookies, no tracking',
-    text: 'This site uses cookies to work and, if you allow it, to remember your theme. Visits are counted without cookies; no ads, and your data is never sold.',
-    noTracking: 'No tracking · No ads',
-    acceptAll: 'Accept all',
-    rejectAll: 'Reject all',
-    customize: 'Customize',
-    save: 'Save choices',
-    settingsTitle: 'Cookie settings',
-    settingsText: 'Choose which cookies this site may set. You can change this at any time from the footer.',
-    policyLink: 'Read the privacy policy',
-    alwaysOn: 'Always on',
-    on: 'On',
-    off: 'Off',
-    categories: {
-      necessary: {
-        title: 'Necessary',
-        text: 'Keep the site secure and working: They protect forms from forged requests and remember this choice.',
-      },
-      preferences: {
-        title: 'Preferences',
-        text: "Remember your theme and terminal look, and which statuses you've seen, between visits.",
-      },
-    },
   },
 
   profile: {
@@ -1018,7 +996,7 @@ const en = {
       ['cat about', 'a few words about me'],
       ['ping tedem', 'can you reach me right now'],
       ['date', 'the time in Istanbul'],
-      ['theme <light|dark|system>', 'changes the theme'],
+      ['theme <light|dark|system>', 'changes the theme and keeps it on this device'],
       ['lang <tr|en>', 'changes the language'],
       ['copy email', 'copies my email address'],
       ['mail', 'opens an email draft'],
@@ -1042,6 +1020,7 @@ const en = {
     copied: 'Email address copied to the clipboard.',
     copyFailed: "Couldn't copy; here it is:",
     themeSet: (theme: string) => `Theme: ${theme}`,
+    themeKept: 'Kept on this device for about six months; type theme system to delete it.',
     themeUsage: 'Usage: theme light | dark | system',
     langUsage: 'Usage: lang tr | en',
     mail: 'Opening an email draft...',

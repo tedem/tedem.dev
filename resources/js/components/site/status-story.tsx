@@ -3,7 +3,6 @@ import LinkedText from '@/components/shared/linked-text';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/dialog';
 import { mailtoWithSubject, WORDMARK } from '@/content/profile';
 import { type Locale, type Messages, useLocale, useMessages } from '@/i18n';
-import { readPreference, writePreference } from '@/lib/preference-storage';
 import { cn } from '@/lib/utils';
 import type { SiteStatus } from '@/types';
 import { Pause, Play, Reply, X } from 'lucide-react';
@@ -64,19 +63,8 @@ const BACKGROUNDS = [
   'bg-[radial-gradient(120%_80%_at_50%_0%,#3a2a17,transparent_60%),radial-gradient(100%_80%_at_50%_100%,#1a1a2e,transparent_60%)]',
 ];
 
-function readSeen(): number[] {
-  try {
-    const value: unknown = JSON.parse(readPreference('seen-statuses') ?? '[]');
-    return Array.isArray(value) ? value.filter((id): id is number => typeof id === 'number') : [];
-  } catch {
-    return [];
-  }
-}
-
-/** Only the newest few: Statuses are gone after a day anyway. Kept between visits with consent. */
-function writeSeen(ids: number[]) {
-  writePreference('seen-statuses', JSON.stringify(ids.slice(-50)));
-}
+/** Opening a status isn't a wish to have it remembered, so this is stored nowhere and ends with the visit. */
+let seenThisVisit: readonly number[] = [];
 
 /** "three hours ago" in the page's language. */
 function ago(iso: string | null, locale: Locale, now: number, t: Messages) {
@@ -103,8 +91,7 @@ export type StoryTrigger = { start: () => void; hasNew: boolean; label: string }
  * side for the next one and the left for the previous, and hold to pause; arrow keys and Esc
  * work too. The time follows the length of the text, and stands still while a control inside has
  * the keyboard focus or the tab is hidden; with reduced motion only the visitor moves it. Which
- * ones were seen is remembered as a preference (lib/preference-storage.ts). Nothing renders
- * without statuses.
+ * ones were seen is remembered for this visit only. Nothing renders without statuses.
  */
 export function StatusStory({
   statuses,
@@ -130,12 +117,11 @@ export function StatusStory({
   const reduced = useReducedMotion();
   const hidden = useHiddenTab();
   const paused = stopped || held || focused || hidden;
-  const [seen, setSeen] = useState<number[] | null>(null);
+  const [seen, setSeen] = useState(seenThisVisit);
   const [now, setNow] = useState<number | null>(null);
   const press = useRef<{ id: number; x: number; y: number; at: number } | null>(null);
 
   useEffect(() => {
-    setSeen(readSeen());
     setNow(Date.now());
   }, []);
 
@@ -143,19 +129,14 @@ export function StatusStory({
 
   // Mark each status seen as it comes on screen.
   useEffect(() => {
-    if (!open || !current) return;
-    setSeen((ids) => {
-      const list = ids ?? [];
-      if (list.includes(current.id)) return list;
-      const next = [...list, current.id];
-      writeSeen(next);
-      return next;
-    });
+    if (!open || !current || seenThisVisit.includes(current.id)) return;
+    seenThisVisit = [...seenThisVisit, current.id];
+    setSeen(seenThisVisit);
   }, [open, current]);
 
   if (statuses.length === 0) return null;
 
-  const unseen = seen === null ? statuses : statuses.filter((status) => !seen.includes(status.id));
+  const unseen = statuses.filter((status) => !seen.includes(status.id));
   const hasNew = unseen.length > 0;
   const latest = statuses[statuses.length - 1];
 

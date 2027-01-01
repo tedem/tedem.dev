@@ -12,7 +12,13 @@ const OPTIONS: { value: Appearance; icon: LucideIcon; label: string }[] = [
 ];
 
 /** Light / dark / system, as a toggle group; one is always selected. */
-export default function AppearanceToggleTab({ className }: { className?: string }) {
+export default function AppearanceToggleTab({
+  className,
+  'aria-describedby': describedBy,
+}: {
+  className?: string;
+  'aria-describedby'?: string;
+}) {
   const { appearance, updateAppearance } = useAppearance();
 
   return (
@@ -22,6 +28,7 @@ export default function AppearanceToggleTab({ className }: { className?: string 
       value={appearance}
       onValueChange={(value) => value && updateAppearance(value as Appearance)}
       aria-label="Theme"
+      aria-describedby={describedBy}
       className={cn('glass gap-0.5 rounded-full p-1', className)}
     >
       {OPTIONS.map(({ value, icon: Icon, label }) => (

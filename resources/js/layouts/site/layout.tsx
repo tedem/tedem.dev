@@ -1,6 +1,5 @@
 import ErrorBoundary from '@/components/shared/error-boundary';
 import { GUTTER, PAGE_BOTTOM, PAGE_TOP } from '@/components/site/container';
-import CookieConsent from '@/components/site/cookie-consent';
 import { sectionTitle } from '@/components/site/section-header';
 import { PageAnnouncer } from '@/components/site/page-announcer';
 import { Notice } from '@/components/site/notice';
@@ -41,8 +40,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
   }, [url]);
 
   // On the public site buttons are capsules and the outlined ones glass, as Liquid Glass
-  // draws them (app.css); the admin keeps its own. The tab bar, terminal, and cookie notice
-  // sit inside too, so their buttons match.
+  // draws them (app.css); the admin keeps its own. The tab bar and terminal sit inside
+  // too, so their buttons match.
   return (
     // .site-root gives the public site its canvas, surfaces, and rounder corners (app.css).
     <div className="site-root [&_[data-slot=button][data-variant=outline]]:glass [&_[data-slot=button]]:rounded-full">
@@ -85,7 +84,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
 
       <TabBar />
       <TerminalOpener />
-      <CookieConsent />
       <Notice />
       <PageAnnouncer />
     </div>

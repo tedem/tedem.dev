@@ -1,66 +1,55 @@
-import { hasConsent, onConsentChange } from '@/lib/cookie-consent';
-
 /*
- * Small choices the site remembers in localStorage: the terminal's light or dark look and
- * which statuses were seen. Like the theme (hooks/use-appearance.tsx), they're kept between
- * visits only with the visitor's consent to preferences; without it they hold for the current
- * visit (in memory), and nothing is written. Withdrawing consent deletes them, and so does the
- * first visit after it ran out.
- * They're listed in the privacy policy (i18n/legal); a new key belongs there too.
+ * The theme a visitor chose (hooks/use-appearance.tsx), remembered in localStorage. Nothing is
+ * written until they use the control, which says that the choice is kept. localStorage keeps a
+ * value forever, so it has the time it runs out beside it.
+ * It's listed in the privacy policy (i18n/legal); anything else kept in the browser belongs there too.
  */
 
-export const PREFERENCE_KEYS = ['terminal-theme', 'seen-statuses'] as const;
+const KEY = 'appearance';
 
-export type PreferenceKey = (typeof PREFERENCE_KEYS)[number];
+/** Without a choice the system decides. */
+export type Look = 'light' | 'dark';
 
-/** This visit's values; they win over what is stored. null means "cleared". */
-const memory = new Map<PreferenceKey, string | null>();
+/** In seconds: about six months, as the note by the control and the privacy policy say. */
+export const PREFERENCE_MAX_AGE = 60 * 60 * 24 * 182;
 
-export function readPreference(key: PreferenceKey): string | null {
-  if (memory.has(key)) return memory.get(key) ?? null;
-  // Without consent nothing stored counts, not even a value left from before it was withdrawn.
-  if (typeof window === 'undefined' || !hasConsent('preferences')) return null;
+type Preference = { value: Look; until: number };
+
+const isPreference = (kept: unknown): kept is Preference => {
+  const { value, until } = (kept ?? {}) as Partial<Preference>;
+
+  return (value === 'light' || value === 'dark') && typeof until === 'number' && until > Date.now();
+};
+
+/** The choice and when it runs out, in milliseconds; what ran out or can't be read is deleted. */
+export function readPreference(): Preference | null {
+  if (typeof window === 'undefined') return null;
   try {
-    return localStorage.getItem(key);
+    const kept: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    if (isPreference(kept)) return kept;
   } catch {
-    return null;
+    // No storage, or a value from before it had a time to run out.
   }
+  writePreference(null);
+  return null;
 }
 
-/** Sets (or clears, with null) a preference; stored only with consent. */
-export function writePreference(key: PreferenceKey, value: string | null) {
-  memory.set(key, value);
-  if (!hasConsent('preferences')) return;
+/** Keeps the choice, or deletes it with null. */
+export function writePreference(value: Look | null) {
   try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
+    if (value === null) localStorage.removeItem(KEY);
+    else localStorage.setItem(KEY, JSON.stringify({ value, until: Date.now() + PREFERENCE_MAX_AGE * 1000 }));
   } catch {
     // Private mode or full storage: It still holds for this visit.
   }
 }
 
-/** Deletes what shouldn't be stored: all of it without consent, for example because that ran out. */
+/** Deletes what earlier versions of the site kept and this one doesn't. */
 export function forgetStalePreferences() {
-  if (typeof window === 'undefined') return;
+  document.cookie = 'cookie_consent=;path=/;max-age=0;SameSite=Lax';
   try {
-    // The site had sounds once; who had turned them on may still have the choice stored.
-    localStorage.removeItem('sounds');
-    if (hasConsent('preferences')) return;
-    for (const key of PREFERENCE_KEYS) localStorage.removeItem(key);
+    for (const key of ['sounds', 'seen-statuses', 'terminal-theme']) localStorage.removeItem(key);
   } catch {
     // No storage: nothing to delete.
   }
 }
-
-// Consent given: Keep what was chosen during this visit. Withdrawn: Delete it all.
-onConsentChange(({ preferences }) => {
-  try {
-    for (const key of PREFERENCE_KEYS) {
-      const value = memory.get(key);
-      if (!preferences) localStorage.removeItem(key);
-      else if (value !== undefined && value !== null) localStorage.setItem(key, value);
-    }
-  } catch {
-    // No storage: nothing to keep or delete.
-  }
-});

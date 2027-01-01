@@ -13,7 +13,6 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\KeepAdminPrivate;
 use App\Http\Middleware\NormalizeInput;
 use App\Http\Middleware\RedirectToPlainPath;
-use App\Support\CookieConsent;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -34,7 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->preventRequestsDuringMaintenance(except: ['/up', '/up/server']);
 
-        $middleware->encryptCookies(except: ['appearance', 'sidebar_state', CookieConsent::COOKIE]);
+        $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         // Signed-in users who open a guest page (for example /admin/login) go to the admin dashboard.
         $middleware->redirectUsersTo(fn (): string => route('admin.dashboard'));
