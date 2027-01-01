@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\EndOutdatedChallenge;
 use App\Http\Middleware\RequireTextFields;
 use App\Http\Middleware\ThrottleAuthForms;
 use Laravel\Fortify\Features;
@@ -106,8 +107,8 @@ return [
     */
 
     // ThrottleAuthForms rate limits the forms that Fortify doesn't; RequireTextFields refuses
-    // input that Fortify stumbles over.
-    'middleware' => ['web', RequireTextFields::class, ThrottleAuthForms::class],
+    // input that Fortify stumbles over; EndOutdatedChallenge asks again after a new password.
+    'middleware' => ['web', RequireTextFields::class, EndOutdatedChallenge::class, ThrottleAuthForms::class],
 
     /*
     |--------------------------------------------------------------------------

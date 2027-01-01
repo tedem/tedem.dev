@@ -164,8 +164,10 @@ test('every page can be drawn, with and without content', function (): void {
         'login' => $this->get(route('login')),
         'forgot-password' => $this->get(route('password.request')),
         'reset-password' => $this->get(route('password.reset', ['token' => 'token', 'email' => 'ada@example.com'])),
-        'two-factor-challenge' => $this->withSession(['login.id' => User::factory()->withTwoFactor()->create()->id])->get(route('two-factor.login')),
     ];
+    $withCode = User::factory()->withTwoFactor()->create();
+    $this->post(route('login.store'), ['email' => $withCode->email, 'password' => 'password']);
+    $responses['two-factor-challenge'] = $this->get(route('two-factor.login'));
 
     // A new page has to be added here too.
     $components = collect(File::allFiles(resource_path('js/pages')))
