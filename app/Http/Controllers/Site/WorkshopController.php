@@ -108,13 +108,21 @@ final class WorkshopController extends Controller
     {
         $listed = ReleaseSubscriber::query()->where(['project' => $release->project, 'email' => $release->email])->exists();
 
-        // A few emails a day to one address, whoever asks for them; kept as a hash.
-        $address = 'release-emails|'.hash_hmac('sha256', $release->email, Config::string('app.key'));
-
-        if ($listed || ! SenderLimit::take($address, self::EMAILS_A_DAY, 86400)) {
+        if ($listed || ! SenderLimit::take($this->mailbox($release->email), self::EMAILS_A_DAY, 86400)) {
             return;
         }
 
         defer(fn () => Mail::to($release->email)->send(ConfirmReleaseRequest::for($release)));
+    }
+
+    /**
+     * The mailbox an address leads to, kept as a hash. What follows a plus sign is only a label:
+     * ada+news@example.com is ada@example.com.
+     */
+    private function mailbox(string $email): string
+    {
+        $mailbox = Str::before(Str::beforeLast($email, '@'), '+').'@'.Str::afterLast($email, '@');
+
+        return 'release-emails|'.hash_hmac('sha256', $mailbox, Config::string('app.key'));
     }
 }

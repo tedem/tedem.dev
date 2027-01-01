@@ -137,6 +137,8 @@ test('one address gets a few emails a day, whoever asks for them', function (): 
 
     $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.4']);
     expect(leaveAddress('ada@example.com'))->toBeNull()
+        // A label after the plus sign is the same mailbox.
+        ->and(leaveAddress('ada+news@example.com'))->toBeNull()
         ->and(leaveAddress('joe@example.com'))->not->toBeNull();
 });
 
