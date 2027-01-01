@@ -168,9 +168,10 @@ final class Post extends Model
     }
 
     /**
-     * What a post list needs: everything but the body.
+     * What a post list needs: everything but the body, and not how often it was read, which only
+     * the admin shows.
      *
-     * @return array{slug: string, publicId: string, title: string, description: string, publishedAt: string|null, updatedAt: string|null, readingMinutes: int, reads: int}
+     * @return array{slug: string, publicId: string, title: string, description: string, publishedAt: string|null, updatedAt: string|null, readingMinutes: int}
      */
     public function toSummary(): array
     {
@@ -182,7 +183,6 @@ final class Post extends Model
             'publishedAt' => $this->published_at?->toDateString(),
             'updatedAt' => $this->revisedOn(),
             'readingMinutes' => $this->reading_minutes,
-            'reads' => (int) $this->reads,
         ];
     }
 
@@ -234,7 +234,7 @@ final class Post extends Model
     #[Scope]
     protected function summarized(Builder $query): void
     {
-        $query->select(['id', 'slug', 'public_id', 'title', 'description', 'published_at', 'revised_at', 'reading_minutes', 'reads']);
+        $query->select(['id', 'slug', 'public_id', 'title', 'description', 'published_at', 'revised_at', 'reading_minutes']);
     }
 
     /**

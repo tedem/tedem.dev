@@ -168,12 +168,17 @@ test('reads are limited per IP', function (): void {
     readPost($post)->assertTooManyRequests();
 });
 
-test('the post page and the list show the read count', function (): void {
-    $post = Post::factory()->create();
-    DB::table('posts')->where('id', $post->id)->update(['reads' => 128]);
+test('the public pages are sent no read counts', function (): void {
+    $older = Post::factory()->create(['published_at' => now()->subDays(2)]);
+    $post = Post::factory()->create(['published_at' => now()->subDay()]);
+    DB::table('posts')->update(['reads' => 128]);
 
-    $this->get($post->url())->assertInertia(fn (Assert $page): Assert => $page->where('post.reads', 128));
-    $this->get(route('posts'))->assertInertia(fn (Assert $page): Assert => $page->where('posts.0.reads', 128));
+    $this->get($post->url())->assertInertia(fn (Assert $page): Assert => $page
+        ->where('older.slug', $older->slug)
+        ->missing('older.reads')
+        ->missing('post.reads'));
+    $this->get(route('posts'))->assertInertia(fn (Assert $page): Assert => $page->has('posts', 2)->missing('posts.0.reads'));
+    $this->get(route('home'))->assertInertia(fn (Assert $page): Assert => $page->has('latestPosts', 2)->missing('latestPosts.0.reads'));
 });
 
 test("reads don't use up the presses of the WhatsApp button", function (): void {

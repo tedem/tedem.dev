@@ -10,8 +10,6 @@ export type PostSummary = {
   publishedAt: string;
   updatedAt: string | null;
   readingMinutes: number;
-  /** Real reads, each reader once a day (App\Support\PostReads). */
-  reads: number;
 };
 
 /** A heading in a post, for its table of contents; `id` is the heading's own id. */

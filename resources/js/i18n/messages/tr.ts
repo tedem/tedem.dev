@@ -643,7 +643,6 @@ const tr: Messages = {
       done: 'Bitti, sağ ol!',
       notStarted: 'Henüz başlamadın',
     },
-    reads: (_count: number, formatted: string) => `${formatted} kez okundu`,
   },
 
   comments: {

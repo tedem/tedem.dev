@@ -648,8 +648,6 @@ const en = {
       done: 'Done. Thanks for reading!',
       notStarted: 'Not started yet',
     },
-    reads: (count: number, formatted: string) =>
-      count < 10 ? `${inWords(count)} ${count === 1 ? 'read' : 'reads'}` : `${formatted} reads`,
   },
 
   /** Comments under a post (components/site/comments.tsx). */

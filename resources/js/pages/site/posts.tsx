@@ -179,7 +179,7 @@ function Toolbar({
 /* -------------------------------------------------------------------------- */
 
 /**
- * One post as a row, as on laravel.com/blog: date, title, reads, reading time, and a
+ * One post as a row, as on laravel.com/blog: date, title, reading time, and a
  * chevron, on one line from lg (stacked below it, as a tablet has no room for the title
  * there). Rows are ruled inside the gutter.
  */
@@ -188,8 +188,6 @@ function PostRow({ post, query }: { post: PostSummary; query: string }) {
   const locale = useLocale();
   const routes = useRoutes();
   const minutes = t.common.minutes(post.readingMinutes);
-  const reads =
-    post.reads > 0 ? t.posts.reads(post.reads, new Intl.NumberFormat(LOCALES[locale].intl).format(post.reads)) : '';
 
   const detail = 'text-muted-foreground text-sm/5 tracking-[-0.02em] tabular-nums';
 
@@ -199,25 +197,20 @@ function PostRow({ post, query }: { post: PostSummary; query: string }) {
         prefetch
         href={routes.post({ slug: post.slug, publicId: post.publicId }).url}
         className={cn(
-          'group hover:bg-foreground/[0.03] active:bg-foreground/[0.07] px-gutter grid grid-cols-1 gap-x-8 gap-y-1 py-4 transition-colors md:px-8 lg:grid-cols-[9rem_minmax(0,1fr)_8rem_4rem_1rem] lg:items-center',
+          'group hover:bg-foreground/[0.03] active:bg-foreground/[0.07] px-gutter grid grid-cols-1 gap-x-8 gap-y-1 py-4 transition-colors md:px-8 lg:grid-cols-[9rem_minmax(0,1fr)_4rem_1rem] lg:items-center',
           focusRing,
           'focus-visible:ring-offset-0 focus-visible:ring-inset',
         )}
       >
         <span className={detail}>
           <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt, locale)}</time>
-          <span className="lg:hidden">
-            {' '}
-            · {minutes}
-            {reads && ` · ${reads}`}
-          </span>
+          <span className="lg:hidden"> · {minutes}</span>
         </span>
         <span className="text-base/6 font-medium tracking-[-0.025em]">
           <span className="link-slide">
             <Highlight text={post.title} query={query} />
           </span>
         </span>
-        <span className={cn(detail, 'truncate max-lg:hidden')}>{reads}</span>
         <span className={cn(detail, 'whitespace-nowrap max-lg:hidden')}>{minutes}</span>
         <ChevronRight
           className="text-subtle group-hover:text-foreground size-4 justify-self-end transition-[color,translate] motion-safe:group-hover:translate-x-px max-lg:hidden"
