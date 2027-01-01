@@ -13,17 +13,15 @@ use App\Models\ProjectStage;
 use App\Models\ReleaseSubscriber;
 use App\Models\WorkshopNote;
 use App\Rules\ReachableEmail;
-use App\Support\ClientNetwork;
 use App\Support\ReleaseRequest;
+use App\Support\SenderLimit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -81,7 +79,7 @@ final class WorkshopController extends Controller
             'email' => ['required', 'string', 'email', new ReachableEmail, 'max:255'],
         ]);
 
-        $this->throttle($request);
+        SenderLimit::check('releases', $request, self::LIMITS);
 
         $this->askToConfirm(new ReleaseRequest(
             Project::from($validated['project']),
@@ -103,29 +101,10 @@ final class WorkshopController extends Controller
         // A few emails a day to one address, whoever asks for them; kept as a hash.
         $address = 'release-emails|'.hash_hmac('sha256', $release->email, Config::string('app.key'));
 
-        if ($listed || RateLimiter::tooManyAttempts($address, self::EMAILS_A_DAY)) {
+        if ($listed || ! SenderLimit::take($address, self::EMAILS_A_DAY, 86400)) {
             return;
         }
 
-        RateLimiter::hit($address, 86400);
         defer(fn () => Mail::to($release->email)->send(ConfirmReleaseRequest::for($release)));
-    }
-
-    /**
-     * Counts this try against its sender (ClientNetwork), or refuses it once a limit is reached.
-     */
-    private function throttle(Request $request): void
-    {
-        $sender = ClientNetwork::of($request);
-
-        foreach (self::LIMITS as $window => [$max]) {
-            if (RateLimiter::tooManyAttempts("releases|{$window}|{$sender}", $max)) {
-                throw ValidationException::withMessages(['form' => 'throttled']);
-            }
-        }
-
-        foreach (self::LIMITS as $window => [, $seconds]) {
-            RateLimiter::hit("releases|{$window}|{$sender}", $seconds);
-        }
     }
 }

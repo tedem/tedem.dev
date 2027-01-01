@@ -9,12 +9,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Rules\ReachableEmail;
-use App\Support\ClientNetwork;
 use App\Support\OwnerNotice;
+use App\Support\SenderLimit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -70,7 +69,7 @@ final class CommentController extends Controller
                 ],
             ]);
 
-            $this->throttle($request);
+            SenderLimit::check('comments', $request, self::LIMITS);
         } catch (ValidationException $validationException) {
             // Not back(): On an address the post had before, a redirect would follow and lose the errors.
             throw $validationException->redirectTo($post->url());
@@ -80,23 +79,5 @@ final class CommentController extends Controller
         OwnerNotice::send('comment', route('admin.comments.index'));
 
         return $this->thank($request, 'comment', to: $post->url());
-    }
-
-    /**
-     * Counts this comment against its sender (ClientNetwork), or refuses it once a limit is reached.
-     */
-    private function throttle(Request $request): void
-    {
-        $sender = ClientNetwork::of($request);
-
-        foreach (self::LIMITS as $window => [$max]) {
-            if (RateLimiter::tooManyAttempts("comments|{$window}|{$sender}", $max)) {
-                throw ValidationException::withMessages(['form' => 'throttled']);
-            }
-        }
-
-        foreach (self::LIMITS as $window => [, $seconds]) {
-            RateLimiter::hit("comments|{$window}|{$sender}", $seconds);
-        }
     }
 }

@@ -28,11 +28,17 @@ final class OwnerNotice
     {
         $recipient = Config::get('contact.recipient');
 
-        if (! is_string($recipient) || $recipient === '' || RateLimiter::tooManyAttempts('owner-notices', self::A_DAY)) {
+        if (! is_string($recipient) || $recipient === '') {
             return;
         }
 
-        $last = RateLimiter::hit('owner-notices', 86400) >= self::A_DAY;
+        $count = RateLimiter::hit('owner-notices', 86400);
+
+        if ($count > self::A_DAY) {
+            return;
+        }
+
+        $last = $count === self::A_DAY;
 
         defer(fn () => Mail::to($recipient)->send(new WaitingForOwner($kind, $url, $last)));
     }

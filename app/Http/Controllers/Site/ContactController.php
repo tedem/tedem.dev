@@ -10,12 +10,11 @@ use App\Enums\WelcomePlatform;
 use App\Http\Controllers\Controller;
 use App\Mail\ContactMessage;
 use App\Rules\ReachableEmail;
-use App\Support\ClientNetwork;
+use App\Support\SenderLimit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -72,7 +71,7 @@ final class ContactController extends Controller
             'source' => ['nullable', 'string', Rule::enum(WelcomePlatform::class)],
         ]);
 
-        $this->throttle($request);
+        SenderLimit::check('contact', $request, self::LIMITS);
 
         try {
             Mail::to((string) config('contact.recipient'))->send(new ContactMessage(
@@ -92,23 +91,5 @@ final class ContactController extends Controller
         }
 
         return $this->thank($request, 'contact', ['name', 'topic']);
-    }
-
-    /**
-     * Counts this message against its sender (ClientNetwork), or refuses it once a limit is reached.
-     */
-    private function throttle(Request $request): void
-    {
-        $sender = ClientNetwork::of($request);
-
-        foreach (self::LIMITS as $window => [$max]) {
-            if (RateLimiter::tooManyAttempts("contact|{$window}|{$sender}", $max)) {
-                throw ValidationException::withMessages(['form' => 'throttled']);
-            }
-        }
-
-        foreach (self::LIMITS as $window => [, $seconds]) {
-            RateLimiter::hit("contact|{$window}|{$sender}", $seconds);
-        }
     }
 }

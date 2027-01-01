@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Site\ContactController;
 use App\Mail\ContactMessage;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -139,6 +141,25 @@ test('senders are counted by their network, so another IPv6 address in it is no 
     $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:3::1'])
         ->post(route('contact.store'), validMessage())
         ->assertSessionHasNoErrors();
+});
+
+test('messages at the same moment are held to the limit too', function (): void {
+    Mail::fake();
+
+    // Each of them looks before any is counted, so each finds room.
+    RateLimiter::swap(new class(Cache::store()) extends Illuminate\Cache\RateLimiter
+    {
+        public function tooManyAttempts($key, $maxAttempts): bool
+        {
+            return false;
+        }
+    });
+
+    $this->post(route('contact.store'), validMessage())->assertSessionHasNoErrors();
+    $this->post(route('contact.store'), validMessage())->assertSessionHasNoErrors();
+    $this->post(route('contact.store'), validMessage())->assertSessionHasErrors(['form' => 'throttled']);
+
+    Mail::assertQueuedCount(2);
 });
 
 test('the English form says which language the message came in', function (): void {

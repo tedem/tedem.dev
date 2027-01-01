@@ -9,14 +9,12 @@ use App\Enums\Locale;
 use App\Http\Controllers\Controller;
 use App\Models\Question;
 use App\Rules\ReachableEmail;
-use App\Support\ClientNetwork;
 use App\Support\OwnerNotice;
+use App\Support\SenderLimit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -74,7 +72,7 @@ final class QuestionController extends Controller
             'email' => ['nullable', 'required_if_accepted:is_private', 'string', 'email', new ReachableEmail, 'max:255'],
         ]);
 
-        $this->throttle($request);
+        SenderLimit::check('questions', $request, self::LIMITS);
 
         $question = new Question($validated);
         $question->locale = Locale::current();
@@ -82,23 +80,5 @@ final class QuestionController extends Controller
         OwnerNotice::send('question', route('admin.questions.index'));
 
         return $this->thank($request, 'question', ['name', 'email', 'is_private']);
-    }
-
-    /**
-     * Counts this question against its sender (ClientNetwork), or refuses it once a limit is reached.
-     */
-    private function throttle(Request $request): void
-    {
-        $sender = ClientNetwork::of($request);
-
-        foreach (self::LIMITS as $window => [$max]) {
-            if (RateLimiter::tooManyAttempts("questions|{$window}|{$sender}", $max)) {
-                throw ValidationException::withMessages(['form' => 'throttled']);
-            }
-        }
-
-        foreach (self::LIMITS as $window => [, $seconds]) {
-            RateLimiter::hit("questions|{$window}|{$sender}", $seconds);
-        }
     }
 }
