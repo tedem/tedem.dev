@@ -34,13 +34,15 @@ export default defineConfig({
     },
   },
 
-  // Before each commit: no keys, passwords, or `.env` files, no conflict markers, no `dd()` or
-  // `console.log` left behind, clean line ends, no names that differ only in capitals (the
-  // server tells them apart, macOS doesn't) or that Windows can't store, no large files, a lock
-  // file that fits `package.json` or `composer.json`, and a real author's address. The push looks
-  // for secrets, conflict markers, and made-up addresses once more.
+  // Before each commit: no keys, passwords, or `.env` files, no conflict markers, no characters
+  // in code that can't be seen, no `dd()` or `console.log` left behind, clean line ends, no names
+  // that differ only in capitals (the server tells them apart, macOS doesn't) or that Windows
+  // can't store, no large files, a lock file that fits `package.json` or `composer.json`, and a
+  // real author's address. The push looks for secrets, conflict markers, and made-up addresses
+  // once more.
   secrets: true,
   conflicts: true,
+  invisible: true,
   debug: true,
   whitespace: true,
   fileNames: true,

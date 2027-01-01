@@ -9,7 +9,7 @@ The [shared contributing rules](https://github.com/tedem/.github/blob/main/CONTR
 
 [README.md](README.md) explains the installation and lists the checks. `composer setup` also sets up the Git hooks (with `npm run prepare`), which [Solo](https://github.com/tedem/solo) runs as `solo.config.js` sets them:
 
-- **pre-commit:** looks for secrets, conflict markers, debug leftovers, whitespace, file names that clash or that Windows can't store, large files, a lock file that is missing or doesn't fit, and a made-up author's address, and checks the writing style of Markdown and text files. Then it formats the staged files and runs Rector and Pint on the PHP ones.
+- **pre-commit:** looks for secrets, conflict markers, invisible characters, debug leftovers, whitespace, file names that clash or that Windows can't store, large files, a lock file that is missing or doesn't fit, and a made-up author's address, and checks the writing style of Markdown and text files. Then it formats the staged files and runs Rector and Pint on the PHP ones.
 - **commit-msg:** checks the message
 - **pre-push:** stops a push that rewrites `main`, looks once more for secrets, conflict markers, and made-up addresses, and for merges, unfinished or unsigned commits, and refused messages, then runs PHPStan, TypeScript, the tests, and a build
 
