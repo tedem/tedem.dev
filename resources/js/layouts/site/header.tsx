@@ -6,7 +6,7 @@ import { DraggableMark } from '@/components/site/draggable-mark';
 import { StatusStory } from '@/components/site/status-story';
 import { Button } from '@/ui/button';
 import { WORDMARK } from '@/content/profile';
-import { type SitePage, useMessages, useNavigationPages, useRoutes, useSitePages } from '@/i18n';
+import { type SitePage, useMessages, useRoutes, useSitePages } from '@/i18n';
 import { useGlidingPill } from '@/hooks/use-gliding-pill';
 import { useReadingSection } from '@/hooks/use-reading-section';
 import { useLiveStatuses } from '@/hooks/use-live-statuses';
@@ -48,13 +48,21 @@ function isActive(href: string, path: string, isHome: boolean) {
   return path === target || path.startsWith(`${target}/`);
 }
 
-/** The position of the current page in a bar's list, null when it isn't one of them (404, legal pages). */
+/**
+ * The position of the current page in the menu, null when it isn't in any part of it (404, legal
+ * pages), and how its link says so: "page" on the page itself, "true" on one that belongs to it,
+ * as the link then leads somewhere else.
+ */
 function useCurrentPage(pages: readonly SitePage[]) {
   const { url } = usePage();
   const path = url.split(/[?#]/)[0];
-  const current = pages.findIndex(({ href }, index) => isActive(href, path, index === 0));
+  const index = pages.findIndex(
+    ({ href, includes }, position) =>
+      isActive(href, path, position === 0) || (includes !== undefined && isActive(includes, path, false)),
+  );
+  const exact = index !== -1 && new URL(pages[index].href, 'http://localhost').pathname === path;
 
-  return current === -1 ? null : current;
+  return { current: index === -1 ? null : index, ariaCurrent: exact ? ('page' as const) : true };
 }
 
 /** A table of contents is only worth showing with at least this many headings (pages/site/post.tsx). */
@@ -169,26 +177,25 @@ function Logo({ reading }: { reading: boolean }) {
 }
 
 function NavigationLinks({ className }: { className?: string }) {
-  const navigation = useNavigationPages();
-  const current = useCurrentPage(navigation);
+  const pages = useSitePages();
+  const { current, ariaCurrent } = useCurrentPage(pages);
   const pill = useGlidingPill(current);
 
   return (
     <>
       {/* Keyed by position: the same elements in both languages, which the pill counts on. */}
-      {navigation.map(({ label, href, extra }, index) => (
+      {pages.map(({ label, href }, index) => (
         <Link
           prefetch
           key={index}
           href={href}
-          aria-current={index === current ? 'page' : undefined}
+          aria-current={index === current ? ariaCurrent : undefined}
           className={cn(
             'group/glide relative flex h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors lg:px-4',
             index === current
               ? 'text-foreground'
               : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5 active:bg-foreground/10',
             focusRing,
-            extra && 'max-xl:hidden',
             className,
           )}
         >
@@ -380,7 +387,7 @@ const TAB_ICONS: readonly LucideIcon[] = [House, UserRound, FolderGit2, Newspape
 export function TabBar() {
   const t = useMessages();
   const pages = useSitePages();
-  const current = useCurrentPage(pages);
+  const { current, ariaCurrent } = useCurrentPage(pages);
   const pill = useGlidingPill(current);
 
   return (
@@ -398,9 +405,10 @@ export function TabBar() {
               <Link
                 prefetch
                 href={href}
-                aria-current={active ? 'page' : undefined}
+                aria-current={active ? ariaCurrent : undefined}
                 className={cn(
-                  'group/glide text-muted-foreground aria-[current=page]:text-foreground relative flex h-[54px] flex-1 flex-col items-center justify-center gap-1 rounded-full [font-size:min(12px,3.4vw)] leading-[16px] font-medium transition-colors [-webkit-tap-highlight-color:transparent]',
+                  active ? 'text-foreground' : 'text-muted-foreground',
+                  'group/glide relative flex h-[54px] flex-1 flex-col items-center justify-center gap-1 rounded-full [font-size:min(12px,3.4vw)] leading-[16px] font-medium transition-colors [-webkit-tap-highlight-color:transparent]',
                   focusRing,
                 )}
               >

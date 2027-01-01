@@ -38,6 +38,7 @@ function Section({
   title,
   text,
   first = false,
+  action,
   children,
 }: {
   id: string;
@@ -46,12 +47,13 @@ function Section({
   text: string;
   /** Follows the head of the page, which has room under it already. */
   first?: boolean;
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} tabIndex={-1} className="scroll-mt-20 outline-none">
       <div className={cn('pb-8 md:pb-10', first ? 'pt-16' : SECTION_TOP, GUTTER)}>
-        <SectionHeader id={`${id}-title`} eyebrow={eyebrow} title={title} description={text} />
+        <SectionHeader id={`${id}-title`} eyebrow={eyebrow} title={title} description={text} action={action} />
       </div>
       {children}
     </section>
@@ -573,6 +575,7 @@ export default function ProjectsPage({
   contributions: GitHubContributions | null;
 }) {
   const t = useMessages();
+  const routes = useRoutes();
   const { large, rest } = splitRepositories(repositories);
 
   return (
@@ -594,6 +597,14 @@ export default function ProjectsPage({
         eyebrow={t.projects.products}
         title={t.projects.productsText}
         text={t.projects.productsDetail}
+        action={
+          <Button variant="outline" asChild>
+            <Link prefetch href={routes.workshop().url}>
+              {t.projects.toWorkshop}
+              <ArrowRight data-icon="inline-end" aria-hidden="true" />
+            </Link>
+          </Button>
+        }
       >
         {FEATURED_PROJECTS.map((project) => (
           <Product key={project.key} project={project} />

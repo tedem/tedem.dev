@@ -238,6 +238,8 @@ const en = {
     products: 'Products',
     productsText: 'Built and run by me.',
     productsDetail: 'Websites, apps, themes, and a developer tool: some live, some on the way.',
+    /** The button over the products, to the page that shows how far each one has come. */
+    toWorkshop: 'Visit the workshop',
     openSource: 'Open source',
     /** Names the row of links to the products and the repositories, for screen readers. */
     jump: 'Jump to a project',

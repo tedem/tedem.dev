@@ -203,3 +203,31 @@ test('the products come right after the opening of the home page, and its menu f
         ->and($menu[1])->toBe($order)
         ->and(mb_strpos($body, 'aria-label="Quotes"'))->toBeGreaterThan(mb_strpos($body, 'id="approach"'))->toBeLessThan(mb_strpos($body, 'id="contact"'));
 });
+
+test('the menu has the same five pages in both bars and marks the one a page belongs to', function (string $route, ?string $marked): void {
+    fakeGitHub();
+    $post = Post::factory()->english()->create();
+    $url = $route === 'post' ? $post->url() : route($route);
+    $body = drawnPages(['page' => $this->get($url)])[0]['body'];
+
+    preg_match_all('/<nav aria-label="Main".*?<\/nav>/s', $body, $bars);
+    expect($bars[0])->toHaveCount(2);
+
+    foreach ($bars[0] as $bar) {
+        preg_match_all('/<a [^>]*href="([^"]+)"[^>]*>/', $bar, $links);
+        $current = collect($links[0])
+            ->filter(fn (string $link): bool => str_contains($link, 'aria-current'))
+            ->map(fn (string $link): string => str($link)->match('/aria-current="([^"]+)"/').' '.str($link)->match('/href="([^"]+)"/'))
+            ->values();
+
+        expect(array_map(url(...), $links[1]))
+            ->toBe(array_map(route(...), ['en.home', 'en.about', 'en.projects', 'en.posts', 'en.contact']))
+            ->and($current->all())->toBe($marked === null ? [] : [$marked]);
+    }
+})->with([
+    'its own page' => ['en.projects', 'page /en/projects'],
+    'the workshop' => ['en.workshop', 'true /en/projects'],
+    'the question page' => ['en.ask', 'true /en/contact'],
+    'a post' => ['post', 'true /en/posts'],
+    'a page outside the menu' => ['en.terms', null],
+]);

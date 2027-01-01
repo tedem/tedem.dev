@@ -233,6 +233,8 @@ const tr: Messages = {
     products: 'Ürünler',
     productsText: 'Kendim kurup yürüttüğüm ürünler.',
     productsDetail: 'Web siteleri, uygulamalar, temalar ve geliştiriciler için bir araç: Kimi yayında, kimi yolda.',
+    /** The button over the products, to the page that shows how far each one has come. */
+    toWorkshop: 'Atölyeye uğra',
     openSource: 'Açık kaynak',
     /** Names the row of links to the products and the repositories, for screen readers. */
     jump: 'Bir projeye git',

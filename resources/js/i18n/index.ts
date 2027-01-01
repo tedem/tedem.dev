@@ -141,9 +141,15 @@ export function useStoryUrl(key: string): string | null {
 export type SitePage = {
   label: string;
   href: string;
+  /** The address of a page of its own that belongs to this one and isn't in the menu. */
+  includes?: string;
 };
 
-/** The main public pages in the current language: home, about, projects, posts, contact. */
+/**
+ * The main public pages in the current language: home, about, projects, posts, contact. They are
+ * the menu at every width; the workshop is a part of the projects there, the question page of
+ * contact.
+ */
 export function useSitePages(): readonly SitePage[] {
   const t = useMessages();
   const routes = useRoutes();
@@ -151,27 +157,23 @@ export function useSitePages(): readonly SitePage[] {
   return [
     { label: t.nav.home, href: routes.home().url },
     { label: t.nav.about, href: routes.about().url },
-    { label: t.nav.projects, href: routes.projects().url },
+    { label: t.nav.projects, href: routes.projects().url, includes: routes.workshop().url },
     { label: t.nav.posts, href: routes.posts().url },
-    { label: t.nav.contact, href: routes.contact().url },
+    { label: t.nav.contact, href: routes.contact().url, includes: routes.ask().url },
   ];
 }
 
-/**
- * The same pages with the workshop after the projects and the question page before the last one,
- * for the header and the footer. The two aren't among the five: The phone's tab bar has no room
- * for more, and `extra` lets the header leave them out where the window is narrow.
- */
-export function useNavigationPages(): readonly (SitePage & { extra?: boolean })[] {
+/** The same pages with the workshop after the projects and the question page before the last one, for the footer. */
+export function useFooterPages(): readonly SitePage[] {
   const t = useMessages();
   const routes = useRoutes();
   const pages = useSitePages();
 
   return [
     ...pages.slice(0, 3),
-    { label: t.nav.workshop, href: routes.workshop().url, extra: true },
+    { label: t.nav.workshop, href: routes.workshop().url },
     ...pages.slice(3, -1),
-    { label: t.nav.ask, href: routes.ask().url, extra: true },
+    { label: t.nav.ask, href: routes.ask().url },
     ...pages.slice(-1),
   ];
 }

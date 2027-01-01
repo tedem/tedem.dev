@@ -11,7 +11,7 @@ import { LEGAL_NAME, mailtoWithSubject, SOCIALS, WORDMARK } from '@/content/prof
 import { REPOSITORY, STACK } from '@/content/source';
 import { type Appearance, useAppearance } from '@/hooks/use-appearance';
 import { useGlidingPill } from '@/hooks/use-gliding-pill';
-import { useMessages, useNavigationPages, useRoutes } from '@/i18n';
+import { useMessages, useFooterPages, useRoutes } from '@/i18n';
 import { useLegalTitles } from '@/i18n/legal/titles';
 import { Link, usePage } from '@inertiajs/react';
 import { openCookieSettings } from '@/lib/cookie-consent';
@@ -270,7 +270,7 @@ function Source() {
 export default function Footer() {
   const t = useMessages();
   const routes = useRoutes();
-  const pages = useNavigationPages();
+  const pages = useFooterPages();
   const legal = useLegalTitles();
   const { url, component } = usePage();
   const path = url.split(/[?#]/)[0];
