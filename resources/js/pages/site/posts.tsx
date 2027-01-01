@@ -223,7 +223,8 @@ function PostRow({ post, query }: { post: PostSummary; query: string }) {
 
 /**
  * Under the list, as on laravel.com/blog: which posts are showing out of how many, and
- * the pages. Previous and next are always there, disabled at either end.
+ * the pages. Previous and next are always there, disabled at either end. Left out when one
+ * page holds every post: There is nowhere to go, and the rows speak for themselves.
  */
 function Pagination({
   page,
@@ -472,15 +473,17 @@ export default function PostsPage({ posts }: { posts: PostSummary[] }) {
                         <PostRow key={post.publicId} post={post} query={deferredQuery} />
                       ))}
                     </ol>
-                    <Pagination
-                      page={current}
-                      pages={pages}
-                      from={(current - 1) * PAGE_SIZE + 1}
-                      to={(current - 1) * PAGE_SIZE + shown.length}
-                      total={results.length}
-                      href={(number) => listUrl(url.split(/[?#]/)[0], { query: deferredQuery, order, page: number })}
-                      onPage={goTo}
-                    />
+                    {pages > 1 && (
+                      <Pagination
+                        page={current}
+                        pages={pages}
+                        from={(current - 1) * PAGE_SIZE + 1}
+                        to={(current - 1) * PAGE_SIZE + shown.length}
+                        total={results.length}
+                        href={(number) => listUrl(url.split(/[?#]/)[0], { query: deferredQuery, order, page: number })}
+                        onPage={goTo}
+                      />
+                    )}
                   </div>
                 </div>
               </>

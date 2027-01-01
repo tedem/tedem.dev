@@ -31,9 +31,9 @@ use Illuminate\Testing\TestResponse;
  * Draws what the responses hand to their pages.
  *
  * @param  array<string, TestResponse>  $responses
- * @return list<string> what went wrong, each with its page's name
+ * @return list<array{name: string, body: string, errors: list<string>}>
  */
-function drawingErrors(array $responses): array
+function drawnPages(array $responses): array
 {
     $pages = collect($responses)->map(fn (TestResponse $response, string $name): array => [
         'name' => $name,
@@ -46,7 +46,16 @@ function drawingErrors(array $responses): array
         ->throw()
         ->output();
 
-    return collect(json_decode($output, true, flags: JSON_THROW_ON_ERROR))
+    return json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+}
+
+/**
+ * @param  array<string, TestResponse>  $responses
+ * @return list<string> what went wrong, each with its page's name
+ */
+function drawingErrors(array $responses): array
+{
+    return collect(drawnPages($responses))
         ->flatMap(fn (array $drawn): array => array_map(
             fn (string $error): string => "{$drawn['name']}: {$error}",
             str_contains((string) $drawn['body'], '<h1') ? $drawn['errors'] : [...$drawn['errors'], 'No heading.'],
@@ -168,4 +177,16 @@ test('every page can be drawn, with and without content', function (): void {
     $errors = drawingErrors($responses);
 
     expect($errors)->toBeEmpty(implode("\n", $errors));
+});
+
+test('the list of posts has page controls only when there is more than one page', function (): void {
+    Post::factory()->english()->count(10)->create();
+    $one = $this->get(route('en.posts'));
+    Post::factory()->english()->create();
+    $two = $this->get(route('en.posts'));
+
+    [$onePage, $twoPages] = array_column(drawnPages(['one page' => $one, 'two pages' => $two]), 'body');
+
+    expect($onePage)->toContain('<h1')->not->toContain('aria-label="Pages of posts"')
+        ->and($twoPages)->toContain('aria-label="Pages of posts"');
 });
