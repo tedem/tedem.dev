@@ -46,6 +46,9 @@ final class ContactController extends Controller
         'day' => [5, 86400],
     ];
 
+    /** From everyone together: Limits per sender don't stop a flood from many networks. */
+    private const int MESSAGES_A_DAY = 50;
+
     public function show(): Response
     {
         return Inertia::render('site/contact', [
@@ -72,6 +75,11 @@ final class ContactController extends Controller
         ]);
 
         SenderLimit::check('contact', $request, self::LIMITS);
+
+        // Not the sender's doing, so the page points to the address instead.
+        if (! SenderLimit::everyone('contact', self::MESSAGES_A_DAY)) {
+            throw ValidationException::withMessages(['form' => 'failed']);
+        }
 
         try {
             Mail::to((string) config('contact.recipient'))->send(new ContactMessage(

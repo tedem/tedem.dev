@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
@@ -34,6 +35,22 @@ final class SenderLimit
                 throw ValidationException::withMessages(['form' => 'throttled']);
             }
         }
+    }
+
+    /**
+     * Counts one try against what the form takes in a day from everyone together, and returns whether
+     * it's still within the limit. The first one over it is logged: Until the day is over, the form
+     * is closed to everyone.
+     */
+    public static function everyone(string $form, int $max): bool
+    {
+        $count = RateLimiter::hit("{$form}|everyone", 86400);
+
+        if ($count === $max + 1) {
+            Log::warning('A form reached its limit for the day.', ['form' => $form, 'limit' => $max]);
+        }
+
+        return $count <= $max;
     }
 
     /** Counts one try, and returns whether it's still within the limit. */

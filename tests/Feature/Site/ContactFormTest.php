@@ -174,6 +174,22 @@ test('a wider IPv6 network is counted too', function (): void {
     $send('2001:db8:2:1::1')->assertSessionHasNoErrors();
 });
 
+test('everyone together sends a limited number a day, and the rest is pointed to the address', function (): void {
+    Mail::fake();
+    $send = fn (int $sender) => $this->withServerVariables(['REMOTE_ADDR' => "203.0.113.{$sender}"])->post(route('contact.store'), validMessage());
+
+    foreach (range(1, 50) as $sender) {
+        $send($sender)->assertSessionHasNoErrors();
+    }
+
+    Log::spy();
+    $send(51)->assertSessionHasErrors(['form' => 'failed']);
+    $send(52)->assertSessionHasErrors(['form' => 'failed']);
+
+    Mail::assertQueuedCount(50);
+    Log::shouldHaveReceived('warning')->once()->with('A form reached its limit for the day.', ['form' => 'contact', 'limit' => 50]);
+});
+
 test('the English form says which language the message came in', function (): void {
     Mail::fake();
 

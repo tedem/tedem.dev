@@ -829,7 +829,8 @@ empty), with the sender as `Reply-To`, so replying answers them. Nothing is stor
 that can't be sent is reported to the log, and the visitor is asked to email instead. Spam is
 kept out with a hidden honeypot field and a limit of two messages a minute and
 five a day per IP address; with IPv6, per /64 network, since one connection has a whole one,
-and five times as many per /48.
+and five times as many per /48. From everyone together it takes 50 a day; after that, the
+visitor is asked to email instead.
 
 The same address hears of each new comment and question that waits in the admin area, with a
 link to it and none of its text: at most 20 emails a day.
@@ -1031,6 +1032,7 @@ on a scratch database now and then: A backup that was never restored isn't known
 | Cloudflare error 521 or 522                   | nginx down, or the firewall closes 443               | `systemctl status nginx`; the VM's HTTPS firewall box                                                |
 | Cloudflare error 526                          | the certificate expired or doesn't cover the name    | `sudo certbot certificates`; renew ([3.4](#34-after-the-switch))                                     |
 | 502 Bad Gateway                               | PHP-FPM pool down, or headers too large              | `systemctl status php8.6-fpm`; `/var/log/nginx/error.log` names the cause                            |
+| A form is closed until the next day           | its limit for the day is used up                     | the log's "A form reached its limit for the day." line names it; [lift it](#lifting-a-limit)         |
 | "Too many attempts" when you ask for a link   | someone used up the 20 links a day for your address  | sign in with your password or a passkey, or lift it as [below](#lifting-a-limit)                     |
 | The maintenance page stays                    | a `deploy:update` step failed                        | read its output, fix, run it again; `php artisan up` brings the site back as it is                   |
 | Pages arrive empty until JavaScript runs      | the SSR server is down                               | `systemctl status tedem-ssr`, `journalctl -u tedem-ssr`; `sudo systemctl restart tedem-ssr`          |
@@ -1049,10 +1051,11 @@ on a scratch database now and then: A backup that was never restored isn't known
 As `deploy` in `/var/www/tedem.dev`:
 
 ```bash
-php artisan cache:clear   # lifts every limit
+php artisan cache:forget 'contact|everyone'    # opens the contact form again
+php artisan cache:clear                        # lifts every limit
 ```
 
-It empties the whole cache: The limits for signing in start anew too, the projects page has no
+The last one empties the whole cache: The limits for signing in start anew too, the projects page has no
 GitHub list until GitHub answers, and someone who reads a post again that day counts again.
 
 ## Removing the site
