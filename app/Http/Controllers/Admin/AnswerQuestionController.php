@@ -82,7 +82,7 @@ final class AnswerQuestionController extends Controller
         }
 
         Mail::to($question->email)->send(new QuestionAnswered(
-            question: $question->body,
+            askedAt: $question->created_at ?? Date::now(),
             answer: (string) $question->answer,
             language: $question->locale->value,
             url: $question->url(),

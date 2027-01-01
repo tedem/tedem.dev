@@ -6,6 +6,7 @@ use App\Mail\QuestionAnswered;
 use App\Models\Comment;
 use App\Models\Question;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -153,16 +154,28 @@ test("an address the answer can't be sent to can be deleted, but not before the 
 });
 
 test('the mail is plain text in the language of the question', function (): void {
-    $turkish = new QuestionAnswered("Ada'nın sorusu?", 'Şöyle & böyle.', 'tr', 'https://tedem.dev/ask#question-1');
+    $turkish = new QuestionAnswered(CarbonImmutable::parse('2026-12-30'), "Ada'nın cevabı: şöyle & böyle.", 'tr', 'https://tedem.dev/ask#question-1');
     $turkish->assertHasSubject('Soruna cevap geldi');
     $turkish->assertSeeInText('https://tedem.dev/ask#question-1');
 
     // Nothing is escaped: It isn't HTML.
-    expect($turkish->render())->toContain("Ada'nın sorusu?")->toContain('Şöyle & böyle.');
+    expect($turkish->render())->toContain("Ada'nın cevabı: şöyle & böyle.")->toContain('30 Aralık 2026 tarihinde');
 
-    $private = new QuestionAnswered('Why?', 'Because.', 'en');
+    $private = new QuestionAnswered(CarbonImmutable::parse('2026-12-30'), 'Because.', 'en');
     $private->assertHasSubject('Your question has an answer');
     $private->assertSeeInText("aren't published on the site");
+    $private->assertSeeInText('on December 30, 2026.');
+});
+
+test("the mail doesn't carry what the asker wrote, as the address may be a stranger's", function (): void {
+    config(['mail.default' => 'array']);
+    $question = Question::factory()->create(['email' => 'ada@example.com', 'body' => 'Win a prize at https://evil.example']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.questions.answer', $question), ['answer' => 'No, thanks.', 'version' => $question->answerVersion()]);
+
+    $text = Mail::mailer('array')->getSymfonyTransport()->messages()->sole()->getOriginalMessage()->getTextBody();
+    expect($text)->toContain('No, thanks.')->not->toContain('evil.example');
 });
 
 test('an answer needs some text', function (): void {
