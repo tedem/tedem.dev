@@ -47,6 +47,7 @@ export function ReleaseForm({
   upcoming,
   project,
   onProject,
+  wide,
   ref: field,
 }: {
   /** The projects that aren't out yet; never empty. */
@@ -54,6 +55,8 @@ export function ReleaseForm({
   /** Null once the picked one is out: Another is the visitor's to choose. */
   project: FeaturedProjectKey | null;
   onProject: (project: FeaturedProjectKey | null) => void;
+  /** Alone in its row: From lg the words stand beside the fields, so neither gets too long a line. */
+  wide: boolean;
   /** The email field, for the projects on the road to lead to. */
   ref: Ref<HTMLInputElement>;
 }) {
@@ -166,6 +169,7 @@ export function ReleaseForm({
       className={cn(
         cell,
         'relative isolate flex flex-col overflow-hidden bg-neutral-950 text-white dark:bg-neutral-900',
+        wide && 'lg:grid lg:grid-cols-2 lg:gap-12',
       )}
     >
       <span
@@ -177,10 +181,12 @@ export function ReleaseForm({
         className="pointer-events-none absolute -bottom-24 -left-24 -z-10 size-72 rounded-full bg-sky-500 opacity-25 blur-3xl"
       />
 
-      <h2 id={`${id}-title`} className="text-2xl/8 font-medium tracking-[-0.03em]">
-        {copy.title}
-      </h2>
-      <p className="mt-3 text-sm/6 text-pretty text-white/70">{copy.text}</p>
+      <div>
+        <h2 id={`${id}-title`} className="text-2xl/8 font-medium tracking-[-0.03em]">
+          {copy.title}
+        </h2>
+        <p className="mt-3 text-sm/6 text-pretty text-white/70">{copy.text}</p>
+      </div>
 
       <form
         ref={root}
@@ -188,7 +194,7 @@ export function ReleaseForm({
         method="post"
         action={routes.workshopStore().url}
         noValidate={early.hydrated}
-        className="mt-6 flex flex-1 flex-col gap-6"
+        className={cn('mt-6 flex flex-1 flex-col gap-6', wide && 'lg:mt-0')}
       >
         {/* Honeypot: off-screen, out of the tab order, and opted out of autofill, so only bots fill it in. */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">

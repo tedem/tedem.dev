@@ -13,49 +13,47 @@ import { useRef, useState } from 'react';
 
 /*
  * /workshop: how far each project is on its way from an idea to a product, a journal of what was
- * done lately, and a form for those who want to hear when one is out. The owner moves the
- * projects and writes the journal in the admin (App\Http\Controllers\Admin\WorkshopController);
- * names and icons come from content/projects.ts.
+ * done lately, once it has a note, and a form for those who want to hear when one is out. The
+ * owner moves the projects and writes the journal in the admin
+ * (App\Http\Controllers\Admin\WorkshopController); names and icons come from content/projects.ts.
  */
 
-function Journal({ notes, wide }: { notes: readonly WorkshopNote[]; wide: boolean }) {
+function Journal({ notes }: { notes: readonly WorkshopNote[] }) {
   const copy = useMessages().workshop.journal;
   const locale = useLocale();
 
   return (
-    <section aria-labelledby="journal-title" className={cn(cell, wide && 'lg:col-span-full')}>
+    <section aria-labelledby="journal-title" className={cell}>
       <h2 id="journal-title" className="text-2xl/8 font-medium tracking-[-0.03em]">
         {copy.title}
       </h2>
-      <p className="text-muted-foreground mt-3 text-sm/6 text-pretty">{notes.length > 0 ? copy.text : copy.empty}</p>
+      <p className="text-muted-foreground mt-3 text-sm/6 text-pretty">{copy.text}</p>
 
-      {notes.length > 0 && (
-        <ol role="list" className="mt-6">
-          {notes.map(({ id, project, body, date }) => {
-            const about = FEATURED_PROJECTS.find(({ key }) => key === project);
+      <ol role="list" className="mt-6">
+        {notes.map(({ id, project, body, date }) => {
+          const about = FEATURED_PROJECTS.find(({ key }) => key === project);
 
-            return (
-              <li key={id} className="border-border flex items-center gap-3 border-t py-3 last:pb-0">
-                {about?.icon ? (
-                  <img src={about.icon} alt="" className="size-12 shrink-0" />
-                ) : (
-                  <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center">
-                    <span className="bg-foreground text-background flex size-10 items-center justify-center rounded-md text-sm">
-                      {'//.'}
-                    </span>
+          return (
+            <li key={id} className="border-border flex items-center gap-3 border-t py-3 last:pb-0">
+              {about?.icon ? (
+                <img src={about.icon} alt="" className="size-12 shrink-0" />
+              ) : (
+                <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center">
+                  <span className="bg-foreground text-background flex size-10 items-center justify-center rounded-md text-sm">
+                    {'//.'}
                   </span>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="text-base/6 font-medium tracking-[-0.01em] text-pretty wrap-anywhere">{body}</p>
-                  <p className="text-muted-foreground mt-0.5 text-xs">
-                    {about?.name ?? WORDMARK} · <time dateTime={date}>{formatPostDate(date, locale)}</time>
-                  </p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      )}
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-base/6 font-medium tracking-[-0.01em] text-pretty wrap-anywhere">{body}</p>
+                <p className="text-muted-foreground mt-0.5 text-xs">
+                  {about?.name ?? WORDMARK} · <time dateTime={date}>{formatPostDate(date, locale)}</time>
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }
@@ -63,6 +61,7 @@ function Journal({ notes, wide }: { notes: readonly WorkshopNote[]; wide: boolea
 export default function WorkshopPage({ stages, notes }: { stages: Stages; notes: WorkshopNote[] }) {
   const t = useMessages();
   const copy = t.workshop;
+  const written = notes.length > 0;
   const upcoming = FEATURED_PROJECTS.map(({ key }) => key).filter((key) => stages[key] !== 'live');
   const [picked, setPicked] = useState<FeaturedProjectKey | null>(upcoming.at(0) ?? null);
   const field = useRef<HTMLInputElement>(null);
@@ -86,12 +85,20 @@ export default function WorkshopPage({ stages, notes }: { stages: Stages; notes:
 
       <div className={cn('grid gap-3 md:gap-4', GUTTER, PAGE_BOTTOM)}>
         <Road stages={stages} onPick={pick} />
-        <div className="grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <Journal notes={notes} wide={upcoming.length === 0} />
-          {upcoming.length > 0 && (
-            <ReleaseForm ref={field} upcoming={upcoming} project={project} onProject={setPicked} />
-          )}
-        </div>
+        {/* Side by side when there are both; either alone takes the whole width. */}
+        {(written || upcoming.length > 0) && (
+          <div
+            className={cn(
+              'grid gap-3 md:gap-4',
+              written && upcoming.length > 0 && 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]',
+            )}
+          >
+            {written && <Journal notes={notes} />}
+            {upcoming.length > 0 && (
+              <ReleaseForm ref={field} upcoming={upcoming} project={project} onProject={setPicked} wide={!written} />
+            )}
+          </div>
+        )}
       </div>
     </>
   );

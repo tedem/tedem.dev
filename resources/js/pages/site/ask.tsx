@@ -135,7 +135,7 @@ function Desk({ questions }: { questions: readonly AnsweredQuestion[] }) {
         <h2 id="jar-title" className="text-2xl/8 font-medium tracking-[-0.03em]">
           {copy.title(questions.length)}
         </h2>
-        <p className="text-muted-foreground mt-3 text-sm/6 text-pretty">{empty ? copy.empty : copy.text}</p>
+        <p className="text-muted-foreground mt-3 text-sm/6 text-pretty">{empty ? copy.ideas : copy.text}</p>
         <Button
           ref={puller}
           type="button"

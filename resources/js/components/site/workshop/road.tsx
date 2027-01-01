@@ -147,7 +147,8 @@ export function Road({ stages, onPick }: { stages: Stages; onPick: (project: Fea
                 />
               )}
 
-              {/* The stop itself: filled where a project stands, checked where they are out. */}
+              {/* The stop itself: large where a project stands, checked where they are out, and a mere
+                  milestone that the road runs through where none is now. */}
               <span
                 aria-hidden="true"
                 className="absolute top-0 left-0 flex size-8 items-center justify-center lg:top-(--y) lg:left-1/2 lg:-translate-1/2"
@@ -157,8 +158,8 @@ export function Road({ stages, onPick }: { stages: Stages; onPick: (project: Fea
                 )}
                 <span
                   className={cn(
-                    'relative flex size-8 items-center justify-center rounded-full border-4',
-                    last || busy ? 'border-surface bg-(--stop)' : 'bg-surface border-(--stop)',
+                    'relative flex items-center justify-center rounded-full bg-(--stop)',
+                    last || busy ? 'border-surface size-8 border-4' : 'size-5',
                     last && 'text-white',
                   )}
                 >

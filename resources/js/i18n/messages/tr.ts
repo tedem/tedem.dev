@@ -807,7 +807,6 @@ const tr: Messages = {
     journal: {
       title: 'Atölye günlüğü',
       text: 'Kısa notlar: Ne bitti, ne değişti?',
-      empty: 'İlk not yolda. Bir şey bitince ya da değişince buraya yazacağım.',
     },
     form: {
       title: 'Varınca haber vereyim mi?',
@@ -901,8 +900,9 @@ const tr: Messages = {
     },
     jar: {
       label: 'Soru kavanozu',
-      title: (count: number) => (count === 0 ? 'Kavanoz seni bekliyor.' : `${count} soru cevaplandı.`),
-      empty: 'Henüz cevaplanmış soru yok. Beyaz kâğıtlarda fikirler var; renkli ilk kâğıt seninki olsun.',
+      title: (count: number) => (count === 0 ? 'Ne soracağını bilemedin mi?' : `${count} soru cevaplandı.`),
+      /** Beside the white notes alone, until a question is answered. */
+      ideas: 'Beyaz kâğıtlarda fikirler var: Birini çek ya da kendi sorunu yazıp kavanoza at.',
       text: 'Birini çek, bakalım kim ne sormuş.',
       pull: 'Bir tane çek',
       another: 'Bir tane daha çek',

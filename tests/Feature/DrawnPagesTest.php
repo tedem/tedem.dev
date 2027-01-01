@@ -231,3 +231,22 @@ test('the menu has the same five pages in both bars and marks the one a page bel
     'a post' => ['post', 'true /en/posts'],
     'a page outside the menu' => ['en.terms', null],
 ]);
+
+test('the workshop has its journal once there is a note, and its form as long as a project is on its way', function (): void {
+    $pages = ['alone' => $this->get(route('en.workshop'))];
+    WorkshopNote::factory()->create();
+    $pages['written'] = $this->get(route('en.workshop'));
+    foreach (Project::cases() as $project) {
+        ProjectStage::query()->updateOrCreate(['project' => $project], ['stage' => Stage::Live]);
+    }
+    $pages['all out'] = $this->get(route('en.workshop'));
+    WorkshopNote::query()->delete();
+    $pages['quiet'] = $this->get(route('en.workshop'));
+
+    [$alone, $written, $allOut, $quiet] = array_column(drawnPages($pages), 'body');
+
+    expect($alone)->not->toContain('journal-title')->toContain('Want to hear when it')
+        ->and($written)->toContain('journal-title')->toContain('Want to hear when it')
+        ->and($allOut)->toContain('journal-title')->not->toContain('Want to hear when it')
+        ->and($quiet)->not->toContain('journal-title')->not->toContain('Want to hear when it');
+});

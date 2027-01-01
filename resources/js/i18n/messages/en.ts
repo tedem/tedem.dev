@@ -817,7 +817,6 @@ const en = {
     journal: {
       title: 'Workshop journal',
       text: "Short notes: What's done, and what has changed?",
-      empty: "The first note is on its way. When something is finished or changes, I'll write it here.",
     },
     form: {
       title: "Want to hear when it's out?",
@@ -914,9 +913,10 @@ const en = {
       label: 'The question jar',
       title: (count: number) =>
         count === 0
-          ? 'The jar is waiting for you.'
+          ? 'Not sure what to ask?'
           : `I've answered ${inWords(count)} ${count === 1 ? 'question' : 'questions'}.`,
-      empty: 'No answered questions yet. The white notes hold ideas; the first colored one could be yours.',
+      /** Beside the white notes alone, until a question is answered. */
+      ideas: 'The white notes hold ideas: Pull one out, or write a question of your own and drop it in.',
       text: 'Pull one out and see what someone asked.',
       pull: 'Pull one out',
       another: 'Pull another one',
