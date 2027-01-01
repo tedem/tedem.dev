@@ -2,7 +2,8 @@ import { SteadyLabel } from '@/components/site/steady-label';
 import { AskInvite } from '@/components/site/ask/invite';
 import { Form, letterCard, WhatsApp } from '@/components/site/contact-form';
 import { GUTTER, PAGE_BOTTOM } from '@/components/site/container';
-import { Sky } from '@/components/site/home/day-scenes';
+import { DayStrip } from '@/components/site/day-strip';
+import { Sky } from '@/components/site/sky';
 import { RollingDigits } from '@/components/site/rolling-digits';
 import { StatusDot } from '@/components/site/status-dot';
 import { cell, CellLabel, Cells } from '@/components/site/cells';
@@ -127,31 +128,6 @@ function Email() {
   );
 }
 
-/** The owner's day from midnight to midnight: the working hours filled in, and a mark at the time now. */
-function DayBar({ hour, minutes, resting }: { hour: number | null; minutes: number; resting: boolean }) {
-  const { start, end } = WORKING_HOURS;
-  const at = (hours: number) => `${(hours / 24) * 100}%`;
-
-  return (
-    <span aria-hidden="true" className="relative mt-3 block h-2">
-      <span className="bg-foreground/10 absolute inset-0 rounded-full" />
-      <span
-        className={cn(
-          'absolute inset-y-0 rounded-full transition-colors',
-          resting ? 'bg-foreground/20' : 'bg-emerald-600 dark:bg-emerald-500',
-        )}
-        style={{ left: at(start), width: at(end - start) }}
-      />
-      {hour !== null && (
-        <span
-          className="bg-foreground ring-card absolute -inset-y-1 w-1 -translate-x-1/2 rounded-full ring-3"
-          style={{ left: at(hour + minutes / 60) }}
-        />
-      )}
-    </span>
-  );
-}
-
 /**
  * The owner right now. The sky over their city takes the room that the form beside it
  * leaves, with the time in it; under it, what they're doing, their day, and the reply time.
@@ -212,7 +188,9 @@ function Status() {
             {t.time.range(formatHour(WORKING_HOURS.start, locale), formatHour(WORKING_HOURS.end, locale))}
           </span>
         </p>
-        <DayBar hour={hour} minutes={Number(clock?.minutes ?? 0)} resting={isWeekend ?? false} />
+        <div className="mt-3">
+          <DayStrip currentHour={hour} weekend={isWeekend ?? false} />
+        </div>
         <p className="mt-6 flex items-baseline justify-between gap-4 text-sm">
           <span className="text-muted-foreground">{t.contact.replyTimeLabel}</span>
           <span className="font-medium tabular-nums">{t.contact.replyWithin}</span>

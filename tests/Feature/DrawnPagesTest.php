@@ -190,3 +190,16 @@ test('the list of posts has page controls only when there is more than one page'
     expect($onePage)->toContain('<h1')->not->toContain('aria-label="Pages of posts"')
         ->and($twoPages)->toContain('aria-label="Pages of posts"');
 });
+
+test('the products come right after the opening of the home page, and its menu follows the page', function (): void {
+    fakeGitHub();
+    $body = drawnPages(['home' => $this->get(route('en.home'))])[0]['body'];
+    $order = ['projects', 'about', 'posts', 'approach', 'contact'];
+
+    preg_match_all('/<section id="([a-z]+)"/', $body, $sections);
+    preg_match_all('/<a href="#([a-z]+)"[^>]*rounded-xl/', $body, $menu);
+
+    expect($sections[1])->toBe(['hero', ...$order])
+        ->and($menu[1])->toBe($order)
+        ->and(mb_strpos($body, 'aria-label="Quotes"'))->toBeGreaterThan(mb_strpos($body, 'id="approach"'))->toBeLessThan(mb_strpos($body, 'id="contact"'));
+});

@@ -6,9 +6,9 @@ import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 /*
- * Quotes in a wide card over the day's three (home/hero.tsx) and built like them: a small
- * label, where it was said across from it, the words at the foot. One at a time (`hero.quotes`
- * in i18n/messages). The bar of the line on show fills up, and the next one comes when it's
+ * Quotes in a wide card of their own, a pause between how the owner works and the way to write
+ * to them: a small label, where it was said across from it, the words at the foot. One at a
+ * time (`hero.quotes` in i18n/messages). The bar of the line on show fills up, and the next one comes when it's
  * full; the bar is the clock, so it waits while the pointer or the keyboard focus is here, and
  * while the tab is in the background. Those who prefer less motion change the lines by hand.
  */
@@ -134,7 +134,7 @@ export function Quotes() {
         if (Math.abs(moved) > SWIPE) turn(moved < 0 ? 1 : -1);
       }}
     >
-      {/* A wash of color from the corner, as in the cards below. */}
+      {/* A wash of color from the corner, as in the cards around it. */}
       <span
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[radial-gradient(60%_140%_at_100%_0%,var(--color-violet-500),transparent_70%)] opacity-[0.16] dark:opacity-20"

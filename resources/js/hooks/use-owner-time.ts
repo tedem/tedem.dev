@@ -4,7 +4,7 @@ import { usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 
 /** 180 -> "UTC+3", -210 -> "UTC-3:30". */
-export function formatUtcOffset(minutes: number) {
+function formatUtcOffset(minutes: number) {
   const abs = Math.abs(minutes);
   const rest = abs % 60;
   return `UTC${minutes < 0 ? '-' : '+'}${Math.floor(abs / 60)}${rest ? `:${String(rest).padStart(2, '0')}` : ''}`;
