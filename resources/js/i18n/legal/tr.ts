@@ -10,7 +10,7 @@ const tr: LegalDocuments = {
     title: LEGAL_TITLES.tr.privacy,
     description:
       "tedem.dev'in hangi kişisel verileri, neden ve ne kadar süreyle işlediği ve bu verilerle ilgili hakların.",
-    updated: '2027-01-01',
+    updated: '2027-01-02',
     summary: [
       'Reklam yok, izleyici yok. Ziyaretler Cloudflare Web Analytics ile çerezsiz ve seni tanımadan sayılır; yazılar da aynı şekilde yalnızca toplam okunma sayılarını tutar.',
       'Sunucu, güvenlik için kısa süreli kayıtlar (IP adresi, sayfa, tarayıcı) tutar; bunlar 14 gün sonra silinir.',
@@ -85,7 +85,7 @@ const tr: LegalDocuments = {
                   'Bu e-posta gönderilene ya da silinmesini isteyene kadar; özet 1 gün geçerlidir ve ardından 1 gün içinde silinir',
                 ],
                 [
-                  'Sınırlar: bir formu ya da WhatsApp düğmesini kullandığında, giriş yaptığında ya da bir yazı okuduğunda IP adresin ve bunu kaç kez yaptığın; mesajınla ya da yazıyla ilişkilendirilmez. IPv6 kullanıyorsan adresin yalnızca ağ bölümü tutulur.',
+                  'Sınırlar: bir formu ya da WhatsApp düğmesini kullandığında, giriş yaptığında ya da bir yazı okuduğunda IP adresin ve bunu kaç kez yaptığın; mesajınla ya da yazıyla ilişkilendirilmez. IPv6 kullanıyorsan adresin yalnızca ağ bölümü tutulur. Parola sıfırlama bağlantısı istendiğinde, yazılan e-posta adresinin tek yönlü özeti (hash) de sayılır.',
                   "Kısa sürede çok sayıda gönderimi ve spam'i engellemek",
                   'Meşru menfaat (KVKK md. 5/2-f, GDPR md. 6(1)(f))',
                   'Sayım en fazla 1 gün geçerlidir ve ardından 1 gün içinde silinir.',

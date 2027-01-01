@@ -1030,6 +1030,7 @@ on a scratch database now and then: A backup that was never restored isn't known
 | Cloudflare error 521 or 522                   | nginx down, or the firewall closes 443               | `systemctl status nginx`; the VM's HTTPS firewall box                                                |
 | Cloudflare error 526                          | the certificate expired or doesn't cover the name    | `sudo certbot certificates`; renew ([3.4](#34-after-the-switch))                                     |
 | 502 Bad Gateway                               | PHP-FPM pool down, or headers too large              | `systemctl status php8.6-fpm`; `/var/log/nginx/error.log` names the cause                            |
+| "Too many attempts" when you ask for a link   | someone used up the 20 links a day for your address  | sign in with your password or a passkey, or lift it as [below](#lifting-a-limit)                     |
 | The maintenance page stays                    | a `deploy:update` step failed                        | read its output, fix, run it again; `php artisan up` brings the site back as it is                   |
 | Pages arrive empty until JavaScript runs      | the SSR server is down                               | `systemctl status tedem-ssr`, `journalctl -u tedem-ssr`; `sudo systemctl restart tedem-ssr`          |
 | No password-reset or contact form email       | mail isn't set up, or Resend refused it              | check `storage/logs/laravel-*.log`; [Contact form and WhatsApp](#contact-form-and-whatsapp)          |
@@ -1041,6 +1042,17 @@ on a scratch database now and then: A backup that was never restored isn't known
 | Browser stays on `h2` with the proxy off      | UDP 443 closed, or no `quic reuseport` on the server | the firewall rule of [1.1](#11-create-the-vm); `grep -Rl 'quic reuseport' /etc/nginx/sites-enabled/` |
 | A deploy is killed (exit code 137)            | out of memory during the build                       | `free -h`: Add swap ([1.4](#14-swap)) or a larger machine; deploy one site at a time                 |
 | `git fetch` asks for a password or fails      | the deploy key or `~/.ssh/config` entry is missing   | `ssh -T git@github-tedem` as `deploy` should greet you by repository                                 |
+
+### Lifting a limit
+
+As `deploy` in `/var/www/tedem.dev`:
+
+```bash
+php artisan cache:clear   # lifts every limit
+```
+
+It empties the whole cache: The limits for signing in start anew too, the projects page has no
+GitHub list until GitHub answers, and someone who reads a post again that day counts again.
 
 ## Removing the site
 

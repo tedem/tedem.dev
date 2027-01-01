@@ -11,7 +11,7 @@ const en = {
   privacy: {
     title: LEGAL_TITLES.en.privacy,
     description: 'What personal data tedem.dev handles, why, for how long, and your rights over it.',
-    updated: '2027-01-01',
+    updated: '2027-01-02',
     summary: [
       "No advertising and no trackers. Visits are counted with Cloudflare Web Analytics, which uses no cookies and doesn't identify you; posts keep only a total read count, the same way.",
       'The server keeps short-lived logs (IP address, page, browser) for security; they are deleted after 14 days.',
@@ -86,7 +86,7 @@ const en = {
                   'Until that email is sent or you ask for removal; the hash is valid for one day and is deleted within a day after that',
                 ],
                 [
-                  "Limits: when you use a form or the WhatsApp button, sign in, or read a post, your IP address and how many times you did it; not linked to your message or to the post. With IPv6, it's the network part of the address.",
+                  "Limits: when you use a form or the WhatsApp button, sign in, or read a post, your IP address and how many times you did it; not linked to your message or to the post. With IPv6, it's the network part of the address. When a link to reset a password is asked for, a one-way hash of the email address typed is counted too.",
                   'Stopping spam and too many messages in a short time',
                   'Legitimate interest (KVKK art. 5/2-f, GDPR art. 6(1)(f))',
                   'The count is valid for one day at most and is deleted within a day after that.',

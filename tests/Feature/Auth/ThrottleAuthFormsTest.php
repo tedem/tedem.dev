@@ -115,3 +115,20 @@ test('the page with the verification link stays when the link is asked for too o
 
     $send()->assertRedirect(route('admin.profile.edit'))->assertSessionHasErrors('verification');
 });
+
+test('password reset links allow 10 requests a day per network, and 20 per address', function (): void {
+    $ask = fn (string $email, string $ip) => $this->withServerVariables(['REMOTE_ADDR' => $ip])
+        ->post(route('password.email'), ['email' => $email]);
+
+    foreach (['203.0.113.1', '203.0.113.2'] as $ip) {
+        foreach (range(1, 10) as $ignored) {
+            $ask('Ada@example.com', $ip)->assertRedirect();
+            $this->travel(1)->minutes();
+        }
+
+        $ask('joe@example.com', $ip)->assertTooManyRequests();
+    }
+
+    $ask('ada@example.com', '203.0.113.3')->assertTooManyRequests();
+    $ask('joe@example.com', '203.0.113.3')->assertRedirect();
+});
